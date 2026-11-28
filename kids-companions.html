@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سَكِينَة — ركن الأطفال والصحبة الصالحة</title>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --silk-black: #09090b;
+      --silk-card: #121216;
+      --gold-light: #f6e08b;
+      --gold-main: #d4af37;
+      --gold-dark: #9c7a1c;
+      --text-cream: #f8f5ec;
+      --text-muted: #b8b09c;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--silk-black);
+      color: var(--text-cream);
+      font-family: 'Tajawal', sans-serif;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.14), transparent 60%),
+        repeating-linear-gradient(45deg, rgba(212, 175, 55, 0.03) 0px, rgba(212, 175, 55, 0.03) 1px, transparent 1px, transparent 12px),
+        repeating-linear-gradient(-45deg, rgba(212, 175, 55, 0.03) 0px, rgba(212, 175, 55, 0.03) 1px, transparent 1px, transparent 12px);
+      min-height: 100vh;
+      padding: 14px;
+    }
+
+    .app-container {
+      max-width: 480px;
+      margin: 0 auto;
+      border: 2px solid var(--gold-main);
+      border-radius: 22px;
+      overflow: hidden;
+      background: rgba(12, 12, 15, 0.96);
+      box-shadow: 0 0 30px rgba(212, 175, 55, 0.18);
+    }
+
+    .kiswah-belt {
+      background: linear-gradient(180deg, #070709 0%, #16130b 100%);
+      border-bottom: 3px double var(--gold-main);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .belt-calligraphy {
+      font-family: 'Aref Ruqaa', 'Amiri', serif;
+      font-size: 19px;
+      font-weight: 700;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold-light), var(--gold-main), var(--gold-light), var(--gold-dark));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.6;
+    }
+
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+    }
+
+    .back-link {
+      color: var(--gold-light);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      padding: 5px 10px;
+      border-radius: 10px;
+    }
+
+    .page-title {
+      font-family: 'Amiri', serif;
+      font-size: 24px;
+      color: var(--gold-light);
+    }
+
+    .tabs {
+      display: flex;
+      padding: 12px 14px 0;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid var(--gold-dark);
+      background: var(--silk-card);
+      color: var(--text-muted);
+      border-radius: 12px;
+      font-family: 'Tajawal', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #2b2209, #17140b);
+      border-color: var(--gold-light);
+      color: var(--gold-light);
+    }
+
+    .content { padding: 14px; }
+
+    .card {
+      background: var(--silk-card);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card h3 {
+      font-size: 15px;
+      color: var(--gold-light);
+      margin-bottom: 8px;
+    }
+
+    .stars-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(135deg, #221c0b, #101014);
+      border: 1px solid var(--gold-main);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .kid-task {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 10px;
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 10px;
+      margin-bottom: 7px;
+      font-size: 13px;
+      cursor: pointer;
+      background: #0c0c10;
+    }
+
+    .kid-task.done {
+      border-color: var(--gold-light);
+      color: var(--gold-light);
+    }
+
+    .step-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .step-item {
+      background: #0c0c10;
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 10px;
+      padding: 9px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .step-item strong {
+      display: block;
+      color: var(--gold-light);
+      margin-bottom: 2px;
+    }
+
+    .friend-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 12px;
+      background: #0c0c10;
+      margin-bottom: 8px;
+    }
+
+    .friend-info strong {
+      display: block;
+      font-size: 14px;
+      color: var(--gold-light);
+    }
+
+    .friend-info span {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .btn-gold {
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--gold-main);
+      background: rgba(212, 175, 55, 0.14);
+      color: var(--gold-light);
+      font-family: 'Tajawal', sans-serif;
+      font-weight: 700;
+      font-size: 11px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 11px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold-main), var(--gold-light));
+      color: #09090b;
+      font-family: 'Tajawal', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .khatma-bar {
+      height: 10px;
+      background: #1d1d24;
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .khatma-fill {
+      height: 100%;
+      width: 60%;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold-light));
+      transition: width 0.3s;
+    }
+
+    .footer-sadaqah {
+      text-align: center;
+      padding: 14px;
+      border-top: 1px solid rgba(212, 175, 55, 0.25);
+      font-size: 12px;
+      color: var(--gold-light);
+      background: #08080a;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <div class="kiswah-belt">
+    <div class="belt-calligraphy">لَا إِلٰهَ إِلَّا اللّٰهُ مُحَمَّدٌ رَسُولُ اللّٰهِ</div>
+  </div>
+
+  <div class="top-nav">
+    <div class="page-title">سَكِينَة</div>
+    <a href="index.html" class="back-link">← الرئيسية</a>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="btnCompanions" onclick="switchView('companions')">الصحبة الصالحة</button>
+    <button class="tab-btn" id="btnKids" onclick="switchView('kids')">ركن الأطفال</button>
+  </div>
+
+  <div class="content">
+    <!-- الصحبة الصالحة -->
+    <div id="companionsBox">
+      <div class="card">
+        <h3>الختمة المشتركة للعائلة والأصدقاء</h3>
+        <p style="font-size:12px; color:var(--text-muted);">
+          تعاونوا في إتمام ختمة قرآن بنية الصدقة الجارية — كل عضو يُتم جزءاً يزيد العداد العام.
+        </p>
+        <div class="khatma-bar">
+          <div class="khatma-fill" id="khatmaFill"></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--gold-light); margin-bottom:8px;">
+          <span>نسبة إنجاز الختمة</span>
+          <span id="khatmaPct">18 / 30 جزء (60%)</span>
+        </div>
+        <button class="btn-primary" onclick="completeJuz()">أتممتُ قراءة جزء جديد (+1) ✓</button>
+      </div>
+
+      <div class="card">
+        <h3>قائمة الأصدقاء والتشجيع</h3>
+        <div class="friend-row">
+          <div class="friend-info">
+            <strong>أحمد محمود</strong>
+            <span>أتمّ أذكار الصباح • 250 تسبيحة اليوم</span>
+          </div>
+          <button class="btn-gold" onclick="sendGift('أحمد محمود')">أرسل ذكر هدية 🎁</button>
+        </div>
+
+        <div class="friend-row">
+          <div class="friend-info">
+            <strong>مايكل / صديق الخير</strong>
+            <span>قرأ ورد اليوم • 120 استغفار</span>
+          </div>
+          <button class="btn-gold" onclick="sendGift('صديق الخير')">أرسل ورد قرآن 📖</button>
+        </div>
+
+        <button class="btn-primary" onclick="copyInvite()">نسخ رابط دعوة الأصدقاء للتحدي 🔗</button>
+      </div>
+    </div>
+
+    <!-- ركن الأطفال -->
+    <div id="kidsBox" class="hidden">
+      <div class="card">
+        <h3>⭐ بطل الصلاة اليومي</h3>
+        <div class="stars-box">
+          <span style="font-size:13px; color:var(--gold-light);">نجوم التشجيع اليوم:</span>
+          <strong style="font-size:18px; color:var(--gold-light);" id="starsCount">2 ⭐</strong>
+        </div>
+
+        <div class="kid-task done" onclick="toggleKidTask(this)">
+          <span>💧 توضأتُ بإتقان وحافظت على الماء</span>
+          <span>⭐</span>
+        </div>
+        <div class="kid-task done" onclick="toggleKidTask(this)">
+          <span>🕌 صليتُ الفجر أو الظهر في وقتها</span>
+          <span>⭐</span>
+        </div>
+        <div class="kid-task" onclick="toggleKidTask(this)">
+          <span>📖 قرأتُ أو حفظتُ آية جديدة اليوم</span>
+          <span>☆</span>
+        </div>
+        <div class="kid-task" onclick="toggleKidTask(this)">
+          <span>🤲 قلتُ أذكار الصباح أو المساء</span>
+          <span>☆</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>تعليم الوضوء والصلاة خطوة بخطوة</h3>
+        <div class="step-grid">
+          <div class="step-item">
+            <strong>1. النية والبسملة</strong>
+            أقول «بسم الله» وأغسل كفّيّ ثلاث مرات.
+          </div>
+          <div class="step-item">
+            <strong>2. المضمضة والاستنشاق</strong>
+            أتمضمض وأستنشق ثلاث مرات بلطف.
+          </div>
+          <div class="step-item">
+            <strong>3. غسل الوجه واليدين</strong>
+            أغسل وجهي ثم يديّ إلى المرفقين ثلاثاً.
+          </div>
+          <div class="step-item">
+            <strong>4. مسح الرأس والرجلين</strong>
+            أمسح رأسي وأذنيّ ثم أغسل رجليّ إلى الكعبين.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-sadaqah">
+    هذا العمل صدقة جارية — نسألكم الدعاء بالخير والمغفرة
+  </div>
+</div>
+
+<script>
+  let juzDone = 18;
+
+  function switchView(view) {
+    document.getElementById("btnCompanions").classList.toggle("active", view === "companions");
+    document.getElementById("btnKids").classList.toggle("active", view === "kids");
+    document.getElementById("companionsBox").classList.toggle("hidden", view !== "companions");
+    document.getElementById("kidsBox").classList.toggle("hidden", view !== "kids");
+  }
+
+  function completeJuz() {
+    if (juzDone < 30) {
+      juzDone++;
+      const pct = Math.round((juzDone / 30) * 100);
+      document.getElementById("khatmaFill").style.width = pct + "%";
+      document.getElementById("khatmaPct").innerText = `${juzDone} / 30 جزء (${pct}%)`;
+    } else {
+      alert("ما شاء الله! اكتملت الختمة المشتركة بنجاح، تقبل الله منكم.");
+    }
+  }
+
+  function sendGift(name) {
+    alert(`تم إرسال ذكر هدية وورد تشجيعي إلى (${name})! سيصلك إشعار عند إتمامه بإذن الله.`);
+  }
+
+  function copyInvite() {
+    const link = window.location.origin + window.location.pathname.replace("kids-companions.html", "index.html");
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(link);
+    }
+    alert("تم نسخ رابط دعوة تطبيق «سَكِينَة» لمشاركته مع أصدقائك وعائلتك:\n" + link);
+  }
+
+  function toggleKidTask(el) {
+    el.classList.toggle("done");
+    el.querySelector("span:last-child").innerText = el.classList.contains("done") ? "⭐" : "☆";
+    const stars = document.querySelectorAll("#kidsBox .kid-task.done").length;
+    document.getElementById("starsCount").innerText = stars + " ⭐";
+  }
+</script>
+</body>
+</html>
