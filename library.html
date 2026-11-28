@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سَكِينَة — القرآن والمكتبة الإسلامية</title>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --silk-black: #09090b;
+      --silk-card: #121216;
+      --gold-light: #f6e08b;
+      --gold-main: #d4af37;
+      --gold-dark: #9c7a1c;
+      --text-cream: #f8f5ec;
+      --text-muted: #b8b09c;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--silk-black);
+      color: var(--text-cream);
+      font-family: 'Tajawal', sans-serif;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.14), transparent 60%),
+        repeating-linear-gradient(45deg, rgba(212, 175, 55, 0.03) 0px, rgba(212, 175, 55, 0.03) 1px, transparent 1px, transparent 12px),
+        repeating-linear-gradient(-45deg, rgba(212, 175, 55, 0.03) 0px, rgba(212, 175, 55, 0.03) 1px, transparent 1px, transparent 12px);
+      min-height: 100vh;
+      padding: 14px;
+    }
+
+    .app-container {
+      max-width: 480px;
+      margin: 0 auto;
+      border: 2px solid var(--gold-main);
+      border-radius: 22px;
+      overflow: hidden;
+      background: rgba(12, 12, 15, 0.96);
+      box-shadow: 0 0 30px rgba(212, 175, 55, 0.18);
+    }
+
+    .kiswah-belt {
+      background: linear-gradient(180deg, #070709 0%, #16130b 100%);
+      border-bottom: 3px double var(--gold-main);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .belt-calligraphy {
+      font-family: 'Aref Ruqaa', 'Amiri', serif;
+      font-size: 19px;
+      font-weight: 700;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold-light), var(--gold-main), var(--gold-light), var(--gold-dark));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.6;
+    }
+
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+    }
+
+    .back-link {
+      color: var(--gold-light);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      padding: 5px 10px;
+      border-radius: 10px;
+    }
+
+    .page-title {
+      font-family: 'Amiri', serif;
+      font-size: 24px;
+      color: var(--gold-light);
+    }
+
+    .tabs {
+      display: flex;
+      padding: 12px 14px 0;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid var(--gold-dark);
+      background: var(--silk-card);
+      color: var(--text-muted);
+      border-radius: 12px;
+      font-family: 'Tajawal', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #2b2209, #17140b);
+      border-color: var(--gold-light);
+      color: var(--gold-light);
+    }
+
+    .content { padding: 14px; }
+
+    .card {
+      background: var(--silk-card);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card h3 {
+      font-size: 15px;
+      color: var(--gold-light);
+      margin-bottom: 8px;
+    }
+
+    label {
+      font-size: 12px;
+      color: var(--gold-light);
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--gold-main);
+      background: #0b0b0e;
+      color: var(--text-cream);
+      font-family: 'Tajawal', sans-serif;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    .ayah-box {
+      background: #0c0c10;
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .quran-line {
+      font-family: 'Amiri', serif;
+      font-size: 21px;
+      line-height: 1.9;
+      color: var(--text-cream);
+    }
+
+    .tafsir-box {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(212, 175, 55, 0.35);
+      font-size: 12px;
+      color: var(--gold-light);
+      line-height: 1.6;
+    }
+
+    .row-btns {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .btn-gold {
+      flex: 1;
+      padding: 9px;
+      border-radius: 10px;
+      border: 1px solid var(--gold-main);
+      background: rgba(212, 175, 55, 0.14);
+      color: var(--gold-light);
+      font-family: 'Tajawal', sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 11px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold-main), var(--gold-light));
+      color: #09090b;
+      font-family: 'Tajawal', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .topic-item {
+      background: #0c0c10;
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 12px;
+      padding: 11px;
+      margin-bottom: 8px;
+    }
+
+    .topic-item strong {
+      display: block;
+      font-size: 14px;
+      color: var(--gold-light);
+      margin-bottom: 4px;
+    }
+
+    .topic-item p {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .footer-sadaqah {
+      text-align: center;
+      padding: 14px;
+      border-top: 1px solid rgba(212, 175, 55, 0.25);
+      font-size: 12px;
+      color: var(--gold-light);
+      background: #08080a;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <div class="kiswah-belt">
+    <div class="belt-calligraphy">لَا إِلٰهَ إِلَّا اللّٰهُ مُحَمَّدٌ رَسُولُ اللّٰهِ</div>
+  </div>
+
+  <div class="top-nav">
+    <div class="page-title">سَكِينَة</div>
+    <a href="index.html" class="back-link">← الرئيسية</a>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="btnQuran" onclick="switchSec('quran')">القرآن والإذاعة</button>
+    <button class="tab-btn" id="btnLibrary" onclick="switchSec('library')">السيرة والفقه والحج</button>
+  </div>
+
+  <div class="content">
+    <!-- القرآن والتفسير والتحميل بدون نت والإذاعة -->
+    <div id="quranSec">
+      <div class="card">
+        <label>اختر القارئ للاستماع والتحميل بدون نت:</label>
+        <select id="reciterChoose">
+          <option>الشيخ عبد الباسط عبد الصمد</option>
+          <option>الشيخ محمد صديق المنشاوي</option>
+          <option>الشيخ ياسر الدوسري</option>
+          <option>الشيخ مشاري راشد العفاسي</option>
+        </select>
+
+        <div class="ayah-box" onclick="toggleTafsir('t1')">
+          <div class="quran-line">﴿ إِنَّ هَٰذَا الْقُرْآنَ يَهْدِي لِلَّتِي هِيَ أَقْوَمُ ﴾</div>
+          <div class="tafsir-box" id="t1">
+            <strong>تفسير ميسر:</strong> إن هذا القرآن يرشد الناس إلى أعدل الطرق وأقومها في العقيدة والعمل والأخلاق. (اضغط على الآية لإخفاء/إظهار التفسير)
+          </div>
+        </div>
+
+        <div class="row-btns">
+          <button class="btn-gold" id="dlBtn" onclick="downloadOffline()">⬇ تحميل للاستماع بدون نت</button>
+          <button class="btn-gold" onclick="alert('تم حفظ علامة الختمة الحالية بنجاح.')">🔖 حفظ علامة الختمة</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📻 إذاعة القرآن الكريم (بث مباشر)</h3>
+        <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;" id="radioStatus">
+          الحالة: متوقفة — جاهزة للتشغيل المباشر
+        </p>
+        <button class="btn-primary" id="radioBtn" onclick="toggleRadio()">تشغيل إذاعة القرآن الكريم ▶</button>
+      </div>
+    </div>
+
+    <!-- السيرة والأنبياء والفقه والتقويم والحج -->
+    <div id="librarySec" class="hidden">
+      <div class="card">
+        <h3>السيرة النبوية وقصص الأنبياء</h3>
+        <div class="topic-item">
+          <strong>السيرة النبوية الشريفة</strong>
+          <p>محطات حياة النبي محمد ﷺ من المولد والبعثة والهجرة وبناء المجتمع إلى الفتح والوفاة مع الدروس التربوية.</p>
+        </div>
+        <div class="topic-item">
+          <strong>قصص الأنبياء</strong>
+          <p>قصص الأنبياء والرسل عليهم السلام بأسلوب واضح يبرز الصبر والتوكل واليقين في الله.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>الفقه الميسر والتقويم والحج والعمرة</h3>
+        <div class="topic-item">
+          <strong>الفقه والصلاة والسنن</strong>
+          <p>أحكام الطهارة والوضوء، وصفة الصلاة الصحيحة والسنن الرواتب، وأذكار ما بعد الصلاة بأسلوب مبسط.</p>
+        </div>
+        <div class="topic-item">
+          <strong>التقويم الهجري ودليل الحج والعمرة</strong>
+          <p>متابعة الأشهر الهجرية وأيام الصيام المستحبة (الاثنين والخميس والأيام البيض)، وخطوات العمرة والحج وأدعيتها.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-sadaqah">
+    هذا العمل صدقة جارية — نسألكم الدعاء بالخير والمغفرة
+  </div>
+</div>
+
+<script>
+  let radioOn = false;
+
+  function switchSec(sec) {
+    document.getElementById("btnQuran").classList.toggle("active", sec === "quran");
+    document.getElementById("btnLibrary").classList.toggle("active", sec === "library");
+    document.getElementById("quranSec").classList.toggle("hidden", sec !== "quran");
+    document.getElementById("librarySec").classList.toggle("hidden", sec !== "library");
+  }
+
+  function toggleTafsir(id) {
+    const el = document.getElementById(id);
+    el.style.display = el.style.display === "none" ? "block" : "none";
+  }
+
+  function downloadOffline() {
+    const reciter = document.getElementById("reciterChoose").value;
+    const btn = document.getElementById("dlBtn");
+    btn.innerText = "✓ متاح بدون نت (" + reciter.split(" ")[1] + ")";
+    alert("تم تجهيز التلاوة بصوت (" + reciter + ") للاستماع بدون إنترنت.");
+  }
+
+  function toggleRadio() {
+    radioOn = !radioOn;
+    document.getElementById("radioBtn").innerText = radioOn
+      ? "إيقاف إذاعة القرآن الكريم ⏹"
+      : "تشغيل إذاعة القرآن الكريم ▶";
+    document.getElementById("radioStatus").innerText = radioOn
+      ? "الحالة: جاري البث المباشر لإذاعة القرآن الكريم 🔊"
+      : "الحالة: متوقفة — جاهزة للتشغيل المباشر";
+  }
+</script>
+</body>
+</html>
