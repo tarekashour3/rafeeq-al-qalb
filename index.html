@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>سَكِينَة — الرئيسية</title>
+  <title>سَكِينَة — الرئيسية والقبلة</title>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -27,7 +27,7 @@
         repeating-linear-gradient(45deg, rgba(212, 175, 55, 0.03) 0px, rgba(212, 175, 55, 0.03) 1px, transparent 1px, transparent 12px),
         repeating-linear-gradient(-45deg, rgba(212, 175, 55, 0.03) 0px, rgba(212, 175, 55, 0.03) 1px, transparent 1px, transparent 12px);
       min-height: 100vh;
-      padding: 14px;
+      padding: 12px;
     }
 
     .app-container {
@@ -36,7 +36,7 @@
       border: 2px solid var(--gold-main);
       border-radius: 22px;
       overflow: hidden;
-      background: rgba(12, 12, 15, 0.96);
+      background: rgba(12, 12, 15, 0.97);
       box-shadow: 0 0 30px rgba(212, 175, 55, 0.18);
     }
 
@@ -79,7 +79,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 14px 16px;
+      padding: 12px 16px;
       border-bottom: 1px solid rgba(212, 175, 55, 0.2);
     }
 
@@ -90,8 +90,8 @@
       line-height: 1.1;
     }
 
-    .city-badge {
-      font-size: 12px;
+    .badge-gold {
+      font-size: 11px;
       color: var(--gold-light);
       border: 1px solid rgba(212, 175, 55, 0.45);
       padding: 5px 10px;
@@ -101,9 +101,9 @@
 
     .section { padding: 14px 16px; }
 
-    .prayer-card {
-      background: linear-gradient(145deg, #18150c, #0f0f13);
-      border: 1px solid var(--gold-main);
+    .card {
+      background: var(--silk-card);
+      border: 1px solid rgba(212, 175, 55, 0.35);
       border-radius: 16px;
       padding: 14px;
       margin-bottom: 12px;
@@ -123,7 +123,7 @@
     }
 
     .countdown {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       color: #09090b;
       background: linear-gradient(90deg, var(--gold-main), var(--gold-light));
@@ -139,20 +139,22 @@
       padding: 7px 10px;
       border-radius: 8px;
       margin-bottom: 10px;
+      line-height: 1.5;
     }
 
     .prayers-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
+      gap: 5px;
       text-align: center;
+      margin-bottom: 10px;
     }
 
     .p-slot {
       background: #0b0b0e;
       border: 1px solid rgba(212, 175, 55, 0.25);
       border-radius: 10px;
-      padding: 7px 4px;
+      padding: 6px 3px;
       font-size: 11px;
     }
 
@@ -163,62 +165,71 @@
       margin-bottom: 2px;
     }
 
-    .smart-banner {
-      background: var(--silk-card);
-      border: 1px solid rgba(212, 175, 55, 0.4);
-      border-radius: 14px;
-      padding: 11px 12px;
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .smart-banner p {
-      font-size: 12px;
-      color: var(--text-cream);
-      line-height: 1.5;
-    }
-
-    .btn-mini {
-      background: rgba(212, 175, 55, 0.16);
-      border: 1px solid var(--gold-main);
-      color: var(--gold-light);
-      padding: 6px 10px;
+    select {
+      width: 100%;
+      padding: 9px;
       border-radius: 10px;
+      border: 1px solid var(--gold-main);
+      background: #0b0b0e;
+      color: var(--text-cream);
       font-family: 'Tajawal', sans-serif;
-      font-size: 11px;
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    /* بوصلة القبلة */
+    .qibla-box {
+      text-align: center;
+    }
+
+    .compass-ring {
+      width: 150px;
+      height: 150px;
+      margin: 10px auto;
+      border-radius: 50%;
+      border: 2px solid var(--gold-main);
+      background: radial-gradient(circle, #19150a 0%, #0a0a0d 75%);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px rgba(212, 175, 55, 0.16);
+    }
+
+    .needle {
+      width: 4px;
+      height: 58px;
+      background: linear-gradient(180deg, var(--gold-light), var(--gold-dark));
+      border-radius: 4px;
+      transform-origin: center 58px;
+      transform: translateY(-16px) rotate(136deg);
+      transition: transform 0.35s ease;
+    }
+
+    .kaaba-dot {
+      position: absolute;
+      top: 8px;
+      font-size: 16px;
+    }
+
+    .btn-gold {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--gold-main);
+      background: rgba(212, 175, 55, 0.14);
+      color: var(--gold-light);
+      font-family: 'Tajawal', sans-serif;
       font-weight: 700;
-      white-space: nowrap;
+      font-size: 12px;
       cursor: pointer;
     }
 
-    .taat-card {
-      background: var(--silk-card);
-      border: 1px solid rgba(212, 175, 55, 0.4);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-
+    /* طاعات اليوم */
     .taat-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 8px;
-    }
-
-    .taat-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--gold-light);
-    }
-
-    .taat-pct {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--gold-light);
     }
 
     .bar-bg {
@@ -236,12 +247,6 @@
       transition: width 0.3s;
     }
 
-    .task-list {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-
     .task-item {
       display: flex;
       align-items: center;
@@ -250,7 +255,8 @@
       border: 1px solid rgba(212, 175, 55, 0.2);
       padding: 8px 10px;
       border-radius: 10px;
-      font-size: 13px;
+      font-size: 12px;
+      margin-bottom: 6px;
       cursor: pointer;
     }
 
@@ -269,23 +275,17 @@
     .modules-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
+      gap: 9px;
     }
 
     .mod-card {
       background: var(--silk-card);
       border: 1px solid rgba(212, 175, 55, 0.35);
       border-radius: 14px;
-      padding: 13px 12px;
+      padding: 12px;
       text-decoration: none;
       color: var(--text-cream);
       display: block;
-      transition: 0.2s;
-    }
-
-    .mod-card:hover {
-      border-color: var(--gold-light);
-      transform: translateY(-1px);
     }
 
     .mod-card.featured {
@@ -295,9 +295,9 @@
     }
 
     .mod-card h3 {
-      font-size: 14px;
+      font-size: 13px;
       color: var(--gold-light);
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     .mod-card p {
@@ -333,17 +333,18 @@
       <div class="brand">سَكِينَة</div>
       <div style="font-size: 11px; color: var(--text-muted);">صدقة جارية — نسألكم الدعاء</div>
     </div>
-    <div class="city-badge">📍 هجري • مواقيت الصلاة</div>
+    <div class="badge-gold">🕌 المواقيت والقبلة</div>
   </div>
 
   <div class="section">
-    <div class="prayer-card">
+    <!-- مواقيت الصلاة والمؤذن -->
+    <div class="card">
       <div class="prayer-top">
         <span class="next-prayer">الصلاة القادمة: الفجر</span>
         <span class="countdown" id="countdown">--:--:--</span>
       </div>
       <div class="wudu-alert">
-        💧 تنبيه الوضوء: يُستحب الاستعداد للوضوء قبل دخول الوقت، ومع مراعاة نداء الفجر المميز («الصلاة خير من النوم») وتنبيه الإقامة.
+        💧 تنبيه قبل الأذان للوضوء + تنبيه الإقامة، مع مراعاة نداء الفجر المميز («الصلاة خير من النوم»).
       </div>
       <div class="prayers-grid">
         <div class="p-slot"><strong>الفجر</strong>05:02</div>
@@ -352,8 +353,138 @@
         <div class="p-slot"><strong>المغرب</strong>04:57</div>
         <div class="p-slot"><strong>العشاء</strong>06:18</div>
       </div>
+      <label style="font-size:12px; color:var(--gold-light);">صوت المؤذن:</label>
+      <select id="muadhinSelect" onchange="alert('تم اختيار صوت المؤذن: ' + this.value)">
+        <option>أذان الحرم المكي الشريف</option>
+        <option>أذان المسجد النبوي</option>
+        <option>أذان الفجر بنداء «الصلاة خير من النوم»</option>
+        <option>مؤذنو مصر الكبار (نغمة خاشعة)</option>
+      </select>
     </div>
 
-    <div class="smart-banner">
-      <p id="dhikrBanner">✨ تذكير: صيام الاثنين والخميس والأيام البيض — و«اقرأ ولو آية» لتنوير القلب.</p>
-      <button class="btn-mini" onclick="cycleDhikr()">ذكر جديد</button>
+    <!-- اتجاه القبلة -->
+    <div class="card qibla-box">
+      <div style="font-size:14px; font-weight:700; color:var(--gold-light);">🧭 اتجاه القبلة</div>
+      <div style="font-size:12px; color:var(--text-muted);" id="qiblaAngleText">الزاوية التقريبية نحو الكعبة المشرفة: 136° جنوب شرق</div>
+      <div class="compass-ring">
+        <span class="kaaba-dot">🕋</span>
+        <div class="needle" id="qiblaNeedle"></div>
+      </div>
+      <button class="btn-gold" onclick="detectLocation()">تحديد موقعي للقبلة 📍</button>
+    </div>
+
+    <!-- طاعات اليوم -->
+    <div class="card">
+      <div class="taat-header">
+        <span style="font-size:14px; font-weight:700; color:var(--gold-light);">طاعات اليوم</span>
+        <span style="font-size:15px; font-weight:700; color:var(--gold-light);" id="taatPct">40%</span>
+      </div>
+      <div class="bar-bg">
+        <div class="bar-fill" id="taatBar"></div>
+      </div>
+      <div id="taskList">
+        <div class="task-item done" onclick="toggleTask(this)">
+          <span>الصلوات الخمس والسنن الرواتب</span>
+          <span>✓</span>
+        </div>
+        <div class="task-item done" onclick="toggleTask(this)">
+          <span>أذكار الصباح والمساء</span>
+          <span>✓</span>
+        </div>
+        <div class="task-item" onclick="toggleTask(this)">
+          <span>ورد القرآن وحفظ اليوم</span>
+          <span>○</span>
+        </div>
+        <div class="task-item" onclick="toggleTask(this)">
+          <span>ورد الاستغفار والصلاة على النبي ﷺ</span>
+          <span>○</span>
+        </div>
+        <div class="task-item" onclick="toggleTask(this)">
+          <span>صدقة أو ذكر هدية لصديق</span>
+          <span>○</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- الأقسام -->
+    <div class="grid-title">أقسام «سَكِينَة»</div>
+    <div class="modules-grid">
+      <a href="hifz.html" class="mod-card featured">
+        <h3>📖 مُحفّظ القرآن الكريم</h3>
+        <p>وضع التسميع وإظهار الآية بالتلميح، ووضع المقرئ والترديد خلف الشيخ</p>
+      </a>
+
+      <a href="library.html" class="mod-card">
+        <h3>القرآن والإذاعة</h3>
+        <p>قراءة، تفسير، شيوخ، تحميل بدون نت، وإذاعة القرآن</p>
+      </a>
+
+      <a href="tasbeeh-zakat.html" class="mod-card">
+        <h3>المسبحة والزكاة</h3>
+        <p>مسبحة إلكترونية وحاسبة الزكاة وصرفها</p>
+      </a>
+
+      <a href="kids-companions.html" class="mod-card">
+        <h3>الصحبة الصالحة</h3>
+        <p>تحديات، ختمة مشتركة، وهدايا الأذكار</p>
+      </a>
+
+      <a href="kids-companions.html" class="mod-card">
+        <h3>ركن الأطفال</h3>
+        <p>تحبيب الصغار في الوضوء والصلاة والنجوم</p>
+      </a>
+    </div>
+  </div>
+
+  <div class="footer-sadaqah">
+    هذا العمل صدقة جارية — نسألكم الدعاء بالخير والمغفرة
+  </div>
+</div>
+
+<script>
+  function toggleTask(el) {
+    el.classList.toggle("done");
+    el.querySelector("span:last-child").innerText = el.classList.contains("done") ? "✓" : "○";
+    const items = document.querySelectorAll("#taskList .task-item");
+    const done = document.querySelectorAll("#taskList .task-item.done").length;
+    const pct = Math.round((done / items.length) * 100);
+    document.getElementById("taatPct").innerText = pct + "%";
+    document.getElementById("taatBar").style.width = pct + "%";
+  }
+
+  function tickCountdown() {
+    const now = new Date();
+    const h = String(23 - now.getHours()).padStart(2, "0");
+    const m = String(59 - now.getMinutes()).padStart(2, "0");
+    const s = String(59 - now.getSeconds()).padStart(2, "0");
+    document.getElementById("countdown").innerText = `${h}:${m}:${s}`;
+  }
+  setInterval(tickCountdown, 1000);
+  tickCountdown();
+
+  function detectLocation() {
+    if (!navigator.geolocation) {
+      alert("المتصفح لا يدعم تحديد الموقع؛ الاتجاه الافتراضي لمصر نحو الكعبة: 136° جنوب شرق.");
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude * Math.PI / 180;
+        const lon = pos.coords.longitude * Math.PI / 180;
+        const kaabaLat = 21.4225 * Math.PI / 180;
+        const kaabaLon = 39.8262 * Math.PI / 180;
+        const dLon = kaabaLon - lon;
+        const y = Math.sin(dLon) * Math.cos(kaabaLat);
+        const x = Math.cos(lat) * Math.sin(kaabaLat) - Math.sin(lat) * Math.cos(kaabaLat) * Math.cos(dLon);
+        const bearing = Math.round(((Math.atan2(y, x) * 180 / Math.PI) + 360) % 360);
+        document.getElementById("qiblaNeedle").style.transform = `translateY(-16px) rotate(${bearing}deg)`;
+        document.getElementById("qiblaAngleText").innerText = `اتجاه القبلة لموقعك الحالي: ${bearing}° من الشمال`;
+      },
+      () => {
+        alert("تعذر الوصول للموقع؛ تأكد من تفعيل GPS أو استخدم الاتجاه الظاهر.");
+      }
+    );
+  }
+</script>
+</body>
+</html>
