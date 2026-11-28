@@ -4,15 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>سَكِينَة — الأذكار والمسبحة</title>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --silk-black: #08080a;
       --silk-card: #121217;
+      --silk-elevated: #17171e;
       --gold-light: #f6e08b;
       --gold-main: #d4af37;
       --gold-dark: #9c7a1c;
-      --emerald-soft: #143626;
+      --emerald-deep: #133827;
       --text-cream: #f8f5ec;
       --text-muted: #b8b09c;
     }
@@ -45,10 +46,11 @@
       padding: 11px 14px;
       background: linear-gradient(180deg, #070709 0%, #161208 100%);
       border-bottom: 1.5px solid rgba(212, 175, 55, 0.45);
+      gap: 8px;
     }
 
     .page-title {
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 800;
       color: var(--gold-light);
     }
@@ -68,7 +70,7 @@
 
     .btn-gold {
       padding: 7px 12px;
-      border-radius: 11px;
+      border-radius: 10px;
       border: 1px solid var(--gold-main);
       background: rgba(212, 175, 55, 0.16);
       color: var(--gold-light);
@@ -78,19 +80,19 @@
       cursor: pointer;
     }
 
-    .section { padding: 12px; }
+    .section { padding: 13px; }
 
-    .tabs-bar {
+    .tabs-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 7px;
-      margin-bottom: 12px;
+      gap: 6px;
+      margin-bottom: 13px;
     }
 
     .tab-btn {
-      padding: 8px 6px;
+      padding: 9px 6px;
       border-radius: 12px;
-      border: 1px solid rgba(212, 175, 55, 0.35);
+      border: 1px solid rgba(212, 175, 55, 0.32);
       background: var(--silk-card);
       color: var(--text-muted);
       font-family: 'Tajawal', sans-serif;
@@ -107,20 +109,56 @@
 
     .card {
       background: var(--silk-card);
-      border: 1px solid rgba(212, 175, 55, 0.32);
+      border: 1px solid rgba(212, 175, 55, 0.3);
       border-radius: 16px;
       padding: 13px;
       margin-bottom: 11px;
     }
 
-    /* كروت الأذكار اليومية */
+    .banner-card {
+      background: linear-gradient(155deg, #1b1609 0%, #111116 100%);
+      border-color: rgba(212, 175, 55, 0.5);
+    }
+
+    .resume-box {
+      background: #0b0b0f;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin-bottom: 13px;
+    }
+
+    .resume-btn {
+      width: 100%;
+      margin-top: 9px;
+      padding: 9px;
+      border-radius: 10px;
+      border: 1px solid var(--gold-main);
+      background: linear-gradient(180deg, #194732 0%, var(--emerald-deep) 100%);
+      color: var(--gold-light);
+      font-family: 'Tajawal', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sub-heading {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--gold-light);
+      margin: 12px 0 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
     .routine-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 11px 12px;
       border-radius: 13px;
-      background: #0b0b0f;
+      background: var(--silk-card);
       border: 1px solid rgba(212, 175, 55, 0.25);
       margin-bottom: 8px;
       cursor: pointer;
@@ -128,92 +166,149 @@
 
     .routine-item:hover { border-color: var(--gold-main); }
 
+    .routine-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .routine-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid rgba(212, 175, 55, 0.38);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
     .routine-title {
       font-size: 13.5px;
       font-weight: 700;
-      color: var(--gold-light);
+      color: var(--text-cream);
     }
 
-    .routine-sub {
-      font-size: 11.5px;
+    .routine-desc {
+      font-size: 11px;
       color: var(--text-muted);
       margin-top: 2px;
     }
 
-    .grid-2 {
+    .cat-grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      gap: 9px;
+      margin-bottom: 12px;
     }
 
-    .mini-box-card {
-      background: #0b0b0f;
+    .cat-tile {
+      background: var(--silk-card);
       border: 1px solid rgba(212, 175, 55, 0.28);
-      border-radius: 14px;
-      padding: 12px;
+      border-radius: 15px;
+      padding: 13px 10px;
       text-align: center;
       cursor: pointer;
     }
 
-    .dhikr-card {
-      background: #0b0b0f;
-      border: 1px solid rgba(212, 175, 55, 0.26);
-      border-radius: 13px;
-      padding: 11px;
-      margin-bottom: 9px;
-    }
+    .cat-tile:hover { border-color: var(--gold-main); }
 
-    .dhikr-text {
-      font-family: 'Amiri', serif;
+    .cat-icon {
+      width: 40px;
+      height: 40px;
+      margin: 0 auto 7px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       font-size: 18px;
-      line-height: 1.9;
-      color: var(--text-cream);
-      margin-bottom: 6px;
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid rgba(212, 175, 55, 0.38);
     }
 
-    .dhikr-meta {
+    .dhikr-reader-card {
+      background: #0b0b0f;
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .dhikr-arabic {
+      font-family: 'Amiri', serif;
+      font-size: 19px;
+      line-height: 1.95;
+      color: var(--text-cream);
+      margin-bottom: 8px;
+    }
+
+    .dhikr-benefit {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    .dhikr-card-footer {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 11.5px;
-      color: var(--gold-light);
       gap: 6px;
       flex-wrap: wrap;
     }
 
-    /* المسبحة المطورة */
-    .dhikr-selector {
-      width: 100%;
-      padding: 9px 11px;
-      border-radius: 11px;
-      border: 1px solid rgba(212, 175, 55, 0.5);
-      background: #09090c;
+    .repeat-pill {
+      padding: 5px 11px;
+      border-radius: 18px;
+      border: 1px solid var(--gold-main);
+      background: rgba(212, 175, 55, 0.14);
       color: var(--gold-light);
-      font-family: 'Tajawal', sans-serif;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
-      margin-bottom: 9px;
+      cursor: pointer;
     }
 
-    .dhikr-phrase-box {
+    .repeat-pill.done {
+      background: var(--emerald-deep);
+      border-color: #34a86b;
+    }
+
+    /* المسبحة الإلكترونية المطورة */
+    .total-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0b0b0f;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 13px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .active-formula-box {
+      background: #0b0b0f;
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .formula-text {
       font-family: 'Amiri', serif;
       font-size: 20px;
-      text-align: center;
+      line-height: 1.85;
       color: var(--gold-light);
-      padding: 10px 8px;
-      border-radius: 12px;
-      background: rgba(212, 175, 55, 0.07);
-      border: 1px dashed rgba(212, 175, 55, 0.35);
-      margin-bottom: 8px;
+      text-align: center;
+      margin: 6px 0;
     }
 
-    .virtue-note {
+    .formula-virtue {
       font-size: 11.5px;
       color: var(--text-muted);
-      background: #0b0b0f;
-      border-radius: 10px;
-      padding: 8px 10px;
-      margin-bottom: 10px;
+      background: rgba(212, 175, 55, 0.06);
+      border-radius: 9px;
+      padding: 7px 9px;
       line-height: 1.5;
     }
 
@@ -222,7 +317,7 @@
       align-items: center;
       gap: 5px;
       flex-wrap: wrap;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     .target-chip {
@@ -243,20 +338,20 @@
       border-color: var(--gold-light);
     }
 
-    .tasbeeh-pad {
+    .tasbeeh-ring-wrap {
       display: flex;
       flex-direction: column;
       align-items: center;
       padding: 6px 0;
     }
 
-    .count-ring {
-      width: 168px;
-      height: 168px;
+    .tasbeeh-circle {
+      width: 170px;
+      height: 170px;
       border-radius: 50%;
       border: 3px solid var(--gold-main);
-      background: radial-gradient(circle at 50% 35%, #163b2a 0%, #0b0b0f 78%);
-      box-shadow: 0 0 22px rgba(212, 175, 55, 0.22);
+      background: radial-gradient(circle at 50% 35%, #194732 0%, #0b0b0f 76%);
+      box-shadow: 0 0 22px rgba(212, 175, 55, 0.18);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -265,28 +360,637 @@
       user-select: none;
     }
 
-    .count-ring:active { transform: scale(0.96); }
+    .tasbeeh-circle:active { transform: scale(0.96); }
 
-    .count-number {
+    .tasbeeh-num {
       font-size: 44px;
       font-weight: 800;
       color: var(--gold-light);
       line-height: 1.1;
     }
 
-    .count-goal {
+    .tasbeeh-sub {
       font-size: 12px;
-      color: var(--text-muted);
+      color: var(--text-cream);
       margin-top: 3px;
     }
 
-    .actions-row {
+    .tasbeeh-controls {
       display: flex;
       justify-content: space-between;
-      gap: 6px;
-      margin-top: 10px;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
       flex-wrap: wrap;
     }
 
+    .search-box {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 11px;
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      background: #09090c;
+      color: var(--text-cream);
+      font-family: 'Tajawal', sans-serif;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
     .zakat-input {
-      width: 100
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      background: #09090c;
+      color: var(--text-cream);
+      font-family: 'Tajawal', sans-serif;
+      font-size: 13.5px;
+      margin: 6px 0 12px;
+    }
+
+    .zakat-result {
+      background: rgba(212, 175, 55, 0.1);
+      border: 1px solid var(--gold-main);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      color: var(--gold-light);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: rgba(10, 10, 13, 0.98);
+      border-top: 1px solid rgba(212, 175, 55, 0.35);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 7px 6px;
+      z-index: 30;
+    }
+
+    .nav-item {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .nav-item.active {
+      background: rgba(212, 175, 55, 0.16);
+      color: var(--gold-light);
+      font-weight: 700;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container" id="appRoot">
+  <div class="top-bar">
+    <div class="page-title" id="mainHeaderTitle">📿 الأذكار والمسبحة</div>
+    <a href="index.html" class="btn-ghost">الرئيسية</a>
+  </div>
+
+  <div class="section">
+    <div class="tabs-3">
+      <button class="tab-btn active" id="tabAdhkar" type="button" onclick="switchMainTab('adhkar')">📖 الأذكار</button>
+      <button class="tab-btn" id="tabTasbeeh" type="button" onclick="switchMainTab('tasbeeh')">🫧 المسبحة</button>
+      <button class="tab-btn" id="tabZakat" type="button" onclick="switchMainTab('zakat')">🪙 الزكاة</button>
+    </div>
+
+    <!-- قسم الأذكار -->
+    <div id="adhkarPanel">
+      <div id="adhkarHomeView">
+        <div class="card banner-card">
+          <div style="font-size:15px; font-weight:800; color:var(--gold-light);">
+            ☀️ ألا بذكر الله تطمئن القلوب
+          </div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:4px; line-height:1.55;">
+            حصنك الحصين ووردك اليومي من هدي النبي ﷺ والسنن المأثورة.
+          </div>
+        </div>
+
+        <div class="resume-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
+            <span style="color:var(--gold-light); font-weight:700;">🔖 متابعة قراءة الأذكار</span>
+            <span style="color:var(--text-muted);" id="lastRoutineLabel">أذكار الصباح</span>
+          </div>
+          <button class="resume-btn" type="button" onclick="openRoutine(lastRoutineKey)">▶ متابعة الذكر الآن</button>
+        </div>
+
+        <div class="sub-heading">
+          <span>رواتب الذكر اليومية</span>
+          <span style="font-size:11px; color:var(--text-muted); font-weight:500;">اضغط للبدء المباشر</span>
+        </div>
+
+        <div class="routine-item" onclick="openRoutine('morning')">
+          <div class="routine-right">
+            <div class="routine-badge">☀️</div>
+            <div>
+              <div class="routine-title">أذكار الصباح</div>
+              <div class="routine-desc">حفظ وبركة حتى يمسي العبد</div>
+            </div>
+          </div>
+          <span style="color:var(--gold-light);">‹</span>
+        </div>
+
+        <div class="routine-item" onclick="openRoutine('evening')">
+          <div class="routine-right">
+            <div class="routine-badge">🌙</div>
+            <div>
+              <div class="routine-title">أذكار المساء</div>
+              <div class="routine-desc">سكينة وحفظ حتى يصبح العبد</div>
+            </div>
+          </div>
+          <span style="color:var(--gold-light);">‹</span>
+        </div>
+
+        <div class="routine-item" onclick="openRoutine('sleep')">
+          <div class="routine-right">
+            <div class="routine-badge">✨</div>
+            <div>
+              <div class="routine-title">أذكار النوم</div>
+              <div class="routine-desc">سكينة الليل وحفظ الرحمن</div>
+            </div>
+          </div>
+          <span style="color:var(--gold-light);">‹</span>
+        </div>
+
+        <div class="routine-item" onclick="openRoutine('wakeup')">
+          <div class="routine-right">
+            <div class="routine-badge">🌅</div>
+            <div>
+              <div class="routine-title">أذكار الاستيقاظ من النوم</div>
+              <div class="routine-desc">الحمد لله الذي أحيانا بعد ما أماتنا</div>
+            </div>
+          </div>
+          <span style="color:var(--gold-light);">‹</span>
+        </div>
+
+        <div class="routine-item" onclick="openRoutine('prayer')">
+          <div class="routine-right">
+            <div class="routine-badge">🕌</div>
+            <div>
+              <div class="routine-title">الأذكار بعد السلام من الصلاة</div>
+              <div class="routine-desc">الاستغفار والتسبيح دبر كل فريضة</div>
+            </div>
+          </div>
+          <span style="color:var(--gold-light);">‹</span>
+        </div>
+
+        <div class="sub-heading">
+          <span>الأقسام الرئيسية للأذكار</span>
+        </div>
+
+        <div class="cat-grid-2">
+          <div class="cat-tile" onclick="openRoutine('hisn')">
+            <div class="cat-icon">🛡️</div>
+            <div style="font-size:13px; font-weight:700; color:var(--gold-light);">حصن المسلم</div>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">أدعية وأذكار مأثورة</div>
+          </div>
+          <div class="cat-tile" onclick="openRoutine('daynight')">
+            <div class="cat-icon">🌞</div>
+            <div style="font-size:13px; font-weight:700; color:var(--gold-light);">أذكار اليوم والليلة</div>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">رواتب وأوراد يومية</div>
+          </div>
+          <div class="cat-tile" onclick="openFavoritesView()">
+            <div class="cat-icon">⭐</div>
+            <div style="font-size:13px; font-weight:700; color:var(--gold-light);">أذكاري المفضلة</div>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:2px;" id="favCountLabel">٠ أذكار محفوظة</div>
+          </div>
+          <div class="cat-tile" onclick="switchMainTab('tasbeeh')">
+            <div class="cat-icon">🫧</div>
+            <div style="font-size:13px; font-weight:700; color:var(--gold-light);">المسبحة الذكية</div>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">تسبيح وعداد إلكتروني</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- عرض قائمة الأذكار داخل أي قسم أو المفضلة -->
+      <div id="adhkarDetailView" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px;">
+          <strong style="color:var(--gold-light); font-size:14px;" id="detailViewTitle">أذكار الصباح</strong>
+          <button class="btn-ghost" type="button" onclick="backToAdhkarHome()">→ رجوع للأذكار</button>
+        </div>
+
+        <input type="text" class="search-box" id="adhkarSearchInput" placeholder="ابحث في الأذكار..." oninput="filterCurrentAdhkar()" />
+
+        <div id="adhkarCardsList"></div>
+      </div>
+    </div>
+
+    <!-- قسم المسبحة الإلكترونية المطورة -->
+    <div id="tasbeehPanel" style="display:none;">
+      <div class="card">
+        <div class="total-banner">
+          <div>
+            <div style="font-size:11px; color:var(--text-muted);">إجمالي التسبيحات المحفوظة</div>
+            <div style="font-size:16px; font-weight:800; color:var(--gold-light);" id="totalTasbeehLabel">٠ تسبيحة</div>
+          </div>
+          <button class="btn-gold" type="button" onclick="toggleFormulasPicker()">تغيير الصيغة (٢٥+) ▾</button>
+        </div>
+
+        <div id="formulasPickerBox" style="display:none; margin-bottom:10px; background:#0b0b0f; border:1px solid rgba(212,175,55,0.35); border-radius:12px; padding:10px; max-height:240px; overflow-y:auto;"></div>
+
+        <div class="active-formula-box">
+          <div style="font-size:11px; color:var(--text-muted);">الذكر المأثور</div>
+          <div class="formula-text" id="activeFormulaText"></div>
+          <div class="formula-virtue" id="activeFormulaVirtue"></div>
+        </div>
+
+        <div class="target-row">
+          <span style="font-size:12px; color:var(--text-muted); font-weight:700;">الهدف:</span>
+          <button class="target-chip active" type="button" onclick="selectTarget(33, this)">٣٣</button>
+          <button class="target-chip" type="button" onclick="selectTarget(100, this)">١٠٠</button>
+          <button class="target-chip" type="button" onclick="selectTarget(1000, this)">١٠٠٠</button>
+          <button class="target-chip" type="button" onclick="selectTarget(0, this)">مفتوح</button>
+          <button class="target-chip" type="button" onclick="setCustomTarget()">مخصص</button>
+        </div>
+
+        <div class="tasbeeh-ring-wrap">
+          <div class="tasbeeh-circle" onclick="tapTasbeeh()">
+            <div class="tasbeeh-num" id="tasbeehCountNum">٠</div>
+            <div class="tasbeeh-sub" id="tasbeehTargetSub">من ٣٣</div>
+          </div>
+          <div style="font-size:11.5px; color:var(--text-muted); margin-top:8px;" id="tasbeehHintText">
+            اضغط على الدائرة للتسبيح
+          </div>
+        </div>
+
+        <div class="tasbeeh-controls">
+          <button class="btn-ghost" type="button" onclick="undoTasbeeh()">↩ تراجع (-1)</button>
+          <button class="btn-ghost" type="button" onclick="resetTasbeeh()">↻ تصفير</button>
+          <button class="btn-gold" type="button" id="tapAnywhereBtn" onclick="toggleTapAnywhere()">النقر بكل الشاشة: لا</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- قسم الزكاة -->
+    <div id="zakatPanel" style="display:none;">
+      <div class="card">
+        <div style="font-size:14px; font-weight:700; color:var(--gold-light); margin-bottom:4px;">
+          🪙 حاسبة زكاة المال (نسبة ٢.٥٪)
+        </div>
+        <div style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
+          أدخل إجمالي المال المدخر الذي حال عليه الحول وبلغ النصاب:
+        </div>
+        <input type="number" min="0" step="any" class="zakat-input" id="zakatAmountInput" placeholder="مثال: 100000" oninput="calcZakat()" />
+        <div class="zakat-result" id="zakatResultText">مقدار الزكاة المستحق: ٠</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <a href="index.html" class="nav-item">
+    <span>🏠</span>
+    <span>الرئيسية</span>
+  </a>
+  <a href="library.html" class="nav-item">
+    <span>📖</span>
+    <span>المصحف</span>
+  </a>
+  <a href="hifz.html" class="nav-item">
+    <span>🧠</span>
+    <span>المحفّظ</span>
+  </a>
+  <a href="tasbeeh-zakat.html" class="nav-item active">
+    <span>📿</span>
+    <span>الأذكار</span>
+  </a>
+</nav>
+
+<script>
+  const adhkarCollections = {
+    morning: {
+      title: "أذكار الصباح",
+      items: [
+        { id: "m1", text: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.", count: 1, benefit: "من أذكار الصباح الجامعة للثناء والتوحيد." },
+        { id: "m2", text: "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ.", count: 1, benefit: "إقرار بتدبير الله وحفظه في بداية اليوم." },
+        { id: "m3", text: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.", count: 100, benefit: "حطت خطاياه وإن كانت مثل زبد البحر." },
+        { id: "m4", text: "أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ.", count: 100, benefit: "استغفار وتوبة وطلب للبركة والسكينة." }
+      ]
+    },
+    evening: {
+      title: "أذكار المساء",
+      items: [
+        { id: "e1", text: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.", count: 1, benefit: "من أذكار المساء المأثورة." },
+        { id: "e2", text: "اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ.", count: 1, benefit: "تجدد التوكل على الله عند دخول المساء." },
+        { id: "e3", text: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.", count: 3, benefit: "سبب للحفظ والوقاية بإذن الله." }
+      ]
+    },
+    sleep: {
+      title: "أذكار النوم",
+      items: [
+        { id: "s1", text: "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا.", count: 1, benefit: "يقال عند وضع الجنب للنوم." },
+        { id: "s2", text: "اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ.", count: 3, benefit: "كان النبي ﷺ إذا وضع يده اليمنى تحت خده قاله ثلاثاً." }
+      ]
+    },
+    wakeup: {
+      title: "أذكار الاستيقاظ من النوم",
+      items: [
+        { id: "w1", text: "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ.", count: 1, benefit: "شكر الله على نعمة الحياة واليقظة." }
+      ]
+    },
+    prayer: {
+      title: "الأذكار بعد السلام من الصلاة",
+      items: [
+        { id: "p1", text: "أَسْتَغْفِرُ اللَّهَ (ثلاثاً)، اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ.", count: 1, benefit: "يقال عقب السلام من الصلاة المفروضة." },
+        { id: "p2", text: "سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَاللَّهُ أَكْبَرُ.", count: 33, benefit: "تسبيح وتحميد وتكبير دبر كل صلاة." }
+      ]
+    },
+    hisn: {
+      title: "حصن المسلم",
+      items: [
+        { id: "h1", text: "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ.", count: 7, benefit: "تفويض الأمر لله وكفايته لعبده." },
+        { id: "h2", text: "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ.", count: 10, benefit: "كنز من كنوز الجنة وعون على الطاعة." }
+      ]
+    },
+    daynight: {
+      title: "أذكار اليوم والليلة",
+      items: [
+        { id: "d1", text: "رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ نَبِيًّا.", count: 3, benefit: "من قالها ثلاثاً حين يصبح وحين يمسي كان حقاً على الله أن يرضيه." }
+      ]
+    }
+  };
+
+  const tasbeehFormulas = [
+    { text: "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ", virtue: "من قالها مائة مرة في يوم كانت له عدل عشر رقاب، وكتبت له مائة حسنة، ومحيت عنه مائة سيئة، وكانت له حرزاً من الشيطان.", target: 100 },
+    { text: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", virtue: "من قالها مائة مرة حين يصبح وحين يمسي لم يأت أحد يوم القيامة بأفضل مما جاء به إلا أحد قال مثل ما قال أو زاد.", target: 100 },
+    { text: "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ", virtue: "تملأ الميزان وتجدد الشكر على نعم الله الظاهرة والباطنة.", target: 33 },
+    { text: "اللَّهُ أَكْبَرُ", virtue: "تعظيم لله وإجلال له في كل حال.", target: 33 },
+    { text: "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ الَّذِي لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ", virtue: "باب المغفرة وسعة الرزق وطمأنينة القلب.", target: 100 },
+    { text: "اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي", virtue: "دعاء عظيم لطلب العفو والصفح من الله.", target: 33 },
+    { text: "رَبِّ اغْفِرْ لِي وَتُبْ عَلَيَّ إِنَّكَ أَنْتَ التَّوَّابُ الرَّحِيمُ", virtue: "من الأذكار المأثورة في الاستغفار والتوبة.", target: 100 },
+    { text: "اللَّهُمَّ اغْفِرْ لِلْمُسْلِمِينَ وَالْمُسْلِمَاتِ وَالْمُؤْمِنِينَ وَالْمُؤْمِنَاتِ الْأَحْيَاءِ مِنْهُمْ وَالْأَمْوَاتِ", virtue: "دعاء جامع للمسلمين والمسلمات.", target: 33 },
+    { text: "سُبْحَانَ الْمَلِكِ الْقُدُّوسِ", virtue: "كان النبي ﷺ يقولها ثلاثاً بعد الوتر ويمد بها صوته.", target: 3 },
+    { text: "يَا ذَا الْجَلَالِ وَالْإِكْرَامِ", virtue: "أمر النبي ﷺ بلزومها والإكثار منها في الدعاء.", target: 33 },
+    { text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْجَنَّةَ وَأَعُوذُ بِكَ مِنَ النَّارِ", virtue: "سؤال الجنة والاستعاذة من النار.", target: 3 },
+    { text: "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ", virtue: "كنز من كنوز الجنة.", target: 100 },
+    { text: "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ", virtue: "من صلى على النبي ﷺ صلاة صلى الله عليه بها عشراً.", target: 100 },
+    { text: "سُبْحَانَ اللَّهِ الْعَظِيمِ وَبِحَمْدِهِ", virtue: "كلمتان خفيفتان على اللسان ثقيلتان في الميزان حبيبتان إلى الرحمن.", target: 100 },
+    { text: "لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ", virtue: "دعاء الكرب والفرج.", target: 33 },
+    { text: "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ", virtue: "كفاية واعتصام بالله.", target: 33 },
+    { text: "أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ", virtue: "توبة واستغفار متجدد.", target: 100 },
+    { text: "رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ نَبِيًّا", virtue: "ذكر الصباح والمساء لنيل الرضا.", target: 3 },
+    { text: "اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي", virtue: "دعاء العافية في الدنيا والآخرة.", target: 3 },
+    { text: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ", virtue: "استعاذة لدفع الهم والحزن.", target: 3 },
+    { text: "سُبْحَانَ اللَّهِ عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ", virtue: "تسبيح جامع عظيم الثواب.", target: 3 },
+    { text: "اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ", virtue: "دعاء مأثور دبر كل صلاة.", target: 3 },
+    { text: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ", virtue: "حفظ وأمان بإذن الله.", target: 3 },
+    { text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا", virtue: "دعاء الصباح للعلم والرزق والعمل الصالح.", target: 1 },
+    { text: "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ أَصْلِحْ لِي شَأْنِي كُلَّهُ وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ", virtue: "استغاثة عظيمة لإصلاح الشأن كله.", target: 3 }
+  ];
+
+  let lastRoutineKey = localStorage.getItem("sakina_last_routine") || "morning";
+  let favoritesList = JSON.parse(localStorage.getItem("sakina_fav_adhkar") || "[]");
+  let activeRoutineItems = [];
+  let isFavoritesMode = false;
+
+  let tCount = Number(localStorage.getItem("sakina_t_count") || "0");
+  let tTarget = Number(localStorage.getItem("sakina_t_target") || "33");
+  let tTotal = Number(localStorage.getItem("sakina_t_total") || "0");
+  let tFormulaIdx = Number(localStorage.getItem("sakina_t_formula") || "0");
+  let tapAnywhere = false;
+
+  function toAr(n) {
+    return String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+  }
+
+  function switchMainTab(tab) {
+    document.getElementById("adhkarPanel").style.display = tab === "adhkar" ? "block" : "none";
+    document.getElementById("tasbeehPanel").style.display = tab === "tasbeeh" ? "block" : "none";
+    document.getElementById("zakatPanel").style.display = tab === "zakat" ? "block" : "none";
+
+    document.getElementById("tabAdhkar").className = tab === "adhkar" ? "tab-btn active" : "tab-btn";
+    document.getElementById("tabTasbeeh").className = tab === "tasbeeh" ? "tab-btn active" : "tab-btn";
+    document.getElementById("tabZakat").className = tab === "zakat" ? "tab-btn active" : "tab-btn";
+
+    if (tab === "tasbeeh") renderTasbeehUI();
+  }
+
+  function updateAdhkarMetaUI() {
+    const r = adhkarCollections[lastRoutineKey] || adhkarCollections.morning;
+    document.getElementById("lastRoutineLabel").innerText = r.title;
+    document.getElementById("favCountLabel").innerText = `${toAr(favoritesList.length)} أذكار محفوظة`;
+  }
+
+  function openRoutine(key) {
+    lastRoutineKey = key;
+    localStorage.setItem("sakina_last_routine", key);
+    updateAdhkarMetaUI();
+    isFavoritesMode = false;
+    const col = adhkarCollections[key] || adhkarCollections.morning;
+    activeRoutineItems = col.items.map(item => ({ ...item, rem: item.count }));
+    document.getElementById("detailViewTitle").innerText = col.title;
+    document.getElementById("adhkarSearchInput").value = "";
+    document.getElementById("adhkarHomeView").style.display = "none";
+    document.getElementById("adhkarDetailView").style.display = "block";
+    renderAdhkarCards(activeRoutineItems);
+  }
+
+  function openFavoritesView() {
+    isFavoritesMode = true;
+    const allItems = Object.values(adhkarCollections).flatMap(c => c.items);
+    activeRoutineItems = allItems
+      .filter(i => favoritesList.includes(i.id))
+      .map(item => ({ ...item, rem: item.count }));
+    document.getElementById("detailViewTitle").innerText = "أذكاري المفضلة";
+    document.getElementById("adhkarSearchInput").value = "";
+    document.getElementById("adhkarHomeView").style.display = "none";
+    document.getElementById("adhkarDetailView").style.display = "block";
+    renderAdhkarCards(activeRoutineItems);
+  }
+
+  function backToAdhkarHome() {
+    document.getElementById("adhkarDetailView").style.display = "none";
+    document.getElementById("adhkarHomeView").style.display = "block";
+    updateAdhkarMetaUI();
+  }
+
+  function filterCurrentAdhkar() {
+    const q = document.getElementById("adhkarSearchInput").value.trim();
+    const list = !q ? activeRoutineItems : activeRoutineItems.filter(i => i.text.includes(q));
+    renderAdhkarCards(list);
+  }
+
+  function toggleFavoriteAdhkar(id) {
+    if (favoritesList.includes(id)) {
+      favoritesList = favoritesList.filter(x => x !== id);
+    } else {
+      favoritesList.push(id);
+    }
+    localStorage.setItem("sakina_fav_adhkar", JSON.stringify(favoritesList));
+    updateAdhkarMetaUI();
+    if (isFavoritesMode) {
+      openFavoritesView();
+    } else {
+      filterCurrentAdhkar();
+    }
+  }
+
+  function decrementAdhkarItem(id) {
+    const item = activeRoutineItems.find(x => x.id === id);
+    if (item && item.rem > 0) {
+      item.rem -= 1;
+      if (navigator.vibrate) navigator.vibrate(15);
+      filterCurrentAdhkar();
+    }
+  }
+
+  function renderAdhkarCards(list) {
+    const box = document.getElementById("adhkarCardsList");
+    if (!list || list.length === 0) {
+      box.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted); font-size:13px;">لا توجد أذكار معروضة هنا حالياً.</div>`;
+      return;
+    }
+    box.innerHTML = list.map(item => {
+      const isFav = favoritesList.includes(item.id);
+      const isDone = item.rem === 0;
+      return `
+        <div class="dhikr-reader-card">
+          <div class="dhikr-arabic">${item.text}</div>
+          <div class="dhikr-benefit">${item.benefit}</div>
+          <div class="dhikr-card-footer">
+            <button class="repeat-pill ${isDone ? "done" : ""}" type="button" onclick="decrementAdhkarItem('${item.id}')">
+              ${isDone ? "تم ✓" : `متبقي: ${toAr(item.rem)} (من ${toAr(item.count)})`}
+            </button>
+            <button class="btn-ghost" type="button" onclick="toggleFavoriteAdhkar('${item.id}')">
+              ${isFav ? "★ مفضلة" : "☆ مفضلة"}
+            </button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function saveTasbeeh() {
+    localStorage.setItem("sakina_t_count", String(tCount));
+    localStorage.setItem("sakina_t_target", String(tTarget));
+    localStorage.setItem("sakina_t_total", String(tTotal));
+    localStorage.setItem("sakina_t_formula", String(tFormulaIdx));
+  }
+
+  function renderTasbeehUI() {
+    const f = tasbeehFormulas[tFormulaIdx] || tasbeehFormulas[0];
+    document.getElementById("totalTasbeehLabel").innerText = `${toAr(tTotal)} تسبيحة`;
+    document.getElementById("activeFormulaText").innerText = f.text;
+    document.getElementById("activeFormulaVirtue").innerText = f.virtue;
+    document.getElementById("tasbeehCountNum").innerText = toAr(tCount);
+    document.getElementById("tasbeehTargetSub").innerText = tTarget > 0 ? `من ${toAr(tTarget)}` : "مفتوح";
+  }
+
+  function toggleFormulasPicker() {
+    const box = document.getElementById("formulasPickerBox");
+    if (box.style.display === "block") {
+      box.style.display = "none";
+      return;
+    }
+    box.innerHTML = tasbeehFormulas.map((f, idx) => `
+      <div style="padding:8px; border-bottom:1px solid rgba(212,175,55,0.18); cursor:pointer;" onclick="chooseFormula(${idx})">
+        <div style="font-family:'Amiri',serif; font-size:15px; color:var(--gold-light);">${f.text}</div>
+        <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">المستحب: ${toAr(f.target)}x</div>
+      </div>
+    `).join("");
+    box.style.display = "block";
+  }
+
+  function chooseFormula(idx) {
+    tFormulaIdx = idx;
+    tCount = 0;
+    const f = tasbeehFormulas[idx];
+    if (f && f.target) tTarget = f.target;
+    document.getElementById("formulasPickerBox").style.display = "none";
+    saveTasbeeh();
+    renderTasbeehUI();
+  }
+
+  function selectTarget(val, el) {
+    tTarget = val;
+    tCount = 0;
+    document.querySelectorAll(".target-chip").forEach(c => c.classList.remove("active"));
+    if (el) el.classList.add("active");
+    saveTasbeeh();
+    renderTasbeehUI();
+  }
+
+  function setCustomTarget() {
+    const inp = prompt("أدخل عدداً مخصصاً للهدف:");
+    const n = Number(inp);
+    if (n && n > 0) {
+      tTarget = n;
+      tCount = 0;
+      document.querySelectorAll(".target-chip").forEach(c => c.classList.remove("active"));
+      saveTasbeeh();
+      renderTasbeehUI();
+    }
+  }
+
+  function tapTasbeeh() {
+    tCount += 1;
+    tTotal += 1;
+    if (tTarget > 0 && tCount >= tTarget) {
+      document.getElementById("tasbeehHintText").innerText = `ما شاء الله! أتممت ${toAr(tTarget)}`;
+      tCount = 0;
+      if (navigator.vibrate) navigator.vibrate([70, 40, 70]);
+    } else {
+      document.getElementById("tasbeehHintText").innerText = "اضغط على الدائرة للتسبيح";
+      if (navigator.vibrate) navigator.vibrate(18);
+    }
+    saveTasbeeh();
+    renderTasbeehUI();
+  }
+
+  function undoTasbeeh() {
+    if (tCount > 0) tCount -= 1;
+    if (tTotal > 0) tTotal -= 1;
+    saveTasbeeh();
+    renderTasbeehUI();
+  }
+
+  function resetTasbeeh() {
+    tCount = 0;
+    saveTasbeeh();
+    renderTasbeehUI();
+  }
+
+  function toggleTapAnywhere() {
+    tapAnywhere = !tapAnywhere;
+    document.getElementById("tapAnywhereBtn").innerText =
+      tapAnywhere ? "النقر بكل الشاشة: نعم ✓" : "النقر بكل الشاشة: لا";
+  }
+
+  document.addEventListener("click", (e) => {
+    if (!tapAnywhere) return;
+    if (document.getElementById("tasbeehPanel").style.display === "none") return;
+    if (e.target.closest("button, a, select, input")) return;
+    tapTasbeeh();
+  });
+
+  function calcZakat() {
+    const v = parseFloat(document.getElementById("zakatAmountInput").value);
+    const out = document.getElementById("zakatResultText");
+    if (!v || v <= 0) {
+      out.innerText = "مقدار الزكاة المستحق: ٠";
+      return;
+    }
+    out.innerText = `مقدار الزكاة المستحق (٢.٥٪): ${toAr((v * 0.025).toFixed(2))}`;
+  }
+
+  updateAdhkarMetaUI();
+  renderTasbeehUI();
+  if (window.location.hash === "#zakat") switchMainTab("zakat");
+</script>
+</body>
+</html>
