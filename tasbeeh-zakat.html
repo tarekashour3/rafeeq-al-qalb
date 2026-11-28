@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سَكِينَة — المسبحة والزكاة</title>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --silk-black: #09090b;
+      --silk-card: #121216;
+      --gold-light: #f6e08b;
+      --gold-main: #d4af37;
+      --gold-dark: #9c7a1c;
+      --text-cream: #f8f5ec;
+      --text-muted: #b8b09c;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--silk-black);
+      color: var(--text-cream);
+      font-family: 'Tajawal', sans-serif;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.14), transparent 60%),
+        repeating-linear-gradient(45deg, rgba(212, 175, 55, 0.03) 0px, rgba(212, 175, 55, 0.03) 1px, transparent 1px, transparent 12px),
+        repeating-linear-gradient(-45deg, rgba(212, 175, 55, 0.03) 0px, rgba(212, 175, 55, 0.03) 1px, transparent 1px, transparent 12px);
+      min-height: 100vh;
+      padding: 14px;
+    }
+
+    .app-container {
+      max-width: 480px;
+      margin: 0 auto;
+      border: 2px solid var(--gold-main);
+      border-radius: 22px;
+      overflow: hidden;
+      background: rgba(12, 12, 15, 0.96);
+      box-shadow: 0 0 30px rgba(212, 175, 55, 0.18);
+    }
+
+    .kiswah-belt {
+      background: linear-gradient(180deg, #070709 0%, #16130b 100%);
+      border-bottom: 3px double var(--gold-main);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .belt-calligraphy {
+      font-family: 'Aref Ruqaa', 'Amiri', serif;
+      font-size: 19px;
+      font-weight: 700;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold-light), var(--gold-main), var(--gold-light), var(--gold-dark));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.6;
+    }
+
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+    }
+
+    .back-link {
+      color: var(--gold-light);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      padding: 5px 10px;
+      border-radius: 10px;
+    }
+
+    .page-title {
+      font-family: 'Amiri', serif;
+      font-size: 24px;
+      color: var(--gold-light);
+    }
+
+    .tabs {
+      display: flex;
+      padding: 12px 14px 0;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid var(--gold-dark);
+      background: var(--silk-card);
+      color: var(--text-muted);
+      border-radius: 12px;
+      font-family: 'Tajawal', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #2b2209, #17140b);
+      border-color: var(--gold-light);
+      color: var(--gold-light);
+    }
+
+    .content { padding: 14px; }
+
+    .card {
+      background: var(--silk-card);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    select, input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--gold-main);
+      background: #0b0b0e;
+      color: var(--text-cream);
+      font-family: 'Tajawal', sans-serif;
+      font-size: 14px;
+      margin-top: 6px;
+      margin-bottom: 10px;
+    }
+
+    label {
+      font-size: 12px;
+      color: var(--gold-light);
+      display: block;
+    }
+
+    .tasbeeh-circle {
+      width: 170px;
+      height: 170px;
+      margin: 14px auto;
+      border-radius: 50%;
+      border: 3px solid var(--gold-main);
+      background: radial-gradient(circle at 35% 30%, #26200d, #0b0b0e 75%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 25px rgba(212, 175, 55, 0.2);
+      user-select: none;
+    }
+
+    .tasbeeh-circle:active { transform: scale(0.97); }
+
+    .count-num {
+      font-size: 38px;
+      font-weight: 700;
+      color: var(--gold-light);
+      line-height: 1.1;
+    }
+
+    .count-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .row-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-gold {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--gold-main);
+      background: rgba(212, 175, 55, 0.14);
+      color: var(--gold-light);
+      font-family: 'Tajawal', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold-main), var(--gold-light));
+      color: #09090b;
+      font-family: 'Tajawal', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .zakat-result {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px dashed var(--gold-main);
+      background: rgba(212, 175, 55, 0.07);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .masarif-list {
+      margin-top: 8px;
+      padding-right: 18px;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.8;
+    }
+
+    .footer-sadaqah {
+      text-align: center;
+      padding: 14px;
+      border-top: 1px solid rgba(212, 175, 55, 0.25);
+      font-size: 12px;
+      color: var(--gold-light);
+      background: #08080a;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <div class="kiswah-belt">
+    <div class="belt-calligraphy">لَا إِلٰهَ إِلَّا اللّٰهُ مُحَمَّدٌ رَسُولُ اللّٰهِ</div>
+  </div>
+
+  <div class="top-nav">
+    <div class="page-title">سَكِينَة</div>
+    <a href="index.html" class="back-link">← الرئيسية</a>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="btnTasbeeh" onclick="switchTab('tasbeeh')">المسبحة الإلكترونية</button>
+    <button class="tab-btn" id="btnZakat" onclick="switchTab('zakat')">الزكاة والصدقات</button>
+  </div>
+
+  <div class="content">
+    <!-- المسبحة الإلكترونية -->
+    <div id="tasbeehBox">
+      <div class="card">
+        <label>اختر الذكر:</label>
+        <select id="dhikrSelect" onchange="resetCount()">
+          <option value="سُبْحَانَ اللَّهِ وَبِحَمْدِهِ">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ</option>
+          <option value="أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ">أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ</option>
+          <option value="اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ">اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ</option>
+          <option value="لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ">لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ</option>
+        </select>
+
+        <div style="text-align:center; font-family:'Amiri', serif; font-size:20px; color:var(--gold-light); min-height:36px;" id="activeDhikrText">
+          سُبْحَانَ اللَّهِ وَبِحَمْدِهِ
+        </div>
+
+        <div class="tasbeeh-circle" onclick="addTasbeeh()">
+          <div class="count-num" id="tasbeehCount">0</div>
+          <div class="count-sub" id="cycleInfo">دورة 33 • اضغط للعد</div>
+        </div>
+
+        <div class="row-btns">
+          <button class="btn-gold" onclick="addTasbeeh()">+1 تسبيح</button>
+          <button class="btn-gold" onclick="resetCount()">تصفير العداد</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- الزكاة والصدقات -->
+    <div id="zakatBox" class="hidden">
+      <div class="card">
+        <label>إجمالي المال المدخر أو قيمة الذهب/التجارة:</label>
+        <input type="number" id="wealthInput" placeholder="مثال: 100000" min="0" />
+
+        <label>قيمة النصاب التقريبية بعملتك الحالية (اختياري للتجربة):</label>
+        <input type="number" id="nisabInput" placeholder="مثال: 50000" min="0" />
+
+        <button class="btn-primary" onclick="calcZakat()">احسب زكاة المال (2.5%)</button>
+
+        <div class="zakat-result" id="zakatResult">
+          أدخل المبلغ والنصاب ثم اضغط «احسب زكاة المال» لمعرفة النتيجة التقريبية وتنبيهات الصرف.
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:14px; font-weight:700; color:var(--gold-light); margin-bottom:6px;">
+          أفضل أوجه صرف الزكاة والصدقات
+        </div>
+        <p style="font-size:12px; color:var(--text-muted); line-height:1.6;">
+          تُصرف الزكاة في مصارفها الشرعية المذكورة في القرآن الكريم، ويُستحب تحرّي الأقرب والأشد حاجة كالأقارب المستحقين غير الواجب نفقتهم، والفقراء والمساكين والغارمين، مع استشارة أهل العلم في الحالات الخاصة:
+        </p>
+        <ul class="masarif-list">
+          <li>الفقراء والمساكين ومن لا يجدون كفايتهم.</li>
+          <li>العاملون عليها والمؤلفة قلوبهم وفي الرقاب.</li>
+          <li>الغارمون (أصحاب الديون العاجزون عن السداد).</li>
+          <li>في سبيل الله وابن السبيل (المسافر المنقطع به).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-sadaqah">
+    هذا العمل صدقة جارية — نسألكم الدعاء بالخير والمغفرة
+  </div>
+</div>
+
+<script>
+  let count = 0;
+
+  function switchTab(tab) {
+    document.getElementById("btnTasbeeh").classList.toggle("active", tab === "tasbeeh");
+    document.getElementById("btnZakat").classList.toggle("active", tab === "zakat");
+    document.getElementById("tasbeehBox").classList.toggle("hidden", tab !== "tasbeeh");
+    document.getElementById("zakatBox").classList.toggle("hidden", tab !== "zakat");
+  }
+
+  function addTasbeeh() {
+    count++;
+    document.getElementById("tasbeehCount").innerText = count;
+    const mod33 = count % 33;
+    const cycle = Math.floor((count - 1) / 33) + 1;
+    document.getElementById("cycleInfo").innerText =
+      mod33 === 0 ? `أتممت دورة 33 (${cycle}) ✨` : `داخل دورة 33 (${mod33}/33)`;
+    if (navigator.vibrate) {
+      navigator.vibrate(mod33 === 0 ? [40, 30, 40] : 15);
+    }
+  }
+
+  function resetCount() {
+    count = 0;
+    document.getElementById("tasbeehCount").innerText = "0";
+    document.getElementById("cycleInfo").innerText = "دورة 33 • اضغط للعد";
+    document.getElementById("activeDhikrText").innerText = document.getElementById("dhikrSelect").value;
+  }
+
+  function calcZakat() {
+    const wealth = parseFloat(document.getElementById("wealthInput").value) || 0;
+    const nisab = parseFloat(document.getElementById("nisabInput").value) || 0;
+    const res = document.getElementById("zakatResult");
+
+    if (wealth <= 0) {
+      res.innerHTML = "من فضلك أدخل مبلغاً صحيحاً أكبر من الصفر.";
+      return;
+    }
+
+    if (nisab > 0 && wealth < nisab) {
+      res.innerHTML = "المبلغ المدخل أقل من النصاب المحدد؛ فلا تجب فيه الزكاة، ويمكن إخراج ما تيسر منه كصدقة تطوع.";
+      return;
+    }
+
+    const zakatAmount = (wealth * 0.025).toFixed(2);
+    res.innerHTML = `
+      <strong>قيمة الزكاة المستحقة (ربع العُشر 2.5%):</strong> ${zakatAmount}<br/>
+      <span style="color:var(--text-muted); font-size:12px;">
+        يُشترط لوجوب الزكاة بلوغ النصاب وحولان الحول الهجري (مرور سنة هجرية كاملة) على المال المدخر.
+      </span>
+    `;
+  }
+</script>
+</body>
+</html>
