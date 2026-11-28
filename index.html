@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>سَكِينَة — الرئيسية والقبلة</title>
+  <title>سَكِينَة — طمأنينة وسكينة</title>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --silk-black: #09090b;
-      --silk-card: #121216;
+      --silk-black: #08080a;
+      --silk-card: #111115;
       --gold-light: #f6e08b;
       --gold-main: #d4af37;
       --gold-dark: #9c7a1c;
       --text-cream: #f8f5ec;
-      --text-muted: #b8b09c;
+      --text-muted: #b5ad98;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -23,92 +23,146 @@
       color: var(--text-cream);
       font-family: 'Tajawal', sans-serif;
       background-image:
-        radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.14), transparent 60%),
-        repeating-linear-gradient(45deg, rgba(212, 175, 55, 0.03) 0px, rgba(212, 175, 55, 0.03) 1px, transparent 1px, transparent 12px),
-        repeating-linear-gradient(-45deg, rgba(212, 175, 55, 0.03) 0px, rgba(212, 175, 55, 0.03) 1px, transparent 1px, transparent 12px);
+        radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.12), transparent 62%),
+        repeating-linear-gradient(45deg, rgba(212, 175, 55, 0.025) 0px, rgba(212, 175, 55, 0.025) 1px, transparent 1px, transparent 14px),
+        repeating-linear-gradient(-45deg, rgba(212, 175, 55, 0.025) 0px, rgba(212, 175, 55, 0.025) 1px, transparent 1px, transparent 14px);
       min-height: 100vh;
-      padding: 12px;
+      padding: 10px 10px 76px;
     }
 
     .app-container {
       max-width: 480px;
       margin: 0 auto;
-      border: 2px solid var(--gold-main);
+      border: 1.5px solid rgba(212, 175, 55, 0.75);
       border-radius: 22px;
       overflow: hidden;
-      background: rgba(12, 12, 15, 0.97);
-      box-shadow: 0 0 30px rgba(212, 175, 55, 0.18);
+      background: rgba(11, 11, 14, 0.97);
+      box-shadow: 0 0 28px rgba(212, 175, 55, 0.14);
     }
 
+    /* حزام الكسوة العلوي */
     .kiswah-belt {
-      background: linear-gradient(180deg, #070709 0%, #16130b 100%);
-      border-bottom: 3px double var(--gold-main);
-      padding: 12px;
+      background: linear-gradient(180deg, #070709 0%, #151209 100%);
+      border-bottom: 2.5px double var(--gold-main);
+      padding: 10px 12px;
       text-align: center;
     }
 
     .belt-calligraphy {
       font-family: 'Aref Ruqaa', 'Amiri', serif;
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 700;
       background: linear-gradient(90deg, var(--gold-dark), var(--gold-light), var(--gold-main), var(--gold-light), var(--gold-dark));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      line-height: 1.6;
+      line-height: 1.55;
     }
 
-    .qandeel-row {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 6px;
-    }
-
-    .qandeel {
-      border: 1px solid rgba(212, 175, 55, 0.65);
-      border-radius: 50px;
-      padding: 3px 10px;
-      font-family: 'Amiri', serif;
-      font-size: 12px;
-      color: var(--gold-light);
-      background: rgba(212, 175, 55, 0.08);
-    }
-
+    /* الشريط العلوي مع أيقونة القبلة الصغيرة */
     .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 16px;
-      border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+      padding: 11px 14px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
     }
 
     .brand {
       font-family: 'Amiri', serif;
-      font-size: 30px;
+      font-size: 28px;
       color: var(--gold-light);
-      line-height: 1.1;
+      line-height: 1;
     }
 
-    .badge-gold {
+    .brand-sub {
       font-size: 11px;
-      color: var(--gold-light);
-      border: 1px solid rgba(212, 175, 55, 0.45);
-      padding: 5px 10px;
-      border-radius: 20px;
-      background: rgba(212, 175, 55, 0.08);
+      color: var(--text-muted);
     }
 
-    .section { padding: 14px 16px; }
+    .qibla-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 20px;
+      border: 1px solid var(--gold-main);
+      background: rgba(212, 175, 55, 0.12);
+      color: var(--gold-light);
+      font-family: 'Tajawal', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .section { padding: 12px 14px; }
 
     .card {
       background: var(--silk-card);
-      border: 1px solid rgba(212, 175, 55, 0.35);
+      border: 1px solid rgba(212, 175, 55, 0.28);
       border-radius: 16px;
-      padding: 14px;
+      padding: 13px;
       margin-bottom: 12px;
     }
 
+    /* ركن آيات السكينة */
+    .sakina-verses {
+      background: linear-gradient(160deg, #181409 0%, #101014 100%);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+    }
+
+    .verse-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .verse-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold-light);
+    }
+
+    .verse-nav {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      padding: 3px 9px;
+      border-radius: 8px;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      background: rgba(212, 175, 55, 0.08);
+      color: var(--gold-light);
+      font-family: 'Tajawal', sans-serif;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .verse-ayah {
+      font-family: 'Amiri', serif;
+      font-size: 19px;
+      line-height: 1.95;
+      color: var(--text-cream);
+      text-align: center;
+      padding: 6px 4px;
+    }
+
+    .verse-ref {
+      text-align: center;
+      font-size: 11px;
+      color: var(--gold-light);
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    /* شريط الصلاة والإشعارات الصوتية */
     .prayer-top {
       display: flex;
       justify-content: space-between;
@@ -117,29 +171,18 @@
     }
 
     .next-prayer {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
       color: var(--gold-light);
     }
 
     .countdown {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       color: #09090b;
       background: linear-gradient(90deg, var(--gold-main), var(--gold-light));
-      padding: 4px 10px;
-      border-radius: 10px;
-    }
-
-    .wudu-alert {
-      font-size: 12px;
-      color: var(--text-muted);
-      background: rgba(212, 175, 55, 0.07);
-      border-right: 3px solid var(--gold-main);
-      padding: 7px 10px;
-      border-radius: 8px;
-      margin-bottom: 10px;
-      line-height: 1.5;
+      padding: 3px 9px;
+      border-radius: 9px;
     }
 
     .prayers-grid {
@@ -151,69 +194,192 @@
     }
 
     .p-slot {
-      background: #0b0b0e;
-      border: 1px solid rgba(212, 175, 55, 0.25);
-      border-radius: 10px;
-      padding: 6px 3px;
+      background: #0a0a0d;
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      border-radius: 9px;
+      padding: 5px 2px;
       font-size: 11px;
     }
 
     .p-slot strong {
       display: block;
       color: var(--gold-light);
-      font-size: 12px;
+      font-size: 11.5px;
       margin-bottom: 2px;
     }
 
-    select {
-      width: 100%;
-      padding: 9px;
-      border-radius: 10px;
-      border: 1px solid var(--gold-main);
-      background: #0b0b0e;
-      color: var(--text-cream);
-      font-family: 'Tajawal', sans-serif;
-      font-size: 13px;
+    .voice-box {
+      border-top: 1px dashed rgba(212, 175, 55, 0.25);
+      padding-top: 10px;
       margin-top: 4px;
     }
 
-    /* بوصلة القبلة */
-    .qibla-box {
+    .voice-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .voice-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--gold-light);
+    }
+
+    .voice-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+
+    .voice-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .voice-chip {
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      background: #0b0b0e;
+      color: var(--text-cream);
+      font-family: 'Tajawal', sans-serif;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+
+    .voice-chip.active {
+      border-color: var(--gold-main);
+      background: rgba(212, 175, 55, 0.16);
+      color: var(--gold-light);
+      font-weight: 700;
+    }
+
+    /* شبكة 3 أعمدة للأقسام والخدمات */
+    .grid-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--gold-light);
+      margin-bottom: 9px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .tile {
+      background: var(--silk-card);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 14px;
+      padding: 11px 6px;
+      text-align: center;
+      text-decoration: none;
+      color: var(--text-cream);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    .tile:hover {
+      border-color: var(--gold-main);
+      transform: translateY(-1px);
+    }
+
+    .tile-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(212, 175, 55, 0.11);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+    }
+
+    .tile-name {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-cream);
+      line-height: 1.3;
+    }
+
+    .footer-sadaqah {
+      text-align: center;
+      padding: 12px;
+      border-top: 1px solid rgba(212, 175, 55, 0.22);
+      font-size: 11.5px;
+      color: var(--gold-light);
+      background: #08080a;
+    }
+
+    /* نافذة القبلة المنبثقة */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 40;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 370px;
+      background: #121216;
+      border: 1.5px solid var(--gold-main);
+      border-radius: 18px;
+      padding: 16px;
       text-align: center;
     }
 
     .compass-ring {
-      width: 150px;
-      height: 150px;
-      margin: 10px auto;
+      width: 136px;
+      height: 136px;
+      margin: 12px auto;
       border-radius: 50%;
       border: 2px solid var(--gold-main);
-      background: radial-gradient(circle, #19150a 0%, #0a0a0d 75%);
+      background: radial-gradient(circle, #1a1509 0%, #09090c 76%);
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 20px rgba(212, 175, 55, 0.16);
     }
 
     .needle {
       width: 4px;
-      height: 58px;
+      height: 52px;
       background: linear-gradient(180deg, var(--gold-light), var(--gold-dark));
       border-radius: 4px;
-      transform-origin: center 58px;
-      transform: translateY(-16px) rotate(136deg);
+      transform-origin: center 52px;
+      transform: translateY(-14px) rotate(136deg);
       transition: transform 0.35s ease;
     }
 
     .kaaba-dot {
       position: absolute;
-      top: 8px;
-      font-size: 16px;
+      top: 7px;
+      font-size: 15px;
     }
 
     .btn-gold {
-      padding: 8px 12px;
+      padding: 7px 12px;
       border-radius: 10px;
       border: 1px solid var(--gold-main);
       background: rgba(212, 175, 55, 0.14);
@@ -224,267 +390,37 @@
       cursor: pointer;
     }
 
-    /* طاعات اليوم */
-    .taat-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-
-    .bar-bg {
-      height: 9px;
-      background: #1d1d24;
-      border-radius: 10px;
-      overflow: hidden;
-      margin-bottom: 10px;
-    }
-
-    .bar-fill {
-      height: 100%;
-      width: 40%;
-      background: linear-gradient(90deg, var(--gold-dark), var(--gold-light));
-      transition: width 0.3s;
-    }
-
-    .task-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #0c0c10;
-      border: 1px solid rgba(212, 175, 55, 0.2);
-      padding: 8px 10px;
-      border-radius: 10px;
-      font-size: 12px;
-      margin-bottom: 6px;
-      cursor: pointer;
-    }
-
-    .task-item.done {
-      border-color: var(--gold-main);
-      color: var(--gold-light);
-    }
-
-    .grid-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--gold-light);
-      margin-bottom: 10px;
-    }
-
-    .modules-grid {
+    /* شريط تنقل سفلي ثابت */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: rgba(10, 10, 13, 0.98);
+      border-top: 1px solid rgba(212, 175, 55, 0.35);
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 9px;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 7px 6px;
+      z-index: 30;
     }
 
-    .mod-card {
-      background: var(--silk-card);
-      border: 1px solid rgba(212, 175, 55, 0.35);
-      border-radius: 14px;
-      padding: 12px;
+    .nav-item {
       text-decoration: none;
-      color: var(--text-cream);
-      display: block;
-    }
-
-    .mod-card.featured {
-      grid-column: span 2;
-      background: linear-gradient(135deg, #1b170b, #111116);
-      border-color: var(--gold-main);
-    }
-
-    .mod-card h3 {
-      font-size: 13px;
-      color: var(--gold-light);
-      margin-bottom: 3px;
-    }
-
-    .mod-card p {
-      font-size: 11px;
       color: var(--text-muted);
-      line-height: 1.4;
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 4px;
+      border-radius: 10px;
     }
 
-    .footer-sadaqah {
-      text-align: center;
-      padding: 14px;
-      border-top: 1px solid rgba(212, 175, 55, 0.25);
-      font-size: 12px;
+    .nav-item.active {
+      background: rgba(212, 175, 55, 0.16);
       color: var(--gold-light);
-      background: #08080a;
-    }
-  </style>
-</head>
-<body>
-
-<div class="app-container">
-  <div class="kiswah-belt">
-    <div class="belt-calligraphy">لَا إِلٰهَ إِلَّا اللّٰهُ مُحَمَّدٌ رَسُولُ اللّٰهِ</div>
-    <div class="qandeel-row">
-      <span class="qandeel">يَا حَنَّانُ يَا مَنَّانُ</span>
-      <span class="qandeel">اللّٰهُ جَلَّ جَلَالُهُ</span>
-      <span class="qandeel">سُبْحَانَ اللّٰهِ وَبِحَمْدِهِ</span>
-    </div>
-  </div>
-
-  <div class="top-bar">
-    <div>
-      <div class="brand">سَكِينَة</div>
-      <div style="font-size: 11px; color: var(--text-muted);">صدقة جارية — نسألكم الدعاء</div>
-    </div>
-    <div class="badge-gold">🕌 المواقيت والقبلة</div>
-  </div>
-
-  <div class="section">
-    <!-- مواقيت الصلاة والمؤذن -->
-    <div class="card">
-      <div class="prayer-top">
-        <span class="next-prayer">الصلاة القادمة: الفجر</span>
-        <span class="countdown" id="countdown">--:--:--</span>
-      </div>
-      <div class="wudu-alert">
-        💧 تنبيه قبل الأذان للوضوء + تنبيه الإقامة، مع مراعاة نداء الفجر المميز («الصلاة خير من النوم»).
-      </div>
-      <div class="prayers-grid">
-        <div class="p-slot"><strong>الفجر</strong>05:02</div>
-        <div class="p-slot"><strong>الظهر</strong>11:47</div>
-        <div class="p-slot"><strong>العصر</strong>02:41</div>
-        <div class="p-slot"><strong>المغرب</strong>04:57</div>
-        <div class="p-slot"><strong>العشاء</strong>06:18</div>
-      </div>
-      <label style="font-size:12px; color:var(--gold-light);">صوت المؤذن:</label>
-      <select id="muadhinSelect" onchange="alert('تم اختيار صوت المؤذن: ' + this.value)">
-        <option>أذان الحرم المكي الشريف</option>
-        <option>أذان المسجد النبوي</option>
-        <option>أذان الفجر بنداء «الصلاة خير من النوم»</option>
-        <option>مؤذنو مصر الكبار (نغمة خاشعة)</option>
-      </select>
-    </div>
-
-    <!-- اتجاه القبلة -->
-    <div class="card qibla-box">
-      <div style="font-size:14px; font-weight:700; color:var(--gold-light);">🧭 اتجاه القبلة</div>
-      <div style="font-size:12px; color:var(--text-muted);" id="qiblaAngleText">الزاوية التقريبية نحو الكعبة المشرفة: 136° جنوب شرق</div>
-      <div class="compass-ring">
-        <span class="kaaba-dot">🕋</span>
-        <div class="needle" id="qiblaNeedle"></div>
-      </div>
-      <button class="btn-gold" onclick="detectLocation()">تحديد موقعي للقبلة 📍</button>
-    </div>
-
-    <!-- طاعات اليوم -->
-    <div class="card">
-      <div class="taat-header">
-        <span style="font-size:14px; font-weight:700; color:var(--gold-light);">طاعات اليوم</span>
-        <span style="font-size:15px; font-weight:700; color:var(--gold-light);" id="taatPct">40%</span>
-      </div>
-      <div class="bar-bg">
-        <div class="bar-fill" id="taatBar"></div>
-      </div>
-      <div id="taskList">
-        <div class="task-item done" onclick="toggleTask(this)">
-          <span>الصلوات الخمس والسنن الرواتب</span>
-          <span>✓</span>
-        </div>
-        <div class="task-item done" onclick="toggleTask(this)">
-          <span>أذكار الصباح والمساء</span>
-          <span>✓</span>
-        </div>
-        <div class="task-item" onclick="toggleTask(this)">
-          <span>ورد القرآن وحفظ اليوم</span>
-          <span>○</span>
-        </div>
-        <div class="task-item" onclick="toggleTask(this)">
-          <span>ورد الاستغفار والصلاة على النبي ﷺ</span>
-          <span>○</span>
-        </div>
-        <div class="task-item" onclick="toggleTask(this)">
-          <span>صدقة أو ذكر هدية لصديق</span>
-          <span>○</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- الأقسام -->
-    <div class="grid-title">أقسام «سَكِينَة»</div>
-    <div class="modules-grid">
-      <a href="hifz.html" class="mod-card featured">
-        <h3>📖 مُحفّظ القرآن الكريم</h3>
-        <p>وضع التسميع وإظهار الآية بالتلميح، ووضع المقرئ والترديد خلف الشيخ</p>
-      </a>
-
-      <a href="library.html" class="mod-card">
-        <h3>القرآن والإذاعة</h3>
-        <p>قراءة، تفسير، شيوخ، تحميل بدون نت، وإذاعة القرآن</p>
-      </a>
-
-      <a href="tasbeeh-zakat.html" class="mod-card">
-        <h3>المسبحة والزكاة</h3>
-        <p>مسبحة إلكترونية وحاسبة الزكاة وصرفها</p>
-      </a>
-
-      <a href="kids-companions.html" class="mod-card">
-        <h3>الصحبة الصالحة</h3>
-        <p>تحديات، ختمة مشتركة، وهدايا الأذكار</p>
-      </a>
-
-      <a href="kids-companions.html" class="mod-card">
-        <h3>ركن الأطفال</h3>
-        <p>تحبيب الصغار في الوضوء والصلاة والنجوم</p>
-      </a>
-    </div>
-  </div>
-
-  <div class="footer-sadaqah">
-    هذا العمل صدقة جارية — نسألكم الدعاء بالخير والمغفرة
-  </div>
-</div>
-
-<script>
-  function toggleTask(el) {
-    el.classList.toggle("done");
-    el.querySelector("span:last-child").innerText = el.classList.contains("done") ? "✓" : "○";
-    const items = document.querySelectorAll("#taskList .task-item");
-    const done = document.querySelectorAll("#taskList .task-item.done").length;
-    const pct = Math.round((done / items.length) * 100);
-    document.getElementById("taatPct").innerText = pct + "%";
-    document.getElementById("taatBar").style.width = pct + "%";
-  }
-
-  function tickCountdown() {
-    const now = new Date();
-    const h = String(23 - now.getHours()).padStart(2, "0");
-    const m = String(59 - now.getMinutes()).padStart(2, "0");
-    const s = String(59 - now.getSeconds()).padStart(2, "0");
-    document.getElementById("countdown").innerText = `${h}:${m}:${s}`;
-  }
-  setInterval(tickCountdown, 1000);
-  tickCountdown();
-
-  function detectLocation() {
-    if (!navigator.geolocation) {
-      alert("المتصفح لا يدعم تحديد الموقع؛ الاتجاه الافتراضي لمصر نحو الكعبة: 136° جنوب شرق.");
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const lat = pos.coords.latitude * Math.PI / 180;
-        const lon = pos.coords.longitude * Math.PI / 180;
-        const kaabaLat = 21.4225 * Math.PI / 180;
-        const kaabaLon = 39.8262 * Math.PI / 180;
-        const dLon = kaabaLon - lon;
-        const y = Math.sin(dLon) * Math.cos(kaabaLat);
-        const x = Math.cos(lat) * Math.sin(kaabaLat) - Math.sin(lat) * Math.cos(kaabaLat) * Math.cos(dLon);
-        const bearing = Math.round(((Math.atan2(y, x) * 180 / Math.PI) + 360) % 360);
-        document.getElementById("qiblaNeedle").style.transform = `translateY(-16px) rotate(${bearing}deg)`;
-        document.getElementById("qiblaAngleText").innerText = `اتجاه القبلة لموقعك الحالي: ${bearing}° من الشمال`;
-      },
-      () => {
-        alert("تعذر الوصول للموقع؛ تأكد من تفعيل GPS أو استخدم الاتجاه الظاهر.");
-      }
-    );
-  }
-</script>
-</body>
-</html>
+      font-weight: 700;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+    
