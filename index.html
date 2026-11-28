@@ -4,16 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>سَكِينَة — طمأنينة وسكينة</title>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --silk-black: #08080a;
-      --silk-card: #111115;
+      --silk-card: #121217;
       --gold-light: #f6e08b;
       --gold-main: #d4af37;
       --gold-dark: #9c7a1c;
       --text-cream: #f8f5ec;
-      --text-muted: #b5ad98;
+      --text-muted: #b8b09c;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -21,13 +20,10 @@
     body {
       background-color: var(--silk-black);
       color: var(--text-cream);
-      font-family: 'Tajawal', sans-serif;
-      background-image:
-        radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.12), transparent 62%),
-        repeating-linear-gradient(45deg, rgba(212, 175, 55, 0.025) 0px, rgba(212, 175, 55, 0.025) 1px, transparent 1px, transparent 14px),
-        repeating-linear-gradient(-45deg, rgba(212, 175, 55, 0.025) 0px, rgba(212, 175, 55, 0.025) 1px, transparent 1px, transparent 14px);
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
       min-height: 100vh;
-      padding: 10px 10px 76px;
+      padding: 10px 10px 78px;
+      background-image: radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.14), transparent 60%);
     }
 
     .app-container {
@@ -36,35 +32,30 @@
       border: 1.5px solid rgba(212, 175, 55, 0.75);
       border-radius: 22px;
       overflow: hidden;
-      background: rgba(11, 11, 14, 0.97);
-      box-shadow: 0 0 28px rgba(212, 175, 55, 0.14);
+      background: #0d0d11;
+      box-shadow: 0 0 25px rgba(212, 175, 55, 0.14);
     }
 
-    /* حزام الكسوة العلوي */
     .kiswah-belt {
-      background: linear-gradient(180deg, #070709 0%, #151209 100%);
-      border-bottom: 2.5px double var(--gold-main);
+      background: linear-gradient(180deg, #070709 0%, #171309 100%);
+      border-bottom: 2px solid var(--gold-main);
       padding: 10px 12px;
       text-align: center;
     }
 
     .belt-calligraphy {
-      font-family: 'Aref Ruqaa', 'Amiri', serif;
       font-size: 18px;
       font-weight: 700;
-      background: linear-gradient(90deg, var(--gold-dark), var(--gold-light), var(--gold-main), var(--gold-light), var(--gold-dark));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      line-height: 1.55;
+      color: var(--gold-light);
+      line-height: 1.6;
     }
 
-    /* الشريط العلوي مع أيقونة القبلة الصغيرة */
     .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 11px 14px;
-      border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.2);
     }
 
     .brand-wrap {
@@ -74,10 +65,9 @@
     }
 
     .brand {
-      font-family: 'Amiri', serif;
-      font-size: 28px;
+      font-size: 26px;
+      font-weight: 800;
       color: var(--gold-light);
-      line-height: 1;
     }
 
     .brand-sub {
@@ -86,15 +76,11 @@
     }
 
     .qibla-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 6px 11px;
+      padding: 6px 12px;
       border-radius: 20px;
       border: 1px solid var(--gold-main);
-      background: rgba(212, 175, 55, 0.12);
+      background: rgba(212, 175, 55, 0.14);
       color: var(--gold-light);
-      font-family: 'Tajawal', sans-serif;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
@@ -104,16 +90,15 @@
 
     .card {
       background: var(--silk-card);
-      border: 1px solid rgba(212, 175, 55, 0.28);
+      border: 1px solid rgba(212, 175, 55, 0.3);
       border-radius: 16px;
       padding: 13px;
       margin-bottom: 12px;
     }
 
-    /* ركن آيات السكينة */
     .sakina-verses {
-      background: linear-gradient(160deg, #181409 0%, #101014 100%);
-      border: 1px solid rgba(212, 175, 55, 0.45);
+      background: linear-gradient(160deg, #19150a 0%, #111116 100%);
+      border-color: rgba(212, 175, 55, 0.48);
     }
 
     .verse-header {
@@ -129,40 +114,35 @@
       color: var(--gold-light);
     }
 
-    .verse-nav {
-      display: flex;
-      gap: 6px;
-    }
+    .verse-nav { display: flex; gap: 6px; }
 
     .mini-btn {
-      padding: 3px 9px;
+      padding: 4px 9px;
       border-radius: 8px;
       border: 1px solid rgba(212, 175, 55, 0.45);
-      background: rgba(212, 175, 55, 0.08);
+      background: rgba(212, 175, 55, 0.1);
       color: var(--gold-light);
-      font-family: 'Tajawal', sans-serif;
       font-size: 11px;
+      font-weight: 700;
       cursor: pointer;
     }
 
     .verse-ayah {
-      font-family: 'Amiri', serif;
-      font-size: 19px;
-      line-height: 1.95;
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.9;
       color: var(--text-cream);
       text-align: center;
-      padding: 6px 4px;
+      padding: 6px 2px;
     }
 
     .verse-ref {
       text-align: center;
       font-size: 11px;
       color: var(--gold-light);
-      opacity: 0.9;
       margin-top: 2px;
     }
 
-    /* شريط الصلاة والإشعارات الصوتية */
     .prayer-top {
       display: flex;
       justify-content: space-between;
@@ -194,10 +174,10 @@
     }
 
     .p-slot {
-      background: #0a0a0d;
-      border: 1px solid rgba(212, 175, 55, 0.22);
+      background: #0a0a0e;
+      border: 1px solid rgba(212, 175, 55, 0.24);
       border-radius: 9px;
-      padding: 5px 2px;
+      padding: 6px 2px;
       font-size: 11px;
     }
 
@@ -211,15 +191,13 @@
     .voice-box {
       border-top: 1px dashed rgba(212, 175, 55, 0.25);
       padding-top: 10px;
-      margin-top: 4px;
     }
 
     .voice-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .voice-label {
@@ -245,9 +223,8 @@
       padding: 6px 10px;
       border-radius: 10px;
       border: 1px solid rgba(212, 175, 55, 0.4);
-      background: #0b0b0e;
+      background: #0b0b0f;
       color: var(--text-cream);
-      font-family: 'Tajawal', sans-serif;
       font-size: 11.5px;
       cursor: pointer;
     }
@@ -259,15 +236,11 @@
       font-weight: 700;
     }
 
-    /* شبكة 3 أعمدة للأقسام والخدمات */
     .grid-title {
       font-size: 13.5px;
       font-weight: 700;
       color: var(--gold-light);
       margin-bottom: 9px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
     }
 
     .grid-3 {
@@ -278,7 +251,7 @@
 
     .tile {
       background: var(--silk-card);
-      border: 1px solid rgba(212, 175, 55, 0.25);
+      border: 1px solid rgba(212, 175, 55, 0.26);
       border-radius: 14px;
       padding: 11px 6px;
       text-align: center;
@@ -287,21 +260,14 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
       gap: 6px;
-      transition: border-color 0.2s, transform 0.15s;
-    }
-
-    .tile:hover {
-      border-color: var(--gold-main);
-      transform: translateY(-1px);
     }
 
     .tile-icon {
       width: 36px;
       height: 36px;
       border-radius: 10px;
-      background: rgba(212, 175, 55, 0.11);
+      background: rgba(212, 175, 55, 0.12);
       border: 1px solid rgba(212, 175, 55, 0.35);
       display: flex;
       align-items: center;
@@ -312,7 +278,6 @@
     .tile-name {
       font-size: 11.5px;
       font-weight: 700;
-      color: var(--text-cream);
       line-height: 1.3;
     }
 
@@ -325,7 +290,6 @@
       background: #08080a;
     }
 
-    /* نافذة القبلة المنبثقة */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -341,8 +305,8 @@
 
     .modal-card {
       width: 100%;
-      max-width: 370px;
-      background: #121216;
+      max-width: 360px;
+      background: #121217;
       border: 1.5px solid var(--gold-main);
       border-radius: 18px;
       padding: 16px;
@@ -350,8 +314,8 @@
     }
 
     .compass-ring {
-      width: 136px;
-      height: 136px;
+      width: 132px;
+      height: 132px;
       margin: 12px auto;
       border-radius: 50%;
       border: 2px solid var(--gold-main);
@@ -364,10 +328,10 @@
 
     .needle {
       width: 4px;
-      height: 52px;
+      height: 50px;
       background: linear-gradient(180deg, var(--gold-light), var(--gold-dark));
       border-radius: 4px;
-      transform-origin: center 52px;
+      transform-origin: center 50px;
       transform: translateY(-14px) rotate(136deg);
       transition: transform 0.35s ease;
     }
@@ -384,13 +348,11 @@
       border: 1px solid var(--gold-main);
       background: rgba(212, 175, 55, 0.14);
       color: var(--gold-light);
-      font-family: 'Tajawal', sans-serif;
-      font-weight: 700;
       font-size: 12px;
+      font-weight: 700;
       cursor: pointer;
     }
 
-    /* شريط تنقل سفلي ثابت */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -423,4 +385,275 @@
       color: var(--gold-light);
       font-weight: 700;
       border: 1px solid rgba(212, 175, 55, 0.45);
-    
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <div class="kiswah-belt">
+    <div class="belt-calligraphy">لَا إِلٰهَ إِلَّا اللّٰهُ مُحَمَّدٌ رَسُولُ اللّٰهِ</div>
+  </div>
+
+  <div class="top-bar">
+    <div class="brand-wrap">
+      <div class="brand">سَكِينَة</div>
+      <div class="brand-sub">صدقة جارية</div>
+    </div>
+    <button class="qibla-chip" type="button" onclick="openQibla()">🧭 القبلة</button>
+  </div>
+
+  <div class="section">
+    <div class="card sakina-verses">
+      <div class="verse-header">
+        <span class="verse-title">🕊️ آيات السكينة والطمأنينة</span>
+        <div class="verse-nav">
+          <button class="mini-btn" type="button" onclick="prevVerse()">السابقة</button>
+          <button class="mini-btn" type="button" onclick="nextVerse()">التالية</button>
+        </div>
+      </div>
+      <div class="verse-ayah" id="ayahText">
+        ﴿ هُوَ الَّذِي أَنزَلَ السَّكِينَةَ فِي قُلُوبِ الْمُؤْمِنِينَ لِيَزْدَادُوا إِيمَانًا مَّعَ إِيمَانِهِمْ ﴾
+      </div>
+      <div class="verse-ref" id="ayahRef">سورة الفتح — آية ٤</div>
+    </div>
+
+    <div class="card">
+      <div class="prayer-top">
+        <span class="next-prayer">الصلاة القادمة: الفجر</span>
+        <span class="countdown" id="countdown">--:--:--</span>
+      </div>
+
+      <div class="prayers-grid">
+        <div class="p-slot"><strong>الفجر</strong>05:02</div>
+        <div class="p-slot"><strong>الظهر</strong>11:47</div>
+        <div class="p-slot"><strong>العصر</strong>02:41</div>
+        <div class="p-slot"><strong>المغرب</strong>04:57</div>
+        <div class="p-slot"><strong>العشاء</strong>06:18</div>
+      </div>
+
+      <div class="voice-box">
+        <div class="voice-row">
+          <span class="voice-label">🔊 الإشعارات الصوتية بالأذكار</span>
+          <button class="mini-btn" type="button" id="voiceToggleBtn" onclick="toggleVoiceAlerts()">مفعّلة ✓</button>
+        </div>
+        <div class="voice-hint">
+          تنبيه صوتي مع الإشعار والوضوء والإقامة (مثل: «اذكر الله» و«اللهم صل وسلم وبارك على سيدنا محمد»). اضغط على أي ذكر لسماع النطق:
+        </div>
+        <div class="voice-chips">
+          <button class="voice-chip active" type="button" onclick="speakDhikr(this, 'اذكر الله')">اذكر الله</button>
+          <button class="voice-chip" type="button" onclick="speakDhikr(this, 'اللهم صل وسلم وبارك على سيدنا محمد')">اللهم صل وسلم وبارك على سيدنا محمد</button>
+          <button class="voice-chip" type="button" onclick="speakDhikr(this, 'سبحان الله وبحمده')">سبحان الله وبحمده</button>
+          <button class="voice-chip" type="button" onclick="speakDhikr(this, 'أستغفر الله العظيم')">أستغفر الله العظيم</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-title">❖ الأقسام والخدمات الإسلامية</div>
+    <div class="grid-3">
+      <a href="library.html" class="tile">
+        <div class="tile-icon">📖</div>
+        <div class="tile-name">القرآن</div>
+      </a>
+      <a href="hifz.html" class="tile">
+        <div class="tile-icon">🧠</div>
+        <div class="tile-name">مُحفّظ القرآن</div>
+      </a>
+      <a href="library.html#adhkar" class="tile">
+        <div class="tile-icon">📿</div>
+        <div class="tile-name">الأذكار</div>
+      </a>
+
+      <a href="library.html#hadith" class="tile">
+        <div class="tile-icon">📜</div>
+        <div class="tile-name">الأحاديث</div>
+      </a>
+      <a href="library.html#fiqh" class="tile">
+        <div class="tile-icon">⚖️</div>
+        <div class="tile-name">الفقه</div>
+      </a>
+      <a href="library.html#seerah" class="tile">
+        <div class="tile-icon">🕌</div>
+        <div class="tile-name">السيرة</div>
+      </a>
+
+      <a href="library.html#dua" class="tile">
+        <div class="tile-icon">🤲</div>
+        <div class="tile-name">الدعاء</div>
+      </a>
+      <a href="library.html#stories" class="tile">
+        <div class="tile-icon">✨</div>
+        <div class="tile-name">القصص</div>
+      </a>
+      <a href="library.html#hajj" class="tile">
+        <div class="tile-icon">🕋</div>
+        <div class="tile-name">الحج والعمرة</div>
+      </a>
+
+      <a href="tasbeeh-zakat.html" class="tile">
+        <div class="tile-icon">🫧</div>
+        <div class="tile-name">المسبحة</div>
+      </a>
+      <a href="tasbeeh-zakat.html#zakat" class="tile">
+        <div class="tile-icon">🪙</div>
+        <div class="tile-name">الزكاة</div>
+      </a>
+      <a href="kids-companions.html#companions" class="tile">
+        <div class="tile-icon">🤝</div>
+        <div class="tile-name">الصحبة الصالحة</div>
+      </a>
+
+      <a href="kids-companions.html#kids" class="tile">
+        <div class="tile-icon">🌟</div>
+        <div class="tile-name">الطفل المسلم</div>
+      </a>
+      <a href="library.html#radio" class="tile">
+        <div class="tile-icon">📻</div>
+        <div class="tile-name">إذاعة القرآن</div>
+      </a>
+      <a href="library.html#calendar" class="tile">
+        <div class="tile-icon">🗓️</div>
+        <div class="tile-name">التقويم والسنن</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="footer-sadaqah">
+    صدقة جارية — نسألكم الدعاء بالخير والمغفرة
+  </div>
+</div>
+
+<div class="modal-backdrop" id="qiblaModal" onclick="closeQibla()">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div style="font-size:15px; font-weight:700; color:var(--gold-light);">🧭 اتجاه القبلة</div>
+    <div style="font-size:12px; color:var(--text-muted); margin-top:4px;" id="qiblaAngleText">
+      الزاوية التقريبية نحو الكعبة المشرفة: 136° جنوب شرق
+    </div>
+    <div class="compass-ring">
+      <span class="kaaba-dot">🕋</span>
+      <div class="needle" id="qiblaNeedle"></div>
+    </div>
+    <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+      <button class="btn-gold" type="button" onclick="detectLocation()">تحديد موقعي 📍</button>
+      <button class="mini-btn" type="button" onclick="closeQibla()">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <a href="index.html" class="nav-item active">
+    <span>🏠</span>
+    <span>الرئيسية</span>
+  </a>
+  <a href="library.html" class="nav-item">
+    <span>📖</span>
+    <span>المصحف</span>
+  </a>
+  <a href="hifz.html" class="nav-item">
+    <span>🧠</span>
+    <span>المحفّظ</span>
+  </a>
+  <a href="tasbeeh-zakat.html" class="nav-item">
+    <span>📿</span>
+    <span>السبحة</span>
+  </a>
+</nav>
+
+<script>
+  try {
+    const sakinaVerses = [
+      {
+        text: "﴿ هُوَ الَّذِي أَنزَلَ السَّكِينَةَ فِي قُلُوبِ الْمُؤْمِنِينَ لِيَزْدَادُوا إِيمَانًا مَّعَ إِيمَانِهِمْ ﴾",
+        ref: "سورة الفتح — آية ٤"
+      },
+      {
+        text: "﴿ فَأَنزَلَ اللَّهُ سَكِينَتَهُ عَلَيْهِ وَأَيَّدَهُ بِجُنُودٍ لَّمْ تَرَوْهَا ﴾",
+        ref: "سورة التوبة — آية ٤٠"
+      },
+      {
+        text: "﴿ الَّذِينَ آمَنُوا وَتَطْمَئِنُّ قُلُوبُهُم بِذِكْرِ اللَّهِ ۗ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾",
+        ref: "سورة الرعد — آية ٢٨"
+      }
+    ];
+
+    let verseIdx = 0;
+    function renderVerse() {
+      document.getElementById("ayahText").innerText = sakinaVerses[verseIdx].text;
+      document.getElementById("ayahRef").innerText = sakinaVerses[verseIdx].ref;
+    }
+    window.nextVerse = function() {
+      verseIdx = (verseIdx + 1) % sakinaVerses.length;
+      renderVerse();
+    };
+    window.prevVerse = function() {
+      verseIdx = (verseIdx - 1 + sakinaVerses.length) % sakinaVerses.length;
+      renderVerse();
+    };
+
+    let voiceEnabled = true;
+    window.toggleVoiceAlerts = function() {
+      voiceEnabled = !voiceEnabled;
+      const btn = document.getElementById("voiceToggleBtn");
+      btn.innerText = voiceEnabled ? "مفعّلة ✓" : "متوقفة";
+      if (voiceEnabled) speakDhikr(null, "تم تفعيل الإشعارات الصوتية، اذكر الله");
+    };
+
+    window.speakDhikr = function(el, phrase) {
+      if (el) {
+        document.querySelectorAll(".voice-chip").forEach(c => c.classList.remove("active"));
+        el.classList.add("active");
+      }
+      if (!voiceEnabled || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(phrase);
+        utter.lang = "ar-SA";
+        utter.rate = 0.92;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    };
+
+    function tickCountdown() {
+      const now = new Date();
+      const h = String(23 - now.getHours()).padStart(2, "0");
+      const m = String(59 - now.getMinutes()).padStart(2, "0");
+      const s = String(59 - now.getSeconds()).padStart(2, "0");
+      document.getElementById("countdown").innerText = `${h}:${m}:${s}`;
+    }
+    setInterval(tickCountdown, 1000);
+    tickCountdown();
+
+    window.openQibla = function() {
+      document.getElementById("qiblaModal").classList.add("open");
+    };
+    window.closeQibla = function() {
+      document.getElementById("qiblaModal").classList.remove("open");
+    };
+
+    window.detectLocation = function() {
+      if (!navigator.geolocation) {
+        alert("المتصفح لا يدعم تحديد الموقع؛ الاتجاه الافتراضي نحو الكعبة: 136° جنوب شرق.");
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude * Math.PI / 180;
+          const lon = pos.coords.longitude * Math.PI / 180;
+          const kaabaLat = 21.4225 * Math.PI / 180;
+          const kaabaLon = 39.8262 * Math.PI / 180;
+          const dLon = kaabaLon - lon;
+          const y = Math.sin(dLon) * Math.cos(kaabaLat);
+          const x = Math.cos(lat) * Math.sin(kaabaLat) - Math.sin(lat) * Math.cos(kaabaLat) * Math.cos(dLon);
+          const bearing = Math.round(((Math.atan2(y, x) * 180 / Math.PI) + 360) % 360);
+          document.getElementById("qiblaNeedle").style.transform = `translateY(-14px) rotate(${bearing}deg)`;
+          document.getElementById("qiblaAngleText").innerText = `اتجاه القبلة لموقعك الحالي: ${bearing}° من الشمال`;
+        },
+        () => {
+          alert("تعذر الوصول للموقع؛ تأكد من تفعيل GPS أو استخدم الاتجاه الظاهر.");
+        }
+      );
+    };
+  } catch (err) {}
+</script>
+</body>
+</html>
