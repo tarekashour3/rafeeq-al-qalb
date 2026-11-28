@@ -27,7 +27,7 @@
         repeating-linear-gradient(45deg, rgba(212, 175, 55, 0.03) 0px, rgba(212, 175, 55, 0.03) 1px, transparent 1px, transparent 12px),
         repeating-linear-gradient(-45deg, rgba(212, 175, 55, 0.03) 0px, rgba(212, 175, 55, 0.03) 1px, transparent 1px, transparent 12px);
       min-height: 100vh;
-      padding: 14px 14px 80px;
+      padding: 14px;
     }
 
     .app-container {
@@ -40,7 +40,6 @@
       box-shadow: 0 0 30px rgba(212, 175, 55, 0.18);
     }
 
-    /* حزام الكعبة المشرفة */
     .kiswah-belt {
       background: linear-gradient(180deg, #070709 0%, #16130b 100%);
       border-bottom: 3px double var(--gold-main);
@@ -102,7 +101,6 @@
 
     .section { padding: 14px 16px; }
 
-    /* بطاقة الصلاة */
     .prayer-card {
       background: linear-gradient(145deg, #18150c, #0f0f13);
       border: 1px solid var(--gold-main);
@@ -165,7 +163,6 @@
       margin-bottom: 2px;
     }
 
-    /* بانر الصيام والإشعارات */
     .smart-banner {
       background: var(--silk-card);
       border: 1px solid rgba(212, 175, 55, 0.4);
@@ -197,7 +194,6 @@
       cursor: pointer;
     }
 
-    /* طاعات اليوم 100% */
     .taat-card {
       background: var(--silk-card);
       border: 1px solid rgba(212, 175, 55, 0.4);
@@ -263,7 +259,6 @@
       color: var(--gold-light);
     }
 
-    /* شبكة الأقسام */
     .grid-title {
       font-size: 14px;
       font-weight: 700;
@@ -324,7 +319,6 @@
 <body>
 
 <div class="app-container">
-  <!-- حزام الكعبة المشرفة -->
   <div class="kiswah-belt">
     <div class="belt-calligraphy">لَا إِلٰهَ إِلَّا اللّٰهُ مُحَمَّدٌ رَسُولُ اللّٰهِ</div>
     <div class="qandeel-row">
@@ -339,11 +333,10 @@
       <div class="brand">سَكِينَة</div>
       <div style="font-size: 11px; color: var(--text-muted);">صدقة جارية — نسألكم الدعاء</div>
     </div>
-    <div class="city-badge">📍 شبرا الخيمة • هجري</div>
+    <div class="city-badge">📍 هجري • مواقيت الصلاة</div>
   </div>
 
   <div class="section">
-    <!-- بطاقة مواقيت الصلاة -->
     <div class="prayer-card">
       <div class="prayer-top">
         <span class="next-prayer">الصلاة القادمة: الفجر</span>
@@ -361,126 +354,6 @@
       </div>
     </div>
 
-    <!-- تذكير الصيام والإشعار الدوري -->
     <div class="smart-banner">
       <p id="dhikrBanner">✨ تذكير: صيام الاثنين والخميس والأيام البيض — و«اقرأ ولو آية» لتنوير القلب.</p>
       <button class="btn-mini" onclick="cycleDhikr()">ذكر جديد</button>
-    </div>
-
-    <!-- طاعات اليوم 100% -->
-    <div class="taat-card">
-      <div class="taat-header">
-        <span class="taat-title">طاعات اليوم</span>
-        <span class="taat-pct" id="taatPct">40%</span>
-      </div>
-      <div class="bar-bg">
-        <div class="bar-fill" id="taatBar"></div>
-      </div>
-      <div class="task-list" id="taskList">
-        <div class="task-item done" onclick="toggleTask(this)">
-          <span>الصلوات الخمس والسنن الرواتب</span>
-          <span>✓</span>
-        </div>
-        <div class="task-item done" onclick="toggleTask(this)">
-          <span>أذكار الصباح والمساء</span>
-          <span>✓</span>
-        </div>
-        <div class="task-item" onclick="toggleTask(this)">
-          <span>ورد القرآن وحفظ اليوم</span>
-          <span>○</span>
-        </div>
-        <div class="task-item" onclick="toggleTask(this)">
-          <span>ورد الاستغفار والصلاة على النبي ﷺ</span>
-          <span>○</span>
-        </div>
-        <div class="task-item" onclick="toggleTask(this)">
-          <span>صدقة أو ذكر هدية لصديق</span>
-          <span>○</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- الأقسام الرئيسية -->
-    <div class="grid-title">أقسام «سَكِينَة»</div>
-    <div class="modules-grid">
-      <a href="hifz.html" class="mod-card featured">
-        <h3>📖 مُحفّظ القرآن الكريم (جاهز للتجربة)</h3>
-        <p>وضع التسميع وإظهار الآية بالتلميح، ووضع المقرئ والترديد خلف الشيخ — افتح الصفحة الآن</p>
-      </a>
-
-      <div class="mod-card" onclick="alert('قسم القرآن الكريم: قراءة وتفسير ميسر، استماع لعدة شيوخ وتحميل بدون نت، وإذاعة القرآن الكريم.')">
-        <h3>القرآن والتفسير</h3>
-        <p>قراءة، تفسير، شيوخ، تحميل أوفلاين، وإذاعة القرآن</p>
-      </div>
-
-      <div class="mod-card" onclick="alert('المسبحة الإلكترونية: عداد تسبيح واستغفار وصلاة على النبي ﷺ مع اهتزاز خفيف.')">
-        <h3>المسبحة الإلكترونية</h3>
-        <p>تسبيح، استغفار، وصلاة على النبي ﷺ</p>
-      </div>
-
-      <div class="mod-card" onclick="alert('الزكاة والصدقات: حاسبة الزكاة، أفضل أوجه الصرف، وسجل الصدقات.')">
-        <h3>الزكاة والصدقات</h3>
-        <p>حاسبة الزكاة وأفضل أوجه صرفها</p>
-      </div>
-
-      <div class="mod-card" onclick="alert('السيرة والقصص والفقه: قصص الأنبياء، السيرة النبوية، الأحاديث، والفقه الميسر.')">
-        <h3>السيرة والفقه</h3>
-        <p>الأنبياء، السيرة، الأحاديث، والفقه</p>
-      </div>
-
-      <div class="mod-card" onclick="alert('ركن الأطفال: تحبيب الأطفال في الوضوء والصلاة ونجوم التشجيع اليومي.')">
-        <h3>ركن الأطفال</h3>
-        <p>تحبيب الصغار في الوضوء والصلاة</p>
-      </div>
-
-      <div class="mod-card" onclick="alert('الصحبة الصالحة: مشاركة التحدي، الختمة المشتركة، وإرسال ذكر هدية أو ورد لصديق.')">
-        <h3>الصحبة الصالحة</h3>
-        <p>تحديات، ختمة مشتركة، وهدايا الأذكار</p>
-      </div>
-    </div>
-  </div>
-
-  <div class="footer-sadaqah">
-    هذا العمل صدقة جارية — نسألكم الدعاء بالخير والمغفرة
-  </div>
-</div>
-
-<script>
-  const reminders = [
-    "✨ تذكير: صيام الاثنين والخميس والأيام البيض — و«اقرأ ولو آية» لتنوير القلب.",
-    "📿 اللهم صلِّ وسلم وبارك على سيدنا محمد وعلى آله وصحبه أجمعين.",
-    "🌿 أستغفر الله العظيم وأتوب إليه — اجعل لسانك رطباً بذكر الله."
-  ];
-  let rIdx = 0;
-  function cycleDhikr() {
-    rIdx = (rIdx + 1) % reminders.length;
-    document.getElementById("dhikrBanner").innerText = reminders[rIdx];
-  }
-
-  function toggleTask(el) {
-    el.classList.toggle("done");
-    const mark = el.querySelector("span:last-child");
-    mark.innerText = el.classList.contains("done") ? "✓" : "○";
-    updateTaat();
-  }
-
-  function updateTaat() {
-    const items = document.querySelectorAll("#taskList .task-item");
-    const doneCount = document.querySelectorAll("#taskList .task-item.done").length;
-    const pct = Math.round((doneCount / items.length) * 100);
-    document.getElementById("taatPct").innerText = pct + "%";
-    document.getElementById("taatBar").style.width = pct + "%";
-  }
-
-  function tickCountdown() {
-    const now = new Date();
-    const h = String(23 - now.getHours()).padStart(2, "0");
-    const m = String(59 - now.getMinutes()).padStart(2, "0");
-    const s = String(59 - now.getSeconds()).padStart(2, "0");
-    document.getElementById("countdown").innerText = `${h}:${m}:${s}`;
-  }
-  setInterval(tickCountdown, 1000);
-  tickCountdown();
-</script>
-</body>
-</html>
