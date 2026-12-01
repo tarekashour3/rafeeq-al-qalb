@@ -3,405 +3,701 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>سَكِينَة — ركن الأطفال والصحبة الصالحة</title>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  <title>سَكِينَة — الصحبة الصالحة وركن الطفل</title>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --silk-black: #09090b;
-      --silk-card: #121216;
+      --silk-black: #08080a;
+      --silk-card: #121217;
       --gold-light: #f6e08b;
       --gold-main: #d4af37;
       --gold-dark: #9c7a1c;
+      --emerald-deep: #133827;
       --text-cream: #f8f5ec;
       --text-muted: #b8b09c;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
       background-color: var(--silk-black);
       color: var(--text-cream);
       font-family: 'Tajawal', sans-serif;
-      background-image:
-        radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.14), transparent 60%),
-        repeating-linear-gradient(45deg, rgba(212, 175, 55, 0.03) 0px, rgba(212, 175, 55, 0.03) 1px, transparent 1px, transparent 12px),
-        repeating-linear-gradient(-45deg, rgba(212, 175, 55, 0.03) 0px, rgba(212, 175, 55, 0.03) 1px, transparent 1px, transparent 12px);
       min-height: 100vh;
-      padding: 14px;
+      padding: 10px 10px 88px;
+      background-image: radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.14), transparent 60%);
     }
 
     .app-container {
       max-width: 480px;
       margin: 0 auto;
-      border: 2px solid var(--gold-main);
+      border: 1.5px solid rgba(212, 175, 55, 0.75);
       border-radius: 22px;
       overflow: hidden;
-      background: rgba(12, 12, 15, 0.96);
-      box-shadow: 0 0 30px rgba(212, 175, 55, 0.18);
+      background: #0d0d11;
+      box-shadow: 0 0 25px rgba(212, 175, 55, 0.14);
     }
 
-    .kiswah-belt {
-      background: linear-gradient(180deg, #070709 0%, #16130b 100%);
-      border-bottom: 3px double var(--gold-main);
-      padding: 12px;
-      text-align: center;
-    }
-
-    .belt-calligraphy {
-      font-family: 'Aref Ruqaa', 'Amiri', serif;
-      font-size: 19px;
-      font-weight: 700;
-      background: linear-gradient(90deg, var(--gold-dark), var(--gold-light), var(--gold-main), var(--gold-light), var(--gold-dark));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      line-height: 1.6;
-    }
-
-    .top-nav {
+    .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 16px;
-      border-bottom: 1px solid rgba(212, 175, 55, 0.2);
-    }
-
-    .back-link {
-      color: var(--gold-light);
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 700;
-      border: 1px solid rgba(212, 175, 55, 0.45);
-      padding: 5px 10px;
-      border-radius: 10px;
-    }
-
-    .page-title {
-      font-family: 'Amiri', serif;
-      font-size: 24px;
-      color: var(--gold-light);
-    }
-
-    .tabs {
-      display: flex;
-      padding: 12px 14px 0;
+      padding: 11px 14px;
+      background: linear-gradient(180deg, #070709 0%, #161208 100%);
+      border-bottom: 1.5px solid rgba(212, 175, 55, 0.45);
       gap: 8px;
     }
 
+    .page-title {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--gold-light);
+    }
+
+    .btn-ghost {
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      background: #0c0c10;
+      color: var(--gold-light);
+      font-family: 'Tajawal', sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .btn-gold {
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--gold-main);
+      background: rgba(212, 175, 55, 0.16);
+      color: var(--gold-light);
+      font-family: 'Tajawal', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-emerald {
+      padding: 8px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--gold-main);
+      background: linear-gradient(180deg, #194732 0%, var(--emerald-deep) 100%);
+      color: var(--gold-light);
+      font-family: 'Tajawal', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .section { padding: 13px; }
+
+    .tabs-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 13px;
+    }
+
     .tab-btn {
-      flex: 1;
-      padding: 10px;
-      border: 1px solid var(--gold-dark);
+      padding: 9px;
+      border-radius: 12px;
+      border: 1px solid rgba(212, 175, 55, 0.32);
       background: var(--silk-card);
       color: var(--text-muted);
-      border-radius: 12px;
       font-family: 'Tajawal', sans-serif;
+      font-size: 13px;
       font-weight: 700;
-      font-size: 14px;
       cursor: pointer;
     }
 
     .tab-btn.active {
-      background: linear-gradient(135deg, #2b2209, #17140b);
-      border-color: var(--gold-light);
+      background: rgba(212, 175, 55, 0.18);
+      border-color: var(--gold-main);
       color: var(--gold-light);
     }
-
-    .content { padding: 14px; }
 
     .card {
       background: var(--silk-card);
-      border: 1px solid rgba(212, 175, 55, 0.35);
+      border: 1px solid rgba(212, 175, 55, 0.3);
       border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 12px;
+      padding: 13px;
+      margin-bottom: 11px;
     }
 
-    .card h3 {
-      font-size: 15px;
-      color: var(--gold-light);
-      margin-bottom: 8px;
+    .input-field, .select-field, .textarea-field {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 11px;
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      background: #09090c;
+      color: var(--text-cream);
+      font-family: 'Tajawal', sans-serif;
+      font-size: 13px;
     }
 
-    .stars-box {
+    .textarea-field {
+      min-height: 76px;
+      resize: vertical;
+      line-height: 1.65;
+    }
+
+    .avatar-row {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: linear-gradient(135deg, #221c0b, #101014);
-      border: 1px solid var(--gold-main);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin: 8px 0 11px;
     }
 
-    .kid-task {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 9px 10px;
-      border: 1px solid rgba(212, 175, 55, 0.25);
-      border-radius: 10px;
-      margin-bottom: 7px;
+    .avatar-chip {
+      padding: 6px 10px;
+      border-radius: 18px;
+      border: 1px solid rgba(212, 175, 55, 0.32);
+      background: #0b0b0f;
+      color: var(--text-cream);
       font-size: 13px;
       cursor: pointer;
-      background: #0c0c10;
     }
 
-    .kid-task.done {
-      border-color: var(--gold-light);
+    .avatar-chip.active {
+      border-color: var(--gold-main);
+      background: rgba(212, 175, 55, 0.2);
       color: var(--gold-light);
+      font-weight: 700;
     }
 
-    .step-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
+    .user-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0b0b0f;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 13px;
+      padding: 9px 12px;
+      margin-bottom: 11px;
       gap: 8px;
-      margin-top: 8px;
     }
 
-    .step-item {
-      background: #0c0c10;
-      border: 1px solid rgba(212, 175, 55, 0.25);
+    .post-card {
+      background: var(--silk-card);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 16px;
+      padding: 13px;
+      margin-bottom: 11px;
+    }
+
+    .post-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .post-author-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .post-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .post-tag {
+      font-size: 10.5px;
+      padding: 2px 8px;
+      border-radius: 12px;
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      color: var(--gold-light);
+      font-weight: 700;
+    }
+
+    .post-body {
+      font-family: 'Amiri', serif;
+      font-size: 18px;
+      line-height: 1.85;
+      color: var(--text-cream);
+      margin-bottom: 10px;
+      white-space: pre-line;
+    }
+
+    .post-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      border-top: 1px solid rgba(212, 175, 55, 0.16);
+      padding-top: 9px;
+      flex-wrap: wrap;
+    }
+
+    .comments-box {
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px dashed rgba(212, 175, 55, 0.25);
+    }
+
+    .comment-item {
+      background: #0b0b0f;
+      border: 1px solid rgba(212, 175, 55, 0.2);
       border-radius: 10px;
-      padding: 9px;
+      padding: 7px 10px;
+      margin-bottom: 6px;
       font-size: 12px;
       line-height: 1.5;
     }
 
-    .step-item strong {
-      display: block;
-      color: var(--gold-light);
-      margin-bottom: 2px;
-    }
-
-    .friend-row {
+    .comment-form {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 10px;
-      border: 1px solid rgba(212, 175, 55, 0.25);
-      border-radius: 12px;
-      background: #0c0c10;
-      margin-bottom: 8px;
+      gap: 6px;
+      margin-top: 7px;
     }
 
-    .friend-info strong {
-      display: block;
-      font-size: 14px;
+    .kid-box {
+      background: #0b0b0f;
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .toast-msg {
+      position: fixed;
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1b1608;
       color: var(--gold-light);
-    }
-
-    .friend-info span {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    .btn-gold {
-      padding: 7px 10px;
-      border-radius: 10px;
       border: 1px solid var(--gold-main);
-      background: rgba(212, 175, 55, 0.14);
-      color: var(--gold-light);
-      font-family: 'Tajawal', sans-serif;
-      font-weight: 700;
-      font-size: 11px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .btn-primary {
-      width: 100%;
-      padding: 11px;
-      border-radius: 12px;
-      border: none;
-      background: linear-gradient(90deg, var(--gold-dark), var(--gold-main), var(--gold-light));
-      color: #09090b;
-      font-family: 'Tajawal', sans-serif;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-      margin-top: 6px;
-    }
-
-    .khatma-bar {
-      height: 10px;
-      background: #1d1d24;
-      border-radius: 10px;
-      overflow: hidden;
-      margin: 8px 0;
-    }
-
-    .khatma-fill {
-      height: 100%;
-      width: 60%;
-      background: linear-gradient(90deg, var(--gold-dark), var(--gold-light));
-      transition: width 0.3s;
-    }
-
-    .footer-sadaqah {
-      text-align: center;
-      padding: 14px;
-      border-top: 1px solid rgba(212, 175, 55, 0.25);
+      padding: 7px 14px;
+      border-radius: 18px;
       font-size: 12px;
-      color: var(--gold-light);
-      background: #08080a;
+      font-weight: 700;
+      z-index: 50;
+      display: none;
     }
 
-    .hidden { display: none; }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: rgba(10, 10, 13, 0.98);
+      border-top: 1px solid rgba(212, 175, 55, 0.35);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 7px 6px;
+      z-index: 30;
+    }
+
+    .nav-item {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .nav-item.active {
+      background: rgba(212, 175, 55, 0.16);
+      color: var(--gold-light);
+      font-weight: 700;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+    }
   </style>
 </head>
 <body>
 
 <div class="app-container">
-  <div class="kiswah-belt">
-    <div class="belt-calligraphy">لَا إِلٰهَ إِلَّا اللّٰهُ مُحَمَّدٌ رَسُولُ اللّٰهِ</div>
+  <div class="top-bar">
+    <div class="page-title">🤝 الصحبة الصالحة والطفل</div>
+    <a href="index.html" class="btn-ghost">الرئيسية</a>
   </div>
 
-  <div class="top-nav">
-    <div class="page-title">سَكِينَة</div>
-    <a href="index.html" class="back-link">← الرئيسية</a>
-  </div>
+  <div class="section">
+    <div class="tabs-2">
+      <button class="tab-btn active" id="tabCompanions" type="button" onclick="switchSection('companions')">🤝 حائط الصحبة</button>
+      <button class="tab-btn" id="tabKids" type="button" onclick="switchSection('kids')">🌟 ركن الطفل</button>
+    </div>
 
-  <div class="tabs">
-    <button class="tab-btn active" id="btnCompanions" onclick="switchView('companions')">الصحبة الصالحة</button>
-    <button class="tab-btn" id="btnKids" onclick="switchView('kids')">ركن الأطفال</button>
-  </div>
-
-  <div class="content">
-    <!-- الصحبة الصالحة -->
-    <div id="companionsBox">
-      <div class="card">
-        <h3>الختمة المشتركة للعائلة والأصدقاء</h3>
-        <p style="font-size:12px; color:var(--text-muted);">
-          تعاونوا في إتمام ختمة قرآن بنية الصدقة الجارية — كل عضو يُتم جزءاً يزيد العداد العام.
-        </p>
-        <div class="khatma-bar">
-          <div class="khatma-fill" id="khatmaFill"></div>
+    <!-- قسم الصحبة الصالحة -->
+    <div id="companionsPanel">
+      <!-- شاشة تسجيل الدخول السريع -->
+      <div class="card" id="loginCard">
+        <div style="font-size:14.5px; font-weight:800; color:var(--gold-light); margin-bottom:4px;">
+          تسجيل الدخول إلى حائط الصحبة
         </div>
-        <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--gold-light); margin-bottom:8px;">
-          <span>نسبة إنجاز الختمة</span>
-          <span id="khatmaPct">18 / 30 جزء (60%)</span>
+        <div style="font-size:12px; color:var(--text-muted); margin-bottom:10px; line-height:1.5;">
+          اكتب اسمك أو كنيتك واختر شارتك لتنزل أدعية وتذكيرات وتشارك في التعليقات مع الصحبة.
         </div>
-        <button class="btn-primary" onclick="completeJuz()">أتممتُ قراءة جزء جديد (+1) ✓</button>
+
+        <input type="text" class="input-field" id="loginNameInput" placeholder="اكتب اسمك أو كنيتك (مثال: أبو آدم، سمير...)" maxlength="30" />
+
+        <div class="avatar-row" id="avatarPicker">
+          <button class="avatar-chip active" type="button" data-av="🕌" onclick="pickAvatar(this)">🕌</button>
+          <button class="avatar-chip" type="button" data-av="🌙" onclick="pickAvatar(this)">🌙</button>
+          <button class="avatar-chip" type="button" data-av="📿" onclick="pickAvatar(this)">📿</button>
+          <button class="avatar-chip" type="button" data-av="🌿" onclick="pickAvatar(this)">🌿</button>
+          <button class="avatar-chip" type="button" data-av="⭐" onclick="pickAvatar(this)">⭐</button>
+        </div>
+
+        <button class="btn-emerald" type="button" style="width:100%;" onclick="loginUser()">دخول إلى الصحبة ✓</button>
       </div>
 
-      <div class="card">
-        <h3>قائمة الأصدقاء والتشجيع</h3>
-        <div class="friend-row">
-          <div class="friend-info">
-            <strong>أحمد محمود</strong>
-            <span>أتمّ أذكار الصباح • 250 تسبيحة اليوم</span>
+      <!-- واجهة الحائط بعد تسجيل الدخول -->
+      <div id="feedArea" style="display:none;">
+        <div class="user-strip">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span id="currentUserBadge" style="font-size:18px;">🕌</span>
+            <div>
+              <div style="font-size:13px; font-weight:800; color:var(--gold-light);" id="currentUserName">مستخدم</div>
+              <div style="font-size:10.5px; color:var(--text-muted);">متصل بحائط الصحبة</div>
+            </div>
           </div>
-          <button class="btn-gold" onclick="sendGift('أحمد محمود')">أرسل ذكر هدية 🎁</button>
+          <button class="btn-ghost" type="button" onclick="logoutUser()">تبديل / خروج</button>
         </div>
 
-        <div class="friend-row">
-          <div class="friend-info">
-            <strong>مايكل / صديق الخير</strong>
-            <span>قرأ ورد اليوم • 120 استغفار</span>
+        <!-- صندوق تنزيل بوست جديد -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px;">
+            <span style="font-size:13px; font-weight:700; color:var(--gold-light);">انشر دعاءً أو تذكيراً للصحبة</span>
+            <select class="select-field" id="postCategorySelect" style="width:auto; padding:5px 9px; font-size:11.5px;">
+              <option value="دعاء">🤲 دعاء</option>
+              <option value="تذكير">📿 تذكير وذكر</option>
+              <option value="كلمة طيبة">🌿 كلمة طيبة</option>
+            </select>
           </div>
-          <button class="btn-gold" onclick="sendGift('صديق الخير')">أرسل ورد قرآن 📖</button>
+
+          <textarea class="textarea-field" id="newPostText" placeholder="اكتب دعاءً بظهر الغيب، أو آية/ذكر تذكّر به صحبك..."></textarea>
+
+          <div style="display:flex; justify-content:flex-end; margin-top:8px;">
+            <button class="btn-emerald" type="button" onclick="createNewPost()">نشر في الحائط</button>
+          </div>
         </div>
 
-        <button class="btn-primary" onclick="copyInvite()">نسخ رابط دعوة الأصدقاء للتحدي 🔗</button>
+        <!-- قائمة البوستات -->
+        <div id="postsList"></div>
       </div>
     </div>
 
-    <!-- ركن الأطفال -->
-    <div id="kidsBox" class="hidden">
+    <!-- ركن الطفل المستقل -->
+    <div id="kidsPanel" style="display:none;">
       <div class="card">
-        <h3>⭐ بطل الصلاة اليومي</h3>
-        <div class="stars-box">
-          <span style="font-size:13px; color:var(--gold-light);">نجوم التشجيع اليوم:</span>
-          <strong style="font-size:18px; color:var(--gold-light);" id="starsCount">2 ⭐</strong>
+        <div style="font-size:14.5px; font-weight:800; color:var(--gold-light); margin-bottom:4px;">
+          🌟 ركن الطفل المسلم
+        </div>
+        <div style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
+          خطوات مبسطة لتعليم الوضوء والصلاة وجمع نجوم التشجيع اليومية.
         </div>
 
-        <div class="kid-task done" onclick="toggleKidTask(this)">
-          <span>💧 توضأتُ بإتقان وحافظت على الماء</span>
-          <span>⭐</span>
+        <div class="kid-box">
+          <div style="font-size:13px; font-weight:700; color:var(--gold-light); margin-bottom:4px;">💧 خطوات الوضوء باختصار</div>
+          <div style="font-size:12px; color:var(--text-cream); line-height:1.7;">
+            ١. النية والبسملة · ٢. غسل الكفين والوجه · ٣. غسل اليدين للمرفقين · ٤. مسح الرأس والأذنين · ٥. غسل الرجلين للكعبين.
+          </div>
         </div>
-        <div class="kid-task done" onclick="toggleKidTask(this)">
-          <span>🕌 صليتُ الفجر أو الظهر في وقتها</span>
-          <span>⭐</span>
-        </div>
-        <div class="kid-task" onclick="toggleKidTask(this)">
-          <span>📖 قرأتُ أو حفظتُ آية جديدة اليوم</span>
-          <span>☆</span>
-        </div>
-        <div class="kid-task" onclick="toggleKidTask(this)">
-          <span>🤲 قلتُ أذكار الصباح أو المساء</span>
-          <span>☆</span>
-        </div>
-      </div>
 
-      <div class="card">
-        <h3>تعليم الوضوء والصلاة خطوة بخطوة</h3>
-        <div class="step-grid">
-          <div class="step-item">
-            <strong>1. النية والبسملة</strong>
-            أقول «بسم الله» وأغسل كفّيّ ثلاث مرات.
+        <div class="kid-box">
+          <div style="font-size:13px; font-weight:700; color:var(--gold-light); margin-bottom:4px;">🕌 الصلوات الخمس</div>
+          <div style="font-size:12px; color:var(--text-cream); line-height:1.7;">
+            الفجر (ركعتان) · الظهر (٤) · العصر (٤) · المغرب (٣) · العشاء (٤).
           </div>
-          <div class="step-item">
-            <strong>2. المضمضة والاستنشاق</strong>
-            أتمضمض وأستنشق ثلاث مرات بلطف.
+        </div>
+
+        <div class="kid-box" style="margin-bottom:0; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-size:13px; font-weight:700; color:var(--gold-light);">⭐ نجوم اليوم</div>
+            <div style="font-size:12px; color:var(--text-muted);" id="kidsStarsLabel">٠ نجمة</div>
           </div>
-          <div class="step-item">
-            <strong>3. غسل الوجه واليدين</strong>
-            أغسل وجهي ثم يديّ إلى المرفقين ثلاثاً.
-          </div>
-          <div class="step-item">
-            <strong>4. مسح الرأس والرجلين</strong>
-            أمسح رأسي وأذنيّ ثم أغسل رجليّ إلى الكعبين.
-          </div>
+          <button class="btn-gold" type="button" onclick="addKidStar()">+ إضافة نجمة</button>
         </div>
       </div>
     </div>
-  </div>
-
-  <div class="footer-sadaqah">
-    هذا العمل صدقة جارية — نسألكم الدعاء بالخير والمغفرة
   </div>
 </div>
 
+<div class="toast-msg" id="toastBox"></div>
+
+<nav class="bottom-nav">
+  <a href="index.html" class="nav-item">
+    <span>🏠</span>
+    <span>الرئيسية</span>
+  </a>
+  <a href="library.html" class="nav-item">
+    <span>📖</span>
+    <span>المصحف</span>
+  </a>
+  <a href="tasbeeh-zakat.html" class="nav-item">
+    <span>📿</span>
+    <span>الأذكار</span>
+  </a>
+  <a href="kids-companions.html" class="nav-item active">
+    <span>🤝</span>
+    <span>الصحبة</span>
+  </a>
+</nav>
+
 <script>
-  let juzDone = 18;
+  const defaultPosts = [
+    {
+      id: "p1",
+      author: "أبو آدم",
+      avatar: "🕌",
+      category: "دعاء",
+      time: "اليوم",
+      text: "اللهم ارزق صحبتنا راحة البال وسعة الرزق وتوفيقاً في كل خطوة، واجمعنا على الخير دائماً.",
+      likes: 4,
+      likedByMe: false,
+      comments: [
+        { author: "سمير", text: "آمين يا رب العالمين." }
+      ]
+    },
+    {
+      id: "p2",
+      author: "رفيق الخير",
+      avatar: "📿",
+      category: "تذكير",
+      time: "اليوم",
+      text: "تذكير خفيف للصحبة: لا تنسوا وردكم اليومي واستغفاراً يفتح أبواب الطمأنينة.",
+      likes: 3,
+      likedByMe: false,
+      comments: []
+    }
+  ];
 
-  function switchView(view) {
-    document.getElementById("btnCompanions").classList.toggle("active", view === "companions");
-    document.getElementById("btnKids").classList.toggle("active", view === "kids");
-    document.getElementById("companionsBox").classList.toggle("hidden", view !== "companions");
-    document.getElementById("kidsBox").classList.toggle("hidden", view !== "kids");
+  let currentUser = JSON.parse(localStorage.getItem("sakina_companion_user") || "null");
+  let selectedAvatar = "🕌";
+  let postsData = JSON.parse(localStorage.getItem("sakina_companion_posts") || "null") || defaultPosts;
+  let openCommentsMap = {};
+  let kidStars = Number(localStorage.getItem("sakina_kid_stars") || "0");
+
+  function toAr(n) {
+    return String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
   }
 
-  function completeJuz() {
-    if (juzDone < 30) {
-      juzDone++;
-      const pct = Math.round((juzDone / 30) * 100);
-      document.getElementById("khatmaFill").style.width = pct + "%";
-      document.getElementById("khatmaPct").innerText = `${juzDone} / 30 جزء (${pct}%)`;
+  function showToast(msg) {
+    const box = document.getElementById("toastBox");
+    box.innerText = msg;
+    box.style.display = "block";
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => { box.style.display = "none"; }, 2200);
+  }
+
+  function savePosts() {
+    localStorage.setItem("sakina_companion_posts", JSON.stringify(postsData));
+  }
+
+  function switchSection(sec) {
+    const isComp = sec === "companions";
+    document.getElementById("companionsPanel").style.display = isComp ? "block" : "none";
+    document.getElementById("kidsPanel").style.display = isComp ? "none" : "block";
+    document.getElementById("tabCompanions").className = isComp ? "tab-btn active" : "tab-btn";
+    document.getElementById("tabKids").className = !isComp ? "tab-btn active" : "tab-btn";
+  }
+
+  function pickAvatar(el) {
+    selectedAvatar = el.getAttribute("data-av");
+    document.querySelectorAll(".avatar-chip").forEach(c => c.classList.remove("active"));
+    el.classList.add("active");
+  }
+
+  function loginUser() {
+    const rawName = document.getElementById("loginNameInput").value.trim();
+    const name = rawName || "رفيق سَكِينَة";
+    currentUser = { name, avatar: selectedAvatar };
+    localStorage.setItem("sakina_companion_user", JSON.stringify(currentUser));
+    syncAuthUI();
+    showToast(`أهلاً بك يا ${name}`);
+  }
+
+  function logoutUser() {
+    localStorage.removeItem("sakina_companion_user");
+    currentUser = null;
+    syncAuthUI();
+  }
+
+  function syncAuthUI() {
+    if (currentUser) {
+      document.getElementById("loginCard").style.display = "none";
+      document.getElementById("feedArea").style.display = "block";
+      document.getElementById("currentUserName").innerText = currentUser.name;
+      document.getElementById("currentUserBadge").innerText = currentUser.avatar || "🕌";
+      renderPosts();
     } else {
-      alert("ما شاء الله! اكتملت الختمة المشتركة بنجاح، تقبل الله منكم.");
+      document.getElementById("loginCard").style.display = "block";
+      document.getElementById("feedArea").style.display = "none";
     }
   }
 
-  function sendGift(name) {
-    alert(`تم إرسال ذكر هدية وورد تشجيعي إلى (${name})! سيصلك إشعار عند إتمامه بإذن الله.`);
-  }
-
-  function copyInvite() {
-    const link = window.location.origin + window.location.pathname.replace("kids-companions.html", "index.html");
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(link);
+  function createNewPost() {
+    if (!currentUser) return;
+    const text = document.getElementById("newPostText").value.trim();
+    const category = document.getElementById("postCategorySelect").value;
+    if (!text) {
+      showToast("اكتب نص الدعاء أو التذكير أولاً");
+      return;
     }
-    alert("تم نسخ رابط دعوة تطبيق «سَكِينَة» لمشاركته مع أصدقائك وعائلتك:\n" + link);
+
+    const newPost = {
+      id: "p_" + Date.now(),
+      author: currentUser.name,
+      avatar: currentUser.avatar || "🕌",
+      category,
+      time: "الآن",
+      text,
+      likes: 0,
+      likedByMe: false,
+      comments: []
+    };
+
+    postsData.unshift(newPost);
+    savePosts();
+    document.getElementById("newPostText").value = "";
+    renderPosts();
+    showToast("تم نشر البوست في حائط الصحبة ✓");
   }
 
-  function toggleKidTask(el) {
-    el.classList.toggle("done");
-    el.querySelector("span:last-child").innerText = el.classList.contains("done") ? "⭐" : "☆";
-    const stars = document.querySelectorAll("#kidsBox .kid-task.done").length;
-    document.getElementById("starsCount").innerText = stars + " ⭐";
+  function toggleLike(postId) {
+    const p = postsData.find(x => x.id === postId);
+    if (!p) return;
+    if (p.likedByMe) {
+      p.likedByMe = false;
+      p.likes = Math.max(0, p.likes - 1);
+    } else {
+      p.likedByMe = true;
+      p.likes += 1;
+    }
+    savePosts();
+    renderPosts();
   }
+
+  function toggleCommentsBox(postId) {
+    openCommentsMap[postId] = !openCommentsMap[postId];
+    renderPosts();
+  }
+
+  function addComment(postId) {
+    if (!currentUser) return;
+    const inp = document.getElementById("commentInput_" + postId);
+    if (!inp) return;
+    const cText = inp.value.trim();
+    if (!cText) return;
+
+    const p = postsData.find(x => x.id === postId);
+    if (!p) return;
+
+    p.comments.push({
+      author: currentUser.name,
+      text: cText
+    });
+    openCommentsMap[postId] = true;
+    savePosts();
+    renderPosts();
+    showToast("تمت إضافة التعليق");
+  }
+
+  function sharePost(postId) {
+    const p = postsData.find(x => x.id === postId);
+    if (!p) return;
+    const shareText = `${p.text}\n— من الصحبة الصالحة في تطبيق سَكِينَة (${p.author})`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareText).then(() => {
+        showToast("تم نسخ البوست للمشاركة ✓");
+      }).catch(() => {
+        showToast("جاهز للمشاركة");
+      });
+    } else {
+      showToast("جاهز للمشاركة");
+    }
+  }
+
+  function renderPosts() {
+    const listEl = document.getElementById("postsList");
+    if (!postsData.length) {
+      listEl.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted); font-size:13px;">لا توجد منشورات بعد، كن أول من يشارك بخير.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = postsData.map(p => {
+      const isOpen = !!openCommentsMap[p.id];
+      const commentsHtml = (p.comments || []).map(c => `
+        <div class="comment-item">
+          <strong style="color:var(--gold-light);">${c.author}:</strong>
+          <span>${c.text}</span>
+        </div>
+      `).join("");
+
+      return `
+        <div class="post-card">
+          <div class="post-header">
+            <div class="post-author-wrap">
+              <div class="post-badge">${p.avatar || "🕌"}</div>
+              <div>
+                <div style="font-size:13px; font-weight:800; color:var(--gold-light);">${p.author}</div>
+                <div style="font-size:10.5px; color:var(--text-muted);">${p.time || "اليوم"}</div>
+              </div>
+            </div>
+            <span class="post-tag">${p.category || "دعاء"}</span>
+          </div>
+
+          <div class="post-body">${p.text}</div>
+
+          <div class="post-actions">
+            <button class="btn-gold" type="button" onclick="toggleLike('${p.id}')">
+              ${p.likedByMe ? "🤲 أمّنت" : "🤲 آمين"} (${toAr(p.likes)})
+            </button>
+            <button class="btn-ghost" type="button" onclick="toggleCommentsBox('${p.id}')">
+              💬 تعليقات (${toAr((p.comments || []).length)})
+            </button>
+            <button class="btn-ghost" type="button" onclick="sharePost('${p.id}')">
+              ↗ مشاركة
+            </button>
+          </div>
+
+          ${isOpen ? `
+            <div class="comments-box">
+              ${commentsHtml || `<div style="font-size:11.5px; color:var(--text-muted); margin-bottom:6px;">لا توجد تعليقات بعد.</div>`}
+              <div class="comment-form">
+                <input type="text" class="input-field" id="commentInput_${p.id}" placeholder="اكتب تعليقاً أو دعاءً..." />
+                <button class="btn-gold" type="button" onclick="addComment('${p.id}')">إرسال</button>
+              </div>
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }).join("");
+  }
+
+  function updateKidStarsUI() {
+    document.getElementById("kidsStarsLabel").innerText = `${toAr(kidStars)} نجمة`;
+  }
+
+  function addKidStar() {
+    kidStars += 1;
+    localStorage.setItem("sakina_kid_stars", String(kidStars));
+    updateKidStarsUI();
+    showToast("أحسنت! أضفنا نجمة جديدة ⭐");
+  }
+
+  syncAuthUI();
+  updateKidStarsUI();
 </script>
 </body>
 </html>
