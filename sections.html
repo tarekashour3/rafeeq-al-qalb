@@ -69,14 +69,20 @@
 
     .btn-gold {
       padding: 6px 11px;
-      border-radius: 9px;
+      border-radius: 10px;
       border: 1px solid var(--gold-main);
-      background: rgba(212, 175, 55, 0.16);
+      background: rgba(212, 175, 55, 0.14);
       color: var(--gold-light);
       font-family: 'Tajawal', sans-serif;
       font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    .btn-gold.active {
+      background: linear-gradient(90deg, var(--gold-main), var(--gold-light));
+      color: #09090b;
+      border-color: var(--gold-light);
     }
 
     .section { padding: 13px; }
@@ -115,7 +121,7 @@
       color: var(--text-cream);
       font-family: 'Tajawal', sans-serif;
       font-size: 12.5px;
-      margin-bottom: 11px;
+      margin-bottom: 12px;
     }
 
     .card {
@@ -136,24 +142,17 @@
 
     .item-box:last-child { margin-bottom: 0; }
 
-    .item-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-
     .item-title {
       font-size: 13.5px;
       font-weight: 800;
       color: var(--gold-light);
+      margin-bottom: 5px;
     }
 
     .item-text {
       font-family: 'Amiri', serif;
-      font-size: 18px;
-      line-height: 1.9;
+      font-size: 17.5px;
+      line-height: 1.85;
       color: var(--text-cream);
       margin-bottom: 6px;
     }
@@ -173,7 +172,7 @@
       margin-bottom: 11px;
     }
 
-    .station-row {
+    .stations-row {
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
@@ -186,9 +185,268 @@
       margin-top: 8px;
     }
 
-    .toast-msg {
+    .bottom-nav {
       position: fixed;
-      bottom: 78px;
+      bottom: 0;
       left: 50%;
       transform: translateX(-50%);
-      background: #1b1608;
+      width: 100%;
+      max-width: 480px;
+      background: rgba(10, 10, 13, 0.98);
+      border-top: 1px solid rgba(212, 175, 55, 0.35);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 7px 6px;
+      z-index: 30;
+    }
+
+    .nav-item {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .nav-item.active {
+      background: rgba(212, 175, 55, 0.16);
+      color: var(--gold-light);
+      font-weight: 700;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <div class="top-bar">
+    <div class="page-title">📚 الأقسام والخدمات</div>
+    <a href="index.html" class="btn-ghost">الرئيسية</a>
+  </div>
+
+  <div class="section">
+    <div class="tabs-wrap">
+      <button class="tab-btn active" id="btnSeerah" type="button" onclick="openSec('seerah')">📜 السيرة والقصص</button>
+      <button class="tab-btn" id="btnFiqh" type="button" onclick="openSec('fiqh')">⚖️ الفقه والأدعية</button>
+      <button class="tab-btn" id="btnHadith" type="button" onclick="openSec('hadith')">🕋 الأحاديث والحج</button>
+      <button class="tab-btn" id="btnRadio" type="button" onclick="openSec('radio')">📻 التقويم والإذاعة</button>
+    </div>
+
+    <input type="text" class="search-input" id="sectionSearchInput" placeholder="ابحث داخل القسم الحالي..." oninput="renderActiveContent()" />
+
+    <!-- السيرة والقصص -->
+    <div id="sec_seerah">
+      <div class="card" id="list_seerah"></div>
+    </div>
+
+    <!-- الفقه والأدعية -->
+    <div id="sec_fiqh" style="display:none;">
+      <div class="card" id="list_fiqh"></div>
+    </div>
+
+    <!-- الأحاديث والحج والعمرة -->
+    <div id="sec_hadith" style="display:none;">
+      <div class="card" id="list_hadith"></div>
+    </div>
+
+    <!-- التقويم والإذاعة -->
+    <div id="sec_radio" style="display:none;">
+      <div class="card">
+        <div class="date-box">
+          <div style="font-size:11.5px; color:var(--text-muted);">التقويم الهجري والميلادي اليوم</div>
+          <div style="font-size:15px; font-weight:800; color:var(--gold-light); margin-top:4px;" id="hijriTodayText">...</div>
+          <div style="font-size:12.5px; color:var(--text-cream); margin-top:2px;" id="gregorianTodayText">...</div>
+        </div>
+
+        <div class="item-box">
+          <div class="item-title">📻 إذاعات القرآن الكريم المباشرة</div>
+          <div class="item-note">اختر المحطة التي تود الاستماع إليها:</div>
+          <div class="stations-row">
+            <button class="btn-gold active" type="button" onclick="switchStation('https://n01.radiojar.com/8s5u5tpdtwzuv', this)">إذاعة القرآن الكريم</button>
+            <button class="btn-gold" type="button" onclick="switchStation('https://backup.qurango.net/radio/maher_almuaiqly', this)">ماهر المعيقلي</button>
+            <button class="btn-gold" type="button" onclick="switchStation('https://backup.qurango.net/radio/mishary_alafasi', this)">مشاري العفاسي</button>
+          </div>
+          <audio id="quranRadioAudio" controls preload="none" src="https://n01.radiojar.com/8s5u5tpdtwzuv"></audio>
+        </div>
+
+        <div class="item-box">
+          <div class="item-title">🗓️ سنن وأيام مباركة</div>
+          <div class="item-note">
+            الحرص على صيام الاثنين والخميس والأيام البيض من كل شهر هجري، وتبكير الجمعة وقراءة سورة الكهف.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <a href="index.html" class="nav-item">
+    <span>🏠</span>
+    <span>الرئيسية</span>
+  </a>
+  <a href="library.html" class="nav-item">
+    <span>📖</span>
+    <span>المصحف</span>
+  </a>
+  <a href="tasbeeh-zakat.html" class="nav-item">
+    <span>📿</span>
+    <span>الأذكار</span>
+  </a>
+  <a href="kids-companions.html" class="nav-item">
+    <span>🤝</span>
+    <span>الصحبة</span>
+  </a>
+</nav>
+
+<script>
+  const sectionsData = {
+    seerah: [
+      {
+        title: "📜 رحمة النبي ﷺ وحسن خلقه",
+        text: "",
+        note: "كان ﷺ أرحم الناس وألينهم جانباً، يجيب دعوة الصغير والكبير، ويعفو عند المقدرة، ويجعل الكلمة الطيبة باباً للخير والسكينة."
+      },
+      {
+        title: "🕊️ السكينة في الهجرة ومواقف الشدة",
+        text: "﴿ إِذْ أَخْرَجَهُ الَّذِينَ كَفَرُوا ثَانِيَ اثْنَيْنِ إِذْ هُمَا فِي الْغَارِ ﴾",
+        note: "تعلّمنا السيرة أن الطمأنينة مع التوكل على الله وثبات اليقين تفتح أبواب الحفظ والفرج."
+      },
+      {
+        title: "🌿 قصة وعبرة: أصحاب الجنة وسعة رحمة الله",
+        text: "",
+        note: "تذكّرنا قصص القرآن بأن البرّ وحسن النية وتفقد المحتاج سبب للبركة وحفظ النعم من الزوال."
+      }
+    ],
+    fiqh: [
+      {
+        title: "⚖️ الطمأنينة والخشوع في الصلاة",
+        text: "",
+        note: "الطمأنينة ركن أساسي في الصلاة، وهي سكون كل عضو في موضعه قدر التسبيح في الركوع والسجود والاعتدال."
+      },
+      {
+        title: "🤲 دعاء جامع مأثور",
+        text: "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ.",
+        note: "من أجمع الأدعية وأكثرها وروداً في القرآن الكريم لسؤال خيري الدنيا والآخرة."
+      },
+      {
+        title: "🤲 دعاء تفريج الكرب وطلب التيسير",
+        text: "اللَّهُمَّ لَا سَهْلَ إِلَّا مَا جَعَلْتَهُ سَهْلًا، وَأَنْتَ تَجْعَلُ الْحَزْنَ إِذَا شِئْتَ سَهْلًا.",
+        note: "دعاء مأثور يستعان به عند صعوبة الأمر وطلب التوفيق."
+      }
+    ],
+    hadith: [
+      {
+        title: "📿 الكلمة الطيبة صدقة",
+        text: "«الْكَلِمَةُ الطَّيِّبَةُ صَدَقَةٌ»",
+        note: "متفق عليه — يشمل كل قول حسن وإصلاح وجبر خاطر وتذكير بالخير."
+      },
+      {
+        title: "📿 أحب الأعمال إلى الله",
+        text: "«أَحَبُّ الْأَعْمَالِ إِلَى اللَّهِ تَعَالَى أَدْوَمُهَا وَإِنْ قَلَّ»",
+        note: "الاستمرار على عمل صالح يسير يومياً أثبت وأبرك من الانقطاع."
+      },
+      {
+        title: "🕋 خطوات العمرة بإيجاز",
+        text: "",
+        note: "١. الإحرام من الميقات والتلبية · ٢. الطواف حول الكعبة سبعة أشواط · ٣. صلاة ركعتين خلف المقام · ٤. السعي بين الصفا والمروة سبعة أشواط · ٥. الحلق أو التقصير."
+      }
+    ]
+  };
+
+  let currentSec = "seerah";
+
+  function openSec(name) {
+    currentSec = name;
+    const map = {
+      seerah: "sec_seerah",
+      fiqh: "sec_fiqh",
+      hadith: "sec_hadith",
+      radio: "sec_radio"
+    };
+    const btns = {
+      seerah: "btnSeerah",
+      fiqh: "btnFiqh",
+      hadith: "btnHadith",
+      radio: "btnRadio"
+    };
+    Object.keys(map).forEach(k => {
+      document.getElementById(map[k]).style.display = k === name ? "block" : "none";
+      document.getElementById(btns[k]).className = k === name ? "tab-btn active" : "tab-btn";
+    });
+    document.getElementById("sectionSearchInput").style.display = name === "radio" ? "none" : "block";
+    renderActiveContent();
+  }
+
+  function renderActiveContent() {
+    if (currentSec === "radio") return;
+    const q = document.getElementById("sectionSearchInput").value.trim();
+    const list = (sectionsData[currentSec] || []).filter(item =>
+      !q || item.title.includes(q) || item.text.includes(q) || item.note.includes(q)
+    );
+    const target = document.getElementById("list_" + currentSec);
+    if (!target) return;
+
+    if (!list.length) {
+      target.innerHTML = `<div class="item-note" style="text-align:center;">لا توجد نتائج مطابقة للبحث.</div>`;
+      return;
+    }
+
+    target.innerHTML = list.map(item => `
+      <div class="item-box">
+        <div class="item-title">${item.title}</div>
+        ${item.text ? `<div class="item-text">${item.text}</div>` : ""}
+        <div class="item-note">${item.note}</div>
+      </div>
+    `).join("");
+  }
+
+  function switchStation(url, btn) {
+    document.querySelectorAll(".stations-row .btn-gold").forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    const audio = document.getElementById("quranRadioAudio");
+    audio.src = url;
+    audio.load();
+  }
+
+  function renderDates() {
+    const now = new Date();
+    try {
+      const hijri = new Intl.DateTimeFormat("ar-SA-u-ca-islamic", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      }).format(now);
+      document.getElementById("hijriTodayText").innerText = hijri;
+    } catch (e) {
+      document.getElementById("hijriTodayText").innerText = "التقويم الهجري";
+    }
+
+    try {
+      const greg = new Intl.DateTimeFormat("ar-EG", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      }).format(now);
+      document.getElementById("gregorianTodayText").innerText = greg;
+    } catch (e) {
+      document.getElementById("gregorianTodayText").innerText = now.toLocaleDateString("ar-EG");
+    }
+  }
+
+  renderDates();
+  const hashName = (window.location.hash || "").replace("#", "");
+  if (["seerah", "fiqh", "hadith", "radio"].includes(hashName)) {
+    openSec(hashName);
+  } else {
+    renderActiveContent();
+  }
+</script>
+</body>
+</html>
