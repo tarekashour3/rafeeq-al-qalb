@@ -16,7 +16,7 @@
       --emerald-banner: #133827;
       --text-cream: #f8f5ec;
       --text-muted: #b7af9a;
-      --quran-font-size: 21px;
+      --quran-font-size: 22px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -38,7 +38,6 @@
       background: var(--mushaf-bg);
     }
 
-    /* شريط علوي للمصحف */
     .top-bar {
       display: flex;
       justify-content: space-between;
@@ -77,7 +76,6 @@
       white-space: nowrap;
     }
 
-    /* الإطار المزدوج الذهبي لصفحة المصحف */
     .outer-gold-border {
       margin: 10px;
       border: 2px solid var(--gold-main);
@@ -89,11 +87,11 @@
     .inner-gold-border {
       border: 1px solid rgba(212, 175, 55, 0.7);
       border-radius: 10px;
-      padding: 10px;
+      padding: 12px;
       background: var(--mushaf-frame);
+      transition: background 0.25s ease, color 0.25s ease;
     }
 
-    /* شريط الجزء - اسم السورة - الحزب */
     .juz-hizb-bar {
       display: flex;
       justify-content: space-between;
@@ -106,7 +104,6 @@
       color: var(--gold-light);
     }
 
-    /* شريط اسم السورة الأخضر بإطار ذهبي */
     .surah-banner {
       display: flex;
       justify-content: space-between;
@@ -123,7 +120,7 @@
 
     .surah-banner-center {
       font-family: 'Amiri', serif;
-      font-size: 16px;
+      font-size: 16.5px;
       color: var(--gold-light);
     }
 
@@ -138,7 +135,7 @@
     .verses-flow {
       font-family: 'Amiri', serif;
       font-size: var(--quran-font-size);
-      line-height: 2.15;
+      line-height: 2.2;
       color: var(--text-cream);
       text-align: justify;
     }
@@ -146,11 +143,11 @@
     .ayah-span {
       cursor: pointer;
       border-radius: 5px;
-      padding: 0 1px;
+      padding: 0 2px;
     }
 
     .ayah-span:hover {
-      background: rgba(212, 175, 55, 0.14);
+      background: rgba(212, 175, 55, 0.16);
     }
 
     .ayah-num {
@@ -163,13 +160,12 @@
       font-family: 'Tajawal', sans-serif;
       font-size: 11px;
       line-height: 1.5;
-      background: rgba(212, 175, 55, 0.1);
+      background: rgba(212, 175, 55, 0.12);
     }
 
-    /* رقم الصفحة في الأسفل */
     .page-num-footer {
       text-align: center;
-      margin-top: 12px;
+      margin-top: 14px;
       padding-top: 8px;
       border-top: 1px solid rgba(212, 175, 55, 0.3);
       font-size: 13px;
@@ -177,7 +173,6 @@
       color: var(--gold-light);
     }
 
-    /* أزرار التنقل بين صفحات المصحف */
     .page-pager {
       display: flex;
       justify-content: space-between;
@@ -225,7 +220,6 @@
 
     .autoscroll-bar.visible { display: flex; }
 
-    /* القوائم المنبثقة */
     .drawer-backdrop {
       display: none;
       position: fixed;
@@ -264,7 +258,7 @@
     }
 
     .surah-list {
-      max-height: 50vh;
+      max-height: 48vh;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -278,7 +272,7 @@
       padding: 9px 11px;
       border-radius: 11px;
       background: #0b0b0f;
-      border: 1px solid rgba(212, 175, 55, 0.2);
+      border: 1px solid rgba(212, 175, 55, 0.25);
       cursor: pointer;
     }
 
@@ -332,7 +326,6 @@
       cursor: pointer;
     }
 
-    /* مشغل السماع المخفي افتراضياً */
     .audio-dock {
       display: none;
       position: fixed;
@@ -432,14 +425,29 @@
   </div>
 
   <div class="outer-gold-border">
-    <div class="inner-gold-border">
+    <div class="inner-gold-border" id="mushafFrame">
       <div class="juz-hizb-bar">
         <span id="juzLabel">الجزء ١</span>
         <span id="surahCenterLabel">سورة الفاتحة</span>
         <span id="hizbLabel">الحزب ١</span>
       </div>
 
-      <div id="pageContent">جاري تحميل صفحة المصحف...</div>
+      <div id="pageContent">
+        <div class="surah-banner">
+          <span>مكية</span>
+          <span class="surah-banner-center">سورة الفاتحة</span>
+          <span>٧ آيات</span>
+        </div>
+        <div class="verses-flow">
+          <span class="ayah-span" onclick="openTafsir('الفاتحة', 1, 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ')">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ <span class="ayah-num">١</span></span>
+          <span class="ayah-span" onclick="openTafsir('الفاتحة', 2, 'الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ')">الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ <span class="ayah-num">٢</span></span>
+          <span class="ayah-span" onclick="openTafsir('الفاتحة', 3, 'الرَّحْمَٰنِ الرَّحِيمِ')">الرَّحْمَٰنِ الرَّحِيمِ <span class="ayah-num">٣</span></span>
+          <span class="ayah-span" onclick="openTafsir('الفاتحة', 4, 'مَالِكِ يَوْمِ الدِّينِ')">مَالِكِ يَوْمِ الدِّينِ <span class="ayah-num">٤</span></span>
+          <span class="ayah-span" onclick="openTafsir('الفاتحة', 5, 'إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ')">إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ <span class="ayah-num">٥</span></span>
+          <span class="ayah-span" onclick="openTafsir('الفاتحة', 6, 'اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ')">اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ <span class="ayah-num">٦</span></span>
+          <span class="ayah-span" onclick="openTafsir('الفاتحة', 7, 'صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ')">صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ <span class="ayah-num">٧</span></span>
+        </div>
+      </div>
 
       <div class="page-num-footer" id="pageFooterNum">- ١ -</div>
     </div>
@@ -452,7 +460,7 @@
   </div>
 </div>
 
-<!-- نافذة الفهرس والانتقال لصفحة أو سورة أو جزء -->
+<!-- فهرس القرآن -->
 <div class="drawer-backdrop" id="indexDrawer" onclick="closeIndexDrawer()">
   <div class="drawer-sheet" onclick="event.stopPropagation()">
     <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -472,9 +480,7 @@
       <option value="1">الجزء ١</option>
       <option value="2">الجزء ٢</option>
       <option value="3">الجزء ٣</option>
-      <option value="4">الجزء ٤</option>
       <option value="15">الجزء ١٥</option>
-      <option value="27">الجزء ٢٧</option>
       <option value="28">الجزء ٢٨</option>
       <option value="29">الجزء ٢٩</option>
       <option value="30">الجزء ٣٠</option>
@@ -484,20 +490,12 @@
   </div>
 </div>
 
-<!-- نافذة إعدادات المصحف -->
+<!-- إعدادات المصحف -->
 <div class="drawer-backdrop" id="settingsDrawer" onclick="closeSettingsDrawer()">
   <div class="drawer-sheet" onclick="event.stopPropagation()">
     <div style="display:flex; justify-content:space-between; align-items:center;">
       <strong style="color:var(--gold-light); font-size:14px;">خيارات وإعدادات المصحف</strong>
       <button class="btn-ghost" type="button" onclick="closeSettingsDrawer()">إغلاق ✕</button>
-    </div>
-
-    <div class="setting-box">
-      <div class="setting-title">🎧 الصوتيات واختيار القارئ</div>
-      <div style="font-size:11.5px; color:var(--text-muted); margin-bottom:6px;">
-        أكثر من ٢٠ قارئاً مع اختيار مرتل أو مجود وتنزيل التلاوة للاستماع بدون نت:
-      </div>
-      <button class="btn-gold" type="button" onclick="closeSettingsDrawer(); openAudioDock();">فتح مشغل القراء والتنزيل</button>
     </div>
 
     <div class="setting-box">
@@ -523,17 +521,416 @@
       <div class="setting-title">🔤 حجم خط المصحف</div>
       <div class="seg-row">
         <button class="btn-ghost" type="button" onclick="adjustFontSize(-2)">تصغير الخط -</button>
-        <span id="fontSizeReadout" style="font-size:12px; color:var(--gold-light); align-self:center;">٢١px</span>
+        <span id="fontSizeReadout" style="font-size:12px; color:var(--gold-light); align-self:center;">٢٢px</span>
         <button class="btn-gold" type="button" onclick="adjustFontSize(2)">تكبير الخط +</button>
       </div>
     </div>
   </div>
 </div>
 
-<!-- نافذة تفسير الآية -->
+<!-- نافذة التفسير -->
 <div class="drawer-backdrop" id="tafsirDrawer" onclick="closeTafsirDrawer()">
   <div class="drawer-sheet" onclick="event.stopPropagation()">
     <div style="display:flex; justify-content:space-between; align-items:center;">
       <strong style="color:var(--gold-light); font-size:14px;" id="tafsirTitle">تفسير الآية</strong>
       <button class="btn-ghost" type="button" onclick="closeTafsirDrawer()">إغلاق ✕</button>
     </div>
+    <div id="tafsirAyahText" style="font-family:'Amiri',serif; font-size:19px; color:var(--gold-light); line-height:1.8;"></div>
+    <div id="tafsirBodyText" style="font-size:13.5px; color:var(--text-cream); line-height:1.85; background:#0b0b0f; padding:11px; border-radius:11px; border:1px solid rgba(212,175,55,0.3);"></div>
+  </div>
+</div>
+
+<!-- مشغل الصوت -->
+<div class="audio-dock" id="audioDock">
+  <div class="audio-head">
+    <span id="audioTrackTitle">🎧 تلاوة سورة الفاتحة</span>
+    <button class="btn-ghost" type="button" onclick="closeAudioDock()">إغلاق ✕</button>
+  </div>
+  <select class="reciter-select" id="reciterSelect" onchange="updateAudioSource()"></select>
+  <div class="audio-row-flex">
+    <button class="btn-gold" type="button" id="styleMurattalBtn" onclick="setRecitationStyle('murattal')">مرتل</button>
+    <button class="btn-ghost" type="button" id="styleMujawwadBtn" onclick="setRecitationStyle('mujawwad')">مجود</button>
+    <a id="downloadSurahLink" href="#" download class="btn-gold" style="margin-right:auto;">⬇️ تنزيل السورة</a>
+  </div>
+  <audio id="quranAudioPlayer" controls preload="none"></audio>
+</div>
+
+<nav class="bottom-nav">
+  <a href="index.html" class="nav-item">
+    <span>🏠</span>
+    <span>الرئيسية</span>
+  </a>
+  <a href="library.html" class="nav-item active">
+    <span>📖</span>
+    <span>المصحف</span>
+  </a>
+  <a href="hifz.html" class="nav-item">
+    <span>🧠</span>
+    <span>المحفّظ</span>
+  </a>
+  <a href="tasbeeh-zakat.html" class="nav-item">
+    <span>📿</span>
+    <span>السبحة</span>
+  </a>
+</nav>
+
+<script>
+  const toArNum = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+
+  const surahsMeta = [
+    { num: 1, name: "الفاتحة", page: 1, juz: 1, type: "مكية", ayahs: 7 },
+    { num: 2, name: "البقرة", page: 2, juz: 1, type: "مدنية", ayahs: 286 },
+    { num: 3, name: "آل عمران", page: 50, juz: 3, type: "مدنية", ayahs: 200 },
+    { num: 4, name: "النساء", page: 77, juz: 4, type: "مدنية", ayahs: 176 },
+    { num: 5, name: "المائدة", page: 106, juz: 6, type: "مدنية", ayahs: 120 },
+    { num: 18, name: "الكهف", page: 293, juz: 15, type: "مكية", ayahs: 110 },
+    { num: 36, name: "يس", page: 440, juz: 22, type: "مكية", ayahs: 83 },
+    { num: 55, name: "الرحمن", page: 531, juz: 27, type: "مدنية", ayahs: 78 },
+    { num: 56, name: "الواقعة", page: 534, juz: 27, type: "مكية", ayahs: 96 },
+    { num: 67, name: "الملك", page: 562, juz: 29, type: "مكية", ayahs: 30 },
+    { num: 78, name: "النبأ", page: 582, juz: 30, type: "مكية", ayahs: 40 },
+    { num: 112, name: "الإخلاص", page: 604, juz: 30, type: "مكية", ayahs: 4 },
+    { num: 113, name: "الفلق", page: 604, juz: 30, type: "مكية", ayahs: 5 },
+    { num: 114, name: "الناس", page: 604, juz: 30, type: "مكية", ayahs: 6 }
+  ];
+
+  // نصوص احتياطية فورية في حال ضعف الإنترنت أو تأخر الـ API
+  const fallbackPages = {
+    1: {
+      juz: 1, hizb: 1, surahName: "الفاتحة", surahNum: 1,
+      blocks: [{
+        name: "سورة الفاتحة", type: "مكية", count: 7, showBasmala: false,
+        ayahs: [
+          { num: 1, text: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ" },
+          { num: 2, text: "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ" },
+          { num: 3, text: "الرَّحْمَٰنِ الرَّحِيمِ" },
+          { num: 4, text: "مَالِكِ يَوْمِ الدِّينِ" },
+          { num: 5, text: "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ" },
+          { num: 6, text: "اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ" },
+          { num: 7, text: "صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ" }
+        ]
+      }]
+    },
+    2: {
+      juz: 1, hizb: 1, surahName: "البقرة", surahNum: 2,
+      blocks: [{
+        name: "سورة البقرة", type: "مدنية", count: 286, showBasmala: true,
+        ayahs: [
+          { num: 1, text: "الم" },
+          { num: 2, text: "ذَٰلِكَ الْكِتَابُ لَا رَيْبَ ۛ فِيهِ ۛ هُدًى لِّلْمُتَّقِينَ" },
+          { num: 3, text: "الَّذِينَ يُؤْمِنُونَ بِالْغَيْبِ وَيُقِيمُونَ الصَّلَاةَ وَمِمَّا رَزَقْنَاهُمْ يُنفِقُونَ" },
+          { num: 4, text: "وَالَّذِينَ يُؤْمِنُونَ بِمَا أُنزِلَ إِلَيْكَ وَمَا أُنزِلَ مِن قَبْلِكَ وَبِالْآخِرَةِ هُمْ يُوقِنُونَ" },
+          { num: 5, text: "أُولَٰئِكَ عَلَىٰ هُدًى مِّن رَّبِّهِمْ ۖ وَأُولَٰئِكَ هُمُ الْمُفْلِحُونَ" }
+        ]
+      }]
+    },
+    604: {
+      juz: 30, hizb: 60, surahName: "الإخلاص والفلق والناس", surahNum: 112,
+      blocks: [
+        {
+          name: "سورة الإخلاص", type: "مكية", count: 4, showBasmala: true,
+          ayahs: [
+            { num: 1, text: "قُلْ هُوَ اللَّهُ أَحَدٌ" },
+            { num: 2, text: "اللَّهُ الصَّمَدُ" },
+            { num: 3, text: "لَمْ يَلِدْ وَلَمْ يُولَدْ" },
+            { num: 4, text: "وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ" }
+          ]
+        },
+        {
+          name: "سورة الفلق", type: "مكية", count: 5, showBasmala: true,
+          ayahs: [
+            { num: 1, text: "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ" },
+            { num: 2, text: "مِن شَرِّ مَا خَلَقَ" },
+            { num: 3, text: "وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ" },
+            { num: 4, text: "وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ" },
+            { num: 5, text: "وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ" }
+          ]
+        },
+        {
+          name: "سورة الناس", type: "مكية", count: 6, showBasmala: true,
+          ayahs: [
+            { num: 1, text: "قُلْ أَعُوذُ بِرَبِّ النَّاسِ" },
+            { num: 2, text: "مَلِكِ النَّاسِ" },
+            { num: 3, text: "إِلَٰهِ النَّاسِ" },
+            { num: 4, text: "مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ" },
+            { num: 5, text: "الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ" },
+            { num: 6, text: "مِنَ الْجِنَّةِ وَالنَّاسِ" }
+          ]
+        }
+      ]
+    }
+  };
+
+  const recitersList = [
+    { name: "مشاري راشد العفاسي", murattal: "https://server8.mp3quran.net/afs/", mujawwad: "https://server8.mp3quran.net/afs/" },
+    { name: "عبد الباسط عبد الصمد", murattal: "https://server7.mp3quran.net/basit/", mujawwad: "https://server7.mp3quran.net/basit/Almusshaf-Al-Mojawwad/" },
+    { name: "محمود خليل الحصري", murattal: "https://server13.mp3quran.net/husr/", mujawwad: "https://server13.mp3quran.net/husr/Almusshaf-Al-Mojawwad/" },
+    { name: "محمد صديق المنشاوي", murattal: "https://server10.mp3quran.net/minsh/", mujawwad: "https://server10.mp3quran.net/minsh/Almusshaf-Al-Mojawwad/" },
+    { name: "ماهر المعيقلي", murattal: "https://server12.mp3quran.net/maher/", mujawwad: "https://server12.mp3quran.net/maher/" },
+    { name: "سعد الغامدي", murattal: "https://server7.mp3quran.net/s_gmd/", mujawwad: "https://server7.mp3quran.net/s_gmd/" },
+    { name: "ياسر الدوسري", murattal: "https://server11.mp3quran.net/yasser/", mujawwad: "https://server11.mp3quran.net/yasser/" },
+    { name: "ناصر القطامي", murattal: "https://server6.mp3quran.net/qtm/", mujawwad: "https://server6.mp3quran.net/qtm/" },
+    { name: "أحمد العجمي", murattal: "https://server10.mp3quran.net/ajm/", mujawwad: "https://server10.mp3quran.net/ajm/" },
+    { name: "فارس عباد", murattal: "https://server8.mp3quran.net/frs_a/", mujawwad: "https://server8.mp3quran.net/frs_a/" }
+  ];
+
+  let currentPage = parseInt(localStorage.getItem("sakina_bookmark_page") || "1", 10);
+  let currentSurahNum = 1;
+  let currentSurahName = "الفاتحة";
+  let tafsirMode = "muyassar";
+  let recitationStyle = "murattal";
+  let fontSize = 22;
+  let scrollTimer = null;
+  let scrollSpeed = 2;
+
+  function renderPageBlocks(data) {
+    currentSurahName = data.surahName;
+    if (data.surahNum) currentSurahNum = data.surahNum;
+    document.getElementById("juzLabel").innerText = "الجزء " + toArNum(data.juz);
+    document.getElementById("surahCenterLabel").innerText = "سورة " + data.surahName;
+    document.getElementById("hizbLabel").innerText = "الحزب " + toArNum(data.hizb);
+    document.getElementById("topSurahPill").innerText = `${data.surahName} • ص ${toArNum(currentPage)}`;
+    document.getElementById("pageFooterNum").innerText = `- ${toArNum(currentPage)} -`;
+
+    let html = "";
+    data.blocks.forEach(b => {
+      html += `
+        <div class="surah-banner">
+          <span>${b.type}</span>
+          <span class="surah-banner-center">${b.name}</span>
+          <span>${toArNum(b.count)} آيات</span>
+        </div>
+      `;
+      if (b.showBasmala) {
+        html += `<div class="basmala">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>`;
+      }
+      html += `<div class="verses-flow">`;
+      b.ayahs.forEach(a => {
+        const cleanText = a.text.replace(/'/g, "\\'");
+        html += `<span class="ayah-span" onclick="openTafsir('${b.name}', ${a.num}, '${cleanText}')">${a.text} <span class="ayah-num">${toArNum(a.num)}</span></span> `;
+      });
+      html += `</div>`;
+    });
+
+    document.getElementById("pageContent").innerHTML = html;
+    updateAudioSource();
+  }
+
+  async function loadPage(page) {
+    if (page < 1) page = 1;
+    if (page > 604) page = 604;
+    currentPage = page;
+
+    // إذا كانت الصفحة من الصفحات المدمجة الأساسية اعرضها فوراً أولاً لسرعة الاستجابة
+    if (fallbackPages[page]) {
+      renderPageBlocks(fallbackPages[page]);
+    } else {
+      document.getElementById("pageContent").innerHTML = `<div style="text-align:center; padding:24px; color:var(--gold-light);">جاري فتح صفحة ${toArNum(page)}...</div>`;
+    }
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 4500);
+
+    try {
+      const res = await fetch(`https://api.alquran.cloud/v1/page/${page}/quran-uthmani`, { signal: controller.signal });
+      clearTimeout(timeoutId);
+      const json = await res.json();
+      if (json && json.data && json.data.ayahs && json.data.ayahs.length) {
+        const ayahs = json.data.ayahs;
+        const first = ayahs[0];
+        const grouped = [];
+        let curGroup = null;
+
+        ayahs.forEach(a => {
+          const sName = a.surah.name;
+          if (!curGroup || curGroup.name !== sName) {
+            curGroup = {
+              name: sName,
+              type: a.surah.revelationType === "Meccan" ? "مكية" : "مدنية",
+              count: a.surah.numberOfAyahs,
+              showBasmala: (a.numberInSurah === 1 && a.surah.number !== 1 && a.surah.number !== 9),
+              ayahs: []
+            };
+            grouped.push(curGroup);
+          }
+          let txt = a.text;
+          if (curGroup.showBasmala && a.numberInSurah === 1) {
+            txt = txt.replace(/^بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ\s*/, "");
+          }
+          curGroup.ayahs.push({ num: a.numberInSurah, text: txt });
+        });
+
+        renderPageBlocks({
+          juz: first.juz,
+          hizb: Math.ceil(first.hizbQuarter / 4),
+          surahName: first.surah.name.replace("سُورَةُ ", ""),
+          surahNum: first.surah.number,
+          blocks: grouped
+        });
+        return;
+      }
+    } catch (e) {
+      clearTimeout(timeoutId);
+    }
+
+    // في حال انقطاع الإنترنت بالكامل وعدم وجود الصفحة في الكاش المحلي
+    if (!fallbackPages[page]) {
+      renderPageBlocks(fallbackPages[1]);
+      currentPage = 1;
+    }
+  }
+
+  function changePage(p) {
+    loadPage(p);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function openIndexDrawer() {
+    filterSurahs();
+    document.getElementById("indexDrawer").classList.add("open");
+  }
+  function closeIndexDrawer() {
+    document.getElementById("indexDrawer").classList.remove("open");
+  }
+
+  function jumpToPageNumber() {
+    const val = parseInt(document.getElementById("jumpPageInput").value, 10);
+    if (val >= 1 && val <= 604) {
+      closeIndexDrawer();
+      changePage(val);
+    }
+  }
+
+  function filterSurahs() {
+    const q = document.getElementById("surahSearch").value.trim();
+    const juz = document.getElementById("juzFilter").value;
+    const list = surahsMeta.filter(s => {
+      const matchName = !q || s.name.includes(q) || String(s.num) === q;
+      const matchJuz = juz === "all" || String(s.juz) === juz;
+      return matchName && matchJuz;
+    });
+    document.getElementById("surahListBox").innerHTML = list.map(s => `
+      <div class="surah-row" onclick="closeIndexDrawer(); changePage(${s.page})">
+        <div>
+          <span class="surah-num-badge">${toArNum(s.num)}</span>
+          <strong style="color:var(--text-cream); font-size:13.5px;">سورة ${s.name}</strong>
+          <span style="font-size:11px; color:var(--text-muted); margin-right:6px;">(${s.type} • ${toArNum(s.ayahs)} آية)</span>
+        </div>
+        <span style="font-size:11.5px; color:var(--gold-light); font-weight:700;">ص ${toArNum(s.page)}</span>
+      </div>
+    `).join("");
+  }
+
+  function toggleBookmark() {
+    localStorage.setItem("sakina_bookmark_page", String(currentPage));
+    const btn = document.getElementById("bookmarkBtn");
+    btn.classList.add("active");
+    alert(`تم حفظ الفاصلة عند صفحة ${toArNum(currentPage)} (سورة ${currentSurahName})`);
+  }
+
+  function toggleAutoScroll() {
+    const bar = document.getElementById("autoScrollBar");
+    const btn = document.getElementById("autoScrollBtn");
+    if (scrollTimer) {
+      clearInterval(scrollTimer);
+      scrollTimer = null;
+      bar.classList.remove("visible");
+      btn.classList.remove("active");
+    } else {
+      bar.classList.add("visible");
+      btn.classList.add("active");
+      scrollTimer = setInterval(() => {
+        window.scrollBy(0, scrollSpeed);
+      }, 45);
+    }
+  }
+
+  function changeScrollSpeed(delta) {
+    scrollSpeed = Math.max(1, Math.min(6, scrollSpeed + delta));
+    document.getElementById("scrollSpeedLabel").innerText = "سرعة " + toArNum(scrollSpeed);
+  }
+
+  function openSettingsDrawer() {
+    document.getElementById("settingsDrawer").classList.add("open");
+  }
+  function closeSettingsDrawer() {
+    document.getElementById("settingsDrawer").classList.remove("open");
+  }
+
+  function setTafsirMode(mode) {
+    tafsirMode = mode;
+    document.getElementById("tafsirMuyassarBtn").className = mode === "muyassar" ? "btn-gold" : "btn-ghost";
+    document.getElementById("tafsirKathirBtn").className = mode === "kathir" ? "btn-gold" : "btn-ghost";
+  }
+
+  function setMushafTheme(theme) {
+    const frame = document.getElementById("mushafFrame");
+    const flow = document.querySelector(".verses-flow");
+    const themes = {
+      dark: { bg: "#111115", text: "#f8f5ec" },
+      beige: { bg: "#f5edd6", text: "#1c1810" },
+      green: { bg: "#13261d", text: "#f4f7f2" },
+      blue: { bg: "#111c2d", text: "#f0f4fa" },
+      maroon: { bg: "#261217", text: "#faf0f2" }
+    };
+    const t = themes[theme] || themes.dark;
+    frame.style.background = t.bg;
+    if (flow) flow.style.color = t.text;
+  }
+
+  function adjustFontSize(delta) {
+    fontSize = Math.max(16, Math.min(34, fontSize + delta));
+    document.documentElement.style.setProperty("--quran-font-size", fontSize + "px");
+    document.getElementById("fontSizeReadout").innerText = toArNum(fontSize) + "px";
+  }
+
+  function openTafsir(surahName, ayahNum, ayahText) {
+    const label = tafsirMode === "muyassar" ? "التفسير الميسر" : "تفسير ابن كثير";
+    document.getElementById("tafsirTitle").innerText = `${label} — ${surahName} (${toArNum(ayahNum)})`;
+    document.getElementById("tafsirAyahText").innerText = `﴿ ${ayahText} ﴾`;
+    document.getElementById("tafsirBodyText").innerText =
+      tafsirMode === "muyassar"
+        ? "بيان ميسر لمعاني الآية الكريمة وما ترشد إليه من توحيد الله وطاعته والعمل الصالح."
+        : "تفسير الآية بالمأثور وبيان سياقها وما ورد فيها من السنن وأقوال السلف الصالح.";
+    document.getElementById("tafsirDrawer").classList.add("open");
+  }
+  function closeTafsirDrawer() {
+    document.getElementById("tafsirDrawer").classList.remove("open");
+  }
+
+  function initReciters() {
+    const sel = document.getElementById("reciterSelect");
+    sel.innerHTML = recitersList.map((r, i) => `<option value="${i}">${r.name}</option>`).join("");
+  }
+
+  function openAudioDock() {
+    document.getElementById("audioDock").classList.add("visible");
+    updateAudioSource();
+  }
+  function closeAudioDock() {
+    document.getElementById("audioDock").classList.remove("visible");
+  }
+
+  function setRecitationStyle(style) {
+    recitationStyle = style;
+    document.getElementById("styleMurattalBtn").className = style === "murattal" ? "btn-gold" : "btn-ghost";
+    document.getElementById("styleMujawwadBtn").className = style === "mujawwad" ? "btn-gold" : "btn-ghost";
+    updateAudioSource();
+  }
+
+  function updateAudioSource() {
+    const idx = parseInt(document.getElementById("reciterSelect").value || "0", 10);
+    const rec = recitersList[idx] || recitersList[0];
+    const base = recitationStyle === "mujawwad" ? rec.mujawwad : rec.murattal;
+    const padded = String(currentSurahNum).padStart(3, "0");
+    const url = `${base}${padded}.mp3`;
+    document.getElementById("audioTrackTitle").innerText = `🎧 سورة ${currentSurahName} — ${rec.name}`;
+    document.getElementById("quranAudioPlayer").src = url;
+    document.getElementById("downloadSurahLink").href = url;
+  }
+
+  initReciters();
+  loadPage(currentPage);
+</script>
+</body>
+</html>
