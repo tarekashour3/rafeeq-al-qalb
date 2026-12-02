@@ -397,9 +397,36 @@
       font-weight: 700;
       border: 1px solid rgba(212, 175, 55, 0.45);
     }
+    .hdr-left { display:flex; align-items:center; gap:6px; }
+    .hdr-ic {
+      background:none; border:1px solid rgba(212,175,55,.35); color:var(--gold-main);
+      width:34px; height:34px; border-radius:10px; font-size:15px; cursor:pointer;
+      display:inline-flex; align-items:center; justify-content:center;
+    }
+    .hdr-ic:hover { background:rgba(212,175,55,.14); }
+
+    body.light {
+      --silk-black:#f5f1e6; --silk-card:#fffdf6;
+      --gold-light:#8a6d10; --gold-main:#9c7a1c; --gold-dark:#6d550c;
+      --text-cream:#1c1a14; --text-muted:#6b6455;
+    }
+    body.light .app-container { background:#fffdf6; }
+    body.light .card, body.light .tile, body.light .p-slot { background:#f9f4e8; }
+    body.light .voice-chip { background:#efe8d6; color:#1c1a14; }
+    body.light .footer-sadaqah { background:#f5f1e6; color:#6d550c; }
   </style>
 </head>
 <body>
+<script>
+  try{document.body.classList.toggle('light', JSON.parse(localStorage.getItem('sakinaTheme')||'"dark"')==='light');}catch(e){}
+  function toggleTheme(){
+    const toLight=!document.body.classList.contains('light');
+    document.body.classList.toggle('light',toLight);
+    try{localStorage.setItem('sakinaTheme',JSON.stringify(toLight?'light':'dark'))}catch(e){}
+    document.getElementById('themeBtn').textContent=toLight?'🌙':'☀️';
+  }
+  if(document.body.classList.contains('light'))document.addEventListener('DOMContentLoaded',()=>{document.getElementById('themeBtn').textContent='🌙'});
+</script>
 
 <div class="app-container">
   <div class="kiswah-belt">
@@ -411,7 +438,12 @@
       <div class="brand">سَكِينَة</div>
       <div class="brand-sub">صدقة جارية</div>
     </div>
-    <button class="qibla-chip" type="button" onclick="openQibla()">🧭 القبلة</button>
+    <div class="hdr-left">
+      <button class="hdr-ic" type="button" onclick="toggleTheme()" title="الوضع الليلي/النهاري" id="themeBtn">☀️</button>
+      <button class="hdr-ic" type="button" onclick="location.href='adhan.html'" title="الأذان والتنبيهات">🔔</button>
+      <button class="hdr-ic" type="button" onclick="location.href='settings.html'" title="الإعدادات والمصادر">⚙️</button>
+      <button class="qibla-chip" type="button" onclick="openQibla()">🧭 القبلة</button>
+    </div>
   </div>
 
   <div class="section">
@@ -445,7 +477,7 @@
       <div class="loc-note" id="locNote">جارٍ تحديد الموقع…</div>
       <a href="adhan.html" class="adhan-link">🕌 الأذان وإعدادات الصلاة ←</a>
 
-      <div class="voice-box">
+      <div class="voice-box" id="reminders">
         <div class="voice-row">
           <span class="voice-label">🔊 الإشعارات الصوتية بالأذكار</span>
           <button class="mini-btn" type="button" id="voiceToggleBtn" onclick="toggleVoiceAlerts()">مفعّلة ✓</button>
@@ -570,7 +602,7 @@
     <span>🧠</span>
     <span>المحفّظ</span>
   </a>
-  <a href="tasbeeh-zakat.html" class="nav-item">
+  <a href="azkar.html#/tasbeeh" class="nav-item">
     <span>📿</span>
     <span>السبحة</span>
   </a>
