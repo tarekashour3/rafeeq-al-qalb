@@ -568,7 +568,7 @@
     <span>🧠</span>
     <span>المحفّظ</span>
   </a>
-  <a href="tasbeeh-zakat.html" class="nav-item">
+  <a href="azkar.html#/tasbeeh" class="nav-item">
     <span>📿</span>
     <span>السبحة</span>
   </a>
@@ -679,7 +679,7 @@
   let currentSurahName = "الفاتحة";
   let tafsirMode = "muyassar";
   let recitationStyle = "murattal";
-  let fontSize = 22;
+  let fontSize = Math.max(16, Math.min(34, parseInt(localStorage.getItem("sakina_quran_font") || "22", 10) || 22));
   let scrollTimer = null;
   let scrollSpeed = 2;
 
@@ -882,6 +882,7 @@
     fontSize = Math.max(16, Math.min(34, fontSize + delta));
     document.documentElement.style.setProperty("--quran-font-size", fontSize + "px");
     document.getElementById("fontSizeReadout").innerText = toArNum(fontSize) + "px";
+    try { localStorage.setItem("sakina_quran_font", String(fontSize)); } catch (e) {}
   }
 
   function openTafsir(surahName, ayahNum, ayahText) {
@@ -901,6 +902,7 @@
   function initReciters() {
     const sel = document.getElementById("reciterSelect");
     sel.innerHTML = recitersList.map((r, i) => `<option value="${i}">${r.name}</option>`).join("");
+    sel.value = String(Math.min(recitersList.length - 1, parseInt(localStorage.getItem("sakina_reciter") || "0", 10) || 0));
   }
 
   function openAudioDock() {
@@ -920,6 +922,7 @@
 
   function updateAudioSource() {
     const idx = parseInt(document.getElementById("reciterSelect").value || "0", 10);
+    try { localStorage.setItem("sakina_reciter", String(idx)); } catch (e) {}
     const rec = recitersList[idx] || recitersList[0];
     const base = recitationStyle === "mujawwad" ? rec.mujawwad : rec.murattal;
     const padded = String(currentSurahNum).padStart(3, "0");
@@ -930,6 +933,8 @@
   }
 
   initReciters();
+  document.documentElement.style.setProperty("--quran-font-size", fontSize + "px");
+  document.getElementById("fontSizeReadout").innerText = toArNum(fontSize) + "px";
   loadPage(currentPage);
 </script>
 </body>
