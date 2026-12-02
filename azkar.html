@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>سَكِينَة — الأذكار</title>
+<style>
+  :root{
+    --silk-black:#08080a; --silk-card:#121217;
+    --gold-light:#f6e08b; --gold-main:#d4af37; --gold-dark:#9c7a1c;
+    --text-cream:#f8f5ec; --text-muted:#b8b09c;
+    --green:#0f5132; --green-hi:#157347;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background-color:var(--silk-black);color:var(--text-cream);
+    font-family:"Segoe UI",Tahoma,Arial,sans-serif;min-height:100vh;
+    padding:10px 10px 30px;
+    background-image:radial-gradient(circle at 50% 0%,rgba(212,175,55,.14),transparent 60%)}
+  .app{max-width:480px;margin:0 auto;border:1.5px solid rgba(212,175,55,.75);
+    border-radius:22px;overflow:hidden;background:#0d0d11;
+    box-shadow:0 0 25px rgba(212,175,55,.14);min-height:calc(100vh - 40px)}
+  .belt{background:linear-gradient(180deg,#070709 0%,#171309 100%);
+    border-bottom:2px solid var(--gold-main);padding:8px 12px;text-align:center;
+    font-size:15px;font-weight:700;color:var(--gold-light)}
+  .topbar{display:flex;justify-content:space-between;align-items:center;
+    padding:10px 12px;border-bottom:1px solid rgba(212,175,55,.2);gap:8px}
+  .topbar .title{font-size:17px;font-weight:800;color:var(--gold-light);flex:1;text-align:center}
+  .iconbtn{background:none;border:none;color:var(--gold-main);font-size:19px;cursor:pointer;
+    width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center}
+  .iconbtn:hover{background:rgba(212,175,55,.14)}
+  .iconbtn.on{background:rgba(212,175,55,.22);color:var(--gold-light)}
+  .section{padding:12px 14px}
+  .card{background:var(--silk-card);border:1px solid rgba(212,175,55,.3);
+    border-radius:16px;padding:13px;margin-bottom:12px}
+  .feat{background:linear-gradient(160deg,#19150a 0%,#111116 100%);
+    border-color:rgba(212,175,55,.48);text-align:center;position:relative}
+  .feat .v{font-size:19px;font-weight:800;color:var(--gold-light);line-height:1.9}
+  .feat .s{font-size:11px;color:var(--text-muted);margin-top:4px}
+  .resume{border-color:rgba(212,175,55,.55)}
+  .resume .rt{font-size:12px;color:var(--text-muted);margin-bottom:6px}
+  .resume .rn{font-size:15px;font-weight:800;color:var(--gold-light);margin-bottom:10px}
+  .btn-green{display:block;width:100%;text-align:center;text-decoration:none;
+    background:linear-gradient(160deg,var(--green-hi),var(--green));color:#fff;
+    border:none;border-radius:12px;padding:11px;font-size:14px;font-weight:800;cursor:pointer}
+  .grid-title{font-size:14px;font-weight:800;color:var(--gold-light);margin:14px 4px 8px;display:flex;justify-content:space-between;align-items:center}
+  .grid-title .hint{font-size:10px;color:var(--gold-main);font-weight:400}
+  .row{display:flex;align-items:center;gap:10px;background:var(--silk-card);
+    border:1px solid rgba(212,175,55,.25);border-radius:14px;padding:11px 12px;
+    margin-bottom:9px;text-decoration:none;color:var(--text-cream);cursor:pointer;position:relative}
+  .row:hover{border-color:var(--gold-main)}
+  .row .ic{width:38px;height:38px;flex:none;border-radius:10px;background:rgba(212,175,55,.13);
+    display:flex;align-items:center;justify-content:center;font-size:19px}
+  .row .tx{flex:1;text-align:right}
+  .row .tx .t1{font-size:14px;font-weight:800}
+  .row .tx .t2{font-size:11px;color:var(--text-muted);margin-top:2px}
+  .row .chev{color:var(--gold-main);font-size:13px}
+  .tag{flex:none;font-size:10px;color:var(--gold-light);background:rgba(212,175,55,.13);
+    border:1px solid rgba(212,175,55,.35);border-radius:20px;padding:3px 8px}
+  .badge-last{position:absolute;top:-8px;left:12px;font-size:9px;background:var(--gold-main);
+    color:#111;border-radius:20px;padding:2px 8px;font-weight:800}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tile{background:var(--silk-card);border:1px solid rgba(212,175,55,.3);border-radius:16px;
+    padding:16px 10px;text-align:center;text-decoration:none;color:var(--text-cream);cursor:pointer}
+  .tile:hover{border-color:var(--gold-main)}
+  .tile .ti{font-size:24px;margin-bottom:6px}
+  .tile .tn{font-size:14px;font-weight:800}
+  .tile .ts{font-size:10.5px;color:var(--text-muted);margin-top:3px}
+  .searchbox{position:relative;margin-bottom:10px}
+  .searchbox input{width:100%;background:var(--silk-card);border:1px solid rgba(212,175,55,.35);
+    border-radius:13px;padding:11px 40px 11px 12px;color:var(--text-cream);font-size:13px;font-family:inherit}
+  .searchbox .si{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--gold-main);font-size:15px}
+  select.filter{width:100%;background:#1a1a14;border:1px solid rgba(212,175,55,.45);
+    color:var(--gold-light);border-radius:13px;padding:11px;font-size:13px;font-family:inherit;margin-bottom:12px}
+  /* dhikr view */
+  .dh-tools{display:flex;align-items:center;gap:2px}
+  .progress-line{font-size:11px;color:var(--text-muted);text-align:center;padding:6px 0 0}
+  .pbar{height:4px;background:rgba(212,175,55,.15);border-radius:4px;margin:8px 14px 0}
+  .pbar>div{height:100%;background:var(--gold-main);border-radius:4px;transition:width .2s}
+  .dh-card{background:var(--silk-card);border:1px solid rgba(212,175,55,.3);
+    border-radius:16px;padding:14px;margin:12px 14px}
+  .dh-card.done{opacity:.55}
+  .dh-top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(212,175,55,.15);padding-bottom:8px;margin-bottom:10px}
+  .dh-actions{display:flex;gap:2px}
+  .dh-actions .iconbtn{font-size:16px;width:30px;height:30px}
+  .dh-count{font-size:11.5px;color:var(--gold-light);font-weight:700}
+  .dh-text{font-size:var(--dh-fs,20px);line-height:2.15;text-align:right;font-weight:600}
+  .dh-src{font-size:10.5px;color:var(--text-muted);margin-top:10px;line-height:1.8;border-top:1px dashed rgba(212,175,55,.15);padding-top:8px}
+  .dh-fadl{font-size:11.5px;color:var(--gold-light);margin-top:6px;line-height:1.8;opacity:.9}
+  .tapbtn{display:block;width:100%;margin-top:12px;border:none;cursor:pointer;
+    background:linear-gradient(160deg,var(--green-hi),var(--green));color:#fff;
+    border-radius:12px;padding:12px;font-size:14px;font-weight:800;font-family:inherit}
+  .tapbtn:disabled{background:#333;color:#777}
+  /* tasbeeh */
+  .ts-total{display:flex;justify-content:space-between;align-items:center;background:var(--silk-card);
+    border:1px solid rgba(212,175,55,.35);border-radius:14px;padding:12px 14px;margin:12px 14px}
+  .ts-total .lbl{font-size:11px;color:var(--text-muted)}
+  .ts-total .val{font-size:20px;font-weight:800;color:var(--gold-light)}
+  .ts-pick{margin:0 14px 12px}
+  .ts-sel{background:#1a1a14;border:1px solid rgba(212,175,55,.45);border-radius:14px;padding:13px;cursor:pointer}
+  .ts-sel .txt{font-size:17px;font-weight:800;color:var(--gold-light);line-height:1.9;text-align:center}
+  .ts-sel .fdl{font-size:10.5px;color:var(--text-muted);margin-top:6px;line-height:1.7}
+  .ts-sel .chg{font-size:10px;color:var(--gold-main);text-align:center;margin-top:6px}
+  .goals{display:flex;gap:7px;justify-content:center;margin:0 14px 14px;flex-wrap:wrap;align-items:center}
+  .goals .glbl{font-size:12px;color:var(--text-muted);font-weight:700}
+  .chip{border:1px solid rgba(212,175,55,.5);background:transparent;color:var(--gold-light);
+    border-radius:20px;padding:6px 13px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+  .chip.on{background:var(--gold-main);color:#111}
+  .circle{width:210px;height:210px;border-radius:50%;margin:6px auto 14px;
+    background:radial-gradient(circle at 50% 35%,var(--green-hi),var(--green) 75%);
+    border:3px solid var(--gold-main);display:flex;flex-direction:column;align-items:center;
+    justify-content:center;cursor:pointer;user-select:none;box-shadow:0 0 30px rgba(21,115,71,.5)}
+  .circle .num{font-size:44px;font-weight:800;color:#fff}
+  .circle .of{font-size:13px;color:rgba(255,255,255,.85);margin-top:4px}
+  .circle .tap{font-size:20px;margin-top:6px}
+  .ts-controls{display:flex;justify-content:center;gap:14px;align-items:center;margin-bottom:12px}
+  .ts-controls .iconbtn{font-size:21px;width:44px;height:44px;border:1px solid rgba(212,175,55,.25)}
+  .ts-undo{font-size:12px;color:var(--text-muted);border:1px solid rgba(212,175,55,.3);
+    border-radius:20px;padding:8px 14px;background:none;cursor:pointer;font-family:inherit}
+  .ts-any{display:flex;gap:8px;align-items:center;justify-content:center;font-size:12px;color:var(--text-muted);padding-bottom:18px}
+  .ts-any input{accent-color:var(--gold-main);width:16px;height:16px}
+  /* bottom sheet */
+  .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;display:none}
+  .sheet{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;
+    background:#0d0d11;border:1.5px solid rgba(212,175,55,.6);border-bottom:none;
+    border-radius:20px 20px 0 0;z-index:41;max-height:78vh;overflow-y:auto;display:none}
+  .sheet .sh-head{position:sticky;top:0;background:#0d0d11;padding:13px 14px;
+    border-bottom:1px solid rgba(212,175,55,.3);font-size:14px;font-weight:800;
+    color:var(--gold-light);text-align:center}
+  .sheet .sh-head .cnt{display:block;font-size:10px;color:var(--text-muted);font-weight:400;margin-top:3px}
+  .sh-item{padding:12px 14px;border-bottom:1px solid rgba(212,175,55,.12);cursor:pointer;position:relative}
+  .sh-item:hover{background:rgba(212,175,55,.06)}
+  .sh-item.sel{border:1.5px solid var(--gold-main);border-radius:12px;margin:6px;background:rgba(212,175,55,.07)}
+  .sh-item .st{font-size:15.5px;font-weight:800;line-height:1.9;text-align:right}
+  .sh-item.sel .st{color:var(--gold-light)}
+  .sh-item .sf{font-size:10.5px;color:var(--text-muted);margin-top:5px;line-height:1.7}
+  .sh-item .sx{position:absolute;top:12px;left:12px;font-size:10px;color:var(--gold-main);
+    border:1px solid rgba(212,175,55,.4);border-radius:6px;padding:2px 7px}
+  .sh-item .check{position:absolute;bottom:10px;left:12px;color:var(--gold-main);font-size:15px}
+  .empty{padding:40px 20px;text-align:center;color:var(--text-muted);font-size:13px}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+    background:#1d1a10;border:1px solid var(--gold-main);color:var(--gold-light);
+    padding:9px 18px;border-radius:20px;font-size:12px;z-index:60;display:none;font-weight:700}
+  /* focus mode */
+  body.focus .belt,body.focus .topbar,body.focus .pbar,body.focus .progress-line,body.focus .dh-actions{display:none}
+  body.focus .app{border:none;box-shadow:none}
+</style>
+</head>
+<body>
+<div class="app" id="app"><div class="empty">جارٍ التحميل…</div></div>
+<div class="sheet-bg" id="sheetBg" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+<script>
+let DATA=null, S={};
+const $=q=>document.querySelector(q);
+const LS={
+  get:(k,d)=>{try{const v=localStorage.getItem('sk_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+  set:(k,v)=>{try{localStorage.setItem('sk_'+k,JSON.stringify(v))}catch(e){}}
+};
+const TASH_RE=/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
+const stripTash=s=>s.replace(TASH_RE,'');
+function cur(key,def){return LS.get(key,def)}
+S.tashkeel=cur('tashkeel',true);
+S.font=cur('font',20);
+S.sound=cur('sound',true);
+S.vib=cur('vib',true);
+S.fav=cur('fav',[]);          // ["cat:idx"]
+S.last=cur('last',null);      // {cat,idx}
+S.tsTotal=cur('tsTotal',0);
+S.tsFormula=cur('tsFormula',0);
+S.tsCount=cur('tsCount',0);
+S.tsGoal=cur('tsGoal',33);
+S.tsAny=cur('tsAny',false);
+S.dhCounts=cur('dhCounts',{}); // {"cat:idx":n}
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._x);t._x=setTimeout(()=>t.style.display='none',1600)}
+function iconBtn(html,fn,on,title){return `<button class="iconbtn${on?' on':''}" title="${title||''}" onclick="event.stopPropagation();${fn}">${html}</button>`}
+const IDX_TITLE=id=>{const x=DATA.indexes.find(g=>g.cats.includes(id));return x?x.title:''};
+
+/* ---------- views ---------- */
+function go(h){location.hash=h}
+function route(){
+  const h=location.hash||'#/';
+  document.body.classList.remove('focus');
+  if(h.startsWith('#/dhikr/')) return viewDhikr(parseInt(h.split('/')[2]));
+  if(h==='#/routines') return viewRoutines();
+  if(h==='#/hisn') return viewHisn();
+  if(h==='#/tasbeeh') return viewTasbeeh();
+  if(h==='#/fav') return viewFav();
+  return viewHome();
+}
+function topbar(title,extra=''){
+  return `<div class="belt">أَذْكَارُ المُسْلِم</div>
+  <div class="topbar">
+    <button class="iconbtn" onclick="history.length>1?history.back():go('#/')" title="رجوع">➜</button>
+    <div class="title">${title}</div>
+    ${extra||'<span style="width:34px"></span>'}
+  </div>`;
+}
+function featCard(){
+  return `<div class="card feat"><div class="v">﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾</div><div class="s">حِصنُك الحصين ووِردُك اليومي من هدي خير المرسلين ﷺ</div></div>`;
+}
+function viewHome(){
+  let resume='';
+  if(S.last){
+    const c=DATA.categories[S.last.cat];
+    if(c) resume=`<div class="card resume">
+      <div class="rt">🔖 متابعة قراءة الأذكار</div>
+      <div class="rn">${c.title}</div>
+      <button class="btn-green" onclick="go('#/dhikr/${S.last.cat}')">▶ متابعة الذكر الآن</button>
+    </div>`;
+  }
+  const favN=S.fav.length;
+  $('#app').innerHTML=`
+    <div class="belt">أَذْكَارُ المُسْلِم</div>
+    <div class="topbar">
+      <button class="iconbtn" onclick="go('#/hisn')" title="بحث">🔍</button>
+      <div class="title">أذكار المسلم</div>
+      <button class="iconbtn" onclick="location.href='index.html'" title="الرئيسية">🏠</button>
+    </div>
+    <div class="section">
+      ${featCard()}
+      ${resume}
+      <div class="grid-title">رواتب الذكر اليومية <span class="hint">اضغط للبدء المباشر</span></div>
+      ${DATA.routines.slice(0,5).map(r=>rowRoutine(r)).join('')}
+      <div class="grid-title">الأقسام الرئيسية للأذكار</div>
+      <div class="tiles">
+        <a class="tile" href="#/hisn"><div class="ti">🛡️</div><div class="tn">حصن المسلم</div><div class="ts">١٣٣ بابًا موثقًا</div></a>
+        <a class="tile" href="#/routines"><div class="ti">☀️</div><div class="tn">أذكار اليوم والليلة</div><div class="ts">رواتب الصباح والمساء</div></a>
+        <a class="tile" href="#/fav"><div class="ti">⭐</div><div class="tn">أذكاري المفضلة</div><div class="ts">${favN?favN+' ذكر محفوظ':'٠ أذكار محفوظة'}</div></a>
+        <a class="tile" href="#/tasbeeh"><div class="ti">📿</div><div class="tn">المسبحة الذكية</div><div class="ts">تسبيح وعداد إلكتروني</div></a>
+      </div>
+    </div>`;
+}
+function rowRoutine(r){
+  const c=DATA.categories[r.cat];
+  return `<a class="row" href="#/dhikr/${r.cat}">
+    <div class="tx"><div class="t1">${r.title}</div><div class="t2">${r.desc}</div></div>
+    <span class="tag">${r.tag}</span>
+    <div class="ic">${r.icon}</div>
+  </a>`;
+}
+function viewRoutines(){
+  $('#app').innerHTML=topbar('أذكار اليوم والليلة')+
+   `<div class="section">${DATA.routines.map(r=>rowRoutine(r)).join('')}</div>`;
+}
+function viewHisn(filterIdx=-1,q=''){
+  $('#app').innerHTML=topbar('أبواب حصن المسلم ('+DATA.categories.length+')')+`
+  <div class="section">
+    <div class="searchbox"><span class="si">🔍</span>
+      <input id="hq" placeholder="ابحث في ${DATA.categories.length} بابًا من أذكار حصن المسلم…" value="${q.replace(/"/g,'&quot;')}" oninput="hisnRender()">
+    </div>
+    <select class="filter" id="hf" onchange="hisnRender()">
+      <option value="-1">🔖 جميع أبواب وتصنيفات حصن المسلم</option>
+      ${DATA.indexes.map(x=>`<option value="${x.id}">🔖 فهرس: ${x.title}</option>`).join('')}
+    </select>
+    <div id="hlist"></div>
+  </div>`;
+  $('#hf').value=filterIdx;
+  hisnRender();
+}
+function hisnRender(){
+  const q=($('#hq').value||'').trim();
+  const f=parseInt($('#hf').value);
+  const norm=s=>s.replace(TASH_RE,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ـ/g,'');
+  const nq=norm(q);
+  let list=DATA.categories;
+  if(f>=0){const g=DATA.indexes.find(x=>x.id===f);list=list.filter(c=>g.cats.includes(c.id))}
+  if(nq)list=list.filter(c=>norm(c.title).includes(nq)||c.items.some(it=>norm(it.t).includes(nq)));
+  $('#hlist').innerHTML=list.length?list.map(c=>{
+    const last=S.last&&S.last.cat===c.id?'<span class="badge-last">آخر تصفح</span>':'';
+    return `<a class="row" href="#/dhikr/${c.id}">${last}
+      <div class="tx"><div class="t1">${c.title}</div>
+      <div class="t2"><span style="color:var(--gold-light)">${IDX_TITLE(c.id)}</span> · ${c.n} ذكر موثق</div></div>
+      <div class="ic">📖</div></a>`;
+  }).join(''):'<div class="empty">لا نتائج مطابقة</div>';
+}
+function dhState(cat,idx){return S.dhCounts[cat+':'+idx]||0}
+function viewDhikr(cat){
+  const c=DATA.categories[cat];
+  if(!c){go('#/hisn');return}
+  const total=c.items.length;
+  const doneN=c.items.filter((it,i)=>dhState(cat,i)>=it.c).length;
+  const extra=`
+    <div class="dh-tools">
+      ${iconBtn('↺',`resetDh(${cat})`,false,'إعادة')}
+      ${iconBtn('أ+',`fontUp()`,false,'تكبير الخط')}
+      ${iconBtn('أ-',`fontDown()`,false,'تصغير الخط')}
+      ${iconBtn('ٱ',`toggleTash()`,S.tashkeel,'التشكيل')}
+      ${iconBtn('⛶',`document.body.classList.add('focus')`,false,'وضع التركيز')}
+    </div>`;
+  $('#app').innerHTML=topbar(stripTash(c.title).slice(0,18)+'…',extra)+`
+    <div class="progress-line">${IDX_TITLE(cat)} · ${doneN}/${total} مكتمل</div>
+    <div class="pbar"><div style="width:${total?Math.round(doneN/total*100):0}%"></div></div>
+    <div id="dhBody">${c.items.map((it,i)=>dhCard(cat,it,i)).join('')}</div>`;
+  document.documentElement.style.setProperty('--dh-fs',S.font+'px');
+  const start=S.last&&S.last.cat===cat?S.last.idx:0;
+  if(start>0){const el=document.getElementById('dh-'+start);
+    if(el)setTimeout(()=>el.scrollIntoView({block:'start'}),50);}
+}
+function dhCard(cat,it,i){
+  const done=dhState(cat,i),target=it.c,isDone=done>=target;
+  const fav=S.fav.includes(cat+':'+i);
+  const txt=S.tashkeel?it.t:stripTash(it.t);
+  let src='';
+  if(it.s)src+=`<div class="dh-src">📜 ${it.s}</div>`;
+  if(it.f)src+=`<div class="dh-fadl">✨ ${it.f}</div>`;
+  return `<div class="dh-card${isDone?' done':''}" id="dh-${i}">
+    <div class="dh-top">
+      <div class="dh-actions">
+        ${iconBtn('🔗',`shareDh(${cat},${i})`,false,'مشاركة')}
+        ${iconBtn('📋',`copyDh(${cat},${i})`,false,'نسخ')}
+        ${iconBtn(fav?'★':'☆',`favDh(${cat},${i})`,fav,'مفضلة')}
+      </div>
+      <div class="dh-count">العدد: ${done} / ${target}</div>
+    </div>
+    <div class="dh-text">${txt}</div>
+    ${src}
+    <button class="tapbtn" ${isDone?'disabled':''} onclick="tapDh(${cat},${i})">${isDone?'✓ تم':'👆 اضغط للتسبيح (متبقي '+(target-done)+')'}</button>
+  </div>`;
+}
+function refreshDh(cat){
+  const c=DATA.categories[cat];
+  $('#dhBody').innerHTML=c.items.map((it,i)=>dhCard(cat,it,i)).join('');
+  const doneN=c.items.filter((it,i)=>dhState(cat,i)>=it.c).length;
+  const pl=document.querySelector('.progress-line');
+  if(pl)pl.textContent=`${IDX_TITLE(cat)} · ${doneN}/${c.items.length} مكتمل`;
+  const pb=document.querySelector('.pbar>div');
+  if(pb)pb.style.width=(c.items.length?Math.round(doneN/c.items.length*100):0)+'%';
+}
+function tapDh(cat,i){
+  const it=DATA.categories[cat].items[i];
+  const k=cat+':'+i, v=Math.min((S.dhCounts[k]||0)+1,it.c);
+  S.dhCounts[k]=v;S.last={cat,idx:i};LS.set('dhCounts',S.dhCounts);LS.set('last',S.last);
+  if(S.vib&&navigator.vibrate)navigator.vibrate(12);
+  refreshDh(cat);
+}
+function resetDh(cat){
+  DATA.categories[cat].items.forEach((it,i)=>{delete S.dhCounts[cat+':'+i]});
+  LS.set('dhCounts',S.dhCounts);refreshDh(cat);toast('تمت إعادة العداد');
+}
+function fontUp(){S.font=Math.min(S.font+2,34);LS.set('font',S.font);document.documentElement.style.setProperty('--dh-fs',S.font+'px')}
+function fontDown(){S.font=Math.max(S.font-2,14);LS.set('font',S.font);document.documentElement.style.setProperty('--dh-fs',S.font+'px')}
+function toggleTash(){S.tashkeel=!S.tashkeel;LS.set('tashkeel',S.tashkeel);route()}
+function favDh(cat,i){
+  const k=cat+':'+i,p=S.fav.indexOf(k);
+  if(p>=0)S.fav.splice(p,1);else S.fav.push(k);
+  LS.set('fav',S.fav);refreshDh(cat);toast(p>=0?'أُزيل من المفضلة':'أُضيف إلى المفضلة ★');
+}
+function dhShareText(cat,i){
+  const it=DATA.categories[cat].items[i];
+  return it.t+(it.f?'\n\n✨ '+it.f:'')+(it.s?'\n\n📜 '+it.s:'')+'\n\n— تطبيق سكينة';
+}
+async function shareDh(cat,i){
+  const t=dhShareText(cat,i);
+  if(navigator.share){try{await navigator.share({text:t})}catch(e){}}
+  else{copyText(t)}
+}
+function copyDh(cat,i){copyText(dhShareText(cat,i))}
+function copyText(t){
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>toast('تم النسخ 📋')).catch(()=>fallbackCopy(t))}
+  else fallbackCopy(t);
+}
+function fallbackCopy(t){
+  const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);
+  ta.select();try{document.execCommand('copy');toast('تم النسخ 📋')}catch(e){toast('تعذر النسخ')}ta.remove();
+}
+function viewFav(){
+  let body;
+  if(!S.fav.length)body='<div class="empty">لا أذكار محفوظة بعد<br>اضغط ☆ على أي ذكر لحفظه هنا</div>';
+  else body=S.fav.map(k=>{
+    const[cat,i]=k.split(':').map(Number);const c=DATA.categories[cat];const it=c&&c.items[i];
+    if(!it)return'';
+    return `<a class="row" href="#/dhikr/${cat}">
+      <div class="tx"><div class="t1" style="font-size:12.5px;line-height:1.8">${stripTash(it.t).slice(0,60)}…</div>
+      <div class="t2">${stripTash(c.title)}</div></div>
+      <div class="ic">⭐</div></a>`;
+  }).join('');
+  $('#app').innerHTML=topbar('أذكاري المفضلة')+`<div class="section">${body}</div>`;
+}
+/* ---------- tasbeeh ---------- */
+function tsF(){return DATA.tasbeeh[S.tsFormula]||DATA.tasbeeh[0]}
+function viewTasbeeh(){
+  const f=tsF();
+  $('#app').innerHTML=topbar('المسبحة الإلكترونية المطورة',iconBtn('↺','tsReset()',false,'إعادة'))+`
+  <div class="ts-total"><div><div class="lbl">إجمالي التسبيحات المحفوظة</div><div class="val">${S.tsTotal} تسبيحة</div></div><div style="font-size:24px">📿</div></div>
+  <div class="ts-pick">
+    <div class="ts-sel" onclick="openSheet()">
+      <div style="font-size:11px;color:var(--gold-light);font-weight:700;margin-bottom:4px">الذكر المأثور</div>
+      <div class="txt">${S.tashkeel?f.t:stripTash(f.t)}</div>
+      ${f.f?`<div class="fdl">✨ ${f.f}</div>`:''}
+      ${f.s?`<div class="fdl">📜 ${f.s}${f.g?' — '+f.g:''}</div>`:''}
+      ${f.note?`<div class="fdl" style="color:var(--gold-dark)">⚠️ ${f.note}</div>`:''}
+      <div class="chg">تغيير الصيغة (${DATA.tasbeeh.length}) ▼</div>
+    </div>
+  </div>
+  <div class="goals"><span class="glbl">الهدف:</span>
+    ${[33,100,1000].map(g=>`<button class="chip${S.tsGoal===g?' on':''}" onclick="tsGoal(${g})">${g}</button>`).join('')}
+    <button class="chip${S.tsGoal===0?' on':''}" onclick="tsGoal(0)">مفتوح</button>
+    <button class="chip" onclick="tsCustom()">مخصص</button>
+  </div>
+  <div class="circle" id="tsCircle" onclick="tsTap()">
+    <div class="num">${S.tsCount}</div>
+    <div class="of">${S.tsGoal?('من '+S.tsGoal):'مفتوح'}</div>
+    <div class="tap">👆</div>
+  </div>
+  <div class="ts-controls">
+    ${iconBtn('↺','tsReset()',false,'إعادة')}
+    ${iconBtn(S.vib?'📳':'📴','tsVib()',S.vib,'اهتزاز')}
+    ${iconBtn(S.sound?'🔊':'🔇','tsSound()',S.sound,'صوت')}
+    <button class="ts-undo" onclick="tsUndo()">↩ تراجع (-1)</button>
+  </div>
+  <label class="ts-any"><input type="checkbox" ${S.tsAny?'checked':''} onchange="S.tsAny=this.checked;LS.set('tsAny',S.tsAny)"> تفعيل النقر في أي مكان على الشاشة للتسبيح</label>`;
+}
+function tsTap(){
+  S.tsCount++;S.tsTotal++;LS.set('tsCount',S.tsCount);LS.set('tsTotal',S.tsTotal);
+  if(S.vib&&navigator.vibrate)navigator.vibrate(10);
+  if(S.sound)beep();
+  const c=$('#tsCircle');
+  if(c){c.querySelector('.num').textContent=S.tsCount;
+    if(S.tsGoal&&S.tsCount>=S.tsGoal){toast('✓ أتممت الهدف ('+S.tsGoal+')');if(S.vib&&navigator.vibrate)navigator.vibrate([60,40,60]);}}
+  const tv=document.querySelector('.ts-total .val');if(tv)tv.textContent=S.tsTotal+' تسبيحة';
+}
+function tsUndo(){if(S.tsCount>0){S.tsCount--;S.tsTotal=Math.max(0,S.tsTotal-1);LS.set('tsCount',S.tsCount);LS.set('tsTotal',S.tsTotal);const c=$('#tsCircle');if(c)c.querySelector('.num').textContent=S.tsCount;const tv=document.querySelector('.ts-total .val');if(tv)tv.textContent=S.tsTotal+' تسبيحة'}}
+function tsReset(){S.tsCount=0;LS.set('tsCount',0);viewTasbeeh()}
+function tsGoal(g){S.tsGoal=g;S.tsCount=0;LS.set('tsGoal',g);LS.set('tsCount',0);viewTasbeeh()}
+function tsCustom(){const v=prompt('أدخل الهدف المخصص:');const n=parseInt(v);if(n>0)tsGoal(n)}
+function tsVib(){S.vib=!S.vib;LS.set('vib',S.vib);viewTasbeeh()}
+function tsSound(){S.sound=!S.sound;LS.set('sound',S.sound);viewTasbeeh()}
+let AC=null;
+function beep(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.frequency.value=880;g.gain.setValueAtTime(.06,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.09);o.start();o.stop(AC.currentTime+.1)}catch(e){}}
+function openSheet(){
+  $('#sheet').innerHTML=`<div class="sh-head">صيغ الأذكار النبوية وفضائلها<span class="cnt">اختر من ${DATA.tasbeeh.length} صيغة نبوية مأثورة مع فضائلها والعدد المستحب</span></div>`+
+    DATA.tasbeeh.map((f,i)=>`<div class="sh-item${i===S.tsFormula?' sel':''}" onclick="tsPick(${i})">
+      <span class="sx">${f.n}×</span>
+      <div class="st">${S.tashkeel?f.t:stripTash(f.t)}</div>
+      ${f.f?`<div class="sf">${f.f}</div>`:'<div class="sf" style="color:var(--gold-dark)">فضل غير موثق — انظر الملاحظة</div>'}
+      ${i===S.tsFormula?'<span class="check">✔</span>':''}
+    </div>`).join('');
+  $('#sheet').style.display='block';$('#sheetBg').style.display='block';
+}
+function closeSheet(){$('#sheet').style.display='none';$('#sheetBg').style.display='none'}
+function tsPick(i){S.tsFormula=i;S.tsCount=0;S.tsGoal=DATA.tasbeeh[i].n;LS.set('tsFormula',i);LS.set('tsCount',0);LS.set('tsGoal',S.tsGoal);closeSheet();viewTasbeeh()}
+/* tap anywhere */
+document.addEventListener('click',e=>{
+  if(!S.tsAny)return;
+  if(!location.hash.startsWith('#/tasbeeh'))return;
+  if(e.target.closest('.topbar,.belt,.ts-controls,.ts-sel,.goals,.sheet,.ts-any,button,input,select,a'))return;
+  tsTap();
+});
+window.addEventListener('hashchange',route);
+fetch('azkar-data.json').then(r=>r.json()).then(d=>{DATA=d;route()}).catch(e=>{
+  $('#app').innerHTML='<div class="empty">تعذر تحميل بيانات الأذكار<br>تأكد من وجود azkar-data.json بجوار الصفحة</div>';
+});
+</script>
+</body>
+</html>
