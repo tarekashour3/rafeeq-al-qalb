@@ -188,6 +188,14 @@
       margin-bottom: 2px;
     }
 
+    .p-slot.next {
+      border-color: var(--gold-main);
+      background: rgba(212, 175, 55, 0.16);
+    }
+    .p-slot .t { font-size: 12.5px; direction: ltr; unicode-bidi: isolate; display: inline-block; }
+    .p-slot .ap { display: block; font-size: 9.5px; color: var(--text-muted); margin-top: 1px; }
+    .loc-note { font-size: 10.5px; color: var(--text-muted); text-align: center; margin: -2px 0 10px; }
+
     .voice-box {
       border-top: 1px dashed rgba(212, 175, 55, 0.25);
       padding-top: 10px;
@@ -420,17 +428,18 @@
 
     <div class="card">
       <div class="prayer-top">
-        <span class="next-prayer">الصلاة القادمة: الفجر</span>
+        <span class="next-prayer" id="nextPrayer">الصلاة القادمة: --</span>
         <span class="countdown" id="countdown">--:--:--</span>
       </div>
 
-      <div class="prayers-grid">
-        <div class="p-slot"><strong>الفجر</strong>05:02</div>
-        <div class="p-slot"><strong>الظهر</strong>11:47</div>
-        <div class="p-slot"><strong>العصر</strong>02:41</div>
-        <div class="p-slot"><strong>المغرب</strong>04:57</div>
-        <div class="p-slot"><strong>العشاء</strong>06:18</div>
+      <div class="prayers-grid" id="prayersGrid">
+        <div class="p-slot" data-p="fajr"><strong>الفجر</strong><span class="t">--:--</span></div>
+        <div class="p-slot" data-p="dhuhr"><strong>الظهر</strong><span class="t">--:--</span></div>
+        <div class="p-slot" data-p="asr"><strong>العصر</strong><span class="t">--:--</span></div>
+        <div class="p-slot" data-p="maghrib"><strong>المغرب</strong><span class="t">--:--</span></div>
+        <div class="p-slot" data-p="isha"><strong>العشاء</strong><span class="t">--:--</span></div>
       </div>
+      <div class="loc-note" id="locNote">جارٍ تحديد الموقع…</div>
 
       <div class="voice-box">
         <div class="voice-row">
@@ -613,16 +622,6 @@
       } catch (e) {}
     };
 
-    function tickCountdown() {
-      const now = new Date();
-      const h = String(23 - now.getHours()).padStart(2, "0");
-      const m = String(59 - now.getMinutes()).padStart(2, "0");
-      const s = String(59 - now.getSeconds()).padStart(2, "0");
-      document.getElementById("countdown").innerText = `${h}:${m}:${s}`;
-    }
-    setInterval(tickCountdown, 1000);
-    tickCountdown();
-
     window.openQibla = function() {
       document.getElementById("qiblaModal").classList.add("open");
     };
@@ -654,6 +653,117 @@
       );
     };
   } catch (err) {}
+</script>
+<script>
+(function () {
+  var CAIRO = { lat: 30.0444, lon: 31.2357, name: "القاهرة (الموقع الافتراضي)" };
+  var loc = CAIRO;
+  var names = { fajr: "الفجر", dhuhr: "الظهر", asr: "العصر", maghrib: "المغرب", isha: "العشاء" };
+  var order = ["fajr", "dhuhr", "asr", "maghrib", "isha"];
+  var rad = Math.PI / 180;
+
+  // Astronomical prayer times (Egyptian General Authority: Fajr 19.5, Isha 17.5, standard Asr). Works offline.
+  function calc(date, lat, lon) {
+    var tz = -date.getTimezoneOffset() / 60;
+    var Y = date.getFullYear(), M = date.getMonth() + 1, D = date.getDate();
+    var a = Math.floor((14 - M) / 12), y = Y + 4800 - a, m = M + 12 * a - 3;
+    var jd = D + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045 - 0.5;
+    var d = jd - 2451545.0;
+    var g = (357.529 + 0.98560028 * d) % 360;
+    var q = (280.459 + 0.98564736 * d) % 360;
+    var L = (q + 1.915 * Math.sin(g * rad) + 0.020 * Math.sin(2 * g * rad)) % 360;
+    var e = 23.439 - 0.00000036 * d;
+    var RA = Math.atan2(Math.cos(e * rad) * Math.sin(L * rad), Math.cos(L * rad)) / rad / 15;
+    var decl = Math.asin(Math.sin(e * rad) * Math.sin(L * rad)) / rad;
+    var eqt = q / 15 - ((RA % 24) + 24) % 24;
+    if (eqt > 12) eqt -= 24; if (eqt < -12) eqt += 24;
+    var noon = 12 + tz - lon / 15 - eqt;
+    function hourAngle(angle) {
+      var c = (Math.sin(angle * rad) - Math.sin(lat * rad) * Math.sin(decl * rad)) / (Math.cos(lat * rad) * Math.cos(decl * rad));
+      c = Math.max(-1, Math.min(1, c));
+      return Math.acos(c) / rad / 15;
+    }
+    var asrAngle = Math.atan(1 / (1 + Math.tan(Math.abs(lat - decl) * rad))) / rad;
+    var base = new Date(Y, M - 1, D, 0, 0, 0, 0).getTime();
+    function at(h) { return new Date(Math.ceil((base + h * 3600000) / 60000) * 60000); }
+    return {
+      fajr: at(noon - hourAngle(-19.5)),
+      dhuhr: at(noon + 1 / 60),
+      asr: at(noon + hourAngle(asrAngle)),
+      maghrib: at(noon + hourAngle(-0.833)),
+      isha: at(noon + hourAngle(-17.5))
+    };
+  }
+
+  function fmt(dt) {
+    var h = dt.getHours(), mi = dt.getMinutes();
+    var ap = h >= 12 ? "م" : "ص";
+    h = h % 12; if (h === 0) h = 12;
+    return { t: (h < 10 ? "0" : "") + h + ":" + (mi < 10 ? "0" : "") + mi, ap: ap };
+  }
+
+  var times, nextKey, nextTime, dayKey;
+
+  function compute() {
+    var now = new Date();
+    dayKey = now.toDateString();
+    times = calc(now, loc.lat, loc.lon);
+    order.forEach(function (k) {
+      var slot = document.querySelector('.p-slot[data-p="' + k + '"]');
+      var f = fmt(times[k]);
+      slot.querySelector(".t").innerHTML = f.t + '<span class="ap">' + f.ap + "</span>";
+    });
+  }
+
+  function pickNext() {
+    var now = new Date();
+    nextKey = null;
+    for (var i = 0; i < order.length; i++) {
+      if (times[order[i]] > now) { nextKey = order[i]; nextTime = times[nextKey]; break; }
+    }
+    if (!nextKey) {
+      var tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12);
+      nextKey = "fajr";
+      nextTime = calc(tomorrow, loc.lat, loc.lon).fajr;
+    }
+    document.querySelectorAll(".p-slot").forEach(function (s) {
+      s.classList.toggle("next", s.getAttribute("data-p") === nextKey && nextTime.toDateString() === now.toDateString());
+    });
+    document.getElementById("nextPrayer").innerText = "الصلاة القادمة: " + names[nextKey];
+  }
+
+  function p2(n) { return (n < 10 ? "0" : "") + n; }
+  function tick() {
+    var now = new Date();
+    if (now.toDateString() !== dayKey) { compute(); pickNext(); }
+    if (nextTime <= now) pickNext();
+    var diff = Math.max(0, Math.floor((nextTime - now) / 1000));
+    document.getElementById("countdown").innerText = p2(Math.floor(diff / 3600)) + ":" + p2(Math.floor(diff / 60) % 60) + ":" + p2(diff % 60);
+  }
+
+  function refresh() {
+    document.getElementById("locNote").innerText = "📍 " + loc.name + " · حساب الهيئة المصرية العامة للمساحة";
+    compute(); pickNext(); tick();
+  }
+
+  try {
+    var saved = JSON.parse(localStorage.getItem("sakinaLoc") || "null");
+    if (saved && typeof saved.lat === "number") loc = { lat: saved.lat, lon: saved.lon, name: "موقعك المحفوظ" };
+  } catch (e) {}
+  refresh();
+  setInterval(tick, 1000);
+
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      loc = { lat: pos.coords.latitude, lon: pos.coords.longitude, name: "موقعك الحالي" };
+      try { localStorage.setItem("sakinaLoc", JSON.stringify({ lat: loc.lat, lon: loc.lon })); } catch (e) {}
+      refresh();
+    }, function () {
+      document.getElementById("locNote").innerText = "📍 " + loc.name + " · فعّل الموقع لمواقيت مدينتك";
+    }, { timeout: 10000, maximumAge: 3600000 });
+  }
+  window.sakinaTimes = function () { return { times: times, loc: loc }; };
+})();
 </script>
 </body>
 </html>
