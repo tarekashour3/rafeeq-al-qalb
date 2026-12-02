@@ -132,6 +132,8 @@
       margin-bottom: 11px;
     }
 
+    .item-link { display:block; text-decoration:none; color:inherit; cursor:pointer; }
+    .item-link .chev { color:var(--gold-main); font-size:12px; float:left; }
     .item-box {
       background: #0b0b0f;
       border: 1px solid rgba(212, 175, 55, 0.28);
@@ -307,6 +309,18 @@
   const sectionsData = {
     seerah: [
       {
+        title: "💠 أسماء الله الحسنى",
+        text: "",
+        note: "التسعة والتسعون اسماً بمعانيها — «من أحصاها دخل الجنة»",
+        href: "asma.html"
+      },
+      {
+        title: "📚 قصص الأنبياء (مكتوبة ومسموعة)",
+        text: "",
+        note: "من آدم عليه السلام إلى محمد ﷺ — قصص من القرآن والسنة الصحيحة مع قراءة صوتية",
+        href: "qisas.html"
+      },
+      {
         title: "📜 رحمة النبي ﷺ وحسن خلقه",
         text: "",
         note: "كان ﷺ أرحم الناس وألينهم جانباً، يجيب دعوة الصغير والكبير، ويعفو عند المقدرة، ويجعل الكلمة الطيبة باباً للخير والسكينة."
@@ -396,13 +410,13 @@
       return;
     }
 
-    target.innerHTML = list.map(item => `
-      <div class="item-box">
-        <div class="item-title">${item.title}</div>
+    target.innerHTML = list.map(item => {
+      const inner = `
+        <div class="item-title">${item.title}${item.href ? ' <span class="chev">❮</span>' : ''}</div>
         ${item.text ? `<div class="item-text">${item.text}</div>` : ""}
-        <div class="item-note">${item.note}</div>
-      </div>
-    `).join("");
+        <div class="item-note">${item.note}</div>`;
+      return item.href ? `<a class="item-box item-link" href="${item.href}">${inner}</a>` : `<div class="item-box">${inner}</div>`;
+    }).join("");
   }
 
   function switchStation(url, btn) {
@@ -448,5 +462,6 @@
     renderActiveContent();
   }
 </script>
+<script src="reminders.js"></script>
 </body>
 </html>
