@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سَكِينَة — الأذان والصلاة</title>
+  <style>
+    :root {
+      --silk-black: #08080a;
+      --silk-card: #121217;
+      --gold-light: #f6e08b;
+      --gold-main: #d4af37;
+      --gold-dark: #9c7a1c;
+      --text-cream: #f8f5ec;
+      --text-muted: #b8b09c;
+      --warn: #e9a44c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--silk-black);
+      color: var(--text-cream);
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      min-height: 100vh;
+      padding: 10px 10px 90px;
+      background-image: radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.14), transparent 60%);
+    }
+    .app-container {
+      max-width: 480px; margin: 0 auto;
+      border: 1.5px solid rgba(212, 175, 55, 0.75);
+      border-radius: 22px; overflow: hidden; background: #0d0d11;
+      box-shadow: 0 0 25px rgba(212, 175, 55, 0.14);
+    }
+    .top-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 11px 14px; border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+      background: linear-gradient(180deg, #070709 0%, #171309 100%);
+    }
+    .page-title { font-size: 18px; font-weight: 800; color: var(--gold-light); }
+    .back-btn {
+      padding: 6px 12px; border-radius: 20px; border: 1px solid var(--gold-main);
+      background: rgba(212, 175, 55, 0.14); color: var(--gold-light);
+      font-size: 12px; font-weight: 700; text-decoration: none;
+    }
+    .section { padding: 12px 14px; }
+    .card {
+      background: var(--silk-card); border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 16px; padding: 13px; margin-bottom: 12px;
+    }
+    .hero {
+      background: linear-gradient(160deg, #1b1608 0%, #111116 100%);
+      border-color: rgba(212, 175, 55, 0.55); text-align: center;
+    }
+    .date-line { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+    .hero-next { font-size: 13px; color: var(--gold-light); font-weight: 700; }
+    .hero-count {
+      font-size: 36px; font-weight: 800; color: var(--text-cream);
+      direction: ltr; letter-spacing: 1px; margin: 4px 0 2px;
+    }
+    .hero-sub { font-size: 11.5px; color: var(--text-muted); margin-bottom: 10px; }
+    .times {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; text-align: center;
+    }
+    .t-slot {
+      background: #0a0a0e; border: 1px solid rgba(212, 175, 55, 0.22);
+      border-radius: 9px; padding: 6px 1px; font-size: 10.5px;
+    }
+    .t-slot strong { display: block; color: var(--gold-light); font-size: 11px; margin-bottom: 2px; }
+    .t-slot .t { display: inline-block; direction: ltr; unicode-bidi: isolate; font-size: 12px; }
+    .t-slot .ap { display: block; font-size: 9px; color: var(--text-muted); }
+    .t-slot.next { border-color: var(--gold-main); background: rgba(212, 175, 55, 0.18); }
+    .t-slot.sun { opacity: 0.8; }
+    .loc-note { font-size: 10.5px; color: var(--text-muted); margin-top: 8px; }
+
+    .group-title { font-size: 13.5px; font-weight: 700; color: var(--gold-light); margin: 6px 2px 9px; }
+    .row {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; padding: 9px 0; border-top: 1px solid rgba(212, 175, 55, 0.12);
+    }
+    .row:first-of-type { border-top: 0; }
+    .row .lbl { font-size: 13px; font-weight: 700; color: var(--text-cream); }
+    .row .sub { font-size: 10.5px; color: var(--text-muted); margin-top: 2px; line-height: 1.5; }
+    .row > div:first-child { flex: 1; min-width: 0; }
+
+    .switch {
+      width: 46px; height: 26px; border-radius: 14px; border: 1px solid rgba(212, 175, 55, 0.5);
+      background: #1b1b21; position: relative; cursor: pointer; flex-shrink: 0; padding: 0;
+    }
+    .switch::after {
+      content: ""; position: absolute; top: 3px; right: 3px; width: 18px; height: 18px;
+      border-radius: 50%; background: var(--text-muted); transition: all .2s;
+    }
+    .switch.on { background: rgba(212, 175, 55, 0.35); border-color: var(--gold-main); }
+    .switch.on::after { right: 23px; background: var(--gold-light); }
+
+    select, .btn-gold, .mini-btn, .seg button, .step button {
+      font-family: inherit; cursor: pointer;
+    }
+    select {
+      background: #0b0b0f; color: var(--text-cream); border: 1px solid rgba(212,175,55,.4);
+      border-radius: 10px; padding: 7px 8px; font-size: 12px; max-width: 58%;
+    }
+    .btn-gold {
+      padding: 8px 14px; border-radius: 10px; border: 1px solid var(--gold-main);
+      background: rgba(212, 175, 55, 0.16); color: var(--gold-light); font-size: 12.5px; font-weight: 700;
+    }
+    .mini-btn {
+      padding: 5px 10px; border-radius: 8px; border: 1px solid rgba(212, 175, 55, 0.45);
+      background: rgba(212, 175, 55, 0.1); color: var(--gold-light); font-size: 11.5px; font-weight: 700;
+    }
+    .seg { display: flex; border: 1px solid rgba(212,175,55,.45); border-radius: 10px; overflow: hidden; flex-shrink: 0; }
+    .seg button {
+      background: transparent; color: var(--text-muted); border: 0; padding: 7px 10px; font-size: 11.5px;
+      border-left: 1px solid rgba(212,175,55,.25);
+    }
+    .seg button:last-child { border-left: 0; }
+    .seg button.on { background: var(--gold-main); color: #09090b; font-weight: 800; }
+    .step { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .step button {
+      width: 28px; height: 28px; border-radius: 8px; border: 1px solid rgba(212,175,55,.5);
+      background: rgba(212,175,55,.12); color: var(--gold-light); font-size: 16px; font-weight: 800; line-height: 1;
+    }
+    .step .val { min-width: 52px; text-align: center; font-size: 12.5px; font-weight: 700; }
+    input[type=range] { width: 100%; accent-color: var(--gold-main); }
+
+    .mz {
+      display: flex; align-items: center; gap: 10px; padding: 9px 4px;
+      border-top: 1px solid rgba(212, 175, 55, 0.12); cursor: pointer;
+    }
+    .mz:first-of-type { border-top: 0; }
+    .radio {
+      width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(212,175,55,.6); flex-shrink: 0; position: relative;
+    }
+    .mz.sel .radio::after {
+      content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--gold-main);
+    }
+    .mz.sel .mz-name { color: var(--gold-light); }
+    .mz-name { font-size: 13px; font-weight: 700; }
+    .mz-sub { font-size: 10px; color: var(--text-muted); margin-top: 1px; }
+    .mz-info { flex: 1; min-width: 0; }
+
+    details.prayer { border-top: 1px solid rgba(212, 175, 55, 0.14); padding: 2px 0; }
+    details.prayer:first-of-type { border-top: 0; }
+    details.prayer summary {
+      list-style: none; display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 2px; cursor: pointer; font-size: 13.5px; font-weight: 700; color: var(--gold-light);
+    }
+    details.prayer summary::-webkit-details-marker { display: none; }
+    details.prayer summary .meta { font-size: 11px; font-weight: 400; color: var(--text-muted); }
+    details.prayer summary::after { content: "⌄"; color: var(--gold-main); margin-right: 8px; }
+    details.prayer[open] summary::after { content: "⌃"; }
+    .prayer-body { padding: 0 2px 8px; }
+
+    .notice {
+      background: #1a140a; border: 1px solid rgba(233, 164, 76, 0.55); border-radius: 14px;
+      padding: 11px 12px; margin-bottom: 12px; font-size: 11.5px; line-height: 1.7; color: #f1d9ae;
+    }
+    .notice strong { color: var(--warn); }
+    .notice ul { padding-right: 18px; margin-top: 4px; }
+    .status { font-size: 11px; color: var(--text-muted); line-height: 1.6; margin-top: 8px; }
+    .reset { width: 100%; margin-top: 4px; }
+
+    .banner {
+      display: none; position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 60;
+      width: calc(100% - 24px); max-width: 456px; background: #19150a;
+      border: 1.5px solid var(--gold-main); border-radius: 14px; padding: 10px 12px;
+      font-size: 13px; color: var(--gold-light); text-align: center;
+    }
+    .banner.show { display: block; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px;
+      background: rgba(10, 10, 13, 0.98); border-top: 1px solid rgba(212, 175, 55, 0.35);
+      display: grid; grid-template-columns: repeat(4, 1fr); padding: 7px 6px; z-index: 30;
+    }
+    .nav-item {
+      text-decoration: none; color: var(--text-muted); font-size: 11px; display: flex;
+      flex-direction: column; align-items: center; gap: 2px; padding: 4px; border-radius: 10px;
+    }
+    .nav-item.active {
+      background: rgba(212, 175, 55, 0.16); color: var(--gold-light); font-weight: 700;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+    }
+  </style>
+</head>
+<body>
+
+<div class="banner" id="banner">
+  <div id="bannerText">حان وقت الصلاة</div>
+  <div style="margin-top:8px; display:flex; gap:8px; justify-content:center;">
+    <button class="btn-gold" type="button" id="bannerPlay">▶ تشغيل الأذان</button>
+    <button class="mini-btn" type="button" id="bannerStop">إيقاف</button>
+  </div>
+</div>
+
+<div class="app-container">
+  <div class="top-bar">
+    <a class="back-btn" href="index.html">← الرئيسية</a>
+    <div class="page-title">🕌 الأذان والصلاة</div>
+  </div>
+
+  <div class="section">
+
+    <!-- Next prayer + times -->
+    <div class="card hero">
+      <div class="date-line" id="dateLine">--</div>
+      <div class="hero-next" id="heroNext">الصلاة القادمة</div>
+      <div class="hero-count" id="heroCount">--:--:--</div>
+      <div class="hero-sub" id="heroSub">&nbsp;</div>
+      <div class="times" id="timesGrid"></div>
+      <div class="loc-note" id="locNote">جارٍ تحديد الموقع…</div>
+    </div>
+
+    <!-- What a website cannot do -->
+    <div class="notice">
+      <strong>تنبيه مهم:</strong> سَكِينَة موقع ويب، وليست تطبيق أندرويد. لذلك الأذان هنا يعمل <strong>فقط أثناء فتح هذه الصفحة في المتصفح</strong> والجهاز غير مقفول.
+      <ul>
+        <li>لا يمكنه تشغيل الأذان والصفحة مغلقة أو الشاشة مقفولة.</li>
+        <li>لا يوجد قلب الهاتف للإسكات، ولا كتم تلقائي لوضع الصامت وقت الصلاة.</li>
+        <li>لا توجد منبهات دقيقة على مستوى النظام ولا استثناء من توفير البطارية.</li>
+      </ul>
+      هذه الأشياء تحتاج تحويل سَكِينَة إلى تطبيق أندرويد.
+    </div>
+
+    <!-- Master switch -->
+    <div class="card">
+      <div class="row">
+        <div>
+          <div class="lbl">تشغيل الأذان تلقائيًا</div>
+          <div class="sub">يعمل عند كل صلاة طالما الصفحة مفتوحة. اضغط الزر مرة واحدة بعد فتح الصفحة ليسمح المتصفح بالصوت.</div>
+        </div>
+        <button class="switch" type="button" id="swEnabled" aria-label="تشغيل الأذان"></button>
+      </div>
+      <div class="status" id="statusLine">الأذان متوقف.</div>
+    </div>
+
+    <!-- Muezzin library -->
+    <div class="group-title">🎙️ مكتبة المؤذنين</div>
+    <div class="card">
+      <div id="mzList"></div>
+      <div class="status" id="mzNote"></div>
+    </div>
+
+    <!-- Style / volume -->
+    <div class="group-title">🔊 الصوت والنمط</div>
+    <div class="card">
+      <div class="row">
+        <div>
+          <div class="lbl">نمط الأذان (لكل الصلوات)</div>
+          <div class="sub">«التكبيرات فقط» يشغّل افتتاحية الأذان حتى أول وقفة (تقريبًا)، ثم يتوقف تدريجيًا.</div>
+        </div>
+        <div class="seg" id="segStyle">
+          <button type="button" data-v="full">كامل</button>
+          <button type="button" data-v="takbeer">تكبيرات</button>
+        </div>
+      </div>
+      <div class="row" style="display:block">
+        <div class="lbl" style="margin-bottom:6px">مستوى الصوت <span id="volLabel" style="color:var(--gold-light);direction:ltr;display:inline-block"></span></div>
+        <input type="range" id="vol" min="0" max="100" step="5" />
+        <div class="sub">على بعض أجهزة iPhone يتحكم الجهاز نفسه في الصوت ولا يتغير هذا الشريط.</div>
+      </div>
+    </div>
+
+    <!-- Alerts -->
+    <div class="group-title">🔔 التنبيهات (صوتي منطوق)</div>
+    <div class="card">
+      <div class="row">
+        <div>
+          <div class="lbl">تنبيه قبل الصلاة</div>
+          <div class="sub">يُنطق «اقترب موعد صلاة ...» بصوت الجهاز العربي إن كان متوفرًا.</div>
+        </div>
+        <button class="switch" type="button" id="swPre" aria-label="تنبيه قبل الصلاة"></button>
+      </div>
+      <div class="row">
+        <div class="lbl">قبل الصلاة بـ</div>
+        <div class="step" data-step="preMin" data-min="1" data-max="60" data-unit="د"></div>
+      </div>
+      <div class="row">
+        <div>
+          <div class="lbl">تنبيه الإقامة</div>
+          <div class="sub">يُنطق «حان وقت إقامة صلاة ...» بعد الأذان بالمدة التالية.</div>
+        </div>
+        <button class="switch" type="button" id="swIqama" aria-label="تنبيه الإقامة"></button>
+      </div>
+      <div class="row">
+        <div class="lbl">بعد الأذان بـ</div>
+        <div class="step" data-step="iqamaMin" data-min="1" data-max="60" data-unit="د"></div>
+      </div>
+      <div class="row">
+        <div><div class="lbl">تجربة التنبيه المنطوق</div></div>
+        <button class="mini-btn" type="button" id="btnTestSpeak">▶ تجربة</button>
+      </div>
+    </div>
+
+    <!-- Per prayer -->
+    <div class="group-title">🕋 تخصيص كل صلاة</div>
+    <div class="card" id="perPrayer"></div>
+
+    <!-- Calculation -->
+    <div class="group-title">🧮 طريقة الحساب والتوقيت</div>
+    <div class="card">
+      <div class="row">
+        <div><div class="lbl">طريقة الحساب</div></div>
+        <select id="selMethod">
+          <option value="egypt">الهيئة المصرية العامة للمساحة</option>
+          <option value="mwl">رابطة العالم الإسلامي</option>
+          <option value="umm">أم القرى (مكة)</option>
+          <option value="karachi">جامعة العلوم الإسلامية، كراتشي</option>
+          <option value="isna">أمريكا الشمالية (ISNA)</option>
+        </select>
+      </div>
+      <div class="row">
+        <div><div class="lbl">مذهب العصر</div><div class="sub">الجمهور: ظل المثل. الحنفي: ظل المثلين.</div></div>
+        <div class="seg" id="segAsr">
+          <button type="button" data-v="standard">الجمهور</button>
+          <button type="button" data-v="hanafi">الحنفي</button>
+        </div>
+      </div>
+      <div class="row">
+        <div><div class="lbl">التوقيت الصيفي</div><div class="sub">تلقائي = حسب إعداد جهازك.</div></div>
+        <div class="seg" id="segDst">
+          <button type="button" data-v="auto">تلقائي</button>
+          <button type="button" data-v="on">تشغيل</button>
+          <button type="button" data-v="off">إيقاف</button>
+        </div>
+      </div>
+      <div class="row">
+        <div><div class="lbl">تعديل التاريخ الهجري</div><div class="sub" id="hijriPreview"></div></div>
+        <div class="step" data-step="hijriAdj" data-min="-2" data-max="2" data-unit="يوم"></div>
+      </div>
+    </div>
+
+    <button class="btn-gold reset" type="button" id="btnReset">إعادة كل الإعدادات للوضع الافتراضي</button>
+    <div class="status" style="text-align:center;margin-top:10px">
+      تسجيلات الأذان من AlAdhan.com (Islamic Network) وحقوقها لأصحابها. المواقيت تُحسب على جهازك ولا تُرسل لأي مكان.
+    </div>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <a href="index.html" class="nav-item"><span>🏠</span><span>الرئيسية</span></a>
+  <a href="library.html" class="nav-item"><span>📖</span><span>المصحف</span></a>
+  <a href="adhan.html" class="nav-item active"><span>🕌</span><span>الأذان</span></a>
+  <a href="tasbeeh-zakat.html" class="nav-item"><span>📿</span><span>السبحة</span></a>
+</nav>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var BASE = "https://cdn.aladhan.com/audio/adhans/";
+
+  // Verified sources only (AlAdhan.com / Islamic Network). stop = approx. end of the opening takbeers (seconds).
+  var MUEZZINS = [
+    { id: "alafasy1", name: "مشاري راشد العفاسي (١)", file: "a7.mp3", stop: 21 },
+    { id: "alafasy2", name: "مشاري راشد العفاسي (٢)", file: "a9.mp3", stop: 19.6 },
+    { id: "alafasy3", name: "مشاري راشد العفاسي (دبي)", file: "a4.mp3", stop: 22.5 },
+    { id: "zahrani", name: "منصور الزهراني", file: "a11-mansour-al-zahrani.mp3", stop: 20 },
+    { id: "nafees", name: "أحمد النفيس", file: "a1.mp3", stop: 26 },
+    { id: "ozcan", name: "الحافظ مصطفى أوزجان (تركيا)", file: "a2.mp3", stop: 20.4 }
+  ];
+  var WISH_MISSING = "عبد الباسط عبد الصمد، الحرم المكي، الحرم المدني، نصر الدين طوبار، أبو العينين شعيشع، محمد رفعت، الحصري، مصطفى إسماعيل";
+
+  var PR = ["fajr", "dhuhr", "asr", "maghrib", "isha"];
+  var NAMES = { fajr: "الفجر", sunrise: "الشروق", dhuhr: "الظهر", asr: "العصر", maghrib: "المغرب", isha: "العشاء" };
+  var METHODS = {
+    egypt: { f: 19.5, i: 17.5 },
+    mwl: { f: 18, i: 17 },
+    umm: { f: 18.5, im: 90 },
+    karachi: { f: 18, i: 18 },
+    isna: { f: 15, i: 15 }
+  };
+
+  // ---------- settings ----------
+  function defaults() {
+    var per = {};
+    PR.forEach(function (k) { per[k] = { on: true, style: "", muezzin: "", pre: "", iqama: "", adj: 0 }; });
+    return { enabled: false, muezzin: "alafasy1", style: "full", volume: 100, pre: false, preMin: 10,
+             iqama: false, iqamaMin: 10, method: "egypt", asr: "standard", dst: "auto", hijriAdj: 0, per: per };
+  }
+  var S = defaults();
+  function load() {
+    try {
+      var o = JSON.parse(localStorage.getItem("sakinaAdhanV2") || "null");
+      if (o) {
+        var d = defaults();
+        Object.keys(d).forEach(function (k) { if (k !== "per" && o[k] !== undefined) d[k] = o[k]; });
+        PR.forEach(function (k) { if (o.per && o.per[k]) Object.keys(d.per[k]).forEach(function (f) { if (o.per[k][f] !== undefined) d.per[k][f] = o.per[k][f]; }); });
+        S = d;
+      }
+    } catch (e) {}
+  }
+  function save() { try { localStorage.setItem("sakinaAdhanV2", JSON.stringify(S)); } catch (e) {} }
+  load();
+
+  // ---------- location ----------
+  var loc = { lat: 30.0444, lon: 31.2357, name: "القاهرة (الموقع الافتراضي)" };
+  try {
+    var sv = JSON.parse(localStorage.getItem("sakinaLoc") || "null");
+    if (sv && typeof sv.lat === "number") loc = { lat: sv.lat, lon: sv.lon, name: "موقعك المحفوظ" };
+  } catch (e) {}
+
+  // ---------- time zone / DST ----------
+  function tzHours(now) {
+    var y = now.getFullYear();
+    var dev = -now.getTimezoneOffset() / 60;
+    var std = -Math.max(new Date(y, 0, 1).getTimezoneOffset(), new Date(y, 6, 1).getTimezoneOffset()) / 60;
+    if (S.dst === "on") return std + 1;
+    if (S.dst === "off") return std;
+    return dev;
+  }
+
+  // ---------- prayer calculation (offline) ----------
+  var rad = Math.PI / 180;
+  // dayShift: 0 today, 1 tomorrow (date in the chosen time zone). Returns instants (ms).
+  function calc(nowMs, dayShift) {
+    var now = new Date(nowMs);
+    var tz = tzHours(now);
+    var shifted = new Date(nowMs + tz * 3600000 + dayShift * 86400000);
+    var Y = shifted.getUTCFullYear(), M = shifted.getUTCMonth() + 1, D = shifted.getUTCDate();
+    var lat = loc.lat, lon = loc.lon;
+    var a = Math.floor((14 - M) / 12), y = Y + 4800 - a, m = M + 12 * a - 3;
+    var jd = D + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045 - 0.5;
+    var d = jd - 2451545.0;
+    var g = (357.529 + 0.98560028 * d) % 360;
+    var q = (280.459 + 0.98564736 * d) % 360;
+    var L = (q + 1.915 * Math.sin(g * rad) + 0.020 * Math.sin(2 * g * rad)) % 360;
+    var e = 23.439 - 0.00000036 * d;
+    var RA = Math.atan2(Math.cos(e * rad) * Math.sin(L * rad), Math.cos(L * rad)) / rad / 15;
+    var decl = Math.asin(Math.sin(e * rad) * Math.sin(L * rad)) / rad;
+    var eqt = q / 15 - ((RA % 24) + 24) % 24;
+    if (eqt > 12) eqt -= 24; if (eqt < -12) eqt += 24;
+    var noon = 12 + tz - lon / 15 - eqt;
+    function ha(angle) {
+      var c = (Math.sin(angle * rad) - Math.sin(lat * rad) * Math.sin(decl * rad)) / (Math.cos(lat * rad) * Math.cos(decl * rad));
+      c = Math.max(-1, Math.min(1, c));
+      return Math.acos(c) / rad / 15;
+    }
+    var factor = S.asr === "hanafi" ? 2 : 1;
+    var asrAlt = Math.atan(1 / (factor + Math.tan(Math.abs(lat - decl) * rad))) / rad;
+    var meth = METHODS[S.method] || METHODS.egypt;
+    var base = Date.UTC(Y, M - 1, D);
+    function at(h) { return Math.ceil((base + (h - tz) * 3600000) / 60000) * 60000; }
+    var maghribH = noon + ha(-0.833);
+    var t = {
+      fajr: at(noon - ha(-meth.f)),
+      sunrise: at(noon - ha(-0.833)),
+      dhuhr: at(noon + 1 / 60),
+      asr: at(noon + ha(asrAlt)),
+      maghrib: at(maghribH),
+      isha: meth.im ? at(maghribH + meth.im / 60) : at(noon + ha(-meth.i))
+    };
+    PR.forEach(function (k) { t[k] += (S.per[k].adj || 0) * 60000; });
+    return t;
+  }
+
+  function fmt(ms, tz) {
+    var dt = new Date(ms + tz * 3600000);
+    var h = dt.getUTCHours(), mi = dt.getUTCMinutes();
+    var ap = h >= 12 ? "م" : "ص";
+    h = h % 12; if (h === 0) h = 12;
+    return { t: (h < 10 ? "0" : "") + h + ":" + (mi < 10 ? "0" : "") + mi, ap: ap };
+  }
+  function p2(n) { return (n < 10 ? "0" : "") + n; }
+
+  // ---------- audio ----------
+  var audio = new Audio();
+  audio.preload = "none";
+  var playing = false, playingId = null, stopAt = 0, fadeTimer = null, unlocked = false;
+  var bannerKey = null;
+
+  function mzById(id) { for (var i = 0; i < MUEZZINS.length; i++) if (MUEZZINS[i].id === id) return MUEZZINS[i]; return MUEZZINS[0]; }
+  function setStatus(t) { $("statusLine").innerText = t; }
+
+  function stopAudio() {
+    if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
+    try { audio.pause(); } catch (e) {}
+    audio.volume = S.volume / 100;
+    playing = false; playingId = null; stopAt = 0;
+    $("banner").classList.remove("show");
+    renderMuezzins();
+  }
+
+  function playMuezzin(id, style, label) {
+    var mz = mzById(id);
+    if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
+    audio.src = BASE + mz.file;
+    audio.volume = S.volume / 100;
+    stopAt = style === "takbeer" ? mz.stop : 0;
+    var p = audio.play();
+    playing = true; playingId = id;
+    renderMuezzins();
+    if (p && p.catch) p.catch(function () {
+      playing = false; playingId = null; renderMuezzins();
+      if (label) {
+        bannerKey = { id: id, style: style };
+        $("bannerText").innerText = "حان وقت صلاة " + NAMES[label] + " — اضغط لتشغيل الأذان";
+        $("banner").classList.add("show");
+      } else {
+        setStatus("تعذر تشغيل الصوت. تأكد من الاتصال بالإنترنت وحاول مرة أخرى.");
+      }
+    });
+  }
+  audio.addEventListener("timeupdate", function () {
+    if (stopAt && audio.currentTime >= stopAt && !fadeTimer) {
+      var v = audio.volume, steps = 10, n = 0;
+      fadeTimer = setInterval(function () {
+        n++; audio.volume = Math.max(0, v * (1 - n / steps));
+        if (n >= steps) { stopAudio(); }
+      }, 100);
+    }
+  });
+  audio.addEventListener("ended", stopAudio);
+  audio.addEventListener("error", function () {
+    if (audio.getAttribute("src")) { playing = false; playingId = null; renderMuezzins(); setStatus("تعذر تحميل الأذان. يحتاج اتصالًا بالإنترنت."); }
+  });
+
+  // ---------- spoken alerts ----------
+  function speak(text) {
+    if (!("speechSynthesis" in window)) return false;
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "ar-SA"; u.rate = 0.95; u.volume = S.volume / 100;
+      window.speechSynthesis.speak(u);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  // ---------- effective per-prayer settings ----------
+  function eff(k) {
+    var p = S.per[k];
+    return {
+      on: p.on,
+      style: p.style || S.style,
+      muezzin: p.muezzin || S.muezzin,
+      pre: p.pre === "" ? S.pre : p.pre === "on",
+      iqama: p.iqama === "" ? S.iqama : p.iqama === "on"
+    };
+  }
+
+  // ---------- render: times ----------
+  var T = null, dayKey = "", tzNow = 2;
+  function compute() {
+    var nowMs = Date.now();
+    tzNow = tzHours(new Date(nowMs));
+    T = { today: calc(nowMs, 0), tomorrow: calc(nowMs, 1) };
+    dayKey = new Date(nowMs + tzNow * 3600000).toISOString().slice(0, 10) + "|" + S.method + S.asr + S.dst + loc.lat.toFixed(2) + JSON.stringify(S.per);
+    var order = ["fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"];
+    $("timesGrid").innerHTML = order.map(function (k) {
+      var f = fmt(T.today[k], tzNow);
+      return '<div class="t-slot' + (k === "sunrise" ? " sun" : "") + '" data-k="' + k + '"><strong>' + NAMES[k] + '</strong><span class="t">' + f.t + '</span><span class="ap">' + f.ap + "</span></div>";
+    }).join("");
+    $("locNote").innerText = "📍 " + loc.name + " · " + $("selMethod").selectedOptions[0].text;
+    renderDates();
+  }
+
+  function renderDates() {
+    var now = new Date(Date.now() + tzNow * 3600000);
+    var adj = new Date(now.getTime() + S.hijriAdj * 86400000);
+    var h = "", g = "";
+    try {
+      h = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-arab", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(adj);
+      g = new Intl.DateTimeFormat("ar-EG-u-nu-arab", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(now);
+    } catch (e) { h = ""; g = now.toISOString().slice(0, 10); }
+    $("dateLine").innerText = (h ? h + " · " : "") + g;
+    var pv = "";
+    try { pv = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-arab", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(adj); } catch (e) {}
+    $("hijriPreview").innerText = "اليوم بالهجري: " + pv;
+  }
+
+  var nextKey = null, nextTime = 0;
+  function pickNext() {
+    var nowMs = Date.now();
+    var all = [];
+    ["fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"].forEach(function (k) { all.push({ k: k, t: T.today[k] }); });
+    all.push({ k: "fajr", t: T.tomorrow.fajr, tomorrow: true });
+    var n = null;
+    for (var i = 0; i < all.length; i++) if (all[i].t > nowMs) { n = all[i]; break; }
+    nextKey = n.k; nextTime = n.t;
+    document.querySelectorAll(".t-slot").forEach(function (s) {
+      s.classList.toggle("next", !n.tomorrow && s.getAttribute("data-k") === n.k);
+    });
+    $("heroNext").innerText = "الصلاة القادمة: " + NAMES[n.k];
+    var f = fmt(n.t, tzNow);
+    $("heroSub").innerText = "الساعة " + f.t + " " + f.ap + (n.tomorrow ? " (غدًا)" : "");
+  }
+
+  // ---------- events (pre-alert, adhan, iqama) ----------
+  var fired = {};
+  function events() {
+    var list = [];
+    [T.today, T.tomorrow].forEach(function (day, di) {
+      PR.forEach(function (k) {
+        var e = eff(k);
+        if (!e.on) return;
+        var base = day[k];
+        if (e.pre) list.push({ id: di + k + "pre", k: k, type: "pre", t: base - S.preMin * 60000 });
+        list.push({ id: di + k + "adhan", k: k, type: "adhan", t: base });
+        if (e.iqama) list.push({ id: di + k + "iq", k: k, type: "iqama", t: base + S.iqamaMin * 60000 });
+      });
+    });
+    return list;
+  }
+
+  function fireEvent(ev) {
+    var e = eff(ev.k);
+    if (ev.type === "pre") speak("اقترب موعد صلاة " + NAMES[ev.k] + " بعد " + S.preMin + " دقيقة");
+    else if (ev.type === "iqama") speak("حان وقت إقامة صلاة " + NAMES[ev.k]);
+    else { setStatus("حان وقت صلاة " + NAMES[ev.k] + "."); playMuezzin(e.muezzin, e.style, ev.k); }
+  }
+
+  function tick() {
+    var nowMs = Date.now();
+    var key = new Date(nowMs + tzHours(new Date(nowMs)) * 3600000).toISOString().slice(0, 10) + "|" + S.method + S.asr + S.dst + loc.lat.toFixed(2) + JSON.stringify(S.per);
+    if (!T || key !== dayKey) { compute(); pickNext(); }
+    if (nextTime <= nowMs) pickNext();
+    var diff = Math.max(0, Math.floor((nextTime - nowMs) / 1000));
+    $("heroCount").innerText = p2(Math.floor(diff / 3600)) + ":" + p2(Math.floor(diff / 60) % 60) + ":" + p2(diff % 60);
+    if (S.enabled) {
+      events().forEach(function (ev) {
+        if (!fired[ev.id + ev.t] && nowMs >= ev.t && nowMs - ev.t < 90000) { fired[ev.id + ev.t] = 1; fireEvent(ev); }
+      });
+    }
+  }
+
+  // ---------- render: settings ----------
+  function renderMuezzins() {
+    $("mzList").innerHTML = MUEZZINS.map(function (m) {
+      var isPlay = playing && playingId === m.id;
+      return '<div class="mz' + (S.muezzin === m.id ? " sel" : "") + '" data-id="' + m.id + '">' +
+        '<div class="radio"></div><div class="mz-info"><div class="mz-name">' + m.name + '</div><div class="mz-sub">AlAdhan.com</div></div>' +
+        '<button class="mini-btn" type="button" data-prev="' + m.id + '">' + (isPlay ? "■ إيقاف" : "▶ تجربة") + "</button></div>";
+    }).join("");
+    $("mzNote").innerText = "غير متوفر حاليًا (لا يوجد مصدر مرخص واضح): " + WISH_MISSING + ".";
+  }
+
+  function lblStyle(v) { return v === "takbeer" ? "تكبيرات" : "كامل"; }
+  function renderPer() {
+    $("perPrayer").innerHTML = PR.map(function (k) {
+      var p = S.per[k];
+      var meta = (p.on ? "" : "متوقف · ") + (p.adj ? '<bdi dir="ltr">' + (p.adj > 0 ? "+" : "") + p.adj + "</bdi> د" : "");
+      var mzOpts = '<option value="">كما في الإعداد العام</option>' + MUEZZINS.map(function (m) {
+        return '<option value="' + m.id + '"' + (p.muezzin === m.id ? " selected" : "") + ">" + m.name + "</option>";
+      }).join("");
+      function tri(field) {
+        return '<select data-per="' + k + '" data-f="' + field + '">' +
+          '<option value=""' + (p[field] === "" ? " selected" : "") + ">كما في العام</option>" +
+          '<option value="on"' + (p[field] === "on" ? " selected" : "") + ">تشغيل</option>" +
+          '<option value="off"' + (p[field] === "off" ? " selected" : "") + ">إيقاف</option></select>";
+      }
+      return '<details class="prayer" data-k="' + k + '"><summary><span>' + NAMES[k] + '</span><span class="meta">' + meta + "</span></summary><div class=\"prayer-body\">" +
+        '<div class="row"><div class="lbl">أذان هذه الصلاة</div><button class="switch' + (p.on ? " on" : "") + '" type="button" data-pon="' + k + '"></button></div>' +
+        '<div class="row"><div class="lbl">النمط</div><select data-per="' + k + '" data-f="style">' +
+          '<option value=""' + (p.style === "" ? " selected" : "") + ">كما في العام (" + lblStyle(S.style) + ")</option>" +
+          '<option value="full"' + (p.style === "full" ? " selected" : "") + ">كامل</option>" +
+          '<option value="takbeer"' + (p.style === "takbeer" ? " selected" : "") + ">تكبيرات فقط</option></select></div>" +
+        '<div class="row"><div class="lbl">المؤذن</div><select data-per="' + k + '" data-f="muezzin">' + mzOpts + "</select></div>" +
+        '<div class="row"><div class="lbl">تنبيه قبل الصلاة</div>' + tri("pre") + "</div>" +
+        '<div class="row"><div class="lbl">تنبيه الإقامة</div>' + tri("iqama") + "</div>" +
+        '<div class="row"><div><div class="lbl">تعديل الوقت بالدقائق</div><div class="sub">لضبط الوقت على مسجدك.</div></div>' +
+          '<div class="step" data-peradj="' + k + '"><button type="button" data-d="-1">−</button><span class="val"><bdi dir="ltr">' + (p.adj > 0 ? "+" : "") + p.adj + '</bdi> د</span><button type="button" data-d="1">+</button></div></div>' +
+        "</div></details>";
+    }).join("");
+  }
+
+  function renderSteppers() {
+    document.querySelectorAll(".step[data-step]").forEach(function (el) {
+      var f = el.getAttribute("data-step"), u = el.getAttribute("data-unit");
+      var v = S[f];
+      el.innerHTML = '<button type="button" data-d="-1">−</button><span class="val"><bdi dir="ltr">' + (f === "hijriAdj" && v > 0 ? "+" : "") + v + '</bdi> ' + u + '</span><button type="button" data-d="1">+</button>';
+    });
+  }
+
+  function renderControls() {
+    function sw(id, on) { $(id).classList.toggle("on", !!on); }
+    sw("swEnabled", S.enabled); sw("swPre", S.pre); sw("swIqama", S.iqama);
+    function seg(id, v) { document.querySelectorAll("#" + id + " button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-v") === v); }); }
+    seg("segStyle", S.style); seg("segAsr", S.asr); seg("segDst", S.dst);
+    $("vol").value = S.volume; $("volLabel").innerText = S.volume + "%";
+    $("selMethod").value = S.method;
+    $("statusLine").innerText = S.enabled ? "الأذان مفعّل. اترك الصفحة مفتوحة والجهاز غير مقفول." : "الأذان متوقف.";
+    renderSteppers(); renderMuezzins(); renderPer();
+  }
+
+  function recompute() { save(); compute(); pickNext(); renderControls(); }
+
+  // ---------- events wiring ----------
+  $("swEnabled").addEventListener("click", function () {
+    S.enabled = !S.enabled; save();
+    if (S.enabled) {
+      // this tap unlocks audio for the automatic playback later
+      audio.src = BASE + mzById(S.muezzin).file; audio.muted = true;
+      var p = audio.play();
+      if (p && p.then) p.then(function () { audio.pause(); audio.muted = false; unlocked = true; }).catch(function () { audio.muted = false; });
+      try { if ("speechSynthesis" in window) { var u = new SpeechSynthesisUtterance(" "); u.volume = 0; window.speechSynthesis.speak(u); } } catch (e) {}
+    } else { stopAudio(); }
+    renderControls();
+  });
+  $("swPre").addEventListener("click", function () { S.pre = !S.pre; recompute(); });
+  $("swIqama").addEventListener("click", function () { S.iqama = !S.iqama; recompute(); });
+  $("vol").addEventListener("input", function () {
+    S.volume = parseInt(this.value, 10); audio.volume = S.volume / 100; $("volLabel").innerText = S.volume + "%"; save();
+  });
+  function bindSeg(id, field) {
+    $(id).addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      S[field] = b.getAttribute("data-v"); recompute();
+    });
+  }
+  bindSeg("segStyle", "style"); bindSeg("segAsr", "asr"); bindSeg("segDst", "dst");
+  $("selMethod").addEventListener("change", function () { S.method = this.value; recompute(); });
+
+  document.addEventListener("click", function (e) {
+    // global steppers
+    var st = e.target.closest(".step[data-step] button");
+    if (st) {
+      var el = st.parentNode, f = el.getAttribute("data-step");
+      var mn = parseInt(el.getAttribute("data-min"), 10), mx = parseInt(el.getAttribute("data-max"), 10);
+      S[f] = Math.max(mn, Math.min(mx, S[f] + parseInt(st.getAttribute("data-d"), 10)));
+      recompute(); return;
+    }
+    // per prayer minute adjust
+    var pa = e.target.closest(".step[data-peradj] button");
+    if (pa) {
+      var k = pa.parentNode.getAttribute("data-peradj");
+      S.per[k].adj = Math.max(-30, Math.min(30, S.per[k].adj + parseInt(pa.getAttribute("data-d"), 10)));
+      var open = {}; document.querySelectorAll("details.prayer").forEach(function (d) { open[d.getAttribute("data-k")] = d.open; });
+      recompute();
+      document.querySelectorAll("details.prayer").forEach(function (d) { d.open = !!open[d.getAttribute("data-k")]; });
+      return;
+    }
+    var pon = e.target.closest("[data-pon]");
+    if (pon) {
+      var kk = pon.getAttribute("data-pon"); S.per[kk].on = !S.per[kk].on;
+      var open2 = {}; document.querySelectorAll("details.prayer").forEach(function (d) { open2[d.getAttribute("data-k")] = d.open; });
+      recompute();
+      document.querySelectorAll("details.prayer").forEach(function (d) { d.open = !!open2[d.getAttribute("data-k")]; });
+      return;
+    }
+    // muezzin preview
+    var pv = e.target.closest("[data-prev]");
+    if (pv) {
+      var id = pv.getAttribute("data-prev");
+      if (playing && playingId === id) stopAudio(); else playMuezzin(id, S.style, null);
+      return;
+    }
+    // muezzin select
+    var mz = e.target.closest(".mz");
+    if (mz) { S.muezzin = mz.getAttribute("data-id"); save(); renderMuezzins(); renderPer(); return; }
+  });
+  document.addEventListener("change", function (e) {
+    var s = e.target.closest("select[data-per]");
+    if (s) {
+      var k = s.getAttribute("data-per"), f = s.getAttribute("data-f");
+      S.per[k][f] = s.value;
+      var open = {}; document.querySelectorAll("details.prayer").forEach(function (d) { open[d.getAttribute("data-k")] = d.open; });
+      recompute();
+      document.querySelectorAll("details.prayer").forEach(function (d) { d.open = !!open[d.getAttribute("data-k")]; });
+    }
+  });
+  $("btnTestSpeak").addEventListener("click", function () {
+    if (!speak("اقترب موعد صلاة العصر بعد " + S.preMin + " دقيقة")) setStatus("هذا المتصفح لا يدعم النطق الصوتي.");
+  });
+  $("btnReset").addEventListener("click", function () {
+    if (!confirm("إعادة كل إعدادات الأذان للوضع الافتراضي؟")) return;
+    stopAudio(); S = defaults(); recompute();
+  });
+  $("bannerPlay").addEventListener("click", function () {
+    $("banner").classList.remove("show");
+    if (bannerKey) playMuezzin(bannerKey.id, bannerKey.style, null);
+  });
+  $("bannerStop").addEventListener("click", stopAudio);
+
+  // ---------- start ----------
+  audio.volume = S.volume / 100;
+  compute(); pickNext(); renderControls(); tick();
+  setInterval(tick, 1000);
+
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      loc = { lat: pos.coords.latitude, lon: pos.coords.longitude, name: "موقعك الحالي" };
+      try { localStorage.setItem("sakinaLoc", JSON.stringify({ lat: loc.lat, lon: loc.lon })); } catch (e) {}
+      compute(); pickNext();
+    }, function () {
+      $("locNote").innerText = "📍 " + loc.name + " · فعّل الموقع لمواقيت مدينتك";
+    }, { timeout: 10000, maximumAge: 3600000 });
+  }
+  window.__sakina = { fire: function (k, t) { fireEvent({ k: k, type: t || "adhan" }); } };
+})();
+</script>
+</body>
+</html>
