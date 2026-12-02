@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>سَكِينَة — الحديث الشريف</title>
+<style>
+  :root{
+    --silk-black:#08080a; --silk-card:#121217;
+    --gold-light:#f6e08b; --gold-main:#d4af37; --gold-dark:#9c7a1c;
+    --text-cream:#f8f5ec; --text-muted:#b8b09c;
+    --green:#0f5132; --green-hi:#157347;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background-color:var(--silk-black);color:var(--text-cream);
+    font-family:"Segoe UI",Tahoma,Arial,sans-serif;min-height:100vh;padding:10px 10px 30px;
+    background-image:radial-gradient(circle at 50% 0%,rgba(212,175,55,.14),transparent 60%)}
+  .app{max-width:480px;margin:0 auto;border:1.5px solid rgba(212,175,55,.75);
+    border-radius:22px;overflow:hidden;background:#0d0d11;
+    box-shadow:0 0 25px rgba(212,175,55,.14);min-height:calc(100vh - 40px)}
+  .belt{background:linear-gradient(180deg,#070709 0%,#171309 100%);
+    border-bottom:2px solid var(--gold-main);padding:8px 12px;text-align:center;
+    font-size:15px;font-weight:700;color:var(--gold-light)}
+  .topbar{display:flex;justify-content:space-between;align-items:center;
+    padding:10px 12px;border-bottom:1px solid rgba(212,175,55,.2);gap:6px}
+  .topbar .title{font-size:16px;font-weight:800;color:var(--gold-light);flex:1;text-align:center}
+  .iconbtn{background:none;border:none;color:var(--gold-main);font-size:17px;cursor:pointer;
+    min-width:32px;height:32px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;padding:0 4px}
+  .iconbtn:hover{background:rgba(212,175,55,.14)}
+  .iconbtn.on{background:rgba(212,175,55,.22);color:var(--gold-light)}
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid rgba(212,175,55,.25)}
+  .tab{padding:10px 4px;text-align:center;font-size:12.5px;font-weight:700;color:var(--text-muted);
+    cursor:pointer;border-bottom:2px solid transparent}
+  .tab.on{color:var(--gold-light);border-bottom-color:var(--gold-main);background:rgba(212,175,55,.08)}
+  .section{padding:12px 14px}
+  .card{background:var(--silk-card);border:1px solid rgba(212,175,55,.3);
+    border-radius:16px;padding:13px;margin-bottom:12px}
+  .book-card{cursor:pointer}
+  .book-card:hover{border-color:var(--gold-main)}
+  .book-card .bn{font-size:16px;font-weight:800;color:var(--gold-light)}
+  .book-card .ba{font-size:11px;color:var(--text-muted);margin-top:3px}
+  .book-card .bd{font-size:11.5px;color:var(--gold-dark);margin-top:6px;font-weight:700}
+  .row{display:flex;align-items:center;gap:10px;background:var(--silk-card);
+    border:1px solid rgba(212,175,55,.25);border-radius:14px;padding:11px 12px;
+    margin-bottom:9px;cursor:pointer}
+  .row:hover{border-color:var(--gold-main)}
+  .row .tx{flex:1;text-align:right}
+  .row .t1{font-size:13.5px;font-weight:800}
+  .row .t2{font-size:10.5px;color:var(--text-muted);margin-top:2px}
+  .row .chev{color:var(--gold-main);font-size:12px}
+  .num-badge{flex:none;min-width:34px;height:34px;border-radius:10px;background:rgba(212,175,55,.13);
+    border:1px solid rgba(212,175,55,.35);display:flex;align-items:center;justify-content:center;
+    font-size:12px;font-weight:800;color:var(--gold-light);padding:0 6px}
+  .searchbox{position:relative;margin-bottom:10px}
+  .searchbox input{width:100%;background:var(--silk-card);border:1px solid rgba(212,175,55,.35);
+    border-radius:13px;padding:11px 38px 11px 12px;color:var(--text-cream);font-size:13px;font-family:inherit}
+  .searchbox .si{position:absolute;right:11px;top:50%;transform:translateY(-50%);color:var(--gold-main);font-size:14px}
+  .jumprow{display:flex;gap:8px;margin-bottom:12px}
+  .jumprow input{flex:1;background:var(--silk-card);border:1px solid rgba(212,175,55,.35);
+    border-radius:13px;padding:10px;color:var(--text-cream);font-size:13px;font-family:inherit}
+  .jumprow button{border:1px solid var(--gold-main);background:rgba(212,175,55,.14);color:var(--gold-light);
+    border-radius:13px;padding:10px 14px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit}
+  .hcard{background:var(--silk-card);border:1px solid rgba(212,175,55,.3);border-radius:16px;
+    padding:14px;margin-bottom:14px}
+  .hcard.sel{border-color:var(--gold-main);box-shadow:0 0 14px rgba(212,175,55,.25)}
+  .h-top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(212,175,55,.15);padding-bottom:8px;margin-bottom:10px}
+  .h-actions{display:flex;gap:2px}
+  .h-num{font-size:11.5px;color:var(--gold-light);font-weight:800;border:1px solid rgba(212,175,55,.4);
+    border-radius:20px;padding:3px 10px}
+  .h-text{font-size:var(--h-fs,17px);line-height:2.1;text-align:right;font-weight:600}
+  .grades{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .grade{font-size:10px;border:1px solid rgba(212,175,55,.35);border-radius:20px;padding:3px 9px;color:var(--text-muted)}
+  .grade b{color:var(--gold-light);font-weight:700}
+  .grade.sahih{border-color:rgba(21,115,71,.9);color:#9fd8b8}
+  .grade.sahih b{color:#c9ecd8}
+  .grade.weak{border-color:rgba(160,60,60,.8);color:#d8a0a0}
+  .grade.weak b{color:#ecc}
+  .expander{margin-top:12px;border-top:1px dashed rgba(212,175,55,.2);padding-top:10px}
+  .expander summary{cursor:pointer;font-size:12.5px;font-weight:800;color:var(--gold-light);list-style:none}
+  .expander summary::before{content:"📖 ";}
+  .sharh-body{max-height:55vh;overflow-y:auto;margin-top:10px;font-size:calc(var(--h-fs,17px) - 3px);
+    line-height:2;color:var(--text-cream);padding-left:6px}
+  .sharh-body p{margin-bottom:12px}
+  .sharh-src{font-size:10px;color:var(--text-muted);margin-top:10px;border-top:1px dashed rgba(212,175,55,.15);padding-top:8px}
+  .attrib{font-size:10px;color:var(--text-muted);text-align:center;padding:10px 14px 18px;line-height:1.8}
+  .empty{padding:40px 20px;text-align:center;color:var(--text-muted);font-size:13px}
+  .loading{padding:40px;text-align:center;color:var(--gold-main);font-size:13px}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+    background:#1d1a10;border:1px solid var(--gold-main);color:var(--gold-light);
+    padding:9px 18px;border-radius:20px;font-size:12px;z-index:60;display:none;font-weight:700}
+  .chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+  .chip{border:1px solid rgba(212,175,55,.5);background:transparent;color:var(--gold-light);
+    border-radius:20px;padding:5px 12px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit}
+  .chip.on{background:var(--gold-main);color:#111}
+  .daily-verse{background:linear-gradient(160deg,#19150a 0%,#111116 100%);border-color:rgba(212,175,55,.48)}
+  .day-lbl{font-size:11px;color:var(--text-muted);margin-bottom:8px;text-align:center}
+</style>
+</head>
+<body>
+<div class="app" id="app"><div class="loading">جارٍ التحميل…</div></div>
+<div class="toast" id="toast"></div>
+<script>
+let DATA=null,SHARH=null,SHARH_LOADING=false;
+const CDN="https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/";
+const $=q=>document.querySelector(q);
+const LS={get:(k,d)=>{try{const v=localStorage.getItem('sk_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+          set:(k,v)=>{try{localStorage.setItem('sk_'+k,JSON.stringify(v))}catch(e){}}};
+let font=LS.get('hFont',17), fav=LS.get('hFav',[]);
+let secCache={}, bookCache={};
+let view={tab:'lib',book:null,sec:null,hl:null};
+const TASH_RE=/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
+const norm=s=>(s||'').replace(TASH_RE,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ئ/g,'ي').replace(/ؤ/g,'و').replace(/ة/g,'ه');
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._x);t._x=setTimeout(()=>t.style.display='none',1600)}
+function bookOf(id){return DATA.books.find(b=>b.id===id)}
+function secRange(b,n){const s=b.sections[String(n)];return s?`${s.first}–${s.last}`:''}
+function findSec(b,num){for(const k in b.sections){const s=b.sections[k];if(num>=s.first&&num<=s.last)return parseInt(k)}return null}
+function fontSet(d){font=Math.min(28,Math.max(13,font+d));LS.set('hFont',font);document.documentElement.style.setProperty('--h-fs',font+'px')}
+
+function render(){
+  document.documentElement.style.setProperty('--h-fs',font+'px');
+  const tabs=`<div class="tabs">
+    <div class="tab${view.tab==='lib'?' on':''}" onclick="view={tab:'lib',book:null,sec:null};render()">📚 المكتبة</div>
+    <div class="tab${view.tab==='daily'?' on':''}" onclick="view={tab:'daily',book:null,sec:null};render()">✨ حديث اليوم</div>
+    <div class="tab${view.tab==='saved'?' on':''}" onclick="view={tab:'saved',book:null,sec:null};render()">⭐ المحفوظة</div>
+  </div>`;
+  let body='';
+  if(view.tab==='lib'&&view.sec!==null)body=vChapter();
+  else if(view.tab==='lib'&&view.book)body=vBook();
+  else if(view.tab==='lib')body=vLib();
+  else if(view.tab==='daily')body=vDaily();
+  else body=vSaved();
+  const back=view.sec!==null&&view.book!=='nawawi'?`view={tab:'lib',book:'${view.book}',sec:null};render()`:`view={tab:'lib',book:null,sec:null};render()`;
+  const backTop=(view.sec!==null||view.book)?back:`location.href='index.html'`;
+  $('#app').innerHTML=`<div class="belt">الحَدِيثُ الشَّرِيف</div>
+  <div class="topbar">
+    <button class="iconbtn" onclick="${backTop}" title="رجوع">➜</button>
+    <div class="title">${view.sec!==null?bookOf(view.book).sections[String(view.sec)].ar:(view.book?bookOf(view.book).name_ar:'مكتبة الحديث')}</div>
+    <button class="iconbtn" onclick="fontSet(-2)" title="تصغير الخط">أ-</button>
+    <button class="iconbtn" onclick="fontSet(2)" title="تكبير الخط">أ+</button>
+  </div>${tabs}<div class="section">${body}</div>
+  <div class="attrib">شرح الأربعين النووية: «جامع العلوم والحكم» لابن رجب الحنبلي (ت ٧٩٥هـ)<br>النص الرقمي من ويكي مصدر — رخصة المشاع الإبداعي CC BY-SA 4.0</div>`;
+  if(view.sec!==null)loadChapter(view.book,view.sec);
+  if(view.tab==='daily'){ensureSharh();document.querySelectorAll('.expander').forEach(d=>d.addEventListener('toggle',fillSharh));}
+  if(view.hl)setTimeout(()=>{const e=document.getElementById(view.hl);if(e)e.scrollIntoView({block:'start'})},700);
+}
+function openBook(id){view={tab:'lib',book:id,sec:id==='nawawi'?0:null,hl:null};render()}
+function vLib(){
+  return DATA.books.map(b=>`
+    <div class="card book-card" onclick="openBook('${b.id}')">
+      <div class="bn">${b.name_ar}</div>
+      <div class="ba">${b.author_ar}</div>
+      <div class="bd">${b.desc}</div>
+    </div>`).join('')+`
+    <div class="card" style="border-style:dashed">
+      <div style="font-size:13px;font-weight:800;color:var(--gold-light);margin-bottom:8px">🔍 بحث في الحديث</div>
+      <div class="chips" id="scop">
+        <button class="chip on" data-s="all" onclick="pickScope(this)">الكل</button>
+        <button class="chip" data-s="bukhari" onclick="pickScope(this)">البخاري</button>
+        <button class="chip" data-s="muslim" onclick="pickScope(this)">مسلم</button>
+        <button class="chip" data-s="nawawi" onclick="pickScope(this)">الأربعون</button>
+      </div>
+      <div class="searchbox"><span class="si">🔍</span>
+        <input id="sq" placeholder="ابحث بنص الحديث…" onkeydown="if(event.key==='Enter')doSearch()">
+      </div>
+      <div id="sres"></div>
+    </div>`;
+}
+let scope='all';
+function pickScope(el){scope=el.dataset.s;document.querySelectorAll('#scop .chip').forEach(c=>c.classList.toggle('on',c===el))}
+function vBook(){
+  const b=bookOf(view.book);
+  const secs=Object.keys(b.sections).map(Number).filter(n=>!b.skip_sections.includes(n)).sort((a,c)=>a-c);
+  return `
+  <div class="jumprow">
+    <input id="jumpN" type="number" min="1" placeholder="افتح حديثًا برقمه (ترقيم عبد الباقي)…">
+    <button onclick="doJump()">فتح</button>
+  </div>
+  <div class="searchbox"><span class="si">🔍</span>
+    <input id="bq" placeholder="ابحث في أبواب ${b.name_ar}…" oninput="bookFilter()">
+  </div>
+  <div id="chlist">${secs.map(n=>{const s=b.sections[String(n)];return `
+    <div class="row" onclick="openSec(${n})">
+      <div class="tx"><div class="t1">${n===0?'':'كتاب '}${s.ar}</div>
+      <div class="t2">${s.count} حديثًا · الأرقام ${s.first}–${s.last}</div></div>
+      <span class="num-badge">${n===0?'م':n}</span>
+    </div>`}).join('')}</div>`;
+}
+function bookFilter(){
+  const q=norm($('#bq').value.trim());const b=bookOf(view.book);
+  document.querySelectorAll('#chlist .row').forEach((r,i)=>{
+    const secs=Object.keys(b.sections).map(Number).filter(n=>!b.skip_sections.includes(n)).sort((a,c)=>a-c);
+    const s=b.sections[String(secs[i])];
+    r.style.display=(!q||norm(s.ar).includes(q))?'':'none';
+  });
+}
+function openSec(n){view.sec=n;view.hl=null;render()}
+function doJump(){
+  const b=bookOf(view.book);const num=parseInt($('#jumpN').value);
+  if(!num)return toast('أدخل رقم حديث صحيحًا');
+  const s=findSec(b,num);
+  if(s===null)return toast('الرقم خارج نطاق هذا الكتاب');
+  view.sec=s;view.hl='h-'+num;render();
+}
+async function loadChapter(bookId,n){
+  const el=$('#chapBody');if(!el)return;
+  const b=bookOf(bookId);
+  if(b.id==='nawawi'){renderChapter(b,b.hadiths.map(h=>({hadithnumber:h.n,text:h.t,grades:h.g})));return}
+  const key=bookId+'/'+n;
+  if(secCache[key]){renderChapter(b,secCache[key]);return}
+  el.innerHTML='<div class="loading">جارٍ تحميل الباب من المصدر…</div>';
+  try{
+    const r=await fetch(CDN+b.cdn+'/sections/'+n+'.json');
+    if(!r.ok)throw 0;
+    const d=await r.json();
+    const list=d.hadiths.filter(h=>h.text&&h.text.trim());
+    secCache[key]=list;renderChapter(b,list);
+  }catch(e){el.innerHTML='<div class="empty">تعذر التحميل — تحقق من الاتصال ثم <a href="javascript:loadChapter(\''+bookId+'\','+n+')" style="color:var(--gold-main)">أعد المحاولة</a></div>'}
+}
+function gradeChip(g){
+  const gr=(g.grade||'').toLowerCase();
+  const cls=gr.includes('sahih')||gr.includes('صحيح')?'sahih':(gr.includes('daif')||gr.includes('ضعيف')?'weak':'');
+  return `<span class="grade ${cls}"><b>${g.name}:</b> ${g.grade}</span>`;
+}
+function hadithCard(b,h,idx){
+  const num=h.hadithnumber;
+  const isFav=fav.some(f=>f.b===b.id&&f.n===num);
+  let grades='';
+  if(h.grades&&h.grades.length)grades=`<div class="grades">${h.grades.map(gradeChip).join('')}</div>`;
+  else if(b.id==='bukhari'||b.id==='muslim')grades=`<div class="grades"><span class="grade sahih"><b>صحيح</b> — الكتاب متفق على صحته</span></div>`;
+  let sharh='';
+  if(b.id==='nawawi')sharh=`<details class="expander"><summary>الشرح — جامع العلوم والحكم لابن رجب</summary>
+    <div class="sharh-body" id="sharh-${num}"><div class="loading">جارٍ تحميل الشرح…</div></div>
+    <div class="sharh-src">المصدر: ويكي مصدر — رخصة CC BY-SA 4.0</div></details>`;
+  return `<div class="hcard" id="h-${num}">
+    <div class="h-top">
+      <div class="h-actions">
+        <button class="iconbtn" onclick="shareH('${b.id}',${num})" title="مشاركة">🔗</button>
+        <button class="iconbtn" onclick="copyH('${b.id}',${num})" title="نسخ">📋</button>
+        <button class="iconbtn${isFav?' on':''}" onclick="favH('${b.id}',${num},${view.sec})" title="حفظ">${isFav?'★':'☆'}</button>
+      </div>
+      <span class="h-num">حديث رقم ${num}</span>
+    </div>
+    <div class="h-text" id="ht-${num}">${h.text}</div>
+    ${grades}${sharh}</div>`;
+}
+function renderChapter(b,list){
+  const el=$('#chapBody');if(!el)return;
+  if(!list.length){el.innerHTML='<div class="empty">لا أحاديث نصية في هذا الباب</div>';return}
+  el.innerHTML=list.map((h,i)=>hadithCard(b,h,i)).join('');
+  if(b.id==='nawawi'){ensureSharh();}
+  document.querySelectorAll('.expander').forEach(d=>d.addEventListener('toggle',fillSharh));
+}
+function vChapter(){
+  return `<div id="chapBody"><div class="loading">جارٍ التحميل…</div></div>`;
+}
+async function ensureSharh(){
+  if(SHARH||SHARH_LOADING)return;SHARH_LOADING=true;
+  try{const r=await fetch('nawawi-sharh.json');SHARH=await r.json();fillAllSharh()}
+  catch(e){document.querySelectorAll('.sharh-body').forEach(x=>x.innerHTML='<div class="empty">تعذر تحميل الشرح</div>')}
+}
+function fillSharh(e){const el=e.target.querySelector('.sharh-body');if(el&&SHARH){const num=el.id.split('-')[1];setSharh(el,num)}}
+function fillAllSharh(){document.querySelectorAll('.sharh-body').forEach(el=>setSharh(el,el.id.split('-')[1]))}
+function setSharh(el,num){
+  const t=SHARH&&SHARH[num];
+  if(!t){el.innerHTML='<div class="empty">الشرح غير متوفر</div>';return}
+  el.innerHTML=t.split(/\n\n+/).map(p=>`<p>${p}</p>`).join('');
+}
+function hText(bId,num){
+  const b=bookOf(bId);
+  if(b.id==='nawawi'){const h=b.hadiths.find(x=>x.n===num);return h?h.t:''}
+  const list=secCache[bId+'/'+view.sec]||[];
+  const h=list.find(x=>x.hadithnumber===num);return h?h.text:'';
+}
+function shareText(bId,num){
+  const b=bookOf(bId);const t=hText(bId,num);
+  return `${t}\n\n📜 ${b.name_ar} — حديث رقم ${num} (ترقيم عبد الباقي)\n— تطبيق سكينة`;
+}
+async function shareH(bId,num){
+  const t=shareText(bId,num);
+  if(navigator.share){try{await navigator.share({text:t})}catch(e){}}
+  else copyText(t);
+}
+function copyH(bId,num){copyText(shareText(bId,num))}
+function copyText(t){
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>toast('تم النسخ 📋')).catch(()=>fbCopy(t))}
+  else fbCopy(t);
+}
+function fbCopy(t){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('تم النسخ 📋')}catch(e){toast('تعذر النسخ')}ta.remove()}
+function favH(bId,num,sec){
+  const i=fav.findIndex(f=>f.b===bId&&f.n===num);
+  if(i>=0){fav.splice(i,1);toast('أُزيل من المحفوظة')}
+  else{
+    const t=hText(bId,num);
+    fav.push({b:bId,s:sec,n:num,snip:norm(t).slice(0,80)});
+    toast('حُفظ في المحفوظة ★');
+  }
+  LS.set('hFav',fav);
+  if(view.sec!==null)loadChapter(view.book,view.sec);else render();
+}
+function vDaily(){
+  const now=new Date();
+  const doy=Math.floor((now-new Date(now.getFullYear(),0,0))/864e5);
+  const b=bookOf('nawawi');const h=b.hadiths[doy%42];
+  const arDays=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  return `<div class="day-lbl">${arDays[now.getDay()]} — ${now.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'})}</div>
+    <div class="hcard daily-verse" style="margin-top:4px">
+      <div class="h-top"><span class="h-num">الأربعون النووية — الحديث ${h.n}</span></div>
+      <div class="h-text">${h.t}</div>
+      ${h.g&&h.g.length?`<div class="grades">${h.g.map(gradeChip).join('')}</div>`:''}
+      <details class="expander"><summary>الشرح — جامع العلوم والحكم لابن رجب</summary>
+        <div class="sharh-body" id="sharh-${h.n}"><div class="loading">جارٍ تحميل الشرح…</div></div>
+        <div class="sharh-src">المصدر: ويكي مصدر — رخصة CC BY-SA 4.0</div></details>
+    </div>
+    <button class="chip" style="display:block;margin:0 auto" onclick="view={tab:'lib',book:'nawawi',sec:0,hl:null};render()">فتح الأربعون النووية كاملة ←</button>
+    <script>ensureSharh();document.querySelectorAll('.expander').forEach(d=>d.addEventListener('toggle',fillSharh));<\/script>`;
+}
+function vSaved(){
+  if(!fav.length)return '<div class="empty">لا أحاديث محفوظة بعد<br>اضغط ☆ على أي حديث لحفظه هنا</div>';
+  return fav.map((f,i)=>{
+    const b=bookOf(f.b);
+    return `<div class="row" onclick="openFav(${i})">
+      <button class="iconbtn" onclick="event.stopPropagation();unFav(${i})" title="إزالة">✕</button>
+      <div class="tx"><div class="t1" style="font-size:12px;line-height:1.8">${f.snip}…</div>
+      <div class="t2">${b.name_ar} · حديث رقم ${f.n}</div></div>
+      <span class="num-badge">⭐</span></div>`;
+  }).join('');
+}
+function openFav(i){const f=fav[i];view={tab:'lib',book:f.b,sec:f.b==='nawawi'?0:(f.s??findSec(bookOf(f.b),f.n)),hl:'h-'+f.n};render()}
+function unFav(i){fav.splice(i,1);LS.set('hFav',fav);render()}
+/* search */
+async function doSearch(){
+  const q=$('#sq').value.trim();const res=$('#sres');
+  if(q.length<2){res.innerHTML='<div class="empty">اكتب كلمتين على الأقل</div>';return}
+  res.innerHTML='<div class="loading">جارٍ البحث…</div>';
+  const nq=norm(q);let results=[];
+  try{
+    if(scope==='all'||scope==='nawawi'){
+      for(const h of bookOf('nawawi').hadiths)
+        if(norm(h.t).includes(nq))results.push({b:'nawawi',n:h.n,t:h.t});
+    }
+    for(const bId of ['bukhari','muslim']){
+      if(scope!=='all'&&scope!==bId)continue;
+      if(!bookCache[bId]){
+        res.innerHTML=`<div class="loading">أول بحث يحمّل نص الكتاب كاملًا (مرة واحدة)…</div>`;
+        const r=await fetch(CDN+'ara-'+bId+'.min.json');
+        if(!r.ok)throw 0;
+        bookCache[bId]=(await r.json()).hadiths;
+      }
+      for(const h of bookCache[bId]){
+        if(h.text&&norm(h.text).includes(nq)){
+          const s=findSec(bookOf(bId),h.hadithnumber);
+          if(s!==null&&s!==0)results.push({b:bId,n:h.hadithnumber,t:h.text,s});
+          if(results.length>=80)break;
+        }
+      }
+    }
+  }catch(e){res.innerHTML='<div class="empty">تعذر البحث — تحقق من الاتصال</div>';return}
+  if(!results.length){res.innerHTML='<div class="empty">لا نتائج مطابقة</div>';return}
+  res.innerHTML=`<div style="font-size:11px;color:var(--text-muted);margin-bottom:8px">${results.length} نتيجة</div>`+
+   results.slice(0,80).map(r=>{
+    const b=bookOf(r.b);
+    return `<div class="row" onclick="openRes('${r.b}',${r.n},${r.s??0})">
+      <div class="tx"><div class="t1" style="font-size:12px;line-height:1.8">${norm(r.t).slice(0,90)}…</div>
+      <div class="t2">${b.name_ar} · حديث رقم ${r.n}</div></div>
+      <span class="num-badge">←</span></div>`;
+  }).join('');
+}
+function openRes(bId,n,s){view={tab:'lib',book:bId,sec:bId==='nawawi'?0:s,hl:'h-'+n};render()}
+fetch('hadith-data.json').then(r=>r.json()).then(d=>{DATA=d;render()}).catch(e=>{
+  $('#app').innerHTML='<div class="empty">تعذر تحميل بيانات الحديث<br>تأكد من وجود hadith-data.json بجوار الصفحة</div>';
+});
+</script>
+</body>
+</html>
