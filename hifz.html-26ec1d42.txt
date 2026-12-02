@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سَكِينَة - مُحفّظ القرآن الكريم</title>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --silk-black: #09090b;
+      --silk-card: #121216;
+      --gold-light: #f6e08b;
+      --gold-main: #d4af37;
+      --gold-dark: #9c7a1c;
+      --text-cream: #f8f5ec;
+      --text-muted: #b8b09c;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--silk-black);
+      color: var(--text-cream);
+      font-family: 'Tajawal', sans-serif;
+      background-image: 
+        radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.12), transparent 60%),
+        repeating-linear-gradient(45deg, rgba(212, 175, 55, 0.03) 0px, rgba(212, 175, 55, 0.03) 1px, transparent 1px, transparent 12px),
+        repeating-linear-gradient(-45deg, rgba(212, 175, 55, 0.03) 0px, rgba(212, 175, 55, 0.03) 1px, transparent 1px, transparent 12px);
+      min-height: 100vh;
+      padding: 14px;
+    }
+
+    .app-container {
+      max-width: 480px;
+      margin: 0 auto;
+      border: 2px solid var(--gold-main);
+      border-radius: 22px;
+      overflow: hidden;
+      background: rgba(12, 12, 15, 0.96);
+      box-shadow: 0 0 30px rgba(212, 175, 55, 0.18);
+    }
+
+    /* حزام الكعبة المشرفة العلوي */
+    .kiswah-belt {
+      background: linear-gradient(180deg, #070709 0%, #14120c 100%);
+      border-bottom: 3px double var(--gold-main);
+      padding: 14px 12px;
+      text-align: center;
+      position: relative;
+    }
+
+    .kiswah-belt::before, .kiswah-belt::after {
+      content: "۞ ۩ ۞";
+      display: block;
+      color: var(--gold-main);
+      font-size: 12px;
+      letter-spacing: 6px;
+      opacity: 0.85;
+    }
+
+    .belt-calligraphy {
+      font-family: 'Aref Ruqaa', 'Amiri', serif;
+      font-size: 20px;
+      font-weight: 700;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold-light), var(--gold-main), var(--gold-light), var(--gold-dark));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 6px 0;
+      line-height: 1.6;
+    }
+
+    .qandeel-row {
+      display: flex;
+      justify-content: space-around;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .qandeel {
+      border: 1px solid var(--gold-main);
+      border-radius: 50px;
+      padding: 4px 10px;
+      font-family: 'Amiri', serif;
+      font-size: 12px;
+      color: var(--gold-light);
+      background: rgba(212, 175, 55, 0.08);
+    }
+
+    /* رأس التطبيق */
+    .header {
+      padding: 16px;
+      text-align: center;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+    }
+
+    .app-title {
+      font-family: 'Amiri', serif;
+      font-size: 32px;
+      color: var(--gold-light);
+      text-shadow: 0 2px 10px rgba(212, 175, 55, 0.35);
+    }
+
+    .app-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* التبويبات */
+    .tabs {
+      display: flex;
+      padding: 12px 14px 0;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid var(--gold-dark);
+      background: var(--silk-card);
+      color: var(--text-muted);
+      border-radius: 12px;
+      font-family: 'Tajawal', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.25s;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #2b2209, #17140b);
+      border-color: var(--gold-light);
+      color: var(--gold-light);
+      box-shadow: 0 0 12px rgba(212, 175, 55, 0.2);
+    }
+
+    .content { padding: 14px; }
+
+    /* اختيار السورة */
+    .controls-card {
+      background: var(--silk-card);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--gold-light);
+      margin-bottom: 6px;
+    }
+
+    select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--gold-main);
+      background: #0b0b0e;
+      color: var(--text-cream);
+      font-family: 'Tajawal', sans-serif;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    /* شريط التقدم */
+    .progress-wrap {
+      margin-top: 6px;
+    }
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--gold-light);
+      margin-bottom: 5px;
+    }
+    .progress-bar {
+      height: 8px;
+      background: #1e1e24;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(212, 175, 55, 0.3);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold-light));
+      transition: width 0.35s ease;
+    }
+
+    /* بطاقات الآيات */
+    .ayah-card {
+      background: linear-gradient(180deg, #141418 0%, #0e0e11 100%);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      position: relative;
+    }
+
+    .ayah-num {
+      display: inline-block;
+      font-size: 12px;
+      color: var(--gold-main);
+      border: 1px solid var(--gold-dark);
+      border-radius: 20px;
+      padding: 2px 10px;
+      margin-bottom: 8px;
+    }
+
+    .ayah-text {
+      font-family: 'Amiri', serif;
+      font-size: 22px;
+      line-height: 2;
+      color: var(--text-cream);
+      transition: 0.3s;
+    }
+
+    .ayah-hidden {
+      filter: blur(7px);
+      user-select: none;
+      opacity: 0.35;
+    }
+
+    .ayah-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-gold {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--gold-main);
+      background: rgba(212, 175, 55, 0.14);
+      color: var(--gold-light);
+      font-family: 'Tajawal', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-gold:active { transform: scale(0.98); }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold-main), var(--gold-light));
+      color: #09090b;
+      font-family: 'Tajawal', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    /* وضع الترديد */
+    .repeat-status {
+      text-align: center;
+      padding: 18px 12px;
+      border: 1px dashed var(--gold-main);
+      border-radius: 14px;
+      background: rgba(212, 175, 55, 0.05);
+      margin-bottom: 12px;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 20px;
+      background: var(--gold-main);
+      color: #09090b;
+      font-weight: 700;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .footer-sadaqah {
+      text-align: center;
+      padding: 14px;
+      border-top: 1px solid rgba(212, 175, 55, 0.25);
+      font-size: 12px;
+      color: var(--gold-light);
+      background: #08080a;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- حزام كسوة الكعبة المشرفة -->
+  <div class="kiswah-belt">
+    <div class="belt-calligraphy">لَا إِلٰهَ إِلَّا اللّٰهُ مُحَمَّدٌ رَسُولُ اللّٰهِ</div>
+    <div class="qandeel-row">
+      <span class="qandeel">يَا حَنَّانُ يَا مَنَّانُ</span>
+      <span class="qandeel">اللّٰهُ جَلَّ جَلَالُهُ</span>
+      <span class="qandeel">سُبْحَانَ اللّٰهِ وَبِحَمْدِهِ</span>
+    </div>
+  </div>
+
+  <!-- العنوان -->
+  <div class="header">
+    <div class="app-title">سَكِينَة</div>
+    <div class="app-sub">مُحفّظ القرآن الكريم الذكي</div>
+  </div>
+
+  <!-- التبويبات -->
+  <div class="tabs">
+    <button class="tab-btn active" id="tabTasmee" onclick="switchMode('tasmee')">التسميع وإظهار الآيات</button>
+    <button class="tab-btn" id="tabRepeat" onclick="switchMode('repeat')">المقرئ والترديد</button>
+  </div>
+
+  <div class="content">
+    <!-- اختيار السورة -->
+    <div class="controls-card">
+      <label>اختر السورة للبدء في الحفظ:</label>
+      <select id="surahSelect" onchange="loadSurah()"></select>
+
+      <div class="progress-wrap">
+        <div class="progress-info">
+          <span>نسبة إتمام الحفظ</span>
+          <span id="progressText">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- وضع التسميع -->
+    <div id="tasmeeSection">
+      <div id="ayahList"></div>
+      <button class="btn-primary" onclick="revealNext()">كشف الآية التالية بعد القراءة ✓</button>
+    </div>
+
+    <!-- وضع المقرئ والترديد -->
+    <div id="repeatSection" class="hidden">
+      <div class="controls-card">
+        <label>اختر القارئ:</label>
+        <select id="reciterSelect">
+          <option value="ar.minshawi">الشيخ محمد صديق المنشاوي</option>
+          <option value="ar.husary">الشيخ محمود خليل الحصري</option>
+          <option value="ar.abdulbasitmurattal">الشيخ عبد الباسط عبد الصمد</option>
+          <option value="ar.alafasy">الشيخ مشاري راشد العفاسي</option>
+        </select>
+
+        <label>عدد مرات تكرار كل آية:</label>
+        <select id="repeatCount">
+          <option value="3">3 مرات</option>
+          <option value="5">5 مرات</option>
+          <option value="7">7 مرات</option>
+        </select>
+      </div>
+
+      <div class="repeat-status">
+        <div class="status-badge" id="repeatBadge">جاهز لبدء جلسة الترديد</div>
+        <div class="ayah-text" id="repeatAyahText" style="font-size: 20px;">اضغط «ابدأ الترديد» للاستماع ثم الترديد خلف الشيخ</div>
+      </div>
+
+      <button class="btn-primary" id="startRepeatBtn" onclick="startRepeatSession()">ابدأ جلسة المقرئ والترديد ▶</button>
+      <button class="btn-gold hidden" id="stopRepeatBtn" onclick="stopRepeatSession()" style="width:100%;margin-top:8px;">إيقاف جلسة الترديد ⏹</button>
+    </div>
+  </div>
+
+  <!-- صدقة جارية -->
+  <div class="footer-sadaqah">
+    هذا العمل صدقة جارية — نسألكم الدعاء بالخير والمغفرة
+  </div>
+</div>
+
+<script>
+const SURAHS = [
+  {n:1, name:"الفاتحة", ayahs:7},
+  {n:2, name:"البقرة", ayahs:286},
+  {n:3, name:"آل عمران", ayahs:200},
+  {n:4, name:"النساء", ayahs:176},
+  {n:5, name:"المائدة", ayahs:120},
+  {n:6, name:"الأنعام", ayahs:165},
+  {n:7, name:"الأعراف", ayahs:206},
+  {n:8, name:"الأنفال", ayahs:75},
+  {n:9, name:"التوبة", ayahs:129},
+  {n:10, name:"يونس", ayahs:109},
+  {n:11, name:"هود", ayahs:123},
+  {n:12, name:"يوسف", ayahs:111},
+  {n:13, name:"الرعد", ayahs:43},
+  {n:14, name:"إبراهيم", ayahs:52},
+  {n:15, name:"الحجر", ayahs:99},
+  {n:16, name:"النحل", ayahs:128},
+  {n:17, name:"الإسراء", ayahs:111},
+  {n:18, name:"الكهف", ayahs:110},
+  {n:19, name:"مريم", ayahs:98},
+  {n:20, name:"طه", ayahs:135},
+  {n:21, name:"الأنبياء", ayahs:112},
+  {n:22, name:"الحج", ayahs:78},
+  {n:23, name:"المؤمنون", ayahs:118},
+  {n:24, name:"النور", ayahs:64},
+  {n:25, name:"الفرقان", ayahs:77},
+  {n:26, name:"الشعراء", ayahs:227},
+  {n:27, name:"النمل", ayahs:93},
+  {n:28, name:"القصص", ayahs:88},
+  {n:29, name:"العنكبوت", ayahs:69},
+  {n:30, name:"الروم", ayahs:60},
+  {n:31, name:"لقمان", ayahs:34},
+  {n:32, name:"السجدة", ayahs:30},
+  {n:33, name:"الأحزاب", ayahs:73},
+  {n:34, name:"سبإ", ayahs:54},
+  {n:35, name:"فاطر", ayahs:45},
+  {n:36, name:"يس", ayahs:83},
+  {n:37, name:"الصافات", ayahs:182},
+  {n:38, name:"ص", ayahs:88},
+  {n:39, name:"الزمر", ayahs:75},
+  {n:40, name:"غافر", ayahs:85},
+  {n:41, name:"فصلت", ayahs:54},
+  {n:42, name:"الشورى", ayahs:53},
+  {n:43, name:"الزخرف", ayahs:89},
+  {n:44, name:"الدخان", ayahs:59},
+  {n:45, name:"الجاثية", ayahs:37},
+  {n:46, name:"الأحقاف", ayahs:35},
+  {n:47, name:"محمد", ayahs:38},
+  {n:48, name:"الفتح", ayahs:29},
+  {n:49, name:"الحجرات", ayahs:18},
+  {n:50, name:"ق", ayahs:45},
+  {n:51, name:"الذاريات", ayahs:60},
+  {n:52, name:"الطور", ayahs:49},
+  {n:53, name:"النجم", ayahs:62},
+  {n:54, name:"القمر", ayahs:55},
+  {n:55, name:"الرحمن", ayahs:78},
+  {n:56, name:"الواقعة", ayahs:96},
+  {n:57, name:"الحديد", ayahs:29},
+  {n:58, name:"المجادلة", ayahs:22},
+  {n:59, name:"الحشر", ayahs:24},
+  {n:60, name:"الممتحنة", ayahs:13},
+  {n:61, name:"الصف", ayahs:14},
+  {n:62, name:"الجمعة", ayahs:11},
+  {n:63, name:"المنافقون", ayahs:11},
+  {n:64, name:"التغابن", ayahs:18},
+  {n:65, name:"الطلاق", ayahs:12},
+  {n:66, name:"التحريم", ayahs:12},
+  {n:67, name:"الملك", ayahs:30},
+  {n:68, name:"القلم", ayahs:52},
+  {n:69, name:"الحاقة", ayahs:52},
+  {n:70, name:"المعارج", ayahs:44},
+  {n:71, name:"نوح", ayahs:28},
+  {n:72, name:"الجن", ayahs:28},
+  {n:73, name:"المزمل", ayahs:20},
+  {n:74, name:"المدثر", ayahs:56},
+  {n:75, name:"القيامة", ayahs:40},
+  {n:76, name:"الإنسان", ayahs:31},
+  {n:77, name:"المرسلات", ayahs:50},
+  {n:78, name:"النبإ", ayahs:40},
+  {n:79, name:"النازعات", ayahs:46},
+  {n:80, name:"عبس", ayahs:42},
+  {n:81, name:"التكوير", ayahs:29},
+  {n:82, name:"الانفطار", ayahs:19},
+  {n:83, name:"المطففين", ayahs:36},
+  {n:84, name:"الانشقاق", ayahs:25},
+  {n:85, name:"البروج", ayahs:22},
+  {n:86, name:"الطارق", ayahs:17},
+  {n:87, name:"الأعلى", ayahs:19},
+  {n:88, name:"الغاشية", ayahs:26},
+  {n:89, name:"الفجر", ayahs:30},
+  {n:90, name:"البلد", ayahs:20},
+  {n:91, name:"الشمس", ayahs:15},
+  {n:92, name:"الليل", ayahs:21},
+  {n:93, name:"الضحى", ayahs:11},
+  {n:94, name:"الشرح", ayahs:8},
+  {n:95, name:"التين", ayahs:8},
+  {n:96, name:"العلق", ayahs:19},
+  {n:97, name:"القدر", ayahs:5},
+  {n:98, name:"البينة", ayahs:8},
+  {n:99, name:"الزلزلة", ayahs:8},
+  {n:100, name:"العاديات", ayahs:11},
+  {n:101, name:"القارعة", ayahs:11},
+  {n:102, name:"التكاثر", ayahs:8},
+  {n:103, name:"العصر", ayahs:3},
+  {n:104, name:"الهمزة", ayahs:9},
+  {n:105, name:"الفيل", ayahs:5},
+  {n:106, name:"قريش", ayahs:4},
+  {n:107, name:"الماعون", ayahs:7},
+  {n:108, name:"الكوثر", ayahs:3},
+  {n:109, name:"الكافرون", ayahs:6},
+  {n:110, name:"النصر", ayahs:3},
+  {n:111, name:"المسد", ayahs:5},
+  {n:112, name:"الإخلاص", ayahs:4},
+  {n:113, name:"الفلق", ayahs:5},
+  {n:114, name:"الناس", ayahs:6}
+];
+
+  const BASMALA = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ";
+  const HIFZ_KEY = "sakinaHifzProgress";
+
+  // Strip the leading basmala from ayah 1, tolerating uthmani diacritic variants
+  function stripBasmala(t) {
+    const isDiac = function(ch) { return /[\u064B-\u0653\u0670\u0640\u06D6-\u06ED]/.test(ch); };
+    const norm = function(s) { return s.split("").filter(function(c) { return !isDiac(c); }).join("").replace(/[ٱٲٳ]/g, "ا"); };
+    const b = norm(BASMALA);
+    if (norm(t).slice(0, b.length) !== b) return t;
+    let count = 0, i = 0;
+    while (i < t.length && (count < b.length || isDiac(t[i]))) { if (!isDiac(t[i])) count++; i++; }
+    return t.slice(i).trim();
+  }
+
+  let currentSurah = null;
+  let revealed = [];
+  const textCache = {};
+  const audioCache = {};
+  const audioEl = new Audio();
+  let repeatActive = false;
+
+  (function fillSurahSelect() {
+    const sel = document.getElementById("surahSelect");
+    sel.innerHTML = SURAHS.map(function(s) {
+      return '<option value="' + s.n + '">' + s.n + '. سورة ' + s.name + ' (' + s.ayahs + ' آية)</option>';
+    }).join("");
+    sel.value = "67";
+  })();
+
+  function loadProgressAll() {
+    try { return JSON.parse(localStorage.getItem(HIFZ_KEY) || "{}"); } catch (e) { return {}; }
+  }
+  function saveProgress() {
+    if (!currentSurah) return;
+    const all = loadProgressAll();
+    all[currentSurah.n] = revealed.map(function(b) { return b ? 1 : 0; });
+    try { localStorage.setItem(HIFZ_KEY, JSON.stringify(all)); } catch (e) {}
+  }
+
+  async function loadSurah() {
+    const n = parseInt(document.getElementById("surahSelect").value, 10);
+    const meta = SURAHS.find(function(s) { return s.n === n; });
+    if (!meta) return;
+    stopRepeatSession();
+    const container = document.getElementById("ayahList");
+    container.innerHTML = '<div class="ayah-card" style="text-align:center;color:var(--gold-light);">جاري تحميل سورة ' + meta.name + '...</div>';
+    try {
+      let list = textCache[n];
+      if (!list) {
+        const res = await fetch("https://api.alquran.cloud/v1/surah/" + n + "/quran-uthmani");
+        const j = await res.json();
+        if (!j || j.code !== 200 || !j.data || !j.data.ayahs) throw new Error("bad");
+        list = j.data.ayahs.map(function(a) { return a.text; });
+        if (n !== 1 && n !== 9) list[0] = stripBasmala(list[0]);
+        textCache[n] = list;
+      }
+      currentSurah = { n: n, name: meta.name, list: list };
+      const saved = loadProgressAll()[n];
+      revealed = new Array(list.length).fill(false);
+      if (Array.isArray(saved) && saved.length === list.length) revealed = saved.map(function(v) { return !!v; });
+      renderAyahs();
+    } catch (e) {
+      currentSurah = null;
+      container.innerHTML = '<div class="ayah-card" style="text-align:center;">تعذر تحميل السورة — تحقق من الاتصال بالإنترنت<br><button class="btn-gold" style="margin-top:10px;" onclick="loadSurah()">إعادة المحاولة</button></div>';
+      updateProgress(0);
+    }
+  }
+
+  function renderAyahs() {
+    if (!currentSurah) return;
+    const container = document.getElementById("ayahList");
+    let html = "";
+    if (currentSurah.n !== 1 && currentSurah.n !== 9) {
+      html += '<div class="ayah-card" style="text-align:center;"><div class="ayah-text" style="font-size:24px;color:var(--gold-light);">' + BASMALA + '</div></div>';
+    }
+    currentSurah.list.forEach(function(text, i) {
+      const isShown = revealed[i];
+      html += '<div class="ayah-card">' +
+        '<span class="ayah-num">الآية ' + (i + 1) + '</span>' +
+        '<div class="ayah-text ' + (isShown ? '' : 'ayah-hidden') + '" id="ayah-' + i + '">' + text + '</div>' +
+        '<div class="ayah-actions">' +
+          '<button class="btn-gold" onclick="showHint(' + i + ')">تلميح (أول كلمة)</button>' +
+          '<button class="btn-gold" onclick="revealOne(' + i + ')">' + (isShown ? 'تم الإظهار ✓' : 'إظهار الآية') + '</button>' +
+        '</div>' +
+      '</div>';
+    });
+    container.innerHTML = html;
+    updateProgress();
+  }
+
+  function showHint(index) {
+    if (!currentSurah || revealed[index]) return;
+    alert("أول كلمة في الآية: " + currentSurah.list[index].split(" ")[0]);
+  }
+
+  function revealOne(index) {
+    if (!currentSurah) return;
+    revealed[index] = true;
+    saveProgress();
+    renderAyahs();
+  }
+
+  function revealNext() {
+    if (!currentSurah) return;
+    const nextIdx = revealed.indexOf(false);
+    if (nextIdx !== -1) {
+      revealed[nextIdx] = true;
+      saveProgress();
+      renderAyahs();
+    }
+  }
+
+  function updateProgress(forceZero) {
+    const pct = (!forceZero && revealed.length) ? Math.round((revealed.filter(Boolean).length / revealed.length) * 100) : 0;
+    document.getElementById("progressText").innerText = pct + "%";
+    document.getElementById("progressFill").style.width = pct + "%";
+  }
+
+  function switchMode(mode) {
+    document.getElementById("tabTasmee").classList.toggle("active", mode === "tasmee");
+    document.getElementById("tabRepeat").classList.toggle("active", mode === "repeat");
+    document.getElementById("tasmeeSection").classList.toggle("hidden", mode !== "tasmee");
+    document.getElementById("repeatSection").classList.toggle("hidden", mode !== "repeat");
+  }
+
+  function playAudio(url) {
+    return new Promise(function(resolve) {
+      audioEl.onended = function() { resolve(); };
+      audioEl.onerror = function() { resolve(); };
+      audioEl.src = url;
+      audioEl.play().catch(function() { resolve(); });
+    });
+  }
+  function sleep(ms) { return new Promise(function(r) { setTimeout(r, ms); }); }
+
+  async function startRepeatSession() {
+    if (!currentSurah || repeatActive) return;
+    const edition = document.getElementById("reciterSelect").value;
+    const times = parseInt(document.getElementById("repeatCount").value, 10);
+    const badge = document.getElementById("repeatBadge");
+    const textEl = document.getElementById("repeatAyahText");
+    const startBtn = document.getElementById("startRepeatBtn");
+    const stopBtn = document.getElementById("stopRepeatBtn");
+
+    try {
+      badge.innerText = "جاري تحميل تلاوة السورة...";
+      const key = currentSurah.n + ":" + edition;
+      let audioList = audioCache[key];
+      if (!audioList) {
+        const res = await fetch("https://api.alquran.cloud/v1/surah/" + currentSurah.n + "/" + edition);
+        const j = await res.json();
+        if (!j || j.code !== 200 || !j.data || !j.data.ayahs) throw new Error("bad");
+        audioList = j.data.ayahs.map(function(a) { return a.audio; });
+        if (audioList.some(function(u) { return !u; })) throw new Error("noaudio");
+        audioCache[key] = audioList;
+      }
+      repeatActive = true;
+      startBtn.classList.add("hidden");
+      stopBtn.classList.remove("hidden");
+      for (let i = 0; i < currentSurah.list.length && repeatActive; i++) {
+        textEl.innerText = currentSurah.list[i];
+        for (let r = 0; r < times && repeatActive; r++) {
+          badge.innerText = "الشيخ يقرأ الآية " + (i + 1) + " من " + currentSurah.list.length + " — التكرار " + (r + 1) + " من " + times + " 🔊";
+          await playAudio(audioList[i]);
+          if (repeatActive) await sleep(700);
+        }
+        if (repeatActive) {
+          badge.innerText = "دورك الآن: ردّد الآية بصوتك 🎙️";
+          await sleep(4000);
+        }
+      }
+      if (repeatActive) badge.innerText = "أتممت سورة " + currentSurah.name + " كاملة — أحسنت ✓";
+    } catch (e) {
+      badge.innerText = "تعذر تحميل التلاوة — تحقق من الاتصال بالإنترنت";
+    }
+    repeatActive = false;
+    startBtn.classList.remove("hidden");
+    stopBtn.classList.add("hidden");
+  }
+
+  function stopRepeatSession() {
+    repeatActive = false;
+    try { audioEl.pause(); audioEl.currentTime = 0; } catch (e) {}
+    const badge = document.getElementById("repeatBadge");
+    if (badge && badge.innerText.indexOf("جاهز") === -1) badge.innerText = "تم إيقاف الجلسة";
+    document.getElementById("startRepeatBtn").classList.remove("hidden");
+    document.getElementById("stopRepeatBtn").classList.add("hidden");
+  }
+
+  loadSurah();
+</script>
+<script src="reminders.js"></script>
+</body>
+</html>
