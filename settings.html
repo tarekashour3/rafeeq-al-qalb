@@ -28,7 +28,7 @@
   </div>
 
   <div class="card">
-    <div class="row"><span class="main"><b>ساعات الهدوء</b><span class="faint">تُلغى التذكيرات العامة داخل هذا النطاق، ولا تؤثر على الأذان أو الإقامة أو شريط المواقيت</span></span>
+    <div class="row"><span class="main"><b>ساعات الهدوء</b><span class="faint">تُلغى التذكيرات العامة فقط داخل هذا النطاق؛ لا تؤثر على الأذان وتنبيهاته أو الإقامة أو شريط المواقيت</span></span>
       <label class="sw"><input type="checkbox" id="quietSw"><i></i></label></div>
     <div id="quietTimes" style="display:flex;gap:8px;align-items:center;margin-top:6px">
       <span class="faint">من</span><input type="text" id="quietFrom" style="width:80px;text-align:center">
@@ -91,6 +91,11 @@
     <div class="faint" style="margin-top:6px">طريقة الحساب: الهيئة المصرية العامة للمساحة (الفجر ١٩٫٥°، العشاء ١٧٫٥°) — تُحسب المواقيت على جهازك دون إنترنت.</div>
     <div class="row" style="margin-top:8px"><span class="main"><b>تنبيه وقت الصلاة</b><span class="faint">إشعار عند دخول كل وقت (والتطبيق مفتوح)</span></span>
       <label class="sw"><input type="checkbox" id="adhanSw"><i></i></label></div>
+    <div class="row"><span class="main"><b>رسالة ما بعد الأذان</b><span class="faint">دعاء ما بعد الأذان بمصدره — بعد دقيقتين من دخول الوقت</span></span>
+      <label class="sw"><input type="checkbox" id="postAdhanSw"><i></i></label></div>
+    <div class="row"><span class="main"><b>ذكر بعد الصلاة</b><span class="faint">تذكير بأذكار ما بعد الصلاة — بعد ٢٠ دقيقة من دخول الوقت</span></span>
+      <label class="sw"><input type="checkbox" id="afterPrayerSw"><i></i></label></div>
+    <div class="chips" style="margin-top:8px"><button class="chip" id="postTest">تجربة رسالة ما بعد الأذان</button></div>
   </div>
 
   <div class="section-kicker">العرض والتخزين</div>
@@ -136,6 +141,8 @@ function draw(){
  RQ.setSw(document.getElementById('voiceSw'),c.voice.on);
  chips('voiceEvery',c.voice.every,m=>{const c2=REM.cfg();c2.voice.every=m;REM.save(c2);draw()});
  RQ.setSw(document.getElementById('dhikrSw'),c.dhikr.on);
+ RQ.setSw(document.getElementById('postAdhanSw'),(c.adhanx||{}).post!==false);
+ RQ.setSw(document.getElementById('afterPrayerSw'),(c.adhanx||{}).after!==false);
  chips('dhikrEvery',c.dhikr.every,m=>{const c2=REM.cfg();c2.dhikr.every=m;REM.save(c2);draw()});
  // lists
  const list=REM.dlist||[];
@@ -205,6 +212,9 @@ document.getElementById('gpsBtn').onclick=()=>{
 };
 RQ.setSw(document.getElementById('adhanSw'),!!RQ.LS('adhan_alerts'));
 document.getElementById('adhanSw').onchange=e=>RQ.LS('adhan_alerts',e.target.checked);
+document.getElementById('postAdhanSw').onchange=e=>{const c=REM.cfg();c.adhanx=Object.assign({post:true,after:true},c.adhanx);c.adhanx.post=e.target.checked;REM.save(c)};
+document.getElementById('afterPrayerSw').onchange=e=>{const c=REM.cfg();c.adhanx=Object.assign({post:true,after:true},c.adhanx);c.adhanx.after=e.target.checked;REM.save(c)};
+document.getElementById('postTest').onclick=()=>REM.firePostAdhan();
 // theme & font
 RQ.setSw(document.getElementById('themeSw'),RQ.theme()==='light');
 document.getElementById('themeSw').onchange=()=>{RQ.toggleTheme();document.getElementById('themeSw').checked=RQ.theme()==='light'};
@@ -225,6 +235,7 @@ document.getElementById('offlineBtn').onclick=async()=>{
  }catch(e){st.textContent='تعذّر التجهيز — حاول وأنت متصل';}
 };
 if(RQ.LS('offline_ready'))document.getElementById('offlineState').textContent='جاهز للعمل دون إنترنت ✓';
+window.addEventListener('rem:ready',()=>draw());
 const _b=setInterval(()=>{if(REM.dlist){draw();clearInterval(_b)}},300);
 </script>
 </body>
