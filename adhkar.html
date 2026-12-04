@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رَفِيقُ الْقَلْبِ — الأذكار</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="page">
+  <header class="topbar"></header>
+  <div id="app"></div>
+</div>
+<script src="js/core.js"></script>
+<script src="js/reminders.js"></script>
+<script>
+RQ.chrome('sections.html','الأذكار','حصن المسلم — موثق بمصادره');
+let CATS=null;
+const app=document.getElementById('app');
+const AUTO={morning:'adhkar_sabah',evening:'adhkar_masaa',after_prayer:'adhkar_after',sleep:'adhkar_nawm'};
+function state(){let s=RQ.LS('adhkar_state');if(!s||s.day!==RQ.dayKey())s={day:RQ.dayKey(),cats:{}};return s}
+function save(s){RQ.LS('adhkar_state',s)}
+function catProgress(c){
+  const s=state(), cs=s.cats[c.id]||{};
+  const total=c.items.reduce((a,i)=>a+(i.n||1),0);
+  const done=c.items.reduce((a,i,ix)=>a+Math.min(i.n||1,cs[ix]||0),0);
+  return {done,total,pct:total?Math.round(done/total*100):0,complete:done>=total};
+}
+function home(){
+  const sc=RQ.smartCard();
+  const h=new Date().getHours();
+  let banner;
+  if(h>=20||h<4) banner={k:'حان وقت',v:'أذكار النوم — ابدأ بها الآن',link:'#sleep'};
+  else if(h<11) banner={k:'حان وقت',v:'أذكار الصباح — حصّن يومك',link:'#morning'};
+  else if(h<18) banner={k:'حان وقت',v:'أذكار المساء تبدأ مع العصر',link:'#evening'};
+  else banner={k:'حان وقت',v:'أذكار المساء — اختم نهارك بالحصن',link:'#evening'};
+  app.innerHTML=`<div class="banner"><div class="k">${banner.k}</div><div class="v">${banner.v}</div>
+    <a class="btn" href="${banner.link}" style="margin:6px 0 0">ابدأ</a></div>
+   <div class="grid">${CATS.map(c=>{
+     const p=catProgress(c);
+     return `<a class="tile ${p.complete?'done':''}" href="#${c.id}">${RQ.icon(c.icon)}
+      <b>${c.title} ${p.complete?'✓':''}</b><span class="sub">${RQ.AR(c.items.length)} ذكرًا</span>
+      <div class="prog"><i style="width:${p.pct}%"></i></div>
+      <span class="sub">${p.complete?'اكتملت اليوم':RQ.AR(p.pct)+'٪ اليوم'}</span></a>`}).join('')}</div>
+   <div class="card gold" style="margin-top:14px"><h3><span class="n">✓</span> يُحسب تلقائيًا</h3>
+    <div class="muted">إتمام كل قسم يُضيء حلقة <a href="taaat.html" style="color:var(--gold)">طاعات اليوم</a>، والتذكيرات الدورية تُحسب في ورد الصلاة على النبي.</div></div>`;
+}
+function cat(id){
+  const c=CATS.find(x=>x.id===id); if(!c){location.hash='';return}
+  const s=state(); s.cats[id]=s.cats[id]||{};
+  const p=catProgress(c);
+  app.innerHTML=`<a href="#" class="faint" style="display:block;margin-bottom:8px">‹ كل الأقسام</a>
+   <h2 style="color:var(--gold);font-size:1.2rem;margin-bottom:4px">${c.title}</h2>
+   <div class="faint" style="margin-bottom:10px">${p.complete?'اكتملت اليوم ✓ — حُسبت في طاعاتك':RQ.AR(p.pct)+'٪ من ورد اليوم'}</div>
+   ${c.items.map((it,ix)=>{
+     const cnt=Math.min(it.n||1,s.cats[id][ix]||0), target=it.n||1, done=cnt>=target;
+     return `<div class="card ${done?'gold':''}">
+      <div class="quran-text" style="font-size:1.3em;line-height:2">${it.t}</div>
+      ${it.f?`<div class="muted" style="margin-top:6px">${it.f}</div>`:''}
+      <span class="src">${it.s||''} ${it.g?`<b class="grade ${it.g==='حسن'?'hasan':''}">${it.g}</b>`:''}</span>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:10px">
+        <button class="btn ${done?'ghost':''}" data-ix="${ix}" style="flex:1;margin:0" ${done?'disabled':''}>${done?'تم ✓':'تسبيحة'}</button>
+        <span class="pill">${RQ.AR(cnt)} / ${RQ.AR(target)}</span>
+      </div></div>`}).join('')}
+   <a class="btn ghost" href="#">‹ العودة للأقسام</a>`;
+  app.querySelectorAll('button[data-ix]').forEach(b=>b.onclick=()=>{
+    const ix=+b.dataset.ix, target=CATS.find(x=>x.id===id).items[ix].n||1;
+    const st=state(); st.cats[id][ix]=Math.min(target,(st.cats[id][ix]||0)+1); save(st);
+    if(id==='salawat'){RQ.taaatBump('salawat'); if(RQ.taaatCounter('salawat')>=100) RQ.taaatSet('salawat',1)}
+    const cp=catProgress(CATS.find(x=>x.id===id));
+    if(cp.complete&&AUTO[id]) RQ.taaatSet(AUTO[id],1);
+    cat(id); window.scrollTo(0,b.getBoundingClientRect().top+window.scrollY-80);
+  });
+}
+function route(){
+  const id=location.hash.slice(1);
+  if(!id) home(); else cat(id);
+}
+(async()=>{CATS=await (await fetch('data/adhkar.json')).json(); route()})();
+window.addEventListener('hashchange',()=>{if(CATS)route()});
+</script>
+</body>
+</html>
