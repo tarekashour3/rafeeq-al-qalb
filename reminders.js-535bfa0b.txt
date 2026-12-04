@@ -1,0 +1,166 @@
+/* رَفِيقُ الْقَلْبِ — reminders.js v2 : المحرك الكامل للتذكيرات والإشعارات
+   أقسام: تذكيرات نصية بالأذكار (٢٥) · إشعارات «اقرأ ولو آية» · تذكيرات صوتية (١١ ذكرًا TTS)
+   + نمط التنبيه + ساعات الهدوء + تنبيهات الأذان */
+(function(){
+"use strict";
+const DEFAULTS={
+ master:true, pattern:'sound_vibrate',
+ quiet:{on:true,from:'23:00',to:'04:00'},
+ dhikr:{on:true,every:15,adhkar:null},
+ ayah:{on:false,every:60,method:'random'},
+ voice:{on:false,every:30,adhkar:[8,5,6,7,3,1,2,4,10,12,13]},
+ adhanx:{post:true,after:true}
+};
+function cfg(){const c=RQ.LS('reminders2');return c?Object.assign({},DEFAULTS,c):{...DEFAULTS}}
+function save(c){RQ.LS('reminders2',c)}
+let DLIST=null, Q=null, rot={dhikr:-1,voice:-1};
+
+function inQuiet(){
+ const q=cfg().quiet; if(!q.on) return false;
+ const now=new Date(); const cur=now.getHours()*60+now.getMinutes();
+ const [fh,fm]=q.from.split(':').map(Number), [th,tm]=q.to.split(':').map(Number);
+ const f=fh*60+fm, t=th*60+tm;
+ return f<=t ? (cur>=f&&cur<t) : (cur>=f||cur<t);
+}
+function feedback(){
+ const p=cfg().pattern;
+ if(p==='sound'||p==='sound_vibrate') beep();
+ if((p==='vibrate'||p==='sound_vibrate')&&navigator.vibrate) navigator.vibrate(120);
+}
+function beep(){try{
+ const ctx=new (window.AudioContext||window.webkitAudioContext)();
+ const o=ctx.createOscillator(), g=ctx.createGain();
+ o.type='sine'; o.frequency.value=880; g.gain.setValueAtTime(.001,ctx.currentTime);
+ g.gain.exponentialRampToValueAtTime(.15,ctx.currentTime+.02);
+ g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.8);
+ o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime+.9);
+}catch(e){}}
+function toast(html,link){
+ let el=document.querySelector('.toast');
+ if(!el){el=document.createElement('div');el.className='toast';document.body.appendChild(el)}
+ el.innerHTML=html+(link?`<div style="margin-top:6px"><a class="chip" href="${link}" style="display:inline-block">افتح</a></div>`:'');
+ el.classList.add('show');
+ clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),9000);
+}
+function notify(title,body){
+ if('Notification' in window && Notification.permission==='granted'){
+  try{new Notification(title,{body})}catch(e){}
+ }
+}
+/* --- تذكير نصي بذكر --- */
+function fireDhikr(){
+ const c=cfg(); if(!c.master||!c.dhikr.on||!DLIST) return;
+ const ids=c.dhikr.adhkar||DLIST.map(x=>x.id);
+ const pool=DLIST.filter(x=>ids.includes(x.id)); if(!pool.length) return;
+ rot.dhikr=(rot.dhikr+1)%pool.length;
+ const d=pool[rot.dhikr], txt=d.t.replace(/<[^>]+>/g,'');
+ RQ.taaatBump('dhikr_reminders');
+ if(d.id===8){RQ.taaatBump('salawat'); if(RQ.taaatCounter('salawat')>=100)RQ.taaatSet('salawat',1)}
+ const sub='ورد '+RQ.AR(d.n)+' · اليوم '+RQ.AR(RQ.taaatCounter('dhikr_reminders'));
+ toast('<b style="color:var(--gold)">رَفِيقُ الْقَلْبِ · ذِكر</b><br><span class="quran-text" style="font-size:1.05em">'+txt+'</span><br><span class="faint">'+sub+'</span>','adhkar.html#tasbeeh');
+ notify('رَفِيقُ الْقَلْبِ · ذِكر',txt+' — '+sub);
+ feedback();
+}
+/* --- اقرأ ولو آية --- */
+function shortAyahs(){
+ if(!Q) return [];
+ const out=[];
+ for(const s of Q.surahs) for(const a of s.ayahs){
+  const clean=a.t.replace(/\s+/g,' ').trim();
+  if(clean.length>=20&&clean.length<=110) out.push({t:a.t,s:s.n,name:s.name,a:a.a,p:a.p});
+ }
+ return out;
+}
+function fireAyah(){
+ const c=cfg(); if(!c.master||!c.ayah.on||!Q) return;
+ const pool=shortAyahs(); if(!pool.length) return;
+ let pick;
+ if(c.ayah.method==='wird'){
+  const k=RQ.LS('khatma'); const page=k?(k.read||[]).length+1:1;
+  pick=pool.find(x=>x.p===page)||pool[0];
+ } else { pick=pool[Math.floor(Math.random()*pool.length)]; }
+ const ref=RQ.plainName(pick.name)+' · آية '+RQ.AR(pick.a);
+ toast('<b style="color:var(--gold)">رَفِيقُ الْقَلْبِ · اقرأ ولو آية</b><br><span class="quran-text" style="font-size:1.1em">﴿'+pick.t+'﴾</span><br><span class="faint">'+ref+'</span>','mushaf.html#p'+pick.p);
+ notify('رَفِيقُ الْقَلْبِ · اقرأ ولو آية','﴿'+pick.t+'﴾ — '+ref);
+ feedback();
+}
+/* --- تذكير صوتي (TTS) --- */
+function fireVoice(){
+ const c=cfg(); if(!c.master||!c.voice.on||!DLIST) return;
+ const pool=DLIST.filter(x=>c.voice.adhkar.includes(x.id)); if(!pool.length) return;
+ rot.voice=(rot.voice+1)%pool.length;
+ speak(pool[rot.voice].t);
+}
+function speak(txt){
+ try{
+  const u=new SpeechSynthesisUtterance(txt.replace(/<[^>]+>/g,''));
+  u.lang='ar-EG'; u.rate=.9;
+  const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('ar'));
+  if(v)u.voice=v;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+ }catch(e){}
+}
+/* --- تنبيه الأذان --- */
+let lastAdhan='';
+function checkAdhan(){
+ if(!RQ.LS('adhan_alerts')) return;
+ const t=RQ.prayerTimes(); const now=new Date();
+ const cur=now.getHours()+now.getMinutes()/60;
+ for(const [k,n] of RQ.PRAYERS){
+  if(k==='sunrise')continue;
+  if(Math.abs(t[k]-cur)<0.008&&lastAdhan!==k+RQ.dayKey()){
+   lastAdhan=k+RQ.dayKey();
+   toast('<b style="color:var(--gold)">حان الآن وقت صلاة '+n+'</b>','taaat.html');
+   notify('رَفِيقُ الْقَلْبِ · الأذان','حان الآن وقت صلاة '+n);
+   feedback();
+   RQ.LS('postadhan',{p:k,at:Date.now(),sent:0});
+  }
+ }
+}
+/* --- رسالة ما بعد الأذان وذكر ما بعد الصلاة --- */
+const POST_ADHAN_DUA='«اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلَاةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ» — رواه البخاري ٦١٤';
+function firePostAdhan(){
+ toast('<b style="color:var(--gold)">رَفِيقُ الْقَلْبِ · بعد الأذان</b><br>'+POST_ADHAN_DUA,'dua.html');
+ notify('رَفِيقُ الْقَلْبِ · بعد الأذان',POST_ADHAN_DUA);
+ feedback();
+}
+function fireAfterPrayer(){
+ toast('<b style="color:var(--gold)">رَفِيقُ الْقَلْبِ · ذكر بعد الصلاة</b><br>أذكار ما بعد الصلاة بانتظارك','adhkar.html#after_prayer');
+ notify('رَفِيقُ الْقَلْبِ · ذكر بعد الصلاة','أذكار ما بعد الصلاة بانتظارك');
+ feedback();
+}
+function checkPostAdhan(){
+ const m=RQ.LS('postadhan'); if(!m||!m.at) return;
+ const age=Date.now()-m.at; const x=cfg().adhanx||{post:true,after:true};
+ if(!(m.sent&1)&&age>=2*60000&&x.post){m.sent|=1;RQ.LS('postadhan',m);firePostAdhan()}
+ if(!(m.sent&2)&&age>=20*60000&&x.after){m.sent|=2;RQ.LS('postadhan',m);fireAfterPrayer()}
+ if((m.sent&3)===3||age>45*60000)RQ.LS('postadhan',null);
+}
+function due(key,minutes){
+ const last=RQ.LS('rem_'+key)||0, now=Date.now();
+ if(now-last>=minutes*60000){RQ.LS('rem_'+key,now);return true}
+ return false;
+}
+function tick(){
+ const c=cfg();
+ checkAdhan(); checkPostAdhan();
+ if(!c.master||inQuiet()) return;
+ if(c.dhikr.on&&due('dhikr',c.dhikr.every)) fireDhikr();
+ if(c.ayah.on&&due('ayah',c.ayah.every)) fireAyah();
+ if(c.voice.on&&due('voice',c.voice.every)) fireVoice();
+}
+async function boot(){
+ let ok=false;
+ for(let i=0;i<4&&!ok;i++){
+  try{DLIST=await (await fetch('data/dhikr25.json')).json();ok=true}
+  catch(e){await new Promise(r=>setTimeout(r,800*Math.pow(2,i)))}
+ }
+ if(!ok)DLIST=[];
+ try{Q=await (await fetch('data/quran.json')).json()}catch(e){Q=null}
+ window.dispatchEvent(new CustomEvent('rem:ready'));
+ setInterval(tick,20000);
+}
+window.REM={cfg,save,beep,speak,inQuiet,fireDhikr,fireAyah,fireVoice,firePostAdhan,fireAfterPrayer,
+ get dlist(){return DLIST}, get q(){return Q}};
+document.addEventListener('DOMContentLoaded',boot);
+})();
