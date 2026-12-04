@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رَفِيقُ الْقَلْبِ — طاعات اليوم</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="page">
+  <header class="topbar"></header>
+  <div class="card gold">
+    <h3><span class="n">✓</span> حلقة طاعات اليوم</h3>
+    <div class="ringwrap">
+      <div class="ring" id="ring"><b id="ringN"></b></div>
+      <div style="flex:1"><div class="muted" id="ringTxt"></div>
+      <div class="faint">تصفير الحلقة: منتصف الليل بتوقيت جهازك</div></div>
+    </div>
+  </div>
+  <div id="groups"></div>
+  <div class="card"><div class="faint">بعض الطاعات تُحسب تلقائيًا: الأذكار من صفحة الأذكار، الورد من المصحف، الصلاة على النبي من التذكيرات والمسبحة، وصدقة اليوم من سجل الصدقات.</div></div>
+</div>
+<script src="js/core.js"></script>
+<script src="js/reminders.js"></script>
+<script>
+RQ.chrome('taaat.html','طاعات اليوم','١٧ طاعة — حلقتك اليومية');
+const LINK={wird:'mushaf.html',kahf:'mushaf.html#s18',adhkar_sabah:'adhkar.html#morning',adhkar_masaa:'adhkar.html#evening',
+ adhkar_after:'adhkar.html#after_prayer',adhkar_nawm:'adhkar.html#sleep',salawat:'adhkar.html#salawat',dua:'dua.html',sadaqah:'sadaqah.html'};
+function draw(){
+  const groups={};
+  RQ.TAAAT.forEach(t=>{(groups[t.g]=groups[t.g]||[]).push(t)});
+  document.getElementById('groups').innerHTML=Object.entries(groups).map(([g,items])=>
+   `<div class="section-kicker">${g}</div><div class="card" style="padding:4px 16px">
+    ${items.map(t=>{const done=RQ.taaatDone(t.id);
+      return `<div class="row"><span class="main"><b>${t.n}</b></span>
+       ${LINK[t.id]?`<a class="chip" href="${LINK[t.id]}">افتح</a>`:''}
+       <label class="sw"><input type="checkbox" data-id="${t.id}" ${done?'checked':''}><i></i></label></div>`}).join('')}</div>`).join('');
+  document.querySelectorAll('input[data-id]').forEach(cb=>cb.onchange=()=>{RQ.taaatSet(cb.dataset.id,cb.checked);ring()});
+  ring();
+}
+function ring(){
+  const c=RQ.taaatCount(), n=RQ.TAAAT.length;
+  document.getElementById('ringN').textContent=RQ.AR(c)+'/'+RQ.AR(n);
+  document.getElementById('ring').style.setProperty('--p',Math.round(c/n*100));
+  document.getElementById('ringTxt').textContent=c===0?'ابدأ يومك بطاعة':c===n?'ما شاء الله، اكتملت حلقتك':'بقي '+RQ.AR(n-c)+' — أكمل';
+}
+draw();
+</script>
+</body>
+</html>
