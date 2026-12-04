@@ -12,7 +12,7 @@
   <header class="topbar"></header>
   <div class="grid" id="tiles" style="margin-top:12px"></div>
   <div class="card gold" style="margin-top:16px"><h3><span class="n">ﷺ</span> سيرة المصطفى</h3>
-    <div class="muted">قسم السيرة النبوية من «الرحيق المختوم» قيد التجهيز — سيُضاف بإذن الله بعد مراجعة المحتوى</div></div>
+    <div class="muted">قسم السيرة النبوية قيد التجهيز — سيُضاف بإذن الله بعد مراجعة المحتوى</div></div>
 </div>
 <script src="js/core.js"></script>
 <script src="js/reminders.js"></script>
@@ -23,9 +23,10 @@ const tiles=[
  ['khatma.html','الختمة','ring','خطتك حتى تمام القرآن'],
  ['adhkar.html','الأذكار','beads','حصن المسلم موثقًا'],
  ['dua.html','الأدعية','hands','قرآنية ونبوية وجوامع'],
+ ['hadith.html','الحديث الشريف','scroll','الأربعون النووية — نصوص وشروح'],
  ['qisas.html','قصص الأنبياء','story','بالقرآن والصحيح فقط'],
  ['hajj.html','الحج والعمرة','kaaba','المناسك خطوة بخطوة'],
- ['radios.html','الإذاعات','radio','بث قرآني مباشر ومسجل'],
+ ['radios.html','الإذاعات','radio','بث مباشر عبر الإنترنت'],
  ['sadaqah.html','سجل الصدقات','heart','صدقتك بينك وبين الله'],
  ['fiqh.html','المكتبة الفقهية','book2','الفقه الميسر وغيره'],
  ['zakat.html','حساب الزكاة','scale','زكاة المال بسهولة'],
@@ -33,6 +34,12 @@ const tiles=[
  ['nafha.html','نفحات اليوم','sun','آية وحديث كل يوم'],
  ['taaat.html','طاعات اليوم','ring','١٧ طاعة — حلقتك اليومية'],
  ['qibla.html','القبلة','compass','بوصلة حية لاتجاه الكعبة'],
+ ['azkar.html','حصن المسلم الكامل','book2','١٣٣ بابًا من الأذكار الموثقة'],
+ ['library.html','المصحف بالتفسير والتلاوة','headphones','٦٠٤ صفحات + تفسير + استماع'],
+ ['adhan.html','الأذان والمذهب','volume','استماع للأذان وضبط المذهب'],
+ ['hifz.html','تحفيظ القرآن','mic','تسميع ومقرئ وترديد'],
+ ['kids-companions.html','ركن الطفل والصحبة','smile','قصص الصحابة للأطفال'],
+ ['tasbeeh-zakat.html','المسبحة','beads','تسبيح حر بعدّاد كبير'],
 ];
 document.getElementById('tiles').innerHTML=tiles.map(([h,t,ic,sub])=>
  `<a class="tile" href="${h}">${RQ.icon(ic)}<b>${t}</b><span class="sub">${sub}</span></a>`).join('');
