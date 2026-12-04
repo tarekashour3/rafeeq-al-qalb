@@ -1,233 +1,34 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="dark">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>سَكِينَة — أسماء الله الحسنى</title>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --silk-black:#09090b; --silk-card:#121216;
-    --gold-light:#f6e08b; --gold-main:#d4af37; --gold-dark:#9c7a1c;
-    --text-cream:#f8f5ec; --text-muted:#b8b09c;
-  }
-  * { box-sizing:border-box; margin:0; padding:0; }
-  body {
-    background-color:var(--silk-black); color:var(--text-cream);
-    font-family:'Tajawal',sans-serif; min-height:100vh; padding:14px;
-    background-image:
-      radial-gradient(circle at 50% 0%, rgba(212,175,55,0.12), transparent 60%),
-      repeating-linear-gradient(45deg, rgba(212,175,55,0.03) 0px, rgba(212,175,55,0.03) 1px, transparent 1px, transparent 12px),
-      repeating-linear-gradient(-45deg, rgba(212,175,55,0.03) 0px, rgba(212,175,55,0.03) 1px, transparent 1px, transparent 12px);
-  }
-  .app-container {
-    max-width:480px; margin:0 auto; border:2px solid var(--gold-main);
-    border-radius:22px; overflow:hidden; background:rgba(12,12,15,0.96);
-    box-shadow:0 0 30px rgba(212,175,55,0.18);
-  }
-  .kiswah-belt {
-    background:linear-gradient(180deg,#070709 0%,#14120c 100%);
-    border-bottom:3px double var(--gold-main); padding:14px 12px; text-align:center;
-  }
-  .belt-calligraphy {
-    font-family:'Aref Ruqaa','Amiri',serif; font-size:20px; font-weight:700;
-    background:linear-gradient(90deg,var(--gold-dark),var(--gold-light),var(--gold-main),var(--gold-light),var(--gold-dark));
-    -webkit-background-clip:text; -webkit-text-fill-color:transparent; line-height:1.7;
-  }
-  .topbar { display:flex; justify-content:space-between; align-items:center; padding:12px 14px; border-bottom:1px solid rgba(212,175,55,0.25); }
-  .topbar .title { font-family:'Amiri',serif; font-size:22px; color:var(--gold-light); }
-  .back-btn {
-    background:none; border:1px solid var(--gold-main); border-radius:10px;
-    color:var(--gold-light); font-family:inherit; font-size:12px; font-weight:700;
-    padding:6px 12px; cursor:pointer;
-  }
-  .intro-card {
-    margin:14px; padding:16px; border-radius:16px;
-    background:linear-gradient(160deg,#1d1809 0%,#121217 100%);
-    border:1px solid rgba(212,175,55,0.5); line-height:2;
-  }
-  .intro-card .ayah {
-    font-family:'Amiri',serif; font-size:18px; color:var(--gold-light);
-    text-align:center; display:block; margin-bottom:8px; line-height:2.2;
-  }
-  .intro-card .src { display:block; text-align:center; font-size:10.5px; color:var(--text-muted); margin-bottom:10px; }
-  .intro-card p { font-size:12.5px; color:var(--text-cream); text-align:right; margin-bottom:8px; }
-  .intro-card .hadith { font-family:'Amiri',serif; font-size:15px; color:var(--gold-light); text-align:center; margin:10px 0 2px; line-height:2; }
-  .search-box { margin:0 14px 12px; }
-  .search-box input {
-    width:100%; padding:11px 14px; border-radius:12px; font-family:inherit; font-size:13px;
-    background:#0b0b0e; color:var(--text-cream); border:1px solid var(--gold-main); outline:none;
-  }
-  .name-card {
-    margin:0 14px 10px; padding:13px 16px; border-radius:14px;
-    background:linear-gradient(180deg,#141418 0%,#0e0e11 100%);
-    border:1px solid rgba(212,175,55,0.4); display:flex; gap:12px; align-items:flex-start;
-  }
-  .name-num {
-    flex:none; width:30px; height:30px; border-radius:50%;
-    border:1px solid var(--gold-dark); color:var(--gold-main);
-    font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center;
-    background:rgba(212,175,55,0.08); margin-top:4px;
-  }
-  .name-body { flex:1; text-align:right; }
-  .name-title { font-family:'Amiri',serif; font-size:21px; color:var(--gold-light); line-height:1.6; }
-  .name-meaning { font-size:12.5px; color:var(--text-cream); margin-top:4px; line-height:1.9; }
-  .footer-sadaqah {
-    text-align:center; padding:14px; border-top:1px solid rgba(212,175,55,0.25);
-    font-size:12px; color:var(--gold-light); background:#08080a;
-  }
-</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رَفِيقُ الْقَلْبِ — أسماء الله الحسنى</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div class="app-container">
-  <div class="kiswah-belt">
-    <div class="belt-calligraphy">وَلِلَّهِ الْأَسْمَاءُ الْحُسْنَىٰ فَادْعُوهُ بِهَا</div>
+<div class="page">
+  <header class="topbar"></header>
+  <div class="banner">
+    <div class="quran-text" style="font-size:1.15em;line-height:2">﴿وَلِلَّهِ الْأَسْمَاءُ الْحُسْنَىٰ فَادْعُوهُ بِهَا﴾</div>
+    <span class="src">سورة الأعراف — آية 180</span>
+    <div class="muted" style="margin-top:6px;font-size:.85rem">«إن لله تسعة وتسعين اسمًا، مائة إلا واحدًا، من أحصاها دخل الجنة» — متفق عليه: البخاري 2736 ومسلم 2677 <b class="grade">صحيح</b></div>
   </div>
-
-  <div class="topbar">
-    <div class="title">أسماء الله الحسنى</div>
-    <button class="back-btn" onclick="location.href='index.html'">الرئيسية ➜</button>
-  </div>
-
-  <div class="intro-card">
-    <span class="ayah">﴿وَلِلَّهِ الْأَسْمَاءُ الْحُسْنَىٰ فَادْعُوهُ بِهَا ۖ وَذَرُوا الَّذِينَ يُلْحِدُونَ فِي أَسْمَائِهِ ۚ سَيُجْزَوْنَ مَا كَانُوا يَعْمَلُونَ﴾</span>
-    <span class="src">سورة الأعراف — الآية ١٨٠</span>
-    <p>أسماء الله الحسنى هي أسماؤه سبحانه التي تدل على كماله المطلق وجلاله وصفاته العلا؛ فكل اسم يحمل معنىً من معاني عظمته: رحمته وقدرته وعلمه وحكمته وملكه. ومعرفة العبد لأسماء ربه تفتح له باب محبته وخشيته وحسن دعائه، فإذا عرف أنه الرحمن الوهاب حسن ظنه به، وإذا عرف أنه السميع البصير استحيا أن يراه حيث نهاه.</p>
-    <div class="hadith">«إنَّ للهِ تِسْعَةً وتِسْعِينَ اسْمًا، مِائَةً إلَّا واحِدًا، مَن أحْصَاها دَخَلَ الجَنَّةَ»</div>
-    <span class="src">متفق عليه — رواه البخاري (٧٣٩٢) ومسلم (٢٦٧٧)</span>
-    <p>والإحصاء المطلوب ليس مجرد العدّ والحفظ، بل يشمل: حفظها، وفهم معانيها، ودعاء الله بها، والإيمان بما تدل عليه من الصفات، والتعبد لله بمقتضاها.</p>
-  </div>
-
-  <div class="search-box">
-    <input type="text" id="searchInput" placeholder="ابحث باسم أو معنى..." oninput="renderNames()" />
-  </div>
-
-  <div id="namesList"></div>
-
-  <div class="footer-sadaqah">
-    هذا العمل صدقة جارية — نسألكم الدعاء بالخير والمغفرة
-  </div>
+  <div class="grid" id="names"></div>
+  <div class="faint center" style="margin-top:10px">القائمة على رواية الترمذي (3475) المشهورة</div>
 </div>
-
+<script src="js/core.js"></script>
+<script src="js/reminders.js"></script>
 <script>
-const NAMES = [
-  ["الله","الاسم الأعظم الجامع لأسمائه الحسنى وصفاته العلا، وهو المعبود بحق وحده."],
-  ["الرحمن","ذو الرحمة الواسعة التي وسعت كل شيء."],
-  ["الرحيم","الرحيم بعباده المؤمنين، المتفضل عليهم بالهداية والثواب."],
-  ["الملك","المالك المتصرف في الملكوت كله، لا شريك له."],
-  ["القدوس","المنزه عن كل نقص وعيب، الموصوف بكل كمال."],
-  ["السلام","السالم من كل عيب ونقص، ومسلّم عباده المؤمنين، ومصدر كل سلامة."],
-  ["المؤمن","المصدق رسله ووعده، ومؤمّن عباده من الظلم والعذاب."],
-  ["المهيمن","الرقيب الحافظ الشاهد على كل شيء."],
-  ["العزيز","الغالب الذي لا يُقهر، صاحب العزة كلها."],
-  ["الجبار","العظيم الذي يجبر الكسير ويقهر الجبابرة، العالي على خلقه."],
-  ["المتكبر","المتعالي عن صفات الخلق وعن كل سوء، المتفرد بالكبرياء."],
-  ["الخالق","المبدع الخالق لكل شيء من العدم، المقدّر لكل شيء."],
-  ["البارئ","المبرز للخلق من العدم إلى الوجود بلا مثال سابق."],
-  ["المصور","الذي صوّر خلقه كما شاء وأحسن صورهم."],
-  ["الغفار","كثير المغفرة للذنوب مهما عظمت لمن تاب وأناب."],
-  ["القهار","الغالب لكل شيء، القاهر لجميع خلقه."],
-  ["الوهاب","كثير العطاء والهبات بلا عوض ولا سؤال."],
-  ["الرزاق","المتكفل بأرزاق العباد كلهم، الواسع الرزق."],
-  ["الفتاح","الذي يفتح أبواب الرحمة والرزق لعباده، ويحكم بينهم بالحق."],
-  ["العليم","المحيط علمه بكل شيء ظاهراً وباطناً."],
-  ["القابض","الذي يقبض الرزق والأرواح بحكمته وعدله."],
-  ["الباسط","الذي يبسط الرزق والرحمة لمن يشاء بفضله."],
-  ["الخافض","الذي يخفض المتكبرين والظالمين بعدله."],
-  ["الرافع","الذي يرفع أولياءه بالطاعات ودرجات الجنة."],
-  ["المعز","الذي يهب العزة لمن يشاء من عباده المؤمنين."],
-  ["المذل","الذي يذل الكافرين والمتكبرين بعدله."],
-  ["السميع","الذي يسمع كل الأصوات والدعوات، لا يخفى عليه شيء."],
-  ["البصير","الذي يرى كل شيء، لا يغيب عنه شيء."],
-  ["الحكم","الحاكم العدل الذي لا يُرد حكمه ولا يُعقَّب."],
-  ["العدل","العادل في حكمه وقضائه، المنزه عن الظلم."],
-  ["اللطيف","الرفيق بعباده، العليم بدقائق الأمور، الواصل بلطفه لأوليائه من حيث لا يشعرون."],
-  ["الخبير","العليم ببواطن الأمور وخفاياها."],
-  ["الحليم","الذي لا يعاجل العصاة بالعقوبة، يمهل ولا يهمل."],
-  ["العظيم","العظيم في ذاته وصفاته وأفعاله، لا أعظم منه."],
-  ["الغفور","الساتر لذنوب عباده، المتجاوز عن سيئاتهم."],
-  ["الشكور","الذي يجازي على العمل اليسير بالثواب الكثير."],
-  ["العلي","العالي فوق خلقه بذاته وقهره وصفاته."],
-  ["الكبير","الأكبر من كل شيء، العظيم الذي لا يوصف."],
-  ["الحفيظ","الحافظ لعباده ولكل شيء، لا يعزب عنه مثقال ذرة."],
-  ["المقيت","المقتدر القائم على كل نفس برزقها."],
-  ["الحسيب","الكافي عباده والمحاسب لهم؛ حسبنا الله ونعم الوكيل."],
-  ["الجليل","الموصوف بصفات الجلال والعظمة والكمال."],
-  ["الكريم","كثير الخير والعطاء، الجواد الذي لا ينفد كرمه."],
-  ["الرقيب","المطلع على كل شيء، الحافظ الذي لا يغيب عنه شيء."],
-  ["المجيب","الذي يجيب دعاء من دعاه، ويجيب دعوة المضطر إذا دعاه."],
-  ["الواسع","الواسع في علمه ورحمته وفضله ورزقه."],
-  ["الحكيم","المحكم لخلقه وأمره، الذي يضع كل شيء موضعه بحكمة."],
-  ["الودود","المحب لعباده الصالحين، المحبوب في قلوب أوليائه."],
-  ["المجيد","العظيم الشرف، الواسع الكرم والفضل."],
-  ["الباعث","الذي يبعث الخلق يوم القيامة، ويبعث الرسل لهداية الأمم."],
-  ["الشهيد","الحاضر الشاهد على كل شيء، لا يغيب عنه شيء."],
-  ["الحق","الثابت الوجود حقاً الذي لا يتغير، وقوله حق ووعده حق."],
-  ["الوكيل","المتكفل بأمور عباده، الكافي لمن توكل عليه."],
-  ["القوي","كامل القوة، لا يعجزه شيء."],
-  ["المتين","شديد القوة الثابتة التي لا تزول."],
-  ["الولي","الناصر المتولي أمور أوليائه بالتوفيق والحفظ."],
-  ["الحميد","المستحق للحمد كله، المحمود على كل حال."],
-  ["المحصي","الذي أحصى كل شيء عدداً وعلماً."],
-  ["المبدئ","الذي بدأ الخلق وأنشأهم."],
-  ["المعيد","الذي يعيد الخلق بعد الموت للبعث والجزاء."],
-  ["المحيي","الذي يحيي الموتى ويهب الحياة لمن يشاء."],
-  ["المميت","الذي يقدّر الموت على خلقه بحكمته."],
-  ["الحي","الدائم الحياة الكاملة الذي لا يموت."],
-  ["القيوم","القائم بنفسه المقيم لشؤون خلقه، لا تأخذه سنة ولا نوم."],
-  ["الواجد","الغني الذي يجد ما يشاء ولا يفقد شيئاً."],
-  ["الماجد","العظيم الكريم، الواسع الإحسان."],
-  ["الواحد","المتفرد بالألوهية والربوبية، لا شريك له."],
-  ["الصمد","السيد الذي يُقصد في الحوائج، الكامل الذي لا جوف له."],
-  ["القادر","التام القدرة، لا يعجزه شيء في الأرض ولا في السماء."],
-  ["المقتدر","البالغ القدرة الكاملة على كل شيء."],
-  ["المقدم","الذي يقدّم من يشاء وما يشاء بحكمته."],
-  ["المؤخر","الذي يؤخر من يشاء وما يشاء بعدله وحكمته."],
-  ["الأول","الذي ليس قبله شيء."],
-  ["الآخر","الباقي الذي ليس بعده شيء."],
-  ["الظاهر","الذي ليس فوقه شيء، الظاهر سلطانه وآياته."],
-  ["الباطن","الذي ليس دونه شيء، العالم ببواطن الأمور."],
-  ["الوالي","المالك للأمور المتصرف فيها كما يشاء."],
-  ["المتعالي","العالي عن كل نقص، المتنزه عن صفات المخلوقين."],
-  ["البر","كثير البر والإحسان إلى خلقه."],
-  ["التواب","الذي يقبل توبة عباده ويعود عليهم بالمغفرة كلما تابوا."],
-  ["المنتقم","الذي ينتقم من الظالمين المعاندين بعدله."],
-  ["العفو","الذي يعفو عن الذنوب ويصفح عن السيئات."],
-  ["الرؤوف","شديد الرحمة والرأفة بعباده."],
-  ["مالك الملك","المالك الحقيقي للملك، يؤتي الملك من يشاء وينزعه ممن يشاء."],
-  ["ذو الجلال والإكرام","صاحب العظمة والجلال والإكرام والإنعام."],
-  ["المقسط","العادل الذي لا يجور، القائم بالقسط بين خلقه."],
-  ["الجامع","الذي يجمع الخلائق ليوم لا ريب فيه."],
-  ["الغني","المستغني عن كل ما سواه، وكل من سواه محتاج إليه."],
-  ["المغني","الذي يغني من يشاء من عباده بفضله."],
-  ["المانع","الذي يمنع ما يشاء بحكمته، ويمنع أولياءه عما يضرهم."],
-  ["الضار","الذي يقدّر الضر على من يشاء بعدله وحكمته."],
-  ["النافع","الذي يقدّر النفع لمن يشاء بفضله."],
-  ["النور","نور السماوات والأرض، الهادي بنوره من يشاء."],
-  ["الهادي","الذي يهدي عباده إلى الحق والصواب."],
-  ["البديع","خالق السماوات والأرض ومبدعهما على غير مثال سابق."],
-  ["الباقي","الدائم الوجود الذي لا يفنى."],
-  ["الوارث","الباقي بعد فناء الخلق، الذي يرث الأرض ومن عليها."],
-  ["الرشيد","المرشد لخلقه إلى مصالحهم، الحكيم في تدبيره."],
-  ["الصبور","الذي لا يعجل بالعقوبة، يمهل الظالم حتى يأخذه أخذ عزيز مقتدر."]
-];
-
-function renderNames() {
-  const q = document.getElementById("searchInput").value.trim();
-  const list = NAMES.map((n, i) => ({ n: n[0], m: n[1], i: i + 1 }))
-    .filter(x => !q || x.n.includes(q) || x.m.includes(q));
-  document.getElementById("namesList").innerHTML = list.length ? list.map(x => `
-    <div class="name-card">
-      <div class="name-num">${x.i}</div>
-      <div class="name-body">
-        <div class="name-title">${x.n}</div>
-        <div class="name-meaning">${x.m}</div>
-      </div>
-    </div>`).join("")
-    : '<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:20px">لا توجد نتائج مطابقة.</div>';
-}
-renderNames();
+RQ.chrome('sections.html','أسماء الله الحسنى','٩٩ اسمًا');
+(async()=>{
+ const names=await (await fetch('data/asma.json')).json();
+ document.getElementById('names').innerHTML=names.map((x,i)=>
+  `<div class="tile center" style="align-items:center"><span class="faint">${RQ.AR(i+1)}</span>
+    <b class="quran-text" style="font-size:1.35em;color:var(--gold)">${x.n}</b>
+    <span class="faint" style="font-size:.72rem;text-align:center;line-height:1.7">${x.m}</span></div>`).join('');
+})();
 </script>
-<script src="reminders.js"></script>
 </body>
 </html>
