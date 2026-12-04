@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رَفِيقُ الْقَلْبِ — القبلة</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+.dial{width:260px;height:260px;border-radius:50%;border:2px solid var(--gold-line);margin:16px auto;
+ position:relative;background:var(--grad-gold)}
+.needle{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;transition:transform .2s}
+.needle::after{content:"";margin-top:8px;width:0;height:0;border:10px solid transparent;border-bottom:70px solid var(--gold)}
+.kaaba{position:absolute;top:14px;left:50%;transform:translateX(-50%);font-size:1.4rem}
+.center-dot{position:absolute;top:50%;left:50%;width:14px;height:14px;border-radius:50%;background:var(--gold);transform:translate(-50%,-50%)}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="topbar"></header>
+  <div class="card gold center">
+    <div class="muted">اتجاه القبلة من موقعك</div>
+    <div style="font-size:2rem;color:var(--gold);font-weight:700" id="deg">—</div>
+    <div class="faint">درجة من الشمال باتجاه عقارب الساعة</div>
+  </div>
+  <div class="dial">
+    <div class="needle" id="needle"></div>
+    <div class="kaaba" style="color:var(--gold)"><svg viewBox="0 0 24 24" style="width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7" id="kaabaIc"></svg></div>
+    <div class="center-dot"></div>
+  </div>
+  <div class="card">
+    <div class="row"><span class="main"><b>بوصلة حية</b><span class="faint" id="compState">تتحرك مع دوران الموبايل</span></span>
+      <button class="chip" id="compBtn">تفعيل</button></div>
+    <div class="faint" style="margin-top:6px" id="locNote"></div>
+  </div>
+</div>
+<script src="js/core.js"></script>
+<script src="js/reminders.js"></script>
+<script>
+RQ.chrome('sections.html','القبلة','');
+document.getElementById('kaabaIc').innerHTML=RQ.I.kaaba;
+let bearing=RQ.qiblaBearing();
+function draw(){
+ document.getElementById('deg').textContent=RQ.AR(Math.round(bearing))+'°';
+ document.getElementById('needle').style.transform='rotate('+bearing+'deg)';
+ const l=RQ.loc();
+ document.getElementById('locNote').textContent='المحسوب من: '+l.city+' ('+RQ.AR(l.lat.toFixed(2))+', '+RQ.AR(l.lon.toFixed(2))+') — غيّره من الإعدادات';
+}
+draw();
+document.getElementById('compBtn').onclick=async()=>{
+ if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){
+   try{const p=await DeviceOrientationEvent.requestPermission();if(p!=='granted'){document.getElementById('compState').textContent='لم يُسمح بالحساسات';return}}catch(e){}
+ }
+ window.addEventListener('deviceorientationabsolute',onOrient,true);
+ window.addEventListener('deviceorientation',onOrient,true);
+ document.getElementById('compState').textContent='مفعّلة — أدر الموبايل';
+ document.getElementById('compBtn').textContent='تعمل ✓';
+};
+function onOrient(e){
+ let heading=e.webkitCompassHeading!=null?e.webkitCompassHeading:(e.alpha!=null?(360-e.alpha):null);
+ if(heading==null)return;
+ document.getElementById('needle').style.transform='rotate('+(bearing-heading)+'deg)';
+}
+</script>
+</body>
+</html>
