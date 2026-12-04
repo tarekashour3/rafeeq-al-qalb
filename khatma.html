@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رَفِيقُ الْقَلْبِ — الختمة</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="page">
+  <header class="topbar"></header>
+
+  <div class="banner">
+    <div class="quran-text" style="font-size:1.15em;line-height:2">«اقرءوا القرآنَ فإنه يأتي يومَ القيامةِ شفيعًا لأصحابِه»</div>
+    <span class="src">رواه مسلم 804 <b class="grade">صحيح</b></span>
+  </div>
+
+  <div class="card gold" id="stateCard"></div>
+
+  <div class="card" id="planCard">
+    <h3><span class="n">﴾</span> خطّة الختمة</h3>
+    <label class="f">أريد أن أختم القرآن في</label>
+    <div class="chips" id="dayChips"></div>
+    <div id="planPreview" style="margin-top:12px"></div>
+    <button class="btn hidden" id="startBtn">ابدأ الخطة</button>
+  </div>
+
+  <div class="card hidden" id="splitCard">
+    <h3><span class="n">٥</span> قسّم وردك على الصلوات</h3>
+    <div id="splitRows"></div>
+  </div>
+
+  <div class="card" id="milesCard">
+    <h3><span class="n">✦</span> محطات الختمة</h3>
+    <div id="miles"></div>
+  </div>
+</div>
+<script src="js/core.js"></script>
+<script src="js/reminders.js"></script>
+<script>
+RQ.chrome('mushaf.html','الختمة','خطتك حتى تمام القرآن');
+const OPTIONS=[15,30,60,90,180,365];
+let chosen=RQ.LS('khatma')?.days||30;
+function render(){
+  const k=RQ.LS('khatma');
+  document.getElementById('dayChips').innerHTML=OPTIONS.map(d=>
+    `<button class="chip ${d===chosen?'on':''}" data-d="${d}">${d===30?'شهر':d===60?'شهران':d===90?'ثلاثة أشهر':d===15?'١٥ يومًا':d===180?'٦ أشهر':'سنة'}</button>`).join('');
+  document.querySelectorAll('#dayChips .chip').forEach(b=>b.onclick=()=>{chosen=+b.dataset.d;render()});
+  const per=Math.ceil(604/chosen);
+  document.getElementById('planPreview').innerHTML=
+   `<div class="muted">وردك اليومي: <b style="color:var(--gold)">${RQ.AR(per)} صفحة</b> يوميًا ≈ ${RQ.AR(Math.ceil(per/5))} صفحات بعد كل صلاة</div>`;
+  const btn=document.getElementById('startBtn');
+  if(k&&k.days===chosen){btn.classList.add('hidden')}else{btn.classList.remove('hidden');btn.textContent=k?'غيّر الخطة':'ابدأ الخطة'}
+  btn.onclick=()=>{RQ.LS('khatma',{days:chosen,per,read:(RQ.LS('khatma')||{}).read||[]});render();renderState();};
+  // split
+  const sc=document.getElementById('splitCard');
+  sc.classList.remove('hidden');
+  const q5=Math.ceil(per/5);
+  const parts=[0,1,2,3,4].map(i=>[i*q5+1,Math.min((i+1)*q5,per)]);
+  const pn=['بعد الفجر','بعد الظهر','بعد العصر','بعد المغرب','بعد العشاء'];
+  const plPages=n=>n===1?'صفحة واحدة':n===2?'صفحتين':n<=10?RQ.AR(n)+' صفحات':RQ.AR(n)+' صفحة';
+  document.getElementById('splitRows').innerHTML=parts.map((r,i)=>
+   `<div class="row"><span class="main"><b>${pn[i]}</b><span class="faint">صفحة ${RQ.AR(r[0])} – ${RQ.AR(r[1])}</span></span><span class="pill">${plPages(r[1]-r[0]+1)}</span></div>`).join('');
+  // milestones
+  const read=(k&&k.read||[]).length;
+  const ms=[[151,'ربع القرآن'],[302,'نصف القرآن'],[453,'ثلاثة أرباع القرآن'],[604,'تمام الختمة']];
+  document.getElementById('miles').innerHTML=ms.map(([p,n])=>{
+    const st=read>=p?'done':(read>0&&read>=(p-151))?'now':'next';
+    return `<div class="row"><span class="main"><b>${n}</b><span class="faint">صفحة ${RQ.AR(p)}</span></span>
+     <span class="pill ${st==='done'?'ok':st==='now'?'warn':''}">${st==='done'?'تمت بحمد الله':st==='now'?'أنت هنا':'قادمة'}</span></div>`}).join('');
+}
+function renderState(){
+  const k=RQ.LS('khatma'); const el=document.getElementById('stateCard');
+  if(!k){el.innerHTML=`<h3><span class="n">!</span> لا خطة بعد</h3><div class="muted">اختر مدة من الأسفل وابدأ وردك اليومي</div>`;return}
+  const done=(k.read||[]).length, per=k.per;
+  const todayDone=RQ.taaatDone('wird')?per:0;
+  const pct=Math.round(done/604*100);
+  el.innerHTML=`<h3><span class="n">﴾</span> خطة ${RQ.AR(k.days)} يومًا</h3>
+   <div class="ringwrap"><div class="ring" style="--p:${pct}"><b>${RQ.AR(pct)}٪</b></div>
+   <div style="flex:1"><div class="muted">قرأت ${RQ.AR(done)} / ${RQ.AR(604)} صفحة</div>
+   <div class="muted">ورد اليوم: ${RQ.AR(todayDone)} / ${RQ.AR(per)} ${todayDone>=per?'✓':'صفحات'}</div>
+   <div class="chips" style="margin-top:8px"><a class="chip on" href="mushaf.html#p${(k.read||[]).length+1}">تابع من صفحة ${RQ.AR(done+1)}</a></div></div></div>`;
+}
+render(); renderState();
+</script>
+</body>
+</html>
