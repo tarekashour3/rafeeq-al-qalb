@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رَفِيقُ الْقَلْبِ — حساب الزكاة</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="page">
+  <header class="topbar"></header>
+  <div class="banner">
+    <div class="quran-text" style="font-size:1.15em;line-height:2">﴿خُذْ مِنْ أَمْوَالِهِمْ صَدَقَةً تُطَهِّرُهُمْ وَتُزَكِّيهِم بِهَا﴾</div>
+    <span class="src">سورة التوبة — آية 103</span>
+  </div>
+  <div class="card gold">
+    <h3><span class="n">٪</span> زكاة المال</h3>
+    <label class="f">سعر جرام الذهب اليوم (عيار ٢٤) بالجنيه</label>
+    <input type="number" id="goldPrice" value="4100">
+    <label class="f">النقد المدّخر (حال عليه الحول)</label>
+    <input type="number" id="cash" placeholder="٠">
+    <label class="f">ذهب معد للادخار (بالجرام)</label>
+    <input type="number" id="gold" placeholder="٠">
+    <label class="f">قيمة الفضة المملوكة (بالجنيه)</label>
+    <input type="number" id="silver" placeholder="٠">
+    <label class="f">ديون مستحقة عليك تُخصم الآن</label>
+    <input type="number" id="debt" placeholder="٠">
+    <button class="btn" id="calcBtn">احسب الزكاة</button>
+  </div>
+  <div id="result"></div>
+  <details class="acc"><summary>ما النصاب؟</summary><div class="body">
+    النصاب ما تبلغ عنده الزكاة: عشرون مثقالًا من الذهب = ٨٥ جرامًا من الذهب الخالص، أو قيمتها من النقد. فمن ملك النصاب وحال عليه الحول ففيه ربع العشر = ٢٫٥٪. «فإذا كانت مائتي درهم ففيها خمسة دراهم» (رواه أبو داود 1572 وصححه الألباني).</div></details>
+  <details class="acc"><summary>شروط وجوب الزكاة في المال</summary><div class="body">
+    ١ · بلوغ النصاب. ٢ · حَوَلان الحول (مرور سنة هجرية والمال بالغ النصاب). ٣ · الملك التام. ٤ · النماء أو القابلية للنماء. ويُخصم الدَّين الحال من المال الزكوي عند جمهور الفقهاء.</div></details>
+  <details class="acc"><summary>زكاة الذهب المُقتنى للزينة</summary><div class="body">
+    الذهب المعد للاستعمال المباح (زينة المرأة المعتادة) لا زكاة فيه عند الحنابلة وأبي حنيفة، وأوجبه الشافعية ومالك. الأحوط إخراج زكاته، ومن أخذ بقول من لا يوجب فقد تبع قول مجتهد. هذا الحقل في الحاسبة مخصص للذهب المعد للادخار.</div></details>
+</div>
+<script src="js/core.js"></script>
+<script src="js/reminders.js"></script>
+<script>
+RQ.chrome('sections.html','حساب الزكاة','زكاة المال — ٢٫٥٪');
+document.getElementById('calcBtn').onclick=()=>{
+  const gp=+document.getElementById('goldPrice').value||0;
+  const cash=+document.getElementById('cash').value||0;
+  const gold=+document.getElementById('gold').value||0;
+  const debt=+document.getElementById('debt').value||0;
+  const silverValue=+document.getElementById('silver').value||0;
+  const total=cash+gold*gp+silverValue-debt;
+  const nisab=85*gp;
+  const r=document.getElementById('result');
+  if(total<=0){r.innerHTML='<div class="card"><div class="muted center">أدخل أموالك أولًا</div></div>';return}
+  if(total<nisab){
+    r.innerHTML=`<div class="card"><h3><span class="n">✓</span> لم يبلغ النصاب</h3>
+     <div class="muted">إجمالي المال: ${RQ.AR(Math.round(total).toLocaleString('ar-EG'))} جنيه<br>النصاب (٨٥ جم ذهب): ${RQ.AR(Math.round(nisab).toLocaleString('ar-EG'))} جنيه</div>
+     <div class="faint" style="margin-top:6px">لا زكاة عليك في هذا المال، ويبقى التطوع بابًا مفتوحًا.</div></div>`;
+  } else {
+    const z=Math.round(total*0.025);
+    r.innerHTML=`<div class="card gold center">
+     <div class="muted">الزكاة الواجبة (٢٫٥٪)</div>
+     <div style="font-size:1.8rem;color:var(--gold);font-weight:700;margin:6px 0">${RQ.AR(z.toLocaleString('ar-EG'))} جنيه</div>
+     <div class="faint">عن ${RQ.AR(Math.round(total).toLocaleString('ar-EG'))} جنيه (بعد خصم الدَّين) — النصاب ${RQ.AR(Math.round(nisab).toLocaleString('ar-EG'))}</div>
+     <a class="btn" href="sadaqah.html" style="margin-top:12px">سجّلها في صدقاتك</a></div>`;
+  }
+};
+</script>
+</body>
+</html>
