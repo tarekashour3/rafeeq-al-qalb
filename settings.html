@@ -1,228 +1,231 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="dark">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>سَكِينَة — الإعدادات والمصادر</title>
-<style>
-  :root{
-    --silk-black:#08080a; --silk-card:#121217;
-    --gold-light:#f6e08b; --gold-main:#d4af37; --gold-dark:#9c7a1c;
-    --text-cream:#f8f5ec; --text-muted:#b8b09c;
-  }
-  body.light{
-    --silk-black:#f5f1e6; --silk-card:#fffdf6;
-    --gold-light:#8a6d10; --gold-main:#9c7a1c; --gold-dark:#6d550c;
-    --text-cream:#1c1a14; --text-muted:#6b6455;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{background-color:var(--silk-black);color:var(--text-cream);
-    font-family:"Segoe UI",Tahoma,Arial,sans-serif;min-height:100vh;padding:10px 10px 30px;
-    background-image:radial-gradient(circle at 50% 0%,rgba(212,175,55,.14),transparent 60%)}
-  body.light{background-image:radial-gradient(circle at 50% 0%,rgba(156,122,28,.12),transparent 60%)}
-  .app{max-width:480px;margin:0 auto;border:1.5px solid rgba(212,175,55,.75);
-    border-radius:22px;overflow:hidden;background:var(--silk-card);
-    box-shadow:0 0 25px rgba(212,175,55,.14);min-height:calc(100vh - 40px)}
-  body.light .app{background:#fffdf6}
-  .belt{background:linear-gradient(180deg,#070709 0%,#171309 100%);
-    border-bottom:2px solid var(--gold-main);padding:8px 12px;text-align:center;
-    font-size:15px;font-weight:700;color:#f6e08b}
-  .topbar{display:flex;justify-content:space-between;align-items:center;
-    padding:10px 12px;border-bottom:1px solid rgba(212,175,55,.2)}
-  .topbar .title{font-size:16px;font-weight:800;color:var(--gold-light)}
-  .iconbtn{background:none;border:none;color:var(--gold-main);font-size:17px;cursor:pointer;
-    min-width:32px;height:32px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center}
-  .iconbtn:hover{background:rgba(212,175,55,.14)}
-  .group-title{font-size:13px;font-weight:800;color:var(--gold-light);margin:18px 16px 8px}
-  .group{margin:0 12px;background:var(--silk-black);border:1px solid rgba(212,175,55,.25);
-    border-radius:16px;overflow:hidden}
-  body.light .group{background:#f9f4e8}
-  .row{display:flex;align-items:center;gap:10px;padding:13px 14px;
-    border-bottom:1px solid rgba(212,175,55,.12)}
-  .row:last-child{border-bottom:none}
-  .row .ic{color:var(--gold-main);font-size:17px;flex:none;width:26px;text-align:center}
-  .row .tx{flex:1;text-align:right}
-  .row .t1{font-size:13.5px;font-weight:700}
-  .row .t2{font-size:11px;color:var(--text-muted);margin-top:3px;line-height:1.7}
-  .row .chev{color:var(--gold-main);font-size:12px}
-  a.row{text-decoration:none;color:inherit;cursor:pointer}
-  .switch{position:relative;width:44px;height:24px;flex:none;cursor:pointer}
-  .switch input{display:none}
-  .switch .tr{position:absolute;inset:0;background:#2a2a32;border-radius:20px;transition:.2s;border:1px solid rgba(212,175,55,.3)}
-  .switch .tr::after{content:"";position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;background:#8a8a92;transition:.2s}
-  .switch input:checked + .tr{background:var(--gold-main)}
-  .switch input:checked + .tr::after{transform:translateX(-20px);background:#111}
-  input[type=range]{flex:none;width:130px;accent-color:var(--gold-main)}
-  select{background:var(--silk-card);color:var(--text-cream);border:1px solid rgba(212,175,55,.4);
-    border-radius:10px;padding:7px 9px;font-size:12px;font-family:inherit;max-width:170px}
-  .src{display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-bottom:1px solid rgba(212,175,55,.12)}
-  .src:last-child{border-bottom:none}
-  .src .tx{flex:1;text-align:right}
-  .src .t1{font-size:12.5px;font-weight:700}
-  .src .t2{font-size:10.5px;color:var(--text-muted);margin-top:2px;line-height:1.7}
-  .lic{flex:none;font-size:9.5px;font-weight:800;color:var(--gold-light);border:1px solid rgba(212,175,55,.45);
-    border-radius:14px;padding:3px 9px;margin-top:2px;white-space:nowrap}
-  .footer{text-align:center;padding:22px 16px 26px}
-  .footer .f1{font-size:14px;font-weight:800;color:var(--gold-light)}
-  .footer .f2{font-size:11px;color:var(--text-muted);margin-top:6px;line-height:1.9}
-  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
-    background:#1d1a10;border:1px solid var(--gold-main);color:#f6e08b;
-    padding:9px 18px;border-radius:20px;font-size:12px;z-index:60;display:none;font-weight:700}
-</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رَفِيقُ الْقَلْبِ — إعدادات التذكير والإشعارات</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div class="app">
-  <div class="belt">سَكِينَة</div>
-  <div class="topbar">
-    <button class="iconbtn" onclick="location.href='index.html'" title="رجوع">➜</button>
-    <div class="title">الإعدادات والمصادر</div>
-    <span style="width:32px"></span>
+<div class="page">
+  <header class="topbar"></header>
+
+  <div class="section-kicker">إعدادات التذكير والإشعارات</div>
+
+  <div class="card">
+    <div class="row"><span class="main"><b>التذكيرات العامة</b><span class="faint">القرآن والتذكيرات الصوتية والصلاة على النبي ﷺ والسنن</span></span>
+      <label class="sw"><input type="checkbox" id="masterSw"><i></i></label></div>
+    <label class="f">نمط التنبيه المفضل:</label>
+    <select id="patternSel">
+      <option value="sound_vibrate">صوت واهتزاز</option>
+      <option value="sound">صوت فقط</option>
+      <option value="vibrate">اهتزاز فقط</option>
+      <option value="silent">صامت</option>
+    </select>
+    <div class="row" style="margin-top:4px"><span class="main"><b>إشعارات النظام</b><span class="faint" id="permTxt">لتصلك التذكيرات والتطبيق مغلق</span></span>
+      <button class="chip" id="permBtn">تفعيل</button></div>
   </div>
 
-  <div class="group-title">المظهر والخطوط</div>
-  <div class="group">
-    <div class="row">
-      <span class="ic">🌙</span>
-      <div class="tx"><div class="t1">الوضع الليلي (Dark Mode)</div>
-      <div class="t2">يُطبَّق حاليًا على الصفحة الرئيسية وهذه الصفحة، وبقية الصفحات ليلية دائمًا</div></div>
-      <label class="switch"><input type="checkbox" id="darkToggle" onchange="setTheme(this.checked)"><span class="tr"></span></label>
-    </div>
-    <div class="row">
-      <span class="ic">🔠</span>
-      <div class="tx"><div class="t1">حجم خط آيات القرآن: <span id="fontVal">٢٢</span></div>
-      <div class="t2">يُحفظ ويُستخدم في صفحة المصحف</div></div>
-      <input type="range" id="fontRange" min="16" max="34" step="1" oninput="setQuranFont(this.value)">
-    </div>
-  </div>
-
-  <div class="group-title">التلاوة ومواقيت الصلاة</div>
-  <div class="group">
-    <div class="row">
-      <span class="ic">🎙️</span>
-      <div class="tx"><div class="t1">القارئ الافتراضي</div>
-      <div class="t2">يُحفظ ويُستخدم في مشغل المصحف</div></div>
-      <select id="reciterSel" onchange="setReciter(this.value)"></select>
-    </div>
-    <div class="row">
-      <span class="ic">📍</span>
-      <div class="tx"><div class="t1">الموقع</div>
-      <div class="t2" id="locLine">…</div></div>
-    </div>
-    <a class="row" href="adhan.html">
-      <span class="ic">🕌</span>
-      <div class="tx"><div class="t1">إعدادات الأذان والتوقيت</div>
-      <div class="t2">المؤذن، نمط الأذان، طريقة الحساب، مذهب العصر، التوقيت الصيفي، تحديد الموقع</div></div>
-      <span class="chev">❮</span>
-    </a>
-  </div>
-
-  <div class="group-title">التنبيهات والتذكير</div>
-  <div class="group">
-    <a class="row" href="adhan.html">
-      <span class="ic">🔔</span>
-      <div class="tx"><div class="t1">تنبيهات الأذان والصلاة</div>
-      <div class="t2">تعمل ما دامت صفحة الأذان مفتوحة — المواقع لا تستطيع التنبيه في الخلفية مثل التطبيقات</div></div>
-      <span class="chev">❮</span>
-    </a>
-    <a class="row" href="notifications.html">
-      <span class="ic">📢</span>
-      <div class="tx"><div class="t1">إعدادات التذكير والإشعارات</div>
-      <div class="t2">التذكير الدوري بالذكر والآيات، ساعات الهدوء، التذكيرات الذكية والسنن، رسائل ما بعد الصلاة</div></div>
-      <span class="chev">❮</span>
-    </a>
-  </div>
-
-  <div class="group-title">مشاركة التطبيق</div>
-  <div class="group">
-    <a class="row" onclick="shareApp();return false" href="#">
-      <span class="ic">📤</span>
-      <div class="tx"><div class="t1">مشاركة سكينة (الدال على الخير كفاعله)</div>
-      <div class="t2">انشر التطبيق بين أهلك وأصحابك</div></div>
-      <span class="chev">❮</span>
-    </a>
-  </div>
-
-  <div class="group-title">الخصوصية والبيانات</div>
-  <div class="group">
-    <div class="row">
-      <span class="ic">🛡️</span>
-      <div class="tx"><div class="t1">كل بياناتك على جهازك فقط</div>
-      <div class="t2">لا حسابات، لا إعلانات، لا تتبّع، ولا يُرسل أي شيء من جهازك إلى أي خادم. الإعدادات والمحفوظات والموقع تُحفظ محليًا في متصفحك فقط. عند تشغيل القرآن أو الحديث أو الإذاعة يجلب المتصفح الملفات الصوتية والنصوص من الخوادم العامة المذكورة في المصادر أدناه، وهذا كل ما يخرج من جهازك.</div></div>
+  <div class="card">
+    <div class="row"><span class="main"><b>ساعات الهدوء</b><span class="faint">تُلغى التذكيرات العامة داخل هذا النطاق، ولا تؤثر على الأذان أو الإقامة أو شريط المواقيت</span></span>
+      <label class="sw"><input type="checkbox" id="quietSw"><i></i></label></div>
+    <div id="quietTimes" style="display:flex;gap:8px;align-items:center;margin-top:6px">
+      <span class="faint">من</span><input type="text" id="quietFrom" style="width:80px;text-align:center">
+      <span class="faint">إلى</span><input type="text" id="quietTo" style="width:80px;text-align:center">
+      <button class="chip" id="quietSave">حفظ</button>
     </div>
   </div>
 
-  <div class="group-title">المصادر والتراخيص</div>
-  <div class="group">
-    <div class="src"><div class="tx"><div class="t1">نص القرآن الكريم (الرسم العثماني)</div>
-    <div class="t2">AlQuran Cloud — Islamic Network (api.alquran.cloud)</div></div><span class="lic">مجاني</span></div>
-    <div class="src"><div class="tx"><div class="t1">التلاوات الصوتية</div>
-    <div class="t2">المكتبة الصوتية للقرآن الكريم (mp3quran.net)</div></div><span class="lic">مجاني</span></div>
-    <div class="src"><div class="tx"><div class="t1">تسجيلات الأذان</div>
-    <div class="t2">AlAdhan.com — Islamic Network، وحقوق التسجيلات لأصحابها</div></div><span class="lic">مجاني</span></div>
-    <div class="src"><div class="tx"><div class="t1">مواقيت الصلاة</div>
-    <div class="t2">تُحسب على جهازك (الهيئة المصرية العامة للمساحة وطرق حساب أخرى قابلة للاختيار) ولا تُرسل لأي مكان</div></div><span class="lic">حساب محلي</span></div>
-    <div class="src"><div class="tx"><div class="t1">الأذكار — حصن المسلم للقحطاني</div>
-    <div class="t2">بيانات asellam/HisnElMuslim، والفضل والتخريج من Seen-Arabic</div></div><span class="lic">MIT</span></div>
-    <div class="src"><div class="tx"><div class="t1">نصوص الحديث (البخاري ومسلم والأربعون النووية)</div>
-    <div class="t2">fawazahmed0/hadith-api — ترقيم فؤاد عبد الباقي</div></div><span class="lic">Unlicense</span></div>
-    <div class="src"><div class="tx"><div class="t1">شرح الأربعين النووية — جامع العلوم والحكم لابن رجب الحنبلي</div>
-    <div class="t2">النص الرقمي من ويكي مصدر (ar.wikisource.org)</div></div><span class="lic">CC BY-SA 4.0</span></div>
-    <div class="src"><div class="tx"><div class="t1">إذاعات القرآن الكريم</div>
-    <div class="t2">بث مباشر: إذاعة القرآن الكريم (radiojar) وقنوات Qurango</div></div><span class="lic">بث عام</span></div>
-    <div class="src"><div class="tx"><div class="t1">الخطوط</div>
-    <div class="t2">Amiri وTajawal وAref Ruqaa — Google Fonts</div></div><span class="lic">OFL</span></div>
+  <div class="card">
+    <div class="row"><span class="main"><b>شريط مواقيت الصلاة الدائم</b><span class="faint">يظهر الوقت المتبقي للصلاة القادمة في شريط الإشعارات — يتوفر مع نسخة أندرويد</span></span>
+      <span class="pill warn">أندرويد</span></div>
   </div>
 
-  <div class="footer">
-    <div class="f1">سَكِينَة — صدقة جارية خالصة لوجه الله</div>
-    <div class="f2">تطبيق مجاني وخالٍ تمامًا من الإعلانات<br>نسألكم الدعاء بالخير والمغفرة</div>
+  <div class="section-kicker">الإشعارات القرآنية</div>
+  <div class="card">
+    <div class="row"><span class="main"><b>إشعار «اقرأ ولو آية»</b><span class="faint">إشعار دوري بآية كريمة عشوائية مع اسم سورتها ورقمها</span></span>
+      <label class="sw"><input type="checkbox" id="ayahSw"><i></i></label></div>
+    <div id="ayahOpts">
+      <label class="f">التكرار</label>
+      <div class="chips" id="ayahEvery"></div>
+      <label class="f">طريقة اختيار الآيات:</label>
+      <select id="ayahMethod">
+        <option value="random">آيات عشوائية</option>
+        <option value="wird">من موضع ورد الختمة</option>
+      </select>
+      <button class="btn ghost" id="ayahTest" style="margin-top:10px">تجربة: إرسال الإشعار الآن</button>
+    </div>
+  </div>
+
+  <div class="section-kicker">التذكيرات الصوتية</div>
+  <div class="card">
+    <div class="row"><span class="main"><b>تذكير صوتي بذكر الله</b><span class="faint" id="voiceCount">—</span></span>
+      <label class="sw"><input type="checkbox" id="voiceSw"><i></i></label></div>
+    <div class="faint" style="margin:4px 0 8px">يُنطق الذكر بصوت الجهاز (نطق آلي عربي) في النسخة الحالية، وتُستبدل بمقاطع صوتية مرخّصة في نسخة أندرويد إن توفرت.</div>
+    <label class="f">التكرار</label>
+    <div class="chips" id="voiceEvery"></div>
+    <div class="chips" style="margin-top:8px">
+      <button class="chip" id="voiceRandom">▶ استماع عشوائي</button>
+      <button class="chip" id="voiceCustom">تخصيص الأذكار (١١)</button>
+    </div>
+    <div id="voiceList" class="hidden" style="max-height:260px;overflow:auto;border:1px solid var(--gold-faint);border-radius:12px;padding:4px 12px;margin-top:8px"></div>
+  </div>
+
+  <div class="section-kicker">التذكيرات النصية بالأذكار</div>
+  <div class="card" id="reminders">
+    <div class="row"><span class="main"><b>ذِكر على الشاشة</b><span class="faint">إشعار مصغّر بذكر من قائمة الـ ٢٥ — يُحسب في وردك</span></span>
+      <label class="sw"><input type="checkbox" id="dhikrSw"><i></i></label></div>
+    <label class="f">التكرار</label>
+    <div class="chips" id="dhikrEvery"></div>
+    <label class="f">الأذكار المفعّلة (<span id="enCount"></span>)</label>
+    <div class="chips" style="margin-bottom:6px"><button class="chip" id="allBtn">تحديد الكل</button><button class="chip" id="noneBtn">إلغاء الكل</button></div>
+    <div id="dhikrList" style="max-height:300px;overflow:auto;border:1px solid var(--gold-faint);border-radius:12px;padding:4px 12px"></div>
+    <button class="btn ghost" id="dhikrTest">تجربة تذكير الآن</button>
+  </div>
+
+  <div class="section-kicker">الصلاة</div>
+  <div class="card">
+    <div class="row"><span class="main"><b id="locName">—</b><span class="faint" id="locCoords"></span></span>
+      <button class="chip" id="gpsBtn">حدّث موقعي</button></div>
+    <div class="faint" style="margin-top:6px">طريقة الحساب: الهيئة المصرية العامة للمساحة (الفجر ١٩٫٥°، العشاء ١٧٫٥°) — تُحسب المواقيت على جهازك دون إنترنت.</div>
+    <div class="row" style="margin-top:8px"><span class="main"><b>تنبيه وقت الصلاة</b><span class="faint">إشعار عند دخول كل وقت (والتطبيق مفتوح)</span></span>
+      <label class="sw"><input type="checkbox" id="adhanSw"><i></i></label></div>
+  </div>
+
+  <div class="section-kicker">العرض والتخزين</div>
+  <div class="card">
+    <div class="row"><span class="main"><b>الوضع النهاري</b></span>
+      <label class="sw"><input type="checkbox" id="themeSw"><i></i></label></div>
+    <label class="f">حجم خط المصحف</label>
+    <div class="chips" id="fontChips"></div>
+  </div>
+  <div class="card">
+    <h3><span class="n">⇓</span> العمل دون إنترنت</h3>
+    <div class="muted">المصحف كاملًا (٦٠٤ صفحات) وكل المحتوى محفوظ مع التطبيق؛ فعّل التخزين ليعمل كل شيء بلا اتصال.</div>
+    <button class="btn ghost" id="offlineBtn" style="margin-top:8px">تجهيز العمل دون إنترنت</button>
+    <div class="faint" id="offlineState"></div>
+  </div>
+  <div class="card">
+    <h3><span class="n">؟</span> عن التطبيق</h3>
+    <div class="muted">رَفِيقُ الْقَلْبِ — تطبيق إسلامي مجاني صدقة جارية، بلا إعلانات ولا اشتراكات. كل نص قرآني بالرسم العثماني من مصحف المدينة، وكل حديث بمصدره ودرجته.</div>
+    <div class="faint" style="margin-top:6px">الإذاعات من خدمة mp3quran العامة · خط أميري من Google Fonts</div>
   </div>
 </div>
-<div class="toast" id="toast"></div>
-<script src="reminders.js"></script>
+<script src="js/core.js"></script>
+<script src="js/reminders.js"></script>
 <script>
-const RECITERS=["مشاري راشد العفاسي","عبد الباسط عبد الصمد","محمود خليل الحصري","محمد صديق المنشاوي","ماهر المعيقلي","سعد الغامدي","ياسر الدوسري","ناصر القطامي"];
-const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},
-          set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(t._x);t._x=setTimeout(()=>t.style.display='none',1600)}
-const AR=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
-function applyTheme() {
-  const dark = LS.get('sakinaTheme','dark') !== 'light';
-  document.body.classList.toggle('light', !dark);
-  document.getElementById('darkToggle').checked = dark;
+RQ.chrome('settings.html','الإعدادات','إعدادات التذكير والإشعارات');
+const EVERY=[[5,'٥ دقائق'],[10,'١٠ دقائق'],[15,'١٥ دقيقة'],[30,'٣٠ دقيقة'],[60,'ساعة']];
+function chips(el,cur,cb){
+ document.getElementById(el).innerHTML=EVERY.map(([m,l])=>`<button class="chip ${cur===m?'on':''}" data-m="${m}">${l}</button>`).join('');
+ document.querySelectorAll('#'+el+' .chip').forEach(b=>b.onclick=()=>cb(+b.dataset.m));
 }
-function setTheme(dark){
-  LS.set('sakinaTheme', dark ? 'dark' : 'light');
-  applyTheme();
-  toast(dark ? 'الوضع الليلي مفعّل 🌙' : 'الوضع النهاري مفعّل ☀️');
+function draw(){
+ const c=REM.cfg();
+ RQ.setSw(document.getElementById('masterSw'),c.master);
+ document.getElementById('patternSel').value=c.pattern;
+ RQ.setSw(document.getElementById('quietSw'),c.quiet.on);
+ document.getElementById('quietFrom').value=c.quiet.from;
+ document.getElementById('quietTo').value=c.quiet.to;
+ document.getElementById('quietTimes').style.opacity=c.quiet.on?1:.4;
+ RQ.setSw(document.getElementById('ayahSw'),c.ayah.on);
+ document.getElementById('ayahMethod').value=c.ayah.method;
+ document.getElementById('ayahOpts').style.opacity=c.ayah.on?1:.45;
+ chips('ayahEvery',c.ayah.every,m=>{const c2=REM.cfg();c2.ayah.every=m;REM.save(c2);draw()});
+ RQ.setSw(document.getElementById('voiceSw'),c.voice.on);
+ chips('voiceEvery',c.voice.every,m=>{const c2=REM.cfg();c2.voice.every=m;REM.save(c2);draw()});
+ RQ.setSw(document.getElementById('dhikrSw'),c.dhikr.on);
+ chips('dhikrEvery',c.dhikr.every,m=>{const c2=REM.cfg();c2.dhikr.every=m;REM.save(c2);draw()});
+ // lists
+ const list=REM.dlist||[];
+ const en=c.dhikr.adhkar||list.map(x=>x.id);
+ document.getElementById('enCount').textContent=RQ.AR(en.length)+' / '+RQ.AR(list.length);
+ document.getElementById('dhikrList').innerHTML=list.map(d=>
+  `<div class="row"><span class="main"><b style="font-size:.85rem">${d.t}</b>
+    <span class="faint">${RQ.AR(d.n)} مرة${d.n>2?'ات':''}${d.g?' · '+d.g:''}</span></span>
+    <label class="sw"><input type="checkbox" data-dk="${d.id}" ${en.includes(d.id)?'checked':''}><i></i></label></div>`).join('');
+ document.querySelectorAll('input[data-dk]').forEach(cb=>cb.onchange=()=>{
+   const c3=REM.cfg(); let set=new Set(c3.dhikr.adhkar||list.map(x=>x.id));
+   cb.checked?set.add(+cb.dataset.dk):set.delete(+cb.dataset.dk);
+   c3.dhikr.adhkar=[...set]; REM.save(c3); draw();
+ });
+ const VL=list.filter(x=>c.voice.adhkar.includes(x.id));
+ document.getElementById('voiceCount').textContent=RQ.AR(VL.length)+' من '+RQ.AR(11)+' أذكار مفعّلة';
+ document.getElementById('voiceList').innerHTML=list.filter(x=>[8,5,6,7,3,1,2,4,10,12,13].includes(x.id)).map(d=>
+  `<div class="row"><span class="main"><b style="font-size:.85rem">${d.t}</b></span>
+    <label class="sw"><input type="checkbox" data-vk="${d.id}" ${c.voice.adhkar.includes(d.id)?'checked':''}><i></i></label></div>`).join('');
+ document.querySelectorAll('input[data-vk]').forEach(cb=>cb.onchange=()=>{
+   const c4=REM.cfg(); let set=new Set(c4.voice.adhkar);
+   cb.checked?set.add(+cb.dataset.vk):set.delete(+cb.dataset.vk);
+   c4.voice.adhkar=[...set]; REM.save(c4); draw();
+ });
 }
-function setQuranFont(v){
-  LS.set('sakina_quran_font', parseInt(v,10));
-  document.getElementById('fontVal').textContent = AR(v);
-}
-function setReciter(i){
-  LS.set('sakina_reciter', parseInt(i,10));
-  toast('حُفظ القارئ الافتراضي');
-}
-async function shareApp(){
-  const t='سَكِينَة — تطبيق إسلامي مجاني: قرآن، أذكار، حديث، مواقيت صلاة وأذان\nhttps://tarekashour3.github.io/sakina-app/';
-  if(navigator.share){try{await navigator.share({text:t})}catch(e){}}
-  else if(navigator.clipboard){navigator.clipboard.writeText(t).then(()=>toast('تم نسخ رابط التطبيق 📋'))}
-}
-(function init(){
-  applyTheme();
-  const f=LS.get('sakina_quran_font',22);
-  document.getElementById('fontRange').value=f;
-  document.getElementById('fontVal').textContent=AR(f);
-  const sel=document.getElementById('reciterSel');
-  sel.innerHTML=RECITERS.map((r,i)=>`<option value="${i}">${r}</option>`).join('');
-  sel.value=String(LS.get('sakina_reciter',0));
-  let loc=null;
-  try{loc=JSON.parse(localStorage.getItem('sakinaLoc')||'null')}catch(e){}
-  document.getElementById('locLine').textContent = (loc&&typeof loc.lat==='number')
-    ? 'موقعك محفوظ — تُحسب المواقيت على إحداثيات جهازك'
-    : 'القاهرة (الموقع الافتراضي) — فعّل الموقع من صفحة الأذان لمواقيت مدينتك';
-})();
+document.getElementById('masterSw').onchange=e=>{const c=REM.cfg();c.master=e.target.checked;REM.save(c);draw()};
+document.getElementById('patternSel').onchange=e=>{const c=REM.cfg();c.pattern=e.target.value;REM.save(c)};
+document.getElementById('quietSw').onchange=e=>{const c=REM.cfg();c.quiet.on=e.target.checked;REM.save(c);draw()};
+document.getElementById('quietSave').onclick=()=>{
+ const c=REM.cfg();
+ const f=document.getElementById('quietFrom').value, t=document.getElementById('quietTo').value;
+ if(/^\d{1,2}:\d{2}$/.test(f)&&/^\d{1,2}:\d{2}$/.test(t)){c.quiet.from=f;c.quiet.to=t;REM.save(c);
+  document.getElementById('quietSave').textContent='تم ✓';setTimeout(()=>document.getElementById('quietSave').textContent='حفظ',1500)}
+};
+document.getElementById('ayahSw').onchange=e=>{const c=REM.cfg();c.ayah.on=e.target.checked;REM.save(c);draw()};
+document.getElementById('ayahMethod').onchange=e=>{const c=REM.cfg();c.ayah.method=e.target.value;REM.save(c)};
+document.getElementById('ayahTest').onclick=()=>REM.fireAyah();
+document.getElementById('voiceSw').onchange=e=>{const c=REM.cfg();c.voice.on=e.target.checked;REM.save(c);draw()};
+document.getElementById('voiceRandom').onclick=()=>{
+ const list=REM.dlist||[]; const c=REM.cfg();
+ const pool=list.filter(x=>c.voice.adhkar.includes(x.id));
+ if(pool.length)REM.speak(pool[Math.floor(Math.random()*pool.length)].t);
+};
+document.getElementById('voiceCustom').onclick=()=>document.getElementById('voiceList').classList.toggle('hidden');
+document.getElementById('dhikrSw').onchange=e=>{const c=REM.cfg();c.dhikr.on=e.target.checked;REM.save(c);draw()};
+document.getElementById('dhikrTest').onclick=()=>REM.fireDhikr();
+document.getElementById('allBtn').onclick=()=>{const c=REM.cfg();c.dhikr.adhkar=(REM.dlist||[]).map(x=>x.id);REM.save(c);draw()};
+document.getElementById('noneBtn').onclick=()=>{const c=REM.cfg();c.dhikr.adhkar=[];REM.save(c);draw()};
+document.getElementById('permBtn').onclick=async()=>{
+ if(!('Notification' in window)){document.getElementById('permTxt').textContent='متصفحك لا يدعم الإشعارات';return}
+ const p=await Notification.requestPermission();
+ document.getElementById('permTxt').textContent=p==='granted'?'مفعّلة ✓':'لم تُمنح — ستظهر التذكيرات داخل الصفحة';
+};
+if('Notification' in window&&Notification.permission==='granted')document.getElementById('permTxt').textContent='مفعّلة ✓';
+// location & adhan
+function drawLoc(){const l=RQ.loc();
+ document.getElementById('locName').textContent=l.city;
+ document.getElementById('locCoords').textContent=RQ.AR(l.lat.toFixed(3))+', '+RQ.AR(l.lon.toFixed(3));}
+drawLoc();
+document.getElementById('gpsBtn').onclick=()=>{
+ if(!navigator.geolocation)return;
+ document.getElementById('gpsBtn').textContent='جارٍ التحديد…';
+ navigator.geolocation.getCurrentPosition(p=>{
+   RQ.LS('loc',{lat:p.coords.latitude,lon:p.coords.longitude,city:'موقعي الحالي'});
+   drawLoc(); document.getElementById('gpsBtn').textContent='تم ✓';
+ },()=>{document.getElementById('gpsBtn').textContent='تعذّر التحديد'});
+};
+RQ.setSw(document.getElementById('adhanSw'),!!RQ.LS('adhan_alerts'));
+document.getElementById('adhanSw').onchange=e=>RQ.LS('adhan_alerts',e.target.checked);
+// theme & font
+RQ.setSw(document.getElementById('themeSw'),RQ.theme()==='light');
+document.getElementById('themeSw').onchange=()=>{RQ.toggleTheme();document.getElementById('themeSw').checked=RQ.theme()==='light'};
+const FS=[[0.85,'صغير'],[1,'وسط'],[1.2,'كبير'],[1.4,'أكبر']];
+function drawFont(){document.getElementById('fontChips').innerHTML=FS.map(([v,l])=>
+ `<button class="chip ${RQ.fontScale()===v?'on':''}" data-v="${v}">${l}</button>`).join('');
+ document.querySelectorAll('#fontChips .chip').forEach(b=>b.onclick=()=>{RQ.LS('fontscale',+b.dataset.v);RQ.applyFontScale();drawFont()});}
+drawFont();
+// offline
+document.getElementById('offlineBtn').onclick=async()=>{
+ const st=document.getElementById('offlineState');
+ st.textContent='جارٍ تجهيز الملفات…';
+ try{
+   const files=['data/quran.json','data/adhkar.json','data/dhikr25.json','data/dua.json','data/qisas.json','data/nafhat.json','data/asma.json','data/radios.json'];
+   for(const f of files) await fetch(f);
+   if('caches' in window){const c=await caches.open('rafeeq-v1'); await c.addAll(files.concat(['index.html','mushaf.html','css/style.css','js/core.js','js/reminders.js']));}
+   RQ.LS('offline_ready',1); st.textContent='تم — التطبيق جاهز للعمل دون إنترنت ✓';
+ }catch(e){st.textContent='تعذّر التجهيز — حاول وأنت متصل';}
+};
+if(RQ.LS('offline_ready'))document.getElementById('offlineState').textContent='جاهز للعمل دون إنترنت ✓';
+const _b=setInterval(()=>{if(REM.dlist){draw();clearInterval(_b)}},300);
 </script>
 </body>
 </html>
