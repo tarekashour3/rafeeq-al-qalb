@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رَفِيقُ الْقَلْبِ — نفحات اليوم</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="page">
+  <header class="topbar"></header>
+  <div class="card gold" id="today"></div>
+  <div class="section-kicker">نفحات الأسبوع</div>
+  <div id="week"></div>
+</div>
+<script src="js/core.js"></script>
+<script src="js/reminders.js"></script>
+<script>
+RQ.chrome('sections.html','نفحات اليوم','آية وحديث كل يوم — بمصادرها');
+(async()=>{
+ const nf=await (await fetch('data/nafhat.json')).json();
+ const dayIdx=Math.floor(Date.now()/86400000)%nf.length;
+ const favs=RQ.LS('nafha_favs')||[];
+ function card(n,i,isToday){
+  return `<div class="${isToday?'':'card'}">
+   ${isToday?`<h3><span class="n">✦</span> نفحة اليوم · ${RQ.hijri()}</h3>`:''}
+   <div class="${n.kind==='ayah'?'quran-text':''}" style="font-size:${n.kind==='ayah'?'1.35em':'1.02em'};line-height:2.05">${n.kind==='ayah'?'﴿'+n.t+'﴾':'«'+n.t+'»'}</div>
+   <span class="src"><b>${n.kind==='ayah'?'آية':'حديث'}</b> — ${n.ref}</span>
+   <div style="display:flex;gap:8px;margin-top:8px;align-items:center">
+     <button class="chip" data-share="${i}">مشاركة النفحة</button>
+     <button class="chip" data-copy="${i}">نسخ</button>
+     <button class="fav-btn ${favs.includes(i)?'on':''}" data-fav="${i}" title="مفضلة">★</button>
+   </div></div>`;
+ }
+ document.getElementById('today').innerHTML=card(nf[dayIdx],dayIdx,true);
+ document.getElementById('week').innerHTML=nf.map((n,i)=>i===dayIdx?'':card(n,i,false)).join('');
+ document.querySelectorAll('[data-share]').forEach(b=>b.onclick=async()=>{
+   const n=nf[+b.dataset.share]; await RQ.shareText(n.t+'\n('+n.ref+') — عبر رَفِيقُ الْقَلْبِ');
+ });
+ document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{
+   const n=nf[+b.dataset.copy]; const r=await RQ.shareText(n.t+'\n('+n.ref+')');
+   b.textContent=r==='copied'?'نُسخ ✓':'تم';
+ });
+ document.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>{
+   const f=RQ.LS('nafha_favs')||[]; const i=+b.dataset.fav;
+   const ix=f.indexOf(i); ix>=0?f.splice(ix,1):f.push(i);
+   RQ.LS('nafha_favs',f); b.classList.toggle('on');
+ });
+})();
+</script>
+</body>
+</html>
