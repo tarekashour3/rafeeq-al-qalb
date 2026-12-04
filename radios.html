@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رَفِيقُ الْقَلْبِ — الإذاعات</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="page">
+  <header class="topbar"></header>
+  <div class="muted" style="margin:8px 0">بث قرآني مباشر عبر خدمة mp3quran العامة — يحتاج اتصالًا بالإنترنت</div>
+  <div class="chips" id="modeChips" style="margin-bottom:10px">
+    <button class="chip on" data-m="live">بث مباشر</button>
+  </div>
+  <div id="list"></div>
+  <div class="card gold hidden" id="playerCard">
+    <h3><span class="n">▶</span> <span id="plName">—</span></h3>
+    <div class="faint" id="plLive">بث مباشر — لا يمكن التقديم أو الإعادة</div>
+    <audio id="audio" controls style="width:100%;margin-top:10px;filter:invert(.9) hue-rotate(180deg)"></audio>
+    <div class="chips" style="margin-top:8px">
+      <button class="chip" id="playBtn">تشغيل / إيقاف</button>
+      <button class="chip" id="stopBtn">إيقاف نهائي</button>
+    </div>
+  </div>
+</div>
+<script src="js/core.js"></script>
+<script src="js/reminders.js"></script>
+<script>
+RQ.chrome('sections.html','الإذاعات القرآنية','');
+const audio=document.getElementById('audio');
+let stations=[], playing=null;
+async function load(){
+  stations=await (await fetch('data/radios.json')).json();
+  draw();
+}
+function draw(){
+  document.getElementById('list').innerHTML=stations.map((s,i)=>
+   `<div class="card" style="display:flex;align-items:center;gap:12px">
+     <button class="iconbtn" data-i="${i}" style="flex:none"><svg viewBox="0 0 24 24">${playing===i?RQ.I.pause:RQ.I.play}</svg></button>
+     <span class="main" style="flex:1"><b>${s.name}</b></span>
+     <span class="pill ok">بث مباشر</span></div>`).join('');
+  document.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>toggle(+b.dataset.i));
+}
+function toggle(i){
+  const s=stations[i];
+  if(playing===i&&!audio.paused){audio.pause();playing=i;draw();return}
+  playing=i; audio.src=s.url; audio.play().catch(()=>{});
+  document.getElementById('playerCard').classList.remove('hidden');
+  document.getElementById('plName').textContent=s.name;
+  draw();
+}
+document.getElementById('playBtn').onclick=()=>{audio.paused?audio.play():audio.pause()};
+document.getElementById('stopBtn').onclick=()=>{audio.pause();audio.src='';playing=null;document.getElementById('playerCard').classList.add('hidden');draw()};
+audio.onpause=()=>draw(); audio.onplay=()=>draw();
+load();
+</script>
+</body>
+</html>
