@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رَفِيقُ الْقَلْبِ — سجل الصدقات</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="page">
+  <header class="topbar"></header>
+  <div class="banner">
+    <div class="k">وعدٌ صادق</div>
+    <div class="v" style="line-height:2">«ما نقصت صدقةٌ من مالٍ، وما زاد الله عبدًا بعفوٍ إلا عزًّا»</div>
+    <span class="src">رواه مسلم 2588 <b class="grade">صحيح</b></span>
+  </div>
+  <div class="card gold">
+    <h3><span class="n">+</span> صدقة جديدة</h3>
+    <label class="f">الوصف (اختياري)</label>
+    <input type="text" id="desc" placeholder="مثال: صدقة عن الوالدة">
+    <label class="f">المبلغ (اختياري — المال ليس شرطًا للصدقة)</label>
+    <input type="number" id="amount" placeholder="٠">
+    <div class="row" style="margin-top:8px"><span class="main"><b>مخفية</b><span class="faint">«سبعة يظلهم الله في ظله… ورجل تصدق بصدقة فأخفاها حتى لا تعلم شماله ما تنفق يمينه»</span></span>
+      <label class="sw"><input type="checkbox" id="hidden1" checked><i></i></label></div>
+    <span class="src">متفق عليه: البخاري 660 ومسلم 1031 <b class="grade">صحيح</b></span>
+    <button class="btn" id="addBtn">سجّل الصدقة</button>
+  </div>
+  <div class="card">
+    <h3><span class="n">✓</span> سجلي</h3>
+    <div id="log"></div>
+    <div class="faint" style="margin-top:8px">سجلك يبقى على جهازك وحده — لا يُرفع لأي خادم. المخفي منها يظهر لك هنا «مخفية».</div>
+  </div>
+</div>
+<script src="js/core.js"></script>
+<script src="js/reminders.js"></script>
+<script>
+RQ.chrome('sections.html','سجل الصدقات','بينك وبين الله');
+function log(){return RQ.LS('sadaqah')||[]}
+function draw(){
+  const l=log();
+  document.getElementById('log').innerHTML=l.length?l.slice().reverse().map((s,i)=>
+   `<div class="row"><span class="main"><b>${s.hidden?'صدقة مخفية':(s.desc||'صدقة')}</b>
+     <span class="faint">${new Date(s.ts).toLocaleDateString('ar-EG',{day:'numeric',month:'long'})}${s.amount?' · '+RQ.AR(s.amount)+' ج':''}</span></span>
+     <span class="pill ${s.hidden?'':'ok'}">${s.hidden?'مخفية':'مسجلة'}</span></div>`).join('')
+   :'<div class="muted center">لا صدقات مسجلة بعد — ابدأ اليوم</div>';
+}
+document.getElementById('addBtn').onclick=()=>{
+  const l=log();
+  l.push({ts:Date.now(),desc:document.getElementById('desc').value.trim(),amount:+document.getElementById('amount').value||0,hidden:document.getElementById('hidden1').checked});
+  RQ.LS('sadaqah',l);
+  RQ.taaatSet('sadaqah',1);
+  document.getElementById('desc').value='';document.getElementById('amount').value='';
+  draw();
+  document.getElementById('addBtn').textContent='تقبّل الله منك ✓ — حُسبت في طاعات اليوم';
+  setTimeout(()=>document.getElementById('addBtn').textContent='سجّل الصدقة',2500);
+};
+draw();
+</script>
+</body>
+</html>
