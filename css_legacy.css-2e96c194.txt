@@ -1,0 +1,15 @@
+/* رَفِيقُ الْقَلْبِ — legacy.css : يوحّد الصفحات القديمة مع هوية التطبيق */
+@import url('https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&display=swap');
+.belt,.kiswah-belt,.back-btn,a.btn-ghost[href="index.html"]{display:none !important}
+body{padding-bottom:84px !important}
+.app-container{border:1px solid rgba(224,190,82,.28) !important;box-shadow:none !important;border-radius:18px !important}
+.rqtop{display:flex;align-items:center;gap:8px;max-width:480px;margin:0 auto;padding:10px 14px 8px;direction:rtl;font-family:'Tajawal','Cairo',sans-serif}
+.rqtop .ttl{flex:1;font-family:'Aref Ruqaa',serif;font-size:1.7rem;color:#e0be52;line-height:1.1;text-shadow:0 0 14px rgba(224,190,82,.3)}
+.rqtop .ttl small{display:block;font-family:'Tajawal',sans-serif;font-size:.74rem;color:#b8b09c;text-shadow:none}
+.rqtop a{width:38px;height:38px;border-radius:12px;border:1px solid rgba(224,190,82,.3);background:#141417;color:#e0be52;display:flex;align-items:center;justify-content:center}
+.rqtop a svg,.rqnav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.rqnav{position:fixed;bottom:0;left:0;right:0;z-index:50;display:flex;background:#0d0d10;border-top:1px solid rgba(224,190,82,.2);direction:rtl;font-family:'Tajawal','Cairo',sans-serif}
+.rqnav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px;color:#8d8777;font-size:.68rem;text-decoration:none}
+.rqnav a.active{color:#e0be52}
+.ei{width:1.15em;height:1.15em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:inline-block}
+.bottom-nav{display:none !important}

@@ -1,0 +1,88 @@
+/* رَفِيقُ الْقَلْبِ — ayah.js : نافذة الآية (تفسير حقيقي + شريط الإجراءات) مشتركة بين المصحف وصفحة المكتبة */
+(function(){
+"use strict";
+const AR=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const ED=[['ar.muyassar','التفسير الميسر'],['ar.jalalayn','الجلالين'],['ar.qurtubi','القرطبي']];
+const COLORS=['rgba(52,168,83,.32)','rgba(59,130,246,.30)','rgba(236,72,153,.28)','rgba(245,158,11,.32)',null];
+const LS=(k,v)=>v===undefined?JSON.parse(localStorage.getItem('rq_'+k)||'null'):localStorage.setItem('rq_'+k,JSON.stringify(v));
+let Q=null,cur=null,ed=LS('tafsir_ed')||'ar.muyassar',built=false,audio=null;
+function paintTabs(){document.querySelectorAll('#shTabs button').forEach(b=>b.classList.toggle('on',b.dataset.ed===ed))}
+function globalNo(s,a){let n=0;for(let i=0;i<s-1;i++)n+=Q.surahs[i].count;return n+a}
+function build(){
+  if(built) return; built=true;
+  const ic=n=>`<svg viewBox="0 0 24 24">${RQ.I[n]}</svg>`;
+  document.body.insertAdjacentHTML('beforeend',`
+<div class="sheet-back" id="shBack"></div>
+<div class="sheet" id="sheet" role="dialog" aria-label="تفسير الآية">
+ <div class="grab"></div>
+ <div class="acardh"><div class="t"><b id="shRef"></b><span id="shPg"></span></div><div class="q" id="shQ"></div></div>
+ <div class="tabs" id="shTabs">${ED.map(e=>`<button data-ed="${e[0]}">${e[1]}</button>`).join('')}</div>
+ <div class="sbody" id="shBody"></div>
+ <div id="shNoteBox" class="hidden" style="margin-top:8px"><input type="text" id="shNote" placeholder="اكتب ملاحظتك على الآية"><button class="btn" id="shNoteSave" style="margin:6px 0 0">حفظ الملاحظة</button></div>
+ <div class="bar">
+  <button id="bListen">${ic('playtri')}استماع</button>
+  <button id="bSave">${ic('bookmark')}حفظ</button>
+  <button id="bCopy">${ic('copy')}نسخ الآية</button>
+  <button id="bColor">${ic('drop')}تلوين</button>
+  <button id="bNote">${ic('note')}ملاحظة</button>
+  <button id="bShare">${ic('share')}مشاركة</button>
+ </div>
+</div>`);
+  const $=id=>document.getElementById(id);
+  $('shBack').onclick=close;
+  document.querySelectorAll('#shTabs button').forEach(b=>b.onclick=()=>{ed=b.dataset.ed;LS('tafsir_ed',ed);paintTabs();load()});
+  $('bListen').onclick=listen; $('bSave').onclick=save; $('bCopy').onclick=copy; $('bColor').onclick=color; $('bNote').onclick=()=>{$('shNoteBox').classList.toggle('hidden')}; $('bShare').onclick=share;
+  $('shNoteSave').onclick=()=>{const n=LS('notes')||{};n[cur.s+':'+cur.a]=$('shNote').value;LS('notes',n);toast('تم حفظ الملاحظة');$('shNoteBox').classList.add('hidden')};
+}
+function toast(m){let el=document.querySelector('.toast');if(!el){el=document.createElement('div');el.className='toast';document.body.appendChild(el)}
+ el.textContent=m;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),1800)}
+async function load(){
+  const b=document.getElementById('shBody'); paintTabs();
+  const key=ed+':'+cur.s+':'+cur.a; const cache=LS('tcache')||{};
+  b.style.direction='rtl'; b.style.textAlign='right';
+  if(cache[key]){b.textContent=cache[key];return}
+  b.textContent='جارٍ التحميل…';
+  try{
+    const r=await fetch(`https://api.alquran.cloud/v1/ayah/${cur.s}:${cur.a}/${ed}`); const j=await r.json();
+    if(!j.data||!j.data.text) throw new Error('empty');
+    b.textContent=j.data.text;
+    const c=LS('tcache')||{}; const ks=Object.keys(c); if(ks.length>150) delete c[ks[0]]; c[key]=j.data.text; LS('tcache',c);
+  }catch(e){
+    b.innerHTML='تعذّر تحميل التفسير. يتطلب هذا الجزء اتصالًا بالإنترنت، وسيظهر مباشرة عند عودة الاتصال. <div style="margin-top:8px"><button class="btn ghost" id="shRetry" style="margin:0">إعادة المحاولة</button></div>';
+    document.getElementById('shRetry').onclick=load;
+  }
+}
+function refresh(){const sv=(LS('saved')||[]).includes(cur.s+':'+cur.a);document.getElementById('bSave').classList.toggle('on',sv);
+ const n=(LS('notes')||{})[cur.s+':'+cur.a]||'';document.getElementById('shNote').value=n}
+function open(o){ // o:{s,a,text,name,page,juz,el}
+  if(!Q){ fetch('data/quran.json').then(r=>r.json()).then(q=>{Q=q;open(o)}); return }
+  build(); cur=o;
+  document.querySelectorAll('.ayah-tap.sel').forEach(e=>e.classList.remove('sel')); if(o.el)o.el.classList.add('sel');
+  document.getElementById('shRef').textContent='سورة '+RQ.plainName(o.name)+' • آية ('+AR(o.a)+')';
+  document.getElementById('shPg').textContent='صفحة '+AR(o.page)+' • جزء '+AR(o.juz);
+  document.getElementById('shQ').textContent='﴿ '+o.text+' ﴾';
+  document.getElementById('bListen').innerHTML=`<svg viewBox="0 0 24 24">${RQ.I.playtri}</svg>استماع`;
+  if(audio){audio.pause();audio=null}
+  refresh(); load();
+  document.getElementById('shBack').classList.add('open'); document.getElementById('sheet').classList.add('open');
+}
+function close(){document.getElementById('sheet').classList.remove('open');document.getElementById('shBack').classList.remove('open');if(audio){audio.pause();audio=null}}
+function listen(){
+  const b=document.getElementById('bListen');
+  if(audio&&!audio.paused){audio.pause();audio=null;b.innerHTML=`<svg viewBox="0 0 24 24">${RQ.I.playtri}</svg>استماع`;return}
+  const url=`https://cdn.islamic.network/quran/audio/128/ar.alafasy/${globalNo(cur.s,cur.a)}.mp3`;
+  audio=new Audio(url);
+  b.innerHTML=`<svg viewBox="0 0 24 24">${RQ.I.pause}</svg>إيقاف`;
+  audio.onended=()=>{b.innerHTML=`<svg viewBox="0 0 24 24">${RQ.I.playtri}</svg>استماع`;audio=null};
+  audio.onerror=()=>{toast('تعذّر تشغيل التلاوة. يتطلب اتصالًا بالإنترنت.');b.innerHTML=`<svg viewBox="0 0 24 24">${RQ.I.playtri}</svg>استماع`;audio=null};
+  audio.play().catch(()=>{toast('تعذّر تشغيل التلاوة');audio=null});
+}
+function save(){const k=cur.s+':'+cur.a;let l=LS('saved')||[];if(l.includes(k)){l=l.filter(x=>x!==k);toast('أُزيلت من المحفوظات')}else{l.push(k);toast('تم حفظ الآية')}LS('saved',l);refresh()}
+async function copy(){const t='﴿'+cur.text+'﴾ ['+RQ.plainName(cur.name)+': '+cur.a+']';
+ try{await navigator.clipboard.writeText(t);toast('تم نسخ الآية')}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('تم نسخ الآية')}catch(x){toast('تعذّر النسخ')}ta.remove()}}
+function color(){const k=cur.s+':'+cur.a;const m=LS('colors')||{};const i=COLORS.indexOf(m[k]||null);const nx=COLORS[(i+1)%COLORS.length];
+ if(nx)m[k]=nx;else delete m[k];LS('colors',m);applyColors();toast(nx?'تم تلوين الآية':'أُزيل التلوين')}
+async function share(){const t='﴿'+cur.text+'﴾ ['+RQ.plainName(cur.name)+': '+cur.a+']\n— رَفِيقُ الْقَلْبِ';const r=await RQ.shareText(t);toast(r==='copied'?'تم نسخ النص للمشاركة':r?'تمت المشاركة':'تعذّرت المشاركة')}
+function applyColors(){const m=LS('colors')||{};document.querySelectorAll('.ayah-tap').forEach(e=>{const c=m[e.dataset.s+':'+e.dataset.a];e.style.background=e.classList.contains('sel')&&!c?'':(c||'')})}
+window.AyahSheet={open,close,applyColors,globalNo:(s,a)=>Q?globalNo(s,a):0};
+})();
