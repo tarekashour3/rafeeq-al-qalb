@@ -64,14 +64,14 @@ const NOWQ=new URLSearchParams(location.search);
 function nowDate(){const d=new Date();if(NOWQ.get('d')!==null&&NOWQ.get('d')!==''){d.setDate(d.getDate()+((+NOWQ.get('d')-d.getDay()+7)%7))}
   if(NOWQ.get('t')){const[a,b]=NOWQ.get('t').split(':');d.setHours(+a,+b,0,0)}return d}
 const AR=RQ.AR;
-/* صياغة المدة بالعربية بصيغ الجمع الصحيحة: ١ دقيقة، دقيقتان، ٣ دقائق، ١١ دقيقة — وكذلك الساعات */
+/* صياغة المدة بالعربية بصيغ الجمع الصحيحة: ١ ساعة، ساعتان، ٣ ساعات — والدقائق تُكتب مختصرة «د» بعد الرقم: ٥ ساعات و٢د */
 function arUnit(n,one,two,few){n=Math.abs(n);return n===1?one:n===2?two:(n>=3&&n<=10?few:one)}
 function arDur(mins){
   const m0=Math.floor(Math.max(0,mins));
   const w=(n,one,two,few)=>(n===2?'':AR(n)+' ')+arUnit(n,one,two,few);
-  if(m0<60)return m0<1?'أقل من دقيقة':w(m0,'دقيقة','دقيقتان','دقائق');
+  if(m0<60)return m0<1?'أقل من دقيقة':AR(m0)+'د';
   const h=Math.floor(m0/60),r=m0%60;
-  return w(h,'ساعة','ساعتان','ساعات')+(r>0?' و'+w(r,'دقيقة','دقيقتان','دقائق'):'');
+  return w(h,'ساعة','ساعتان','ساعات')+(r>0?' و'+AR(r)+'د':'');
 }
 const t=RQ.prayerTimes(nowDate());
 const pnames=Object.fromEntries(RQ.PRAYERS);
