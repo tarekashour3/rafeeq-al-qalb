@@ -16,8 +16,8 @@
   </div>
   <div class="card gold">
     <h3><span class="n">٪</span> زكاة المال</h3>
-    <label class="f">سعر جرام الذهب اليوم (عيار ٢٤) بالجنيه</label>
-    <input type="number" id="goldPrice" value="4100">
+    <label class="f">سعر جرام الذهب عيار ٢٤ بالجنيه (اكتب سعر اليوم من الصاغة أو من تطبيق موثوق)</label>
+    <input type="number" id="goldPrice" inputmode="decimal" placeholder="مثال: اكتب السعر الحالي">
     <label class="f">النقد المدّخر (حال عليه الحول)</label>
     <input type="number" id="cash" placeholder="٠">
     <label class="f">ذهب معد للادخار (بالجرام)</label>
@@ -40,8 +40,11 @@
 <script src="js/reminders.js"></script>
 <script>
 RQ.chrome('sections.html','حساب الزكاة','زكاة المال — ٢٫٥٪');
+try{const g=localStorage.getItem('rq_goldprice');if(g)document.getElementById('goldPrice').value=g}catch(e){}
 document.getElementById('calcBtn').onclick=()=>{
   const gp=+document.getElementById('goldPrice').value||0;
+  if(gp<=0){document.getElementById('result').innerHTML='<div class="card"><div class="muted center">اكتب سعر جرام الذهب اليوم أولًا، فالنصاب يُحسب منه</div></div>';document.getElementById('goldPrice').focus();return}
+  try{localStorage.setItem('rq_goldprice',String(gp))}catch(e){}
   const cash=+document.getElementById('cash').value||0;
   const gold=+document.getElementById('gold').value||0;
   const debt=+document.getElementById('debt').value||0;

@@ -65,6 +65,7 @@ function renderPage(p){
   }
   html+='</span></div>';
   html+=`<div class="pagenav"><button class="btn ghost" id="prev">‹ السابقة</button><span class="pg">${RQ.AR(p)}</span><button class="btn ghost" id="next">التالية ›</button></div>`;
+  html+=`<div class="pagenav"><button class="btn ghost" id="sPrev">‹ السورة السابقة</button><button class="btn ghost" id="sNext">السورة التالية ›</button></div>`;
   html+=`<button class="btn" id="wirdBtn">تمّت قراءة هذه الصفحة</button><a class="btn ghost" href="#index">فهرس السور</a>`;
   view.innerHTML=html;
   const meta={};items.forEach(i=>meta[i.s+':'+i.a]=i);
@@ -72,8 +73,11 @@ function renderPage(p){
     AyahSheet.open({s:it.s,a:it.a,text:it.t,name:it.name,page:p,juz:it.j,el});});
   AyahSheet.applyColors();
   RQ.LS('lastread',{surah:surNames[0],surahName:Q.surahs[surNames[0]-1].name,page:p});
-  document.getElementById('prev').onclick=()=>location.hash='#p'+(p-1);
-  document.getElementById('next').onclick=()=>location.hash='#p'+(p+1);
+  document.getElementById('prev').onclick=()=>location.hash='#p'+Math.max(1,p-1);
+  document.getElementById('next').onclick=()=>location.hash='#p'+Math.min(604,p+1);
+  const sp=document.getElementById('sPrev'),sn=document.getElementById('sNext'),cs=surNames[0];
+  sp.onclick=()=>location.hash='#s'+Math.max(1,cs-1);sn.onclick=()=>location.hash='#s'+Math.min(114,surNames[surNames.length-1]+1);
+  if(cs<=1)sp.disabled=true;if(surNames[surNames.length-1]>=114)sn.disabled=true;
   document.getElementById('wirdBtn').onclick=()=>{
     const k=RQ.LS('khatma');
     if(k){k.read=k.read||[];if(!k.read.includes(p))k.read.push(p);RQ.LS('khatma',k)}
@@ -89,7 +93,8 @@ function renderSurah(n){
 }
 function route(){
   const h=location.hash;
-  if(h.startsWith('#p')) renderPage(parseInt(h.slice(2))||1);
+  if(h==='#index') renderIndex();
+  else if(h.startsWith('#p')) renderPage(parseInt(h.slice(2))||1);
   else if(h.startsWith('#s')) renderSurah(parseInt(h.slice(2))||1);
   else { const last=RQ.LS('lastread'); if(last&&last.page) renderPage(last.page); else renderIndex(); }
 }

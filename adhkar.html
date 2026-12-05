@@ -48,8 +48,7 @@ function home(){
 }
 function cat(id){
   const c=CATS.find(x=>x.id===id); if(!c){location.hash='';return}
-  const s=state(); s.cats[id]=s.cats[id]||{};
-  const p=catProgress(c);
+  const p=catProgress(c); const s=state(); s.cats[id]=s.cats[id]||{};
   app.innerHTML=`<a href="#" class="faint" style="display:block;margin-bottom:8px">‹ كل الأقسام</a>
    <h2 style="color:var(--gold);font-size:1.2rem;margin-bottom:4px">${c.title}</h2>
    <div class="faint" style="margin-bottom:10px">${p.complete?'اكتملت اليوم ✓ — حُسبت في طاعاتك':RQ.AR(p.pct)+'٪ من ورد اليوم'}</div>
@@ -66,7 +65,7 @@ function cat(id){
    <a class="btn ghost" href="#">‹ العودة للأقسام</a>`;
   app.querySelectorAll('button[data-ix]').forEach(b=>b.onclick=()=>{
     const ix=+b.dataset.ix, target=CATS.find(x=>x.id===id).items[ix].n||1;
-    const st=state(); st.cats[id][ix]=Math.min(target,(st.cats[id][ix]||0)+1); save(st);
+    const st=state(); st.cats[id]=st.cats[id]||{}; st.cats[id][ix]=Math.min(target,(st.cats[id][ix]||0)+1); save(st);
     if(id==='salawat'){RQ.taaatBump('salawat'); if(RQ.taaatCounter('salawat')>=100) RQ.taaatSet('salawat',1)}
     const cp=catProgress(CATS.find(x=>x.id===id));
     if(cp.complete&&AUTO[id]) RQ.taaatSet(AUTO[id],1);

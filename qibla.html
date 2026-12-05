@@ -40,6 +40,7 @@
     <div class="row"><span class="main"><b>بوصلة حية</b><span class="faint" id="compState">تتحرك مع دوران الموبايل</span></span>
       <button class="chip" id="compBtn">تفعيل</button></div>
     <div class="faint" style="margin-top:6px" id="locNote"></div>
+    <button class="chip" id="gpsBtn" style="margin-top:8px">استخدم موقعي الحالي</button>
   </div>
 </div>
 <script src="js/core.js"></script>
@@ -56,6 +57,12 @@ function draw(){
  document.getElementById('locNote').textContent='المحسوب من: '+l.city+' ('+RQ.AR(l.lat.toFixed(2))+', '+RQ.AR(l.lon.toFixed(2))+') — غيّره من الإعدادات';
 }
 draw();
+document.getElementById('gpsBtn').onclick=()=>{
+ if(!navigator.geolocation){document.getElementById('locNote').textContent='المتصفح لا يدعم تحديد الموقع';return}
+ document.getElementById('locNote').textContent='جارٍ تحديد موقعك…';
+ navigator.geolocation.getCurrentPosition(p=>{RQ.LS('loc',{lat:p.coords.latitude,lon:p.coords.longitude,city:'موقعي الحالي'});bearing=RQ.qiblaBearing();draw()},
+  ()=>{document.getElementById('locNote').textContent='لم يُسمح بتحديد الموقع. نستخدم القاهرة، ويمكنك تغيير الموقع من الإعدادات.'},{timeout:10000});
+};
 document.getElementById('compBtn').onclick=async()=>{
  if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){
    try{const p=await DeviceOrientationEvent.requestPermission();if(p!=='granted'){document.getElementById('compState').textContent='لم يُسمح بالحساسات';return}}catch(e){}

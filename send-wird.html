@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a0a0c">
+<title>رَفِيقُ الْقَلْبِ — أرسل وردًا لصاحب</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+.step{display:flex;align-items:center;gap:8px;margin:14px 2px 8px;color:var(--gold);font-weight:800}
+.step i{width:24px;height:24px;border-radius:50%;background:var(--gold);color:#141005;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:.85rem}
+.pv{border:1px solid var(--gold-line);background:var(--gold-faint);border-radius:16px;padding:14px;margin:10px 0}
+.pv .tx{font-family:"Amiri",serif;font-size:1.35rem;line-height:2;text-align:center}
+.pv .meta{font-size:.74rem;color:var(--ink-faint);text-align:center;margin-top:6px}
+textarea.in{width:100%;min-height:90px;resize:vertical;font-family:inherit}
+.linkbox{direction:ltr;font-size:.72rem;word-break:break-all;color:var(--ink-faint);background:var(--card2);border-radius:10px;padding:8px;margin:8px 0}
+.wa{background:#25d366 !important;color:#06240f !important}
+.honest{font-size:.78rem;color:var(--ink-faint);line-height:1.8;margin:10px 4px}
+input[type=tel],textarea.in{width:100%;background:var(--card2);border:1px solid var(--gold-faint);border-radius:12px;padding:10px;color:var(--ink);font:inherit}
+.btn{margin-top:8px}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="topbar"></header>
+
+  <div class="step"><i>١</i> اختر ما تريد إرساله</div>
+  <div class="chips" id="kinds">
+    <button class="chip on" data-k="wird">ورد اليوم</button>
+    <button class="chip" data-k="dhikr">ذكر</button>
+    <button class="chip" data-k="istighfar">استغفار</button>
+    <button class="chip" data-k="own">ورد من اختيارك</button>
+  </div>
+  <div id="ownBox" class="hidden"><textarea class="in" id="ownText" maxlength="500" placeholder="اكتب الورد الذي تريد إرساله (حتى ٥٠٠ حرف)"></textarea></div>
+  <div class="pv" id="pv"><div class="tx" id="pvTx"></div><div class="meta" id="pvMeta"></div></div>
+  <button class="btn ghost" id="another" style="margin:0 0 4px">غيّر الاختيار</button>
+
+  <div class="step"><i>٢</i> أرسله لصاحبك</div>
+  <div class="card">
+    <label class="f">اسمك (يظهر لصاحبك، اختياري)</label>
+    <input type="text" id="fromName" maxlength="30" placeholder="مثال: أبو آدم">
+    <label class="f">رقم واتساب الخاص بك (لتصلك رسالة «تم القراءة»)</label>
+    <input type="tel" id="myPhone" inputmode="tel" dir="ltr" style="text-align:left" placeholder="مثال: 201012345678">
+    <div class="faint" style="margin-top:4px">اكتب الرقم مع كود الدولة. إذا بدأ بصفر نضيف كود مصر ٢٠. يُحفظ على جهازك فقط ويوضع في الرابط ليصلك التأكيد.</div>
+  </div>
+  <button class="btn wa" id="waBtn">أرسل عبر واتساب</button>
+  <button class="btn ghost" id="copyBtn">نسخ الرابط</button>
+  <button class="btn ghost hidden" id="shareBtn">مشاركة بتطبيق آخر</button>
+  <div class="linkbox hidden" id="linkBox"></div>
+  <div class="honest">كيف يعمل: يصل صاحبك رسالة فيها الورد ورابط. يفتح الرابط ويقرأ ويضغط «تم القراءة»، فيفتح واتساب برسالة جاهزة إليك ويرسلها بضغطة. التأكيد هنا بضغطة من صاحبك وليس تلقائيًا، لأن الموقع بلا خادم. تطبيق الأندرويد لاحقًا يجعله تلقائيًا.</div>
+</div>
+<script src="js/core.js"></script>
+<script src="js/reminders.js"></script>
+<script>
+RQ.chrome('sections.html','أرسل وردًا لصاحب','الصحبة الصالحة');
+const AR=RQ.AR; let kind='wird', pick=0, D=[], Q=null, cur={t:'',s:'',c:0,l:'ورد'};
+const IST=[7,24,19,20], $=id=>document.getElementById(id);
+const doy=()=>{const n=new Date();return Math.floor((n-new Date(n.getFullYear(),0,0))/864e5)};
+function shortAyat(){const out=[];for(const s of Q.surahs)for(const a of s.ayahs){if(a.t.split(/\s+/).length<=14&&s.n!==1)out.push({s:s.n,n:s.name,a:a.a,t:a.t})}return out}
+function build(){
+  if(kind==='own'){const t=$('ownText').value.trim();cur={t,s:'',c:0,l:'ورد'};
+    $('pvTx').textContent=t||'اكتب وردك في الصندوق أعلاه';$('pvMeta').textContent='';return}
+  if(kind==='wird'){const L=shortAyat();const x=L[(doy()+pick)%L.length];
+    cur={t:'﴿'+x.t+'﴾',s:RQ.plainName(x.n)+' • آية '+AR(x.a),c:0,l:'ورد اليوم'};
+    $('pvTx').textContent=cur.t;$('pvMeta').textContent=cur.s+' • القرآن الكريم';return}
+  const ids=kind==='istighfar'?IST:D.map(x=>x.id).filter(i=>!IST.includes(i));
+  const id=ids[(doy()+pick)%ids.length], x=D.find(y=>y.id===id);
+  cur={t:x.t,s:x.s+' — '+x.g,c:x.n,l:kind==='istighfar'?'استغفار':'ذكر'};
+  $('pvTx').textContent=x.t;$('pvMeta').textContent=(x.n?'يُقال '+AR(x.n)+' مرة • ':'')+x.s+' • '+x.g;
+}
+function setKind(k){kind=k;pick=0;document.querySelectorAll('#kinds .chip').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  $('ownBox').classList.toggle('hidden',k!=='own');$('another').classList.toggle('hidden',k==='own');build()}
+document.querySelectorAll('#kinds .chip').forEach(b=>b.onclick=()=>setKind(b.dataset.k));
+$('another').onclick=()=>{pick++;build()};
+$('ownText').oninput=build;
+function phone(){let p=$('myPhone').value.replace(/[^\d]/g,'');if(p.startsWith('00'))p=p.slice(2);if(p.startsWith('0'))p='20'+p.slice(1);return p}
+function link(){
+  const u=new URL('wird.html',location.href);const q=u.searchParams;
+  q.set('l',cur.l);q.set('t',cur.t);if(cur.s)q.set('s',cur.s);if(cur.c)q.set('c',cur.c);
+  const n=$('fromName').value.trim();if(n)q.set('f',n);const p=phone();if(p.length>=8&&p.length<=15)q.set('p',p);
+  return u.toString();
+}
+function msg(){const n=$('fromName').value.trim();
+  return 'السلام عليكم ورحمة الله،\n'+(n?'أرسل إليك '+n:'أرسل إليك صاحبك')+' '+cur.l+' من رَفِيقُ الْقَلْبِ.\nاقرأه من هنا ثم اضغط «تم القراءة»:\n'+link()}
+function ok(){if(!cur.t){toast('اكتب الورد أولًا');return false}
+  if(phone().length<8){toast('اكتب رقم واتساب الخاص بك ليصلك التأكيد');$('myPhone').focus();return false}
+  try{localStorage.setItem('rq_wird_me',JSON.stringify({n:$('fromName').value,p:$('myPhone').value}))}catch(e){}
+  $('linkBox').textContent=link();$('linkBox').classList.remove('hidden');return true}
+function toast(m){let e=document.querySelector('.toast');if(!e){e=document.createElement('div');e.className='toast';document.body.appendChild(e)}
+  e.textContent=m;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2200)}
+$('waBtn').onclick=()=>{if(ok())window.open('https://wa.me/?text='+encodeURIComponent(msg()),'_blank')};
+$('copyBtn').onclick=async()=>{if(!ok())return;try{await navigator.clipboard.writeText(msg());toast('تم نسخ الرسالة والرابط')}catch(e){toast('انسخ الرابط من المربع')}};
+if(navigator.share){$('shareBtn').classList.remove('hidden');$('shareBtn').onclick=()=>{if(ok())navigator.share({text:msg()}).catch(()=>{})}}
+try{const m=JSON.parse(localStorage.getItem('rq_wird_me')||'null');if(m){$('fromName').value=m.n||'';$('myPhone').value=m.p||''}}catch(e){}
+Promise.all([fetch('data/quran.json').then(r=>r.json()),fetch('data/dhikr25.json').then(r=>r.json())]).then(([q,d])=>{Q=q;D=d;build()}).catch(()=>{$('pvTx').textContent='تعذّر تحميل البيانات. تأكد من الاتصال بالإنترنت.'});
+</script>
+</body>
+</html>
