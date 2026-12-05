@@ -269,3 +269,47 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .topbar .title.wm{font-size:1.3rem;white-space:nowrap;line-height:1.35}
 .topbar .title.wm small{font-size:.66rem}
 .mklogo svg{width:30px;height:30px}
+
+/* ===== ترتيب أيقونات الشريط العلوي: القمر، الجرس، الترس، البوصلة (يسار → يمين) ===== */
+.topbar .title,.topbar .mklogo{order:0}
+.topbar #themeBtn{order:4}
+.topbar a.iconbtn[href="qibla.html"]{order:1}
+.topbar a.iconbtn[href="settings.html"]{order:2}
+.topbar a.iconbtn[href="settings.html#reminders"]{order:3}
+
+/* ===== الثيم الدافئ: قوس بارز خلف التبويب النشط في الشريط السفلي ===== */
+[data-theme="warm"] .bottomnav a.active{
+  background:linear-gradient(180deg,rgba(229,182,108,.14),rgba(229,182,108,0) 78%),var(--bg2);
+  border:1.5px solid var(--gold-line);border-bottom:none;
+  border-radius:50% 50% 0 0 / 54% 54% 0 0;
+  margin-top:-16px;padding-top:11px;
+  box-shadow:0 0 20px var(--mk-glow), inset 0 1px 0 rgba(255,255,255,.08)}
+[data-theme="warm"] .bottomnav a.active::before{top:-6px;width:52px;height:18px}
+[data-theme="warm"] .bottomnav a.active svg{filter:drop-shadow(0 0 8px var(--mk-glow))}
+
+/* ===== تعميم الزجاج والتوهج على بقية الصفحات ===== */
+.card,.tile,.acc,.bk,.fcard{background:var(--mk-glass);border-color:var(--mk-card-br);
+  backdrop-filter:blur(10px) saturate(1.05);-webkit-backdrop-filter:blur(10px) saturate(1.05);
+  box-shadow:var(--mk-card-glow), 0 8px 22px rgba(0,0,0,.20), inset 0 1px 0 rgba(255,255,255,.08)}
+.card.gold,.banner,.hadeeth,.counter{box-shadow:var(--mk-card-glow), inset 0 1px 0 rgba(255,255,255,.08)}
+[data-theme="light"] .card,[data-theme="light"] .tile,[data-theme="light"] .acc,
+[data-theme="light"] .bk,[data-theme="light"] .fcard{box-shadow:var(--mk-card-glow), 0 6px 18px rgba(107,83,20,.10), inset 0 1px 0 rgba(255,255,255,.85)}
+.btn{box-shadow:0 0 18px var(--mk-glow), inset 0 1px 0 rgba(255,255,255,.18)}
+.btn.ghost{box-shadow:0 0 14px var(--mk-glow)}
+.chip.on{box-shadow:0 0 16px var(--mk-glow)}
+.sheet{background:var(--mk-glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.sheet .sbody{background:var(--mk-glass);border-color:var(--mk-card-br)}
+.ic,.g3 .gic{box-shadow:0 0 12px var(--mk-glow) inset, 0 0 8px var(--mk-glow)}
+
+/* الشريط العلوي القديم (rqtop) والشريط السفلي (rqnav) */
+.rqtop a{border-radius:15px;background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.02));
+  border:1px solid var(--mk-card-br);box-shadow:0 0 16px var(--mk-glow), inset 0 1px 0 rgba(255,255,255,.14);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+[data-theme="light"] .rqtop a{background:linear-gradient(160deg,#fffdf7,#f2ead9)}
+.rqtop .ttl{text-shadow:0 0 16px var(--mk-glow)}
+.rqnav a.active{text-shadow:0 0 12px var(--mk-glow)}
+.rqnav a.active svg{filter:drop-shadow(0 0 7px var(--mk-glow))}
+[data-theme="warm"] .rqnav a.active{
+  background:linear-gradient(180deg,rgba(229,182,108,.14),rgba(229,182,108,0) 78%),var(--bg2);
+  border:1.5px solid var(--gold-line);border-bottom:none;border-radius:50% 50% 0 0 / 54% 54% 0 0;
+  margin-top:-16px;padding-top:11px}
