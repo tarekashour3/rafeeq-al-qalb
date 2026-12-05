@@ -84,6 +84,11 @@ function syncThemeUI(){
     const obj=getThemeObj(cur);
     quick.innerHTML=`<svg viewBox="0 0 24 24">${I[obj.ic]||I.moon}</svg><span>${obj.short}</span>`;
   }
+  const topbtn=document.getElementById('themeBtn');
+  if(topbtn){
+    const obj=getThemeObj(cur);
+    topbtn.innerHTML=`<svg viewBox="0 0 24 24">${I[obj.ic]||I.moon}</svg>`;
+  }
 }
 function setTheme(nextId){
   const valid=THEMES.some(x=>x.id===nextId)?nextId:'dark';
