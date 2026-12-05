@@ -298,7 +298,7 @@ const _b=setInterval(()=>{if(REM.dlist){draw();clearInterval(_b)}},300);
 
 /* ---- new: reciter, share, feedback, backup, reset, version ---- */
 const SITE='https://tarekashour3.github.io/sakina-app/';
-const CONTACT={name:'رفيق القلب',email:'rafeeqalqalb.app@gmail.com',whatsapp:'https://wa.me/message/Y2AUR7HY3DYMG1'};  /* one place to change — the WhatsApp Business short link; wa.me/message/... drops ?text=, so no prefilled greeting */
+const CONTACT={name:'رفيق القلب',email:'rafeeqalqalb.app@gmail.com',whatsapp:'201228331367'};  /* one place to change — international form, no plus, no leading zero */
 const APP_VERSION='2.1 — ٥ ديسمبر ٢٠٢٦';
 document.getElementById('verTxt').textContent=APP_VERSION;
 (function(){const sel=document.getElementById('reciterSel');
@@ -311,7 +311,8 @@ document.getElementById('shareBtn').onclick=async()=>{
 };
 (function(){const a=document.getElementById('waRow');
  if(!CONTACT.whatsapp){a.style.display='none';return}
- a.href=CONTACT.whatsapp;})();
+ const greet='السلام عليكم ورحمة الله وبركاته، جيت من تطبيق رَفِيقُ الْقَلْبِ وعندي سؤال أو اقتراح';
+ a.href='https://wa.me/'+CONTACT.whatsapp+'?text='+encodeURIComponent(greet);})();
 (function(){const a=document.getElementById('mailRow');
  if(/PLACEHOLDER/.test(CONTACT.email)){a.style.display='none';return}
  a.href='mailto:'+CONTACT.email+'?subject='+encodeURIComponent('اقتراح أو شكوى — رَفِيقُ الْقَلْبِ')+'&body='+encodeURIComponent('السلام عليكم،\n\n');})();
