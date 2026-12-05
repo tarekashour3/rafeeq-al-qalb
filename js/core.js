@@ -115,6 +115,17 @@ const PT=(function(){
       t.sunset=angleTime(0.833,j,t.sunset,lat,'cw')/24;
       t.maghrib=t.sunset;
       t.isha=angleTime(17.5,j,t.isha,lat,'cw')/24;}
+    // high latitudes: when the sun never reaches the Fajr/Isha angle (or the gap is
+    // unrealistically long) use the angle-based rule (aladhan default): angle/60 of the night
+    let sr=t.sunrise*24, ss=t.sunset*24; const dh=t.dhuhr*24;
+    if(isNaN(sr)||isNaN(ss)){sr=dh-6;ss=dh+6;t.sunrise=sr/24;t.sunset=ss/24;t.maghrib=t.sunset} // polar day/night fallback
+    const night=((sr-ss)%24+24)%24||0.0001;
+    const diff=(a,b)=>((b-a)%24+24)%24;
+    let fa=t.fajr*24, is=t.isha*24;
+    const pf=19.5/60*night, pi=17.5/60*night;
+    if(isNaN(fa)||diff(fa,sr)>pf) fa=sr-pf;
+    if(isNaN(is)||diff(ss,is)>pi) is=ss+pi;
+    t.fajr=fa/24; t.isha=is/24;
     const out={};
     for(const k of ['fajr','sunrise','dhuhr','asr','maghrib','isha']){
       let h=t[k]*24+tz-lon/15; h=(h+24)%24; out[k]=h;}
@@ -128,8 +139,8 @@ function fmtTime(h){ // h float hours -> هـ:دد ص/م
   return AR(h12)+':'+AR(String(mm).padStart(2,'0'))+' '+ap;
 }
 function loc(){return LS('loc')||{lat:30.0444,lon:31.2357,city:'القاهرة'}}
-function tzOffset(){return -new Date().getTimezoneOffset()/60}
-function prayerTimes(date){const l=loc();return PT.compute(date||new Date(),l.lat,l.lon,tzOffset())}
+function tzOffset(date){const d=date||new Date();return -new Date(d.getFullYear(),d.getMonth(),d.getDate(),12).getTimezoneOffset()/60} // offset of the date being calculated (DST-safe)
+function prayerTimes(date){const l=loc();const d=date||new Date();return PT.compute(d,l.lat,l.lon,tzOffset(d))}
 const PRAYERS=[['fajr','الفجر'],['sunrise','الشروق'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']];
 function nextPrayer(now,t){
   const order=['fajr','dhuhr','asr','maghrib','isha'];

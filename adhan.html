@@ -386,7 +386,8 @@
   // ---------- time zone / DST ----------
   function tzHours(now) {
     var y = now.getFullYear();
-    var dev = -now.getTimezoneOffset() / 60;
+    // offset of the date being calculated (noon local), not of the current moment: DST-safe
+    var dev = -new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12).getTimezoneOffset() / 60;
     var std = -Math.max(new Date(y, 0, 1).getTimezoneOffset(), new Date(y, 6, 1).getTimezoneOffset()) / 60;
     if (S.dst === "on") return std + 1;
     if (S.dst === "off") return std;
@@ -398,7 +399,7 @@
   // dayShift: 0 today, 1 tomorrow (date in the chosen time zone). Returns instants (ms).
   function calc(nowMs, dayShift) {
     var now = new Date(nowMs);
-    var tz = tzHours(now);
+    var tz = tzHours(new Date(nowMs + dayShift * 86400000));
     var shifted = new Date(nowMs + tz * 3600000 + dayShift * 86400000);
     var Y = shifted.getUTCFullYear(), M = shifted.getUTCMonth() + 1, D = shifted.getUTCDate();
     var lat = loc.lat, lon = loc.lon;
@@ -416,7 +417,7 @@
     var noon = 12 + tz - lon / 15 - eqt;
     function ha(angle) {
       var c = (Math.sin(angle * rad) - Math.sin(lat * rad) * Math.sin(decl * rad)) / (Math.cos(lat * rad) * Math.cos(decl * rad));
-      c = Math.max(-1, Math.min(1, c));
+      if (c < -1 || c > 1) return NaN;
       return Math.acos(c) / rad / 15;
     }
     var factor = S.asr === "hanafi" ? 2 : 1;
@@ -424,14 +425,29 @@
     var meth = METHODS[S.method] || METHODS.egypt;
     var base = Date.UTC(Y, M - 1, D);
     function at(h) { return Math.ceil((base + (h - tz) * 3600000) / 60000) * 60000; }
-    var maghribH = noon + ha(-0.833);
+    var hs = ha(-0.833);
+    if (isNaN(hs)) hs = 6; // polar day/night: fall back to a 12h day so a time is always shown
+    var maghribH = noon + hs, sunriseH = noon - hs;
+    // high latitudes (aladhan default, angle-based): when the sun never reaches the Fajr/Isha angle,
+    // or the gap is longer than angle/60 of the night, use angle/60 of the night
+    var night = (((sunriseH - maghribH) % 24) + 24) % 24 || 0.0001;
+    var hf = ha(-meth.f), fajrH = noon - hf, pf = meth.f / 60 * night;
+    if (isNaN(hf) || sunriseH - fajrH > pf) fajrH = sunriseH - pf;
+    var ishaH;
+    if (meth.im) ishaH = maghribH + meth.im / 60;
+    else {
+      var hi = ha(-meth.i), pi = meth.i / 60 * night;
+      ishaH = noon + hi;
+      if (isNaN(hi) || ishaH - maghribH > pi) ishaH = maghribH + pi;
+    }
+    var hAsr = ha(asrAlt); if (isNaN(hAsr)) hAsr = hs;
     var t = {
-      fajr: at(noon - ha(-meth.f)),
-      sunrise: at(noon - ha(-0.833)),
+      fajr: at(fajrH),
+      sunrise: at(sunriseH),
       dhuhr: at(noon + 1 / 60),
-      asr: at(noon + ha(asrAlt)),
+      asr: at(noon + hAsr),
       maghrib: at(maghribH),
-      isha: meth.im ? at(maghribH + meth.im / 60) : at(noon + ha(-meth.i))
+      isha: at(ishaH)
     };
     PR.forEach(function (k) { t[k] += (S.per[k].adj || 0) * 60000; });
     return t;
@@ -565,7 +581,7 @@
       s.classList.toggle("next", !n.tomorrow && s.getAttribute("data-k") === n.k);
     });
     $("heroNext").innerText = "الصلاة القادمة: " + NAMES[n.k];
-    var f = fmt(n.t, tzNow);
+    var f = fmt(n.t, tzHours(new Date(n.t)));
     $("heroSub").innerText = "الساعة " + f.t + " " + f.ap + (n.tomorrow ? " (غدًا)" : "");
   }
 
