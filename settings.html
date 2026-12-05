@@ -132,6 +132,7 @@ select.mini{width:auto;max-width:46%;min-height:40px;padding:6px 8px;font-size:.
   <div class="card sgroup">
     <button class="srow" id="shareBtn" type="button"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/></svg></span><span class="main"><b>مشاركة التطبيق</b><span class="faint">انشر التطبيق بين أهلك وأصحابك — والدال على الخير كفاعله</span></span><span class="chev">‹</span></button>
     <a class="srow" id="mailRow" href="#"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><span class="main"><b>إرسال اقتراح أو شكوى</b><span class="faint" id="mailTxt">نقرأ كل رسالة بإذن الله</span></span><span class="chev">‹</span></a>
+    <a class="srow" id="waRow" href="#" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 1 0 18c-1.4 0-2.7-.3-3.9-.9L3 21l1-4.6A9 9 0 0 1 12 3z"/><path d="M9.3 9.2c.2-.5.5-.5.8-.5h.4c.2 0 .3 0 .5.4l.6 1.4c.1.3 0 .5-.1.6l-.4.5c-.1.2-.2.3-.1.5.3.6 1.1 1.4 1.8 1.7.2.1.3.1.5-.1l.5-.5c.2-.2.3-.2.6-.1l1.3.6c.3.1.3.3.3.5 0 .7-.4 1.4-1 1.6-.5.2-1.2.2-2-.1-.9-.3-1.9-1-2.7-1.8-.8-.8-1.4-1.7-1.7-2.5-.2-.8-.1-1.4.1-1.9z"/></svg></span><span class="main"><b>تواصل على واتساب</b><span class="faint">محادثة مباشرة على واتساب — ليست بريدًا إلكترونيًا</span></span><span class="chev">‹</span></a>
   </div>
   <div class="section-kicker grp">الخصوصية والبيانات</div>
   <div class="card sgroup">
@@ -297,7 +298,7 @@ const _b=setInterval(()=>{if(REM.dlist){draw();clearInterval(_b)}},300);
 
 /* ---- new: reciter, share, feedback, backup, reset, version ---- */
 const SITE='https://tarekashour3.github.io/sakina-app/';
-const CONTACT={name:'رفيق القلب',email:'rafeeqalqalb.app@gmail.com'};  /* one place to change */
+const CONTACT={name:'رفيق القلب',email:'rafeeqalqalb.app@gmail.com',whatsapp:'201228331367'};  /* one place to change — international form, no plus, no leading zero */
 const APP_VERSION='2.1 — ٥ ديسمبر ٢٠٢٦';
 document.getElementById('verTxt').textContent=APP_VERSION;
 (function(){const sel=document.getElementById('reciterSel');
@@ -308,6 +309,10 @@ document.getElementById('shareBtn').onclick=async()=>{
  if(navigator.share){try{await navigator.share({title:'رَفِيقُ الْقَلْبِ',text,url:SITE});return}catch(e){if(e&&e.name==='AbortError')return}}
  window.open('https://wa.me/?text='+encodeURIComponent(text+'\n'+SITE),'_blank');
 };
+(function(){const a=document.getElementById('waRow');
+ if(!CONTACT.whatsapp){a.style.display='none';return}
+ const greet='السلام عليكم، عندي سؤال أو اقتراح عن تطبيق رَفِيقُ الْقَلْبِ';
+ a.href='https://wa.me/'+CONTACT.whatsapp+'?text='+encodeURIComponent(greet);})();
 (function(){const a=document.getElementById('mailRow');
  if(/PLACEHOLDER/.test(CONTACT.email)){a.style.display='none';return}
  a.href='mailto:'+CONTACT.email+'?subject='+encodeURIComponent('اقتراح أو شكوى — رَفِيقُ الْقَلْبِ')+'&body='+encodeURIComponent('السلام عليكم،\n\n');})();
