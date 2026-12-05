@@ -7,6 +7,7 @@
 <link rel="manifest" href="manifest.json">
 <title>رَفِيقُ الْقَلْبِ — الرئيسية</title>
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/mockup.css">
 </head>
 <body>
 <div class="page">
@@ -112,6 +113,12 @@ document.getElementById('grid').innerHTML=RQ.gridHtml();
  document.getElementById('hdText').textContent=F.hadith.t;
  document.getElementById('hdSrc').textContent=F.hadith.ref;
 })();
+</script>
+<script>
+(function(){var t=document.querySelector('.topbar .title');if(!t||document.querySelector('.mklogo'))return;
+var s=document.createElement('span');s.className='mklogo';
+s.innerHTML="<svg viewBox='0 0 48 48' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 41h38'/><path d='M14 41V27a10 10 0 0 1 20 0v14'/><path d='M24 13.5V9'/><circle cx='24' cy='7' r='1.4' fill='currentColor' stroke='none'/><path d='M9 41V24'/><path d='M39 41V24'/><path d='M7 24h4'/><path d='M37 24h4'/></svg>";
+t.parentNode.insertBefore(s,t.nextSibling);})();
 </script>
 </body>
 </html>

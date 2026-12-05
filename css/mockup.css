@@ -1,0 +1,271 @@
+/* رَفِيقُ الْقَلْبِ — mockup.css : مطابقة تصميم Gemini (يُحمَّل بعد style.css) */
+:root{
+  --mk-moon:#e8c86a;
+  --mk-count-ink:#e9c96f;
+  --mk-count-glow:0 0 18px rgba(217,180,74,.55), 0 0 46px rgba(217,180,74,.26);
+  --mk-glow:rgba(217,180,74,.34);
+  --mk-card-glow:0 0 24px rgba(217,180,74,.20);
+  --mk-c1:linear-gradient(160deg,rgba(16,74,68,.62),rgba(9,26,24,.88));
+  --mk-c2:linear-gradient(160deg,rgba(18,74,45,.62),rgba(9,26,17,.88));
+  --mk-c3:linear-gradient(160deg,rgba(18,44,86,.66),rgba(8,16,32,.90));
+  --mk-card-br:rgba(217,180,74,.28);
+  --mk-active-bg:linear-gradient(180deg,rgba(217,180,74,.22),rgba(217,180,74,.06));
+  --mk-active-ink:#f0d17e;
+  --mk-ring-track:rgba(122,150,214,.45);
+}
+[data-theme="night"]{
+  --mk-moon:#e4efff;
+  --mk-count-ink:#e8f2ff;
+  --mk-count-glow:0 0 18px rgba(158,197,255,.62), 0 0 46px rgba(158,197,255,.28);
+  --mk-glow:rgba(158,197,255,.36);
+  --mk-card-glow:0 0 24px rgba(158,197,255,.18);
+  --mk-c1:linear-gradient(160deg,rgba(16,58,74,.62),rgba(7,18,30,.90));
+  --mk-c2:linear-gradient(160deg,rgba(16,58,64,.62),rgba(7,18,26,.90));
+  --mk-c3:linear-gradient(160deg,rgba(20,40,86,.68),rgba(6,12,28,.92));
+  --mk-card-br:rgba(158,197,255,.28);
+  --mk-active-bg:linear-gradient(180deg,rgba(158,197,255,.24),rgba(158,197,255,.07));
+  --mk-active-ink:#dcebff;
+  --mk-ring-track:rgba(140,170,230,.45);
+}
+[data-theme="warm"]{
+  --mk-moon:#f2d79e;
+  --mk-count-ink:#f6dfae;
+  --mk-count-glow:0 0 20px rgba(229,182,108,.62), 0 0 50px rgba(229,182,108,.30);
+  --mk-glow:rgba(229,182,108,.40);
+  --mk-card-glow:0 0 26px rgba(229,182,108,.22);
+  --mk-c1:linear-gradient(160deg,rgba(96,60,28,.50),rgba(35,22,12,.86));
+  --mk-c2:linear-gradient(160deg,rgba(96,60,28,.50),rgba(35,22,12,.86));
+  --mk-c3:linear-gradient(160deg,rgba(96,60,28,.50),rgba(35,22,12,.86));
+  --mk-card-br:rgba(229,182,108,.32);
+  --mk-active-bg:linear-gradient(180deg,#f4d193,#d3a557);
+  --mk-active-ink:#3a2410;
+  --mk-ring-track:rgba(150,130,190,.42);
+  --hero-arch:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 260' fill='none' stroke='%23e5b66c' stroke-opacity='.26'><path d='M40 260V128a70 70 0 0 1 140 0v132' stroke-width='2.4'/><path d='M56 260V133a54 54 0 0 1 108 0v127' stroke-width='1.6' stroke-opacity='.55'/><path d='M220 260V128a70 70 0 0 1 140 0v132' stroke-width='2.4'/><path d='M236 260V133a54 54 0 0 1 108 0v127' stroke-width='1.6' stroke-opacity='.55'/></svg>");
+}
+[data-theme="light"]{
+  --mk-moon:#a38229;
+  --mk-count-ink:#6b5314;
+  --mk-count-glow:0 0 16px rgba(138,109,31,.22);
+  --mk-glow:rgba(138,109,31,.20);
+  --mk-card-glow:0 0 20px rgba(138,109,31,.12);
+  --mk-c1:linear-gradient(160deg,rgba(228,242,239,.95),rgba(255,253,247,.92));
+  --mk-c2:linear-gradient(160deg,rgba(232,243,228,.95),rgba(255,253,247,.92));
+  --mk-c3:linear-gradient(160deg,rgba(230,236,248,.95),rgba(255,253,247,.92));
+  --mk-card-br:rgba(138,109,31,.26);
+  --mk-active-bg:linear-gradient(180deg,#e8cf93,#cfa955);
+  --mk-active-ink:#2c2109;
+  --mk-ring-track:rgba(120,140,190,.40);
+}
+
+/* ===== خلفية الصفحة ===== */
+html{background-color:var(--bg)}
+body{background-color:transparent !important; background-image:none !important}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-repeat:no-repeat}
+[data-theme="dark"] body::before{
+  background-image:<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300' fill='none' stroke='%23d9b44a' stroke-opacity='.22'><circle cx='150' cy='150' r='142' stroke-width='1.6'/><circle cx='150' cy='150' r='118' stroke-width='1'/><circle cx='150' cy='150' r='84' stroke-width='1.2'/><circle cx='150' cy='150' r='40' stroke-width='1.2'/><rect x='52' y='52' width='196' height='196' rx='16' stroke-width='1.5' transform='rotate(45 150 150)'/><rect x='52' y='52' width='196' height='196' rx='16' stroke-width='1.5'/><rect x='146' y='16' width='8' height='56' rx='4' stroke-width='1.1' transform='rotate(0 150 150)'/><rect x='146' y='16' width='8' height='56' rx='4' stroke-width='1.1' transform='rotate(30 150 150)'/><rect x='146' y='16' width='8' height='56' rx='4' stroke-width='1.1' transform='rotate(60 150 150)'/><rect x='146' y='16' width='8' height='56' rx='4' stroke-width='1.1' transform='rotate(90 150 150)'/><rect x='146' y='16' width='8' height='56' rx='4' stroke-width='1.1' transform='rotate(120 150 150)'/><rect x='146' y='16' width='8' height='56' rx='4' stroke-width='1.1' transform='rotate(150 150 150)'/><rect x='146' y='16' width='8' height='56' rx='4' stroke-width='1.1' transform='rotate(180 150 150)'/><rect x='146' y='16' width='8' height='56' rx='4' stroke-width='1.1' transform='rotate(210 150 150)'/><rect x='146' y='16' width='8' height='56' rx='4' stroke-width='1.1' transform='rotate(240 150 150)'/><rect x='146' y='16' width='8' height='56' rx='4' stroke-width='1.1' transform='rotate(270 150 150)'/><rect x='146' y='16' width='8' height='56' rx='4' stroke-width='1.1' transform='rotate(300 150 150)'/><rect x='146' y='16' width='8' height='56' rx='4' stroke-width='1.1' transform='rotate(330 150 150)'/><circle cx='150' cy='52' r='9' stroke-width='1' transform='rotate(15 150 150)'/><circle cx='150' cy='52' r='9' stroke-width='1' transform='rotate(45 150 150)'/><circle cx='150' cy='52' r='9' stroke-width='1' transform='rotate(75 150 150)'/><circle cx='150' cy='52' r='9' stroke-width='1' transform='rotate(105 150 150)'/><circle cx='150' cy='52' r='9' stroke-width='1' transform='rotate(135 150 150)'/><circle cx='150' cy='52' r='9' stroke-width='1' transform='rotate(165 150 150)'/><circle cx='150' cy='52' r='9' stroke-width='1' transform='rotate(195 150 150)'/><circle cx='150' cy='52' r='9' stroke-width='1' transform='rotate(225 150 150)'/><circle cx='150' cy='52' r='9' stroke-width='1' transform='rotate(255 150 150)'/><circle cx='150' cy='52' r='9' stroke-width='1' transform='rotate(285 150 150)'/><circle cx='150' cy='52' r='9' stroke-width='1' transform='rotate(315 150 150)'/><circle cx='150' cy='52' r='9' stroke-width='1' transform='rotate(345 150 150)'/></svg>, <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200' fill='none' stroke='%23d9b44a' stroke-opacity='.12'><path d='M0 200V120a80 80 0 0 1 80 80' stroke-width='1.6'/><path d='M18 200v-64a62 62 0 0 1 62 62' stroke-width='1.2' stroke-opacity='.7'/><path d='M400 200V120a80 80 0 0 0-80 80' stroke-width='1.6'/><path d='M382 200v-64a62 62 0 0 0-62 62' stroke-width='1.2' stroke-opacity='.7'/><path d='M120 200V150a30 30 0 0 1 60 0v50' stroke-width='1.1' stroke-opacity='.5'/><path d='M280 200V150a30 30 0 0 0-60 0v50' stroke-width='1.1' stroke-opacity='.5'/></svg>;
+  background-size:360px 360px, 100% 200px;
+  background-position:center -80px, center bottom;
+}
+[data-theme="night"] body::before{
+  background-image:
+    radial-gradient(1.6px 1.6px at 20% 24%, rgba(255,255,255,.62), transparent),
+    radial-gradient(1.3px 1.3px at 68% 11%, rgba(206,226,255,.55), transparent),
+    radial-gradient(1.1px 1.1px at 44% 63%, rgba(255,255,255,.42), transparent),
+    radial-gradient(1.8px 1.8px at 86% 48%, rgba(196,220,255,.48), transparent),
+    radial-gradient(1px 1px at 9% 78%, rgba(255,255,255,.38), transparent),
+    radial-gradient(1.4px 1.4px at 33% 92%, rgba(214,232,255,.34), transparent),
+    radial-gradient(ellipse at 50% -6%, rgba(158,197,255,.16), transparent 58%);
+  background-size:150px 150px,210px 210px,120px 120px,260px 260px,180px 180px,230px 230px,100% 100%;
+  background-repeat:repeat,repeat,repeat,repeat,repeat,repeat,no-repeat;
+  animation:mktwinkle 7s ease-in-out infinite;
+}
+@keyframes mktwinkle{0%,100%{opacity:.86}50%{opacity:1}}
+[data-theme="warm"] body::before{
+  background-image:radial-gradient(ellipse at 50% -8%, rgba(229,182,108,.20), transparent 55%),url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' fill='none' stroke='%23e5b66c' stroke-opacity='.10'><path d='M60 300V150a60 60 0 0 1 120 0v150' stroke-width='2'/><path d='M220 300V150a60 60 0 0 1 120 0v150' stroke-width='2'/></svg>");
+  background-size:100% 100%, 100% 70%;
+  background-position:center top, center bottom;
+}
+[data-theme="light"] body::before{
+  background-image:<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300' fill='none' stroke='%238a6d1f' stroke-opacity='.13'><circle cx='150' cy='150' r='142' stroke-width='1.6'/><circle cx='150' cy='150' r='118' stroke-width='1'/><circle cx='150' cy='150' r='84' stroke-width='1.2'/><circle cx='150' cy='150' r='40' stroke-width='1.2'/><rect x='52' y='52' width='196' height='196' rx='16' stroke-width='1.5' transform='rotate(45 150 150)'/><rect x='52' y='52' width='196' height='196' rx='16' stroke-width='1.5'/><rect x='146' y='16' width='8' height='56' rx='4' stroke-width='1.1' transform='rotate(0 150 150)'/><rect x='146' y='16' width='8' height='56' rx='4' stroke-width='1.1' transform='rotate(30 150 150)'/><rect x='146' y='16' width='8' height='56' rx='4' stroke-width='1.1' transform='rotate(60 150 150)'/><rect x='146' y='16' width='8' height='56' rx='4' stroke-width='1.1' transform='rotate(90 150 150)'/><rect x='146' y='16' width='8' height='56' rx='4' stroke-width='1.1' transform='rotate(120 150 150)'/><rect x='146' y='16' width='8' height='56' rx='4' stroke-width='1.1' transform='rotate(150 150 150)'/><rect x='146' y='16' width='8' height='56' rx='4' stroke-width='1.1' transform='rotate(180 150 150)'/><rect x='146' y='16' width='8' height='56' rx='4' stroke-width='1.1' transform='rotate(210 150 150)'/><rect x='146' y='16' width='8' height='56' rx='4' stroke-width='1.1' transform='rotate(240 150 150)'/><rect x='146' y='16' width='8' height='56' rx='4' stroke-width='1.1' transform='rotate(270 150 150)'/><rect x='146' y='16' width='8' height='56' rx='4' stroke-width='1.1' transform='rotate(300 150 150)'/><rect x='146' y='16' width='8' height='56' rx='4' stroke-width='1.1' transform='rotate(330 150 150)'/><circle cx='150' cy='52' r='9' stroke-width='1' transform='rotate(15 150 150)'/><circle cx='150' cy='52' r='9' stroke-width='1' transform='rotate(45 150 150)'/><circle cx='150' cy='52' r='9' stroke-width='1' transform='rotate(75 150 150)'/><circle cx='150' cy='52' r='9' stroke-width='1' transform='rotate(105 150 150)'/><circle cx='150' cy='52' r='9' stroke-width='1' transform='rotate(135 150 150)'/><circle cx='150' cy='52' r='9' stroke-width='1' transform='rotate(165 150 150)'/><circle cx='150' cy='52' r='9' stroke-width='1' transform='rotate(195 150 150)'/><circle cx='150' cy='52' r='9' stroke-width='1' transform='rotate(225 150 150)'/><circle cx='150' cy='52' r='9' stroke-width='1' transform='rotate(255 150 150)'/><circle cx='150' cy='52' r='9' stroke-width='1' transform='rotate(285 150 150)'/><circle cx='150' cy='52' r='9' stroke-width='1' transform='rotate(315 150 150)'/><circle cx='150' cy='52' r='9' stroke-width='1' transform='rotate(345 150 150)'/></svg>, <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200' fill='none' stroke='%238a6d1f' stroke-opacity='.10'><path d='M0 200V120a80 80 0 0 1 80 80' stroke-width='1.6'/><path d='M18 200v-64a62 62 0 0 1 62 62' stroke-width='1.2' stroke-opacity='.7'/><path d='M400 200V120a80 80 0 0 0-80 80' stroke-width='1.6'/><path d='M382 200v-64a62 62 0 0 0-62 62' stroke-width='1.2' stroke-opacity='.7'/><path d='M120 200V150a30 30 0 0 1 60 0v50' stroke-width='1.1' stroke-opacity='.5'/><path d='M280 200V150a30 30 0 0 0-60 0v50' stroke-width='1.1' stroke-opacity='.5'/></svg>;
+  background-size:340px 340px, 100% 190px;
+  background-position:center -80px, center bottom;
+}
+@media (prefers-reduced-motion: reduce){[data-theme="night"] body::before{animation:none}}
+
+/* ===== الشريط العلوي ===== */
+.topbar{border-bottom:none;background:transparent}
+.topbar .iconbtn{width:46px;height:46px;border-radius:16px;background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.02));
+  border:1px solid var(--mk-card-br);box-shadow:0 0 18px var(--mk-glow), inset 0 1px 0 rgba(255,255,255,.16);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--gold)}
+[data-theme="light"] .topbar .iconbtn{background:linear-gradient(160deg,#fffdf7,#f2ead9)}
+.topbar .title.wm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;justify-content:flex-end}
+.topbar .title.wm small{flex-basis:100%;text-align:left}
+.mklogo{display:inline-flex;align-items:center;flex:none}
+.mklogo svg{width:34px;height:34px;color:var(--gold);filter:drop-shadow(0 0 10px var(--mk-glow))}
+
+/* ===== البطاقة الرئيسية ===== */
+.hero2{box-shadow:0 0 26px var(--mk-glow), 0 16px 44px rgba(0,0,0,.42), inset 0 0 0 1px var(--gold-faint), inset 0 1px 0 rgba(255,255,255,.10)}
+[data-theme="light"] .hero2{box-shadow:0 0 20px var(--mk-glow), 0 12px 30px rgba(107,83,20,.14), inset 0 0 0 1px var(--gold-faint)}
+.hero2::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background-image:radial-gradient(rgba(217,180,74,.13) 1px, transparent 1px);background-size:14px 14px;opacity:.55;
+  -webkit-mask-image:linear-gradient(180deg,#000 26%,transparent 94%);
+  mask-image:linear-gradient(180deg,#000 26%,transparent 94%)}
+.hero2 .moon{color:var(--mk-moon);opacity:1;filter:drop-shadow(0 0 16px var(--mk-glow)) drop-shadow(0 0 4px var(--mk-glow))}
+.hero2 .lp{background:rgba(6,14,12,.62);border-color:var(--gold-line);box-shadow:0 0 12px rgba(0,0,0,.18)}
+[data-theme="light"] .hero2 .lp{background:rgba(255,253,247,.80)}
+[data-theme="night"] .hero2 .lp{background:rgba(6,12,26,.62)}
+[data-theme="warm"] .hero2 .lp{background:rgba(26,16,8,.62)}
+.hero2 .nextlbl{box-shadow:0 0 16px var(--mk-glow), inset 0 1px 0 rgba(255,255,255,.08)}
+.hero2 .count{color:var(--mk-count-ink);text-shadow:var(--mk-count-glow)}
+
+/* ===== بلاطات الصلاة ===== */
+.hero2 .prow{gap:7px}
+.hero2 .pc{border-radius:14px;padding:9px 2px;backdrop-filter:blur(6px);background:rgba(6,14,12,.52)}
+[data-theme="night"] .hero2 .pc{background:rgba(6,12,26,.52)}
+[data-theme="warm"] .hero2 .pc{background:rgba(26,16,8,.52);border-radius:46% 46% 13px 13px / 32% 32% 13px 13px;padding:12px 2px 9px}
+[data-theme="light"] .hero2 .pc{background:rgba(255,253,247,.72)}
+.hero2 .pc.now{background:var(--mk-active-bg);border-color:var(--gold);
+  box-shadow:0 0 22px var(--mk-glow), 0 6px 16px rgba(0,0,0,.26), inset 0 1px 0 rgba(255,255,255,.28)}
+.hero2 .pc.now .pn,.hero2 .pc.now .pn svg,.hero2 .pc.now .pt{color:var(--mk-active-ink);stroke:var(--mk-active-ink)}
+.hero2 .pc.now .pn svg{filter:drop-shadow(0 0 6px var(--mk-glow))}
+.hero2 .pc.now .pt{font-weight:800}
+
+/* ===== التاريخ الهجري ===== */
+#hijri{border-radius:999px !important;border:1px solid var(--gold-line) !important;background:rgba(6,14,12,.55) !important;
+  box-shadow:0 0 18px var(--mk-glow)}
+[data-theme="night"] #hijri{background:rgba(6,12,26,.55) !important}
+[data-theme="warm"] #hijri{background:rgba(26,16,8,.55) !important}
+[data-theme="light"] #hijri{background:rgba(255,253,247,.85) !important}
+
+/* ===== البطاقات الزجاجية الملوّنة بحسب النوع ===== */
+.acard{background:var(--mk-c1);border-color:var(--mk-card-br);
+  backdrop-filter:blur(12px) saturate(1.06);-webkit-backdrop-filter:blur(12px) saturate(1.06);
+  box-shadow:var(--mk-card-glow), 0 10px 26px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.10)}
+#cardWird{background:var(--mk-c2)}
+#cardRing{background:var(--mk-c3)}
+[data-theme="light"] .acard{box-shadow:var(--mk-card-glow), 0 8px 22px rgba(107,83,20,.10), inset 0 1px 0 rgba(255,255,255,.85)}
+.acard .aic{background:rgba(255,255,255,.06);border-color:var(--mk-card-br)}
+[data-theme="light"] .acard .aic{background:rgba(255,255,255,.75)}
+.acard .go{box-shadow:0 0 18px var(--mk-glow), 0 4px 12px rgba(0,0,0,.25)}
+
+/* ===== حلقة الطاعات ===== */
+#cardRing svg circle{stroke-width:7}
+#cardRing svg circle:not(#ringC){stroke:var(--mk-ring-track);filter:drop-shadow(0 0 7px rgba(122,150,214,.55))}
+#cardRing #ringC{filter:drop-shadow(0 0 8px var(--gold))}
+#cardRing #ringN{filter:drop-shadow(0 0 6px var(--mk-glow))}
+
+/* ===== شبكة الأقسام ===== */
+.g3{background:var(--mk-c1);border-color:var(--mk-card-br);backdrop-filter:blur(8px)}
+.g3 .gic{box-shadow:0 0 14px var(--mk-glow) inset, 0 0 10px var(--mk-glow)}
+
+/* ===== الشريط السفلي ===== */
+.bottomnav a.active::before{width:64px;height:22px;top:-9px;
+  background:radial-gradient(ellipse at center, var(--mk-glow), transparent 72%)}
+.bottomnav a.active svg{filter:drop-shadow(0 0 7px var(--mk-glow))}
+
+/* ===== v2 refinements: أقمار أكبر، حلقات أسمك، أزرار زجاجية، زخرفة داخل البطاقة ===== */
+.hero2 .moon svg{width:38px;height:38px}
+[data-theme="night"] .hero2 .moon{filter:drop-shadow(0 0 22px rgba(226,239,255,.75)) drop-shadow(0 0 8px rgba(226,239,255,.55))}
+[data-theme="dark"] .hero2 .moon{filter:drop-shadow(0 0 20px rgba(232,200,106,.60)) drop-shadow(0 0 6px rgba(232,200,106,.45))}
+[data-theme="warm"] .hero2 .moon{filter:drop-shadow(0 0 20px rgba(242,215,158,.62)) drop-shadow(0 0 6px rgba(242,215,158,.45))}
+
+.hero2::after{background-image:radial-gradient(rgba(217,180,74,.13) 1px, transparent 1px), url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%23e5b66c' stroke-opacity='.22'><path d='M10 190V120a50 50 0 0 1 50-50' stroke-width='1.4'/><path d='M10 160V120a20 20 0 0 1 20-20' stroke-width='1.2'/><circle cx='60' cy='70' r='26' stroke-width='1.2'/><circle cx='60' cy='70' r='14' stroke-width='1'/><rect x='38' y='48' width='44' height='44' stroke-width='1' transform='rotate(45 60 70)'/><path d='M10 100h30M10 120h50' stroke-width='1' stroke-opacity='.6'/></svg>");background-size:14px 14px, 190px 190px;
+  background-position:0 0, left bottom;background-repeat:repeat, no-repeat}
+[data-theme="night"] .hero2::after{background-image:radial-gradient(rgba(217,180,74,.13) 1px, transparent 1px), url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%239ec5ff' stroke-opacity='.20'><path d='M10 190V120a50 50 0 0 1 50-50' stroke-width='1.4'/><path d='M10 160V120a20 20 0 0 1 20-20' stroke-width='1.2'/><circle cx='60' cy='70' r='26' stroke-width='1.2'/><circle cx='60' cy='70' r='14' stroke-width='1'/><rect x='38' y='48' width='44' height='44' stroke-width='1' transform='rotate(45 60 70)'/><path d='M10 100h30M10 120h50' stroke-width='1' stroke-opacity='.6'/></svg>");background-size:14px 14px, 190px 190px;
+  background-position:0 0, left bottom;background-repeat:repeat, no-repeat;opacity:.75}
+
+/* أزرار الإجراءات: زجاج ملوّن */
+.acard .go{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+:root{--mk-p1-bg:rgba(43,168,154,.20);--mk-p1-ink:#bff3ea;--mk-p1-br:rgba(43,168,154,.55);
+  --mk-p2-bg:rgba(52,168,83,.20);--mk-p2-ink:#c6f2d2;--mk-p2-br:rgba(52,168,83,.55);
+  --mk-p3-bg:rgba(74,143,231,.20);--mk-p3-ink:#cfe2ff;--mk-p3-br:rgba(74,143,231,.55)}
+[data-theme="night"]{--mk-p1-bg:rgba(200,226,255,.20);--mk-p1-ink:#eaf4ff;--mk-p1-br:rgba(200,226,255,.55);
+  --mk-p2-bg:rgba(150,240,200,.20);--mk-p2-ink:#e6fff5;--mk-p2-br:rgba(150,240,200,.55);
+  --mk-p3-bg:rgba(170,200,255,.20);--mk-p3-ink:#eaf2ff;--mk-p3-br:rgba(170,200,255,.55);
+  --mk-c2:linear-gradient(160deg,rgba(46,104,80,.62),rgba(9,26,24,.88));
+  --mk-c1:linear-gradient(160deg,rgba(40,74,120,.55),rgba(8,18,34,.90))}
+[data-theme="warm"]{--mk-p1-bg:rgba(140,176,214,.34);--mk-p1-ink:#0b1420;--mk-p1-br:rgba(140,176,214,.6);
+  --mk-p2-bg:rgba(151,188,102,.34);--mk-p2-ink:#121a08;--mk-p2-br:rgba(151,188,102,.6);
+  --mk-p3-bg:rgba(236,192,114,.30);--mk-p3-ink:#1f1405;--mk-p3-br:rgba(236,192,114,.6)}
+[data-theme="light"]{--mk-p1-bg:rgba(107,150,196,.20);--mk-p1-ink:#123049;--mk-p1-br:rgba(107,150,196,.5);
+  --mk-p2-bg:rgba(120,160,80,.20);--mk-p2-ink:#1d2a10;--mk-p2-br:rgba(120,160,80,.5);
+  --mk-p3-bg:rgba(138,109,31,.18);--mk-p3-ink:#2c2109;--mk-p3-br:rgba(138,109,31,.5)}
+#cardSmart .go{background:var(--mk-p1-bg);color:var(--mk-p1-ink);border:1px solid var(--mk-p1-br)}
+#cardWird .go{background:var(--mk-p2-bg);color:var(--mk-p2-ink);border:1px solid var(--mk-p2-br)}
+#cardRing .go{background:var(--mk-p3-bg);color:var(--mk-p3-ink);border:1px solid var(--mk-p3-br)}
+#cardSmart .go,#cardWird .go,#cardRing .go{box-shadow:0 0 18px var(--mk-glow), inset 0 1px 0 rgba(255,255,255,.25)}
+
+/* الحلقة: أسمك وأكثر توهجًا */
+#cardRing svg circle{stroke-width:8}
+[data-theme="night"] #cardRing #ringC{filter:drop-shadow(0 0 10px rgba(226,239,255,.85))}
+[data-theme="night"] #cardRing svg circle:not(#ringC){stroke:rgba(196,216,255,.55);filter:drop-shadow(0 0 8px rgba(196,216,255,.6))}
+
+/* نجمة منقضّة خفيفة في خلفية الليل */
+[data-theme="night"] body::before{background-image:
+    radial-gradient(1.6px 1.6px at 20% 24%, rgba(255,255,255,.62), transparent),
+    radial-gradient(1.3px 1.3px at 68% 11%, rgba(206,226,255,.55), transparent),
+    radial-gradient(1.1px 1.1px at 44% 63%, rgba(255,255,255,.42), transparent),
+    radial-gradient(1.8px 1.8px at 86% 48%, rgba(196,220,255,.48), transparent),
+    radial-gradient(1px 1px at 9% 78%, rgba(255,255,255,.38), transparent),
+    radial-gradient(1.4px 1.4px at 33% 92%, rgba(214,232,255,.34), transparent),
+    radial-gradient(ellipse at 50% -6%, rgba(158,197,255,.16), transparent 58%);
+  background-size:150px 150px,210px 210px,120px 120px,260px 260px,180px 180px,230px 230px,100% 100%;
+  background-position:0 0,0 0,0 0,0 0,0 0,0 0, center top;
+  background-repeat:repeat,repeat,repeat,repeat,repeat,repeat,no-repeat}
+
+/* ===== v2 refinements: أقمار أكبر، حلقات أسمك، أزرار زجاجية، زخرفة داخل البطاقة ===== */
+.hero2 .moon svg{width:38px;height:38px}
+[data-theme="night"] .hero2 .moon{filter:drop-shadow(0 0 22px rgba(226,239,255,.75)) drop-shadow(0 0 8px rgba(226,239,255,.55))}
+[data-theme="dark"] .hero2 .moon{filter:drop-shadow(0 0 20px rgba(232,200,106,.60)) drop-shadow(0 0 6px rgba(232,200,106,.45))}
+[data-theme="warm"] .hero2 .moon{filter:drop-shadow(0 0 20px rgba(242,215,158,.62)) drop-shadow(0 0 6px rgba(242,215,158,.45))}
+
+.hero2::after{background-image:radial-gradient(rgba(217,180,74,.13) 1px, transparent 1px), url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%23e5b66c' stroke-opacity='.22'><path d='M10 190V120a50 50 0 0 1 50-50' stroke-width='1.4'/><path d='M10 160V120a20 20 0 0 1 20-20' stroke-width='1.2'/><circle cx='60' cy='70' r='26' stroke-width='1.2'/><circle cx='60' cy='70' r='14' stroke-width='1'/><rect x='38' y='48' width='44' height='44' stroke-width='1' transform='rotate(45 60 70)'/><path d='M10 100h30M10 120h50' stroke-width='1' stroke-opacity='.6'/></svg>");background-size:14px 14px, 190px 190px;
+  background-position:0 0, left bottom;background-repeat:repeat, no-repeat}
+[data-theme="night"] .hero2::after{background-image:radial-gradient(rgba(217,180,74,.13) 1px, transparent 1px), url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%239ec5ff' stroke-opacity='.20'><path d='M10 190V120a50 50 0 0 1 50-50' stroke-width='1.4'/><path d='M10 160V120a20 20 0 0 1 20-20' stroke-width='1.2'/><circle cx='60' cy='70' r='26' stroke-width='1.2'/><circle cx='60' cy='70' r='14' stroke-width='1'/><rect x='38' y='48' width='44' height='44' stroke-width='1' transform='rotate(45 60 70)'/><path d='M10 100h30M10 120h50' stroke-width='1' stroke-opacity='.6'/></svg>");background-size:14px 14px, 190px 190px;
+  background-position:0 0, left bottom;background-repeat:repeat, no-repeat;opacity:.75}
+
+/* أزرار الإجراءات: زجاج ملوّن */
+.acard .go{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+:root{--mk-p1-bg:rgba(43,168,154,.20);--mk-p1-ink:#bff3ea;--mk-p1-br:rgba(43,168,154,.55);
+  --mk-p2-bg:rgba(52,168,83,.20);--mk-p2-ink:#c6f2d2;--mk-p2-br:rgba(52,168,83,.55);
+  --mk-p3-bg:rgba(74,143,231,.20);--mk-p3-ink:#cfe2ff;--mk-p3-br:rgba(74,143,231,.55)}
+[data-theme="night"]{--mk-p1-bg:rgba(200,226,255,.20);--mk-p1-ink:#eaf4ff;--mk-p1-br:rgba(200,226,255,.55);
+  --mk-p2-bg:rgba(150,240,200,.20);--mk-p2-ink:#e6fff5;--mk-p2-br:rgba(150,240,200,.55);
+  --mk-p3-bg:rgba(170,200,255,.20);--mk-p3-ink:#eaf2ff;--mk-p3-br:rgba(170,200,255,.55);
+  --mk-c2:linear-gradient(160deg,rgba(46,104,80,.62),rgba(9,26,24,.88));
+  --mk-c1:linear-gradient(160deg,rgba(40,74,120,.55),rgba(8,18,34,.90))}
+[data-theme="warm"]{--mk-p1-bg:rgba(140,176,214,.34);--mk-p1-ink:#0b1420;--mk-p1-br:rgba(140,176,214,.6);
+  --mk-p2-bg:rgba(151,188,102,.34);--mk-p2-ink:#121a08;--mk-p2-br:rgba(151,188,102,.6);
+  --mk-p3-bg:rgba(236,192,114,.30);--mk-p3-ink:#1f1405;--mk-p3-br:rgba(236,192,114,.6)}
+[data-theme="light"]{--mk-p1-bg:rgba(107,150,196,.20);--mk-p1-ink:#123049;--mk-p1-br:rgba(107,150,196,.5);
+  --mk-p2-bg:rgba(120,160,80,.20);--mk-p2-ink:#1d2a10;--mk-p2-br:rgba(120,160,80,.5);
+  --mk-p3-bg:rgba(138,109,31,.18);--mk-p3-ink:#2c2109;--mk-p3-br:rgba(138,109,31,.5)}
+#cardSmart .go{background:var(--mk-p1-bg);color:var(--mk-p1-ink);border:1px solid var(--mk-p1-br)}
+#cardWird .go{background:var(--mk-p2-bg);color:var(--mk-p2-ink);border:1px solid var(--mk-p2-br)}
+#cardRing .go{background:var(--mk-p3-bg);color:var(--mk-p3-ink);border:1px solid var(--mk-p3-br)}
+#cardSmart .go,#cardWird .go,#cardRing .go{box-shadow:0 0 18px var(--mk-glow), inset 0 1px 0 rgba(255,255,255,.25)}
+
+/* الحلقة: أسمك وأكثر توهجًا */
+#cardRing svg circle{stroke-width:8}
+[data-theme="night"] #cardRing #ringC{filter:drop-shadow(0 0 10px rgba(226,239,255,.85))}
+[data-theme="night"] #cardRing svg circle:not(#ringC){stroke:rgba(196,216,255,.55);filter:drop-shadow(0 0 8px rgba(196,216,255,.6))}
+
+/* نجمة منقضّة خفيفة في خلفية الليل */
+[data-theme="night"] body::before{background-image:
+    radial-gradient(1.6px 1.6px at 20% 24%, rgba(255,255,255,.62), transparent),
+    radial-gradient(1.3px 1.3px at 68% 11%, rgba(206,226,255,.55), transparent),
+    radial-gradient(1.1px 1.1px at 44% 63%, rgba(255,255,255,.42), transparent),
+    radial-gradient(1.8px 1.8px at 86% 48%, rgba(196,220,255,.48), transparent),
+    radial-gradient(1px 1px at 9% 78%, rgba(255,255,255,.38), transparent),
+    radial-gradient(1.4px 1.4px at 33% 92%, rgba(214,232,255,.34), transparent),
+    radial-gradient(ellipse at 50% -6%, rgba(158,197,255,.16), transparent 58%);
+  background-size:150px 150px,210px 210px,120px 120px,260px 260px,180px 180px,230px 230px,100% 100%;
+  background-position:0 0,0 0,0 0,0 0,0 0,0 0, center top;
+  background-repeat:repeat,repeat,repeat,repeat,repeat,repeat,no-repeat}
+
+/* ===== ضبط مقاسات الشريط العلوي ===== */
+.topbar{gap:8px;padding-top:10px;padding-bottom:8px}
+.topbar .iconbtn{width:44px;height:44px;border-radius:15px}
+.topbar .title.wm{font-size:1.3rem;white-space:nowrap;line-height:1.35}
+.topbar .title.wm small{font-size:.66rem}
+.mklogo svg{width:30px;height:30px}
