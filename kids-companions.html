@@ -382,36 +382,14 @@
 
 
 <script>
-  const defaultPosts = [
-    {
-      id: "p1",
-      author: "أبو آدم",
-      avatar: "",
-      category: "دعاء",
-      time: "اليوم",
-      text: "اللهم ارزق صحبتنا راحة البال وسعة الرزق وتوفيقاً في كل خطوة، واجمعنا على الخير دائماً.",
-      likes: 4,
-      likedByMe: false,
-      comments: [
-        { author: "سمير", text: "آمين يا رب العالمين." }
-      ]
-    },
-    {
-      id: "p2",
-      author: "رفيق الخير",
-      avatar: "",
-      category: "تذكير",
-      time: "اليوم",
-      text: "تذكير خفيف للصحبة: لا تنسوا وردكم اليومي واستغفاراً يفتح أبواب الطمأنينة.",
-      likes: 3,
-      likedByMe: false,
-      comments: []
-    }
-  ];
+  // الحائط يبدأ فارغًا: لا منشورات وهمية ولا إعجابات مزيّفة
+  const defaultPosts = [];
+  // تنظيف النسخ المحفوظة عند من زار الموقع قبل إزالة المنشورات التجريبية
+  const demoPostIds = ["p1", "p2"];
 
   let currentUser = JSON.parse(localStorage.getItem("sakina_companion_user") || "null");
   let selectedAvatar = "";
-  let postsData = JSON.parse(localStorage.getItem("sakina_companion_posts") || "null") || defaultPosts;
+  let postsData = (JSON.parse(localStorage.getItem("sakina_companion_posts") || "null") || defaultPosts).filter(p => p && !demoPostIds.includes(p.id));
   let openCommentsMap = {};
 
   function toAr(n) {
