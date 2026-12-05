@@ -98,7 +98,7 @@
     border-top:1px dashed var(--gold-faint);padding-top:8px}
   .dh-fadl{font-size:.78rem;color:var(--gold);margin-top:6px;line-height:1.8;opacity:.9}
   .tapbtn{display:block;width:100%;margin-top:12px;border:none;cursor:pointer;background:var(--gold);
-    color:#141005;border-radius:14px;padding:12px;font-size:.95rem;font-weight:700;font-family:inherit}
+    color:var(--bg);border-radius:14px;padding:12px;font-size:.95rem;font-weight:700;font-family:inherit}
   .tapbtn:disabled{background:var(--card2);color:var(--ink-faint)}
   /* tasbeeh */
   .ts-total{display:flex;justify-content:space-between;align-items:center;background:var(--card);
@@ -158,8 +158,67 @@
   .bottomnav a.active{color:var(--gold)}
   .bottomnav a svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;
     stroke-linecap:round;stroke-linejoin:round}
+  /* الشريط العلوي معتم: mockup.css يجعله شفافًا فيظهر نص الذكر من خلفه */
+  #app .topbar{background:var(--bg)}
+  /* شريط أدوات مضغوط + خيط التقدّم (مطابق لصفحة الأذكار) */
+  .dh-head{position:sticky;top:var(--tb-h,64px);z-index:20;display:flex;align-items:center;gap:10px;
+    background:var(--bg);padding:6px 0 4px}
+  .dh-head h2{color:var(--gold);font-size:1rem;margin:0;flex:1;font-weight:700;line-height:1.4;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dh-acts{display:flex;align-items:center;gap:8px}
+  .tbtn{display:inline-flex;align-items:center;justify-content:center;min-width:34px;width:34px;height:34px;padding:0;flex:0 0 auto;
+    border:none;background:transparent;color:var(--gold);border-radius:9px;font-family:inherit;font-size:.8rem;font-weight:700;
+    cursor:pointer;transition:background .2s,color .2s}
+  .tbtn:active{background:var(--gold-faint)}
+  .tbtn[aria-pressed="false"]{color:var(--ink-faint)}
+  .tbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .dh-bar{height:3px;border-radius:3px;background:var(--gold-faint);margin:0 0 8px;overflow:hidden}
+  .dh-bar>i{display:block;height:100%;background:var(--gold);border-radius:3px;transition:width .35s ease}
+  /* تأكيد التصفير */
+  .cf{position:fixed;inset:0;z-index:65;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:22px}
+  .cf .box{width:100%;max-width:330px;background:var(--card);border:1px solid var(--gold-line);border-radius:16px;padding:18px}
+  .cf h4{color:var(--gold);font-size:1rem;margin-bottom:8px}
+  .cf p{color:var(--ink-dim);font-size:.85rem;line-height:1.75;margin-bottom:16px}
+  .cf .row{display:flex;gap:8px;align-items:center}
+  .cf .row .btn-green{flex:1;margin:0}
+  /* وضع القراءة */
+  .reader{position:fixed;inset:0;z-index:55;background:var(--bg);display:flex;flex-direction:column;
+    padding:12px 16px calc(16px + env(safe-area-inset-bottom));overflow-y:auto;max-width:520px;margin:0 auto}
+  .rd-top{display:flex;align-items:center;gap:8px}
+  .rd-nav{display:flex;gap:6px}
+  .rd-ttl{flex:1;text-align:center;color:var(--gold);font-weight:700;font-size:.95rem}
+  .rd-sub{text-align:center;color:var(--ink-faint);font-size:.72rem;margin:2px 0 8px;line-height:1.6}
+  .rd-card{background:var(--card);border:1px solid var(--gold-faint);border-radius:16px;padding:16px;margin-top:10px}
+  .rd-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--gold);font-size:.76rem;margin-bottom:12px}
+  .rd-acts{display:flex;gap:2px}
+  .rd-act{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border:none;background:transparent;
+    color:var(--gold);cursor:pointer;border-radius:10px;font-size:15px;font-family:inherit}
+  .rd-act:active{background:var(--gold-faint)}
+  .rd-act svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .rd-text{font-family:"Amiri","Scheherazade New",serif;font-size:var(--dh-fs,20px);line-height:2.1;text-align:center}
+  .rd-src{display:block;text-align:center;color:var(--ink-faint);font-size:.75rem;margin-top:12px;line-height:1.8}
+  .rd-fadl{display:block;text-align:center;color:var(--gold);font-size:.78rem;margin-top:8px;line-height:1.8;opacity:.9}
+  .ring{position:relative;width:206px;height:206px;margin:20px auto 0;border:none;background:transparent;padding:0;cursor:pointer;display:block}
+  .ring .disc{position:absolute;inset:14px;border-radius:50%;background:var(--card2);border:1px solid var(--gold-faint)}
+  .ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+  .ring .trk{fill:none;stroke:var(--gold-faint);stroke-width:7}
+  .ring .fl{fill:none;stroke:var(--gold);stroke-width:7;stroke-linecap:round;transition:stroke-dasharray .3s ease}
+  .ring .num{position:absolute;left:0;right:0;top:34%;text-align:center;font-size:2.9rem;font-weight:700;color:var(--gold);line-height:1;z-index:2}
+  .ring .cap{position:absolute;left:0;right:0;top:62%;text-align:center;font-size:.72rem;color:var(--ink-dim);z-index:2}
+  .ring .disc,.ring svg{z-index:1}
+  .ring.done .disc{background:rgba(76,175,125,.22);border-color:rgba(76,175,125,.55)}
+  .ring.done .trk{stroke:rgba(76,175,125,.35)}
+  .ring.done .fl{stroke:#4caf7d;stroke-width:8}
+  .ring.done .num{color:#fff;font-size:2.3rem}
+  .ring.done .cap{color:#4caf7d;font-weight:700}
+  .rd-chip{display:inline-flex;align-items:center;gap:4px;background:rgba(76,175,125,.15);color:#4caf7d;
+    border:1px solid rgba(76,175,125,.35);border-radius:20px;padding:2px 10px;font-size:.7rem;font-weight:700}
+  .rd-mini{display:flex;gap:8px;justify-content:center;margin-top:12px}
+  .rd-next{width:100%;margin-top:auto}
+  .rd-foot{padding-top:16px}
   /* focus mode */
-  body.focus .belt,body.focus .topbar,body.focus .pbar,body.focus .progress-line,body.focus .dh-actions,body.focus .bottomnav{display:none}
+  body.focus .belt,body.focus .topbar,body.focus .pbar,body.focus .progress-line,body.focus .bottomnav{display:none}
+  body.focus .dh-head{top:0}
 </style>
 <link rel="stylesheet" href="css/legacy.css">
 <link rel="stylesheet" href="css/mockup.css">
@@ -293,24 +352,49 @@ function hisnRender(){
   }).join(''):'<div class="empty">لا نتائج مطابقة</div>';
 }
 function dhState(cat,idx){return S.dhCounts[cat+':'+idx]||0}
+function curCat(){return parseInt((location.hash||'').split('/')[2])}
+const AR=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[+d]);
+const FS=[20,24,29,34];
+function fsIdx(){const v=LS.get('fsIdx',null);
+  if(typeof v==='number'&&v>=0&&v<FS.length)return v;
+  let best=0;FS.forEach((f,i)=>{if(Math.abs(f-S.font)<Math.abs(FS[best]-S.font))best=i});return best}
+function setFs(i){LS.set('fsIdx',i);S.font=FS[i];document.documentElement.style.setProperty('--dh-fs',S.font+'px')}
+const READ_SVG='<path d="M4 5.2c2.6-1.1 5.2-1.1 8 .6 2.8-1.7 5.4-1.7 8-.6v12.4c-2.6-1.1-5.2-1.1-8 .6-2.8-1.7-5.4-1.7-8-.6z"/><path d="M12 5.8v12.6"/>';
+const SHARE_SVG='<path d="M12 16V4"/><path d="M8 8l4-4 4 4"/><path d="M5 14v5a1 1 0 001 1h12a1 1 0 001-1v-5"/>';
+const COPY_SVG='<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5H6a2 2 0 00-2 2v9"/>';
+function times(n){n=Math.abs(n);if(n===1)return 'مرة واحدة';if(n===2)return 'مرتين';if(n>=3&&n<=10)return AR(n)+' مرات';return AR(n)+' مرة'}
+function catDone(cat){const c=DATA.categories[cat];return c.items.filter((it,i)=>dhState(cat,i)>=it.c).length}
 function viewDhikr(cat){
   const c=DATA.categories[cat];
   if(!c){go('#/hisn');return}
-  const total=c.items.length;
-  const doneN=c.items.filter((it,i)=>dhState(cat,i)>=it.c).length;
-  const extra=`
-    <div class="dh-tools">
-      ${iconBtn('↺',`resetDh(${cat})`,false,'إعادة')}
-      ${iconBtn('أ+',`fontUp()`,false,'تكبير الخط')}
-      ${iconBtn('أ-',`fontDown()`,false,'تصغير الخط')}
-      ${iconBtn('ٱ',`toggleTash()`,S.tashkeel,'التشكيل')}
-      ${iconBtn('⛶',`document.body.classList.add('focus')`,false,'وضع التركيز')}
-    </div>`;
-  $('#app').innerHTML=topbar(stripTash(c.title).slice(0,18)+'…',extra)+`
-    <div class="progress-line">${IDX_TITLE(cat)} · ${doneN}/${total} مكتمل</div>
-    <div class="pbar"><div style="width:${total?Math.round(doneN/total*100):0}%"></div></div>
+  const total=c.items.length, doneN=catDone(cat);
+  document.documentElement.style.setProperty('--dh-fs',FS[fsIdx()]+'px');
+  $('#app').innerHTML=`
+    <div class="topbar">
+      <button class="iconbtn" onclick="history.length>1?history.back():go('#/')" title="رجوع">➜</button>
+      <div class="title">${S.tashkeel?c.title:stripTash(c.title)}<small>${IDX_TITLE(cat)}</small></div>
+      <button class="iconbtn" onclick="location.href='index.html'" title="الرئيسية"><svg class="ei" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></button>
+    </div>
+    <div class="dh-head">
+      <h2 id="dhProg">${AR(doneN)}/${AR(total)} مكتمل</h2>
+      <div class="dh-acts">
+        <button class="tbtn" id="tRead" title="وضع القراءة"><svg viewBox="0 0 24 24">${READ_SVG}</svg></button>
+        <button class="tbtn" id="tTash" aria-pressed="${S.tashkeel}" title="التشكيل">A</button>
+        <button class="tbtn" id="tSize" title="حجم النص">TT</button>
+        <button class="tbtn" id="tReset" title="تصفير عدادات هذا الباب">↺</button>
+        <button class="tbtn" id="tFocus" title="وضع التركيز">⛶</button>
+      </div>
+    </div>
+    <div class="dh-bar"><i id="dhBar" style="width:${total?Math.round(doneN/total*100):0}%"></i></div>
     <div id="dhBody">${c.items.map((it,i)=>dhCard(cat,it,i)).join('')}</div>`;
-  document.documentElement.style.setProperty('--dh-fs',S.font+'px');
+  const tb=document.querySelector('.topbar');
+  if(tb)document.documentElement.style.setProperty('--tb-h',tb.offsetHeight+'px');
+  const tR=$('#tRead');
+  if(tR)tR.onclick=()=>{const first=c.items.findIndex((it,i)=>dhState(cat,i)<(it.c||1));openReader(cat,first<0?0:first)};
+  const tT=$('#tTash'); if(tT)tT.onclick=()=>toggleTash();
+  const tS=$('#tSize'); if(tS)tS.onclick=()=>{setFs((fsIdx()+1)%FS.length);if($('#reader'))renderReader()};
+  const tRs=$('#tReset'); if(tRs)tRs.onclick=()=>askReset(cat);
+  const tF=$('#tFocus'); if(tF)tF.onclick=()=>document.body.classList.toggle('focus');
   const start=S.last&&S.last.cat===cat?S.last.idx:0;
   if(start>0){const el=document.getElementById('dh-'+start);
     if(el)setTimeout(()=>el.scrollIntoView({block:'start'}),50);}
@@ -326,8 +410,8 @@ function dhCard(cat,it,i){
   return `<div class="dh-card${isDone?' done':''}" id="dh-${i}">
     <div class="dh-top">
       <div class="dh-actions">
-        ${iconBtn('',`shareDh(${cat},${i})`,false,'مشاركة')}
-        ${iconBtn('',`copyDh(${cat},${i})`,false,'نسخ')}
+        ${iconBtn(`<svg class="ei" viewBox="0 0 24 24">${SHARE_SVG}</svg>`,`shareDh(${cat},${i})`,false,'مشاركة')}
+        ${iconBtn(`<svg class="ei" viewBox="0 0 24 24">${COPY_SVG}</svg>`,`copyDh(${cat},${i})`,false,'نسخ')}
         ${iconBtn(fav?'★':'☆',`favDh(${cat},${i})`,fav,'مفضلة')}
       </div>
       <div class="dh-count">العدد: ${done} / ${target}</div>
@@ -339,12 +423,10 @@ function dhCard(cat,it,i){
 }
 function refreshDh(cat){
   const c=DATA.categories[cat];
-  $('#dhBody').innerHTML=c.items.map((it,i)=>dhCard(cat,it,i)).join('');
-  const doneN=c.items.filter((it,i)=>dhState(cat,i)>=it.c).length;
-  const pl=document.querySelector('.progress-line');
-  if(pl)pl.textContent=`${IDX_TITLE(cat)} · ${doneN}/${c.items.length} مكتمل`;
-  const pb=document.querySelector('.pbar>div');
-  if(pb)pb.style.width=(c.items.length?Math.round(doneN/c.items.length*100):0)+'%';
+  const body=$('#dhBody'); if(body)body.innerHTML=c.items.map((it,i)=>dhCard(cat,it,i)).join('');
+  const doneN=catDone(cat);
+  const pr=$('#dhProg'); if(pr)pr.textContent=AR(doneN)+'/'+AR(c.items.length)+' مكتمل';
+  const pb=$('#dhBar'); if(pb)pb.style.width=(c.items.length?Math.round(doneN/c.items.length*100):0)+'%';
 }
 function tapDh(cat,i){
   const it=DATA.categories[cat].items[i];
@@ -353,13 +435,124 @@ function tapDh(cat,i){
   if(S.vib&&navigator.vibrate)navigator.vibrate(12);
   refreshDh(cat);
 }
+function askReset(cat){
+  const c=DATA.categories[cat];
+  const el=document.createElement('div'); el.className='cf';
+  el.innerHTML=`<div class="box"><h4>تصفير عدادات «${S.tashkeel?c.title:stripTash(c.title)}»</h4>
+    <p>سيُصفَّر كل ما أكملته في هذا الباب، ويعود شريط التقدّم إلى البداية. لا يمكن التراجع.</p>
+    <div class="row"><button class="btn-green" id="cfYes">تصفير</button><button class="ts-undo" id="cfNo">إلغاء</button></div></div>`;
+  document.body.appendChild(el);
+  el.querySelector('#cfNo').onclick=()=>el.remove();
+  el.querySelector('#cfYes').onclick=()=>{el.remove();resetDh(cat)};
+  el.onclick=e=>{if(e.target===el)el.remove()};
+}
 function resetDh(cat){
   DATA.categories[cat].items.forEach((it,i)=>{delete S.dhCounts[cat+':'+i]});
-  LS.set('dhCounts',S.dhCounts);refreshDh(cat);toast('تمت إعادة العداد');
+  LS.set('dhCounts',S.dhCounts);
+  refreshDh(cat); if($('#reader'))renderReader();
+  toast('تمت إعادة العداد');
 }
-function fontUp(){S.font=Math.min(S.font+2,34);LS.set('font',S.font);document.documentElement.style.setProperty('--dh-fs',S.font+'px')}
-function fontDown(){S.font=Math.max(S.font-2,14);LS.set('font',S.font);document.documentElement.style.setProperty('--dh-fs',S.font+'px')}
-function toggleTash(){S.tashkeel=!S.tashkeel;LS.set('tashkeel',S.tashkeel);route()}
+function toggleTash(){
+  S.tashkeel=!S.tashkeel; LS.set('tashkeel',S.tashkeel);
+  if($('#reader')){renderReader();return}
+  const cat=curCat(), y=window.scrollY;
+  viewDhikr(cat); window.scrollTo(0,y);
+}
+/* ---------- وضع القراءة ---------- */
+let RD={cat:null,ix:0}, rdTimer=null;
+function openReader(cat,ix){RD={cat,ix:ix||0};document.body.style.overflow='hidden';renderReader()}
+function closeReader(){
+  if(rdTimer){clearTimeout(rdTimer);rdTimer=null}
+  const r=$('#reader'); if(r)r.remove();
+  document.body.style.overflow='';
+  const cat=RD.cat;
+  if(cat!==null&&DATA.categories[cat]){const y=window.scrollY;viewDhikr(cat);window.scrollTo(0,y)}
+}
+function rdGo(d){
+  if(rdTimer){clearTimeout(rdTimer);rdTimer=null}
+  const c=DATA.categories[RD.cat]; if(!c)return;
+  const nx=Math.max(0,Math.min(c.items.length-1,RD.ix+d)); if(nx===RD.ix)return;
+  RD.ix=nx; renderReader();
+}
+function renderReader(){
+  const cat=RD.cat, ix=RD.ix, c=DATA.categories[cat]; if(!c)return;
+  const it=c.items[ix], n=c.items.length, target=it.c||0;
+  const cnt=target?Math.min(target,dhState(cat,ix)):0;
+  const done=target>0&&cnt>=target, rem=Math.max(0,target-cnt);
+  const body=S.tashkeel?it.t:stripTash(it.t);
+  const isLast=ix===n-1, allDone=catDone(cat)>=n;
+  const fav=S.fav.includes(cat+':'+ix);
+  const C=2*Math.PI*93, filled=(target?cnt/target:0)*C;
+  let el=$('#reader');
+  if(!el){el=document.createElement('div');el.id='reader';el.className='reader';document.body.appendChild(el)}
+  el.innerHTML=`
+   <div class="rd-top">
+     <div class="rd-nav">
+       <button class="tbtn" id="rdPrev" ${ix===0?'disabled':''} title="السابق"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+       <button class="tbtn" id="rdNextTop" ${isLast?'disabled':''} title="التالي"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+     </div>
+     <div class="rd-ttl">الذكر ${AR(ix+1)} من ${AR(n)}</div>
+     <button class="tbtn" id="rdClose" title="إغلاق">✕</button>
+   </div>
+   <div class="rd-sub">${S.tashkeel?c.title:stripTash(c.title)}</div>
+   <div style="display:flex;gap:8px;align-items:center">
+     <button class="tbtn" id="rTash" aria-pressed="${S.tashkeel}" title="التشكيل">A</button>
+     <button class="tbtn" id="rSize" title="حجم النص">TT</button>
+     <button class="tbtn" id="rReset" title="تصفير عدادات هذا الباب">↺</button>
+   </div>
+   <div class="rd-card">
+     <div class="rd-meta"><span>${done?'<span class="rd-chip">✓ مكتمل</span>':(target?'المطلوب: '+times(target):'فضل')}</span>
+       <span class="rd-acts">
+         <button class="rd-act" id="rdShare" title="مشاركة"><svg viewBox="0 0 24 24">${SHARE_SVG}</svg></button>
+         <button class="rd-act" id="rdCopy" title="نسخ"><svg viewBox="0 0 24 24">${COPY_SVG}</svg></button>
+         <button class="rd-act" id="rdFav" title="مفضلة">${fav?'★':'☆'}</button>
+       </span></div>
+     <div class="rd-text">${body}</div>
+     ${it.s?`<span class="rd-src">${it.s}</span>`:''}
+     ${it.f?`<span class="rd-fadl">${it.f}</span>`:''}
+     ${it.note?`<span class="rd-src">${it.note}</span>`:''}
+   </div>
+   ${target?`<button class="ring${done?' done':''}" id="rTap">
+      <span class="disc"></span>
+      <svg viewBox="0 0 206 206"><circle class="trk" cx="103" cy="103" r="93"/><circle class="fl" cx="103" cy="103" r="93" style="stroke-dasharray:${filled.toFixed(1)} ${C.toFixed(1)}"/></svg>
+      <b class="num">${done?'✓':AR(rem)}</b>
+      <span class="cap">${done?'تم بحمد الله':'متبقي '+AR(rem)+' من '+AR(target)}</span>
+   </button>
+   ${done?`<div class="rd-mini"><button class="ts-undo" id="rdUndo">تراجع (-١)</button><button class="ts-undo" id="rdZero">تصفير</button></div>`:''}`:''}
+   <div class="rd-foot"><button class="tapbtn rd-next" id="rdNext">${isLast?(allDone?'أتممت الورد ✓':'رجوع إلى القائمة ←'):'الذكر التالي ('+AR(ix+2)+'/'+AR(n)+') ←'}</button></div>`;
+  const q=id=>el.querySelector('#'+id);
+  q('rdClose').onclick=closeReader;
+  q('rdPrev').onclick=()=>rdGo(-1);
+  q('rdNextTop').onclick=()=>rdGo(1);
+  q('rdNext').onclick=()=>{ if(isLast)closeReader(); else rdGo(1); };
+  q('rTash').onclick=()=>{S.tashkeel=!S.tashkeel;LS.set('tashkeel',S.tashkeel);renderReader()};
+  q('rSize').onclick=()=>{setFs((fsIdx()+1)%FS.length);renderReader()};
+  q('rReset').onclick=()=>askReset(cat);
+  q('rdFav').onclick=()=>{
+    const k=cat+':'+ix, p=S.fav.indexOf(k);
+    if(p>=0)S.fav.splice(p,1);else S.fav.push(k);
+    LS.set('fav',S.fav); renderReader(); toast(p>=0?'أُزيل من المفضلة':'أُضيف إلى المفضلة ★');
+  };
+  const tap=q('rTap');
+  if(tap)tap.onclick=()=>{
+    if(done){if(!isLast)rdGo(1);return}
+    const k=cat+':'+ix;
+    S.dhCounts[k]=Math.min(target,(S.dhCounts[k]||0)+1);
+    S.last={cat,idx:ix}; LS.set('dhCounts',S.dhCounts); LS.set('last',S.last);
+    if(S.vib&&navigator.vibrate)navigator.vibrate(12);
+    const finished=S.dhCounts[k]>=target;
+    refreshDh(cat); renderReader();
+    if(finished&&!isLast){rdTimer=setTimeout(()=>{rdTimer=null;rdGo(1)},950)}
+  };
+  const und=q('rdUndo');
+  if(und)und.onclick=()=>{const k=cat+':'+ix;S.dhCounts[k]=Math.max(0,(S.dhCounts[k]||0)-1);LS.set('dhCounts',S.dhCounts);refreshDh(cat);renderReader()};
+  const zer=q('rdZero');
+  if(zer)zer.onclick=()=>{const k=cat+':'+ix;S.dhCounts[k]=0;LS.set('dhCounts',S.dhCounts);refreshDh(cat);renderReader()};
+  q('rdShare').onclick=async()=>{const t=dhShareText(cat,ix);
+    if(navigator.share){try{await navigator.share({text:t})}catch(e){}}
+    else copyText(t)};
+  q('rdCopy').onclick=()=>copyText(dhShareText(cat,ix));
+}
 function favDh(cat,i){
   const k=cat+':'+i,p=S.fav.indexOf(k);
   if(p>=0)S.fav.splice(p,1);else S.fav.push(k);
