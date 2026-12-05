@@ -309,6 +309,7 @@ document.getElementById('shareBtn').onclick=async()=>{
  window.open('https://wa.me/?text='+encodeURIComponent(text+'\n'+SITE),'_blank');
 };
 (function(){const a=document.getElementById('mailRow');
+ if(/PLACEHOLDER/.test(CONTACT.email)){a.style.display='none';return}
  a.href='mailto:'+CONTACT.email+'?subject='+encodeURIComponent('اقتراح أو شكوى — رَفِيقُ الْقَلْبِ')+'&body='+encodeURIComponent('السلام عليكم،\n\n');})();
 const dm=t=>document.getElementById('dataMsg').textContent=t;
 document.getElementById('exportBtn').onclick=()=>{
