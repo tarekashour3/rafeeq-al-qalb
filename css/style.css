@@ -85,7 +85,8 @@ a{color:inherit; text-decoration:none}
 /* chips */
 .chips{display:flex; flex-wrap:wrap; gap:6px}
 .chip{border:1px solid var(--gold-line); color:var(--ink-dim); border-radius:20px;
-  padding:4px 12px; font-size:.78rem; cursor:pointer; background:transparent; font-family:inherit}
+  min-height:40px; display:inline-flex; align-items:center; justify-content:center;
+  padding:8px 14px; font-size:.78rem; cursor:pointer; background:transparent; font-family:inherit}
 .chip.on{background:var(--gold); color:#141005; border-color:var(--gold); font-weight:700}
 
 /* buttons */
@@ -274,3 +275,12 @@ progress::-webkit-progress-value{background:var(--gold); border-radius:6px}
 [data-theme="light"] .surah-banner2 b{color:#14110a}
 /* v2 design details (dot pattern + emerald-tinted dark hero) */
 [data-theme="dark"] .hero2{background-image:radial-gradient(rgba(212,175,55,.12) 1px,transparent 1px),radial-gradient(rgba(212,175,55,.08) 1px,transparent 1px),linear-gradient(155deg,rgba(212,175,55,.18) 0%,rgba(16,56,42,.45) 45%,rgba(13,17,16,.96) 100%);background-size:24px 24px,24px 24px,100% 100%;background-position:0 0,12px 12px,0 0}
+
+/* ===== tap targets: small controls raised to a comfortable size, visual style unchanged ===== */
+.fav-btn{width:40px; height:40px; display:inline-flex; align-items:center; justify-content:center; padding:0}
+.acard .go, .fcard .act, button.go{min-height:40px; min-width:44px; display:inline-flex; align-items:center; justify-content:center; padding:8px 16px}
+.sw{width:48px; height:30px}
+.sw i::after{width:23px; height:23px; top:3px; inset-inline-start:3px}
+.sw input:checked + i::after, .sw input[checked] + i::after{inset-inline-start:22px}
+input[type=checkbox]{width:22px; height:22px; accent-color:var(--gold)}
+.sheet .bar button{padding:6px 10px}

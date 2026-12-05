@@ -44,7 +44,7 @@ function home(){
       <div class="prog"><i style="width:${p.pct}%"></i></div>
       <span class="sub">${p.complete?'اكتملت اليوم':RQ.AR(p.pct)+'٪ اليوم'}</span></a>`}).join('')}</div>
    <div class="card gold" style="margin-top:14px"><h3><span class="n">✓</span> يُحسب تلقائيًا</h3>
-    <div class="muted">إتمام كل قسم يُضيء حلقة <a href="taaat.html" style="color:var(--gold)">طاعات اليوم</a>، والتذكيرات الدورية تُحسب في ورد الصلاة على النبي.</div></div>`;
+    <div class="muted">إتمام كل قسم يُضيء حلقة <a href="taaat.html" style="color:var(--gold);display:inline-block;padding:8px 0">طاعات اليوم</a>، والتذكيرات الدورية تُحسب في ورد الصلاة على النبي.</div></div>`;
 }
 function cat(id){
   const c=CATS.find(x=>x.id===id); if(!c){location.hash='';return}

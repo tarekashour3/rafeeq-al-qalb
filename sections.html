@@ -16,33 +16,7 @@
 <script src="js/reminders.js"></script>
 <script>
 RQ.chrome('sections.html','الأقسام','كل أبواب رَفِيقُ الْقَلْبِ');
-const TILES=[
-  ['adhkar.html','الأذكار','beads','#c98a2e'],
-  ['hadith.html','الأحاديث','scroll','#8b5cf6'],
-  ['mushaf.html','القرآن','book','#2eb8a0'],
-  ['seerah.html','السيرة','flag','#e5484d'],
-  ['fiqh.html','الفقه','shield','#14b8a6'],
-  ['adhan.html','الأذان والصلاة','clock','#3b82f6'],
-  ['hajj.html','الحج والعمرة','kaaba','#2dd4bf'],
-  ['qisas.html','القصص','story','#b45309'],
-  ['dua.html','الدعاء','hands','#a855f7'],
-  ['taqweem.html','التقويم','cal','#3b82f6'],
-  ['send-wird.html','مشاركة الأجر','share','#f97316'],
-  ['taaat.html','الإنجاز اليومي','ring','#22d3ee'],
-  ['kids.html','الطفل المسلم','smile','#a855f7'],
-  ['mawarith.html','حاسبة المواريث','scale','#14b8a6'],
-  ['zakat.html','الزكاة والصدقات','heart','#f59e0b'],
-  ['khatma.html','مخطط الختمة','bookmark','#22c55e'],
-  ['radios.html','إذاعات القرآن','radio','#3b82f6'],
-  ['library.html','المكتبة الإسلامية','library','#2dd4bf'],
-  ['nafha.html','نفحات اليوم','sun','#fbbf24'],
-  ['asma.html','أسماء الله الحسنى','star','#facc15'],
-  ['hifz.html','تحفيظ القرآن','mic','#d4af37'],
-  ['tasbeeh-zakat.html','المسبحة','beads','#34d399'],
-  ['kids-companions.html','الصحبة الصالحة','users','#f472b6'],
-  ['azkar.html','الأذكار الشاملة','shield','#a3e635'],
-  ['qibla.html','القبلة','compass','#f59e0b']
-];
+const TILES=RQ.SECTIONS;
 document.getElementById('tiles').innerHTML=TILES.map(([h,t,ic,c])=>
  `<a class="g3" href="${h}"><span class="gic" style="background:${RQ.hexA(c,.14)};border-color:${RQ.hexA(c,.45)};color:${c}"><svg viewBox="0 0 24 24">${RQ.I[ic]||''}</svg></span><b>${t}</b></a>`).join('');
 </script>

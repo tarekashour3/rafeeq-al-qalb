@@ -186,29 +186,34 @@ function setSw(el,on){el.checked=!!on;el.toggleAttribute('checked',!!on)}
 /* surah-name display without quranic annotation marks (for plain-UI contexts: notifications etc.) */
 function plainName(n){return String(n).replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u08D3-\u08E1\u08E3-\u08FF]/g,'').replace(/\u0671/g,'\u0627').replace(/\u0649/g,'\u064A')}
 
-/* ---------- sections (shared by home + sections page): order = القرآن، الأحاديث، الأذكار، الأذان والصلاة، الفقه، ثم الباقي ---------- */
+/* ---------- sections (shared by home + sections page): ONE list, so both grids always match ---------- */
+/* ---------- sections (shared by home + sections page): ONE list, so both grids always match ---------- */
 const SECTIONS=[
- ['mushaf.html','القرآن','book','#2eb8a0','المصحف الكامل ٦٠٤ صفحة'],
- ['hadith.html','الأحاديث','scroll','#8b5cf6','البخاري ومسلم والأربعون النووية'],
- ['adhkar.html','الأذكار','moon','#e5484d','موثقة بمصادرها'],
- ['adhan.html','الأذان والصلاة','volume','#3b82f6','مواقيت الصلاة والأذان'],
- ['fiqh.html','الفقه','book2','#34a853','المكتبة الفقهية'],
- ['azkar.html','الأذكار الشاملة','shield','#a3e635','١٣٣ بابًا من الأذكار'],
- ['library.html','المصحف بالتفسير','headphones','#38bdf8','تفسير وتلاوة لكل آية'],
- ['qibla.html','القبلة','compass','#f59e0b','بوصلة حية'],
- ['khatma.html','الختمة','ring','#22d3ee','خطتك حتى تمام القرآن'],
- ['taaat.html','طاعات اليوم','star','#60a5fa','١٧ طاعة يومية'],
- ['dua.html','الأدعية','hands','#ec4899','قرآنية ونبوية'],
- ['qisas.html','قصص الأنبياء','story','#fb7185','بالقرآن والصحيح'],
- ['hajj.html','الحج والعمرة','kaaba','#2dd4bf','المناسك خطوة بخطوة'],
- ['radios.html','الإذاعات','radio','#f97316','بث قرآني مباشر'],
- ['sadaqah.html','سجل الصدقات','heart','#4ade80','صدقتك بينك وبين الله'],
- ['zakat.html','حساب الزكاة','scale','#c084fc','زكاة المال'],
- ['asma.html','أسماء الله الحسنى','star','#facc15','٩٩ اسمًا'],
- ['nafha.html','نفحات اليوم','sun','#fbbf24','آية وحديث كل يوم'],
- ['hifz.html','تحفيظ القرآن','mic','#d4af37','تسميع ومقرئ'],
- ['kids-companions.html','الصحبة الصالحة','smile','#f472b6','حائط الصحبة وركن الطفل'],
- ['tasbeeh-zakat.html','المسبحة','beads','#34d399','تسبيح بعدّاد كبير']
+['adhkar.html','الأذكار','beads','#c98a2e'],
+  ['hadith.html','الأحاديث','scroll','#8b5cf6'],
+  ['mushaf.html','القرآن','book','#2eb8a0'],
+  ['seerah.html','السيرة','flag','#e5484d'],
+  ['fiqh.html','الفقه','shield','#14b8a6'],
+  ['adhan.html','الأذان والصلاة','clock','#3b82f6'],
+  ['hajj.html','الحج والعمرة','kaaba','#2dd4bf'],
+  ['qisas.html','القصص','story','#b45309'],
+  ['dua.html','الدعاء','hands','#a855f7'],
+  ['taqweem.html','التقويم','cal','#3b82f6'],
+  ['send-wird.html','مشاركة الأجر','share','#f97316'],
+  ['taaat.html','الإنجاز اليومي','ring','#22d3ee'],
+  ['kids.html','الطفل المسلم','smile','#a855f7'],
+  ['mawarith.html','حاسبة المواريث','scale','#14b8a6'],
+  ['zakat.html','الزكاة والصدقات','heart','#f59e0b'],
+  ['khatma.html','مخطط الختمة','bookmark','#22c55e'],
+  ['radios.html','إذاعات القرآن','radio','#3b82f6'],
+  ['library.html','المكتبة الإسلامية','library','#2dd4bf'],
+  ['nafha.html','نفحات اليوم','sun','#fbbf24'],
+  ['asma.html','أسماء الله الحسنى','star','#facc15'],
+  ['hifz.html','تحفيظ القرآن','mic','#d4af37'],
+  ['tasbeeh-zakat.html','المسبحة','beads','#34d399'],
+  ['kids-companions.html','الصحبة الصالحة','users','#f472b6'],
+  ['azkar.html','الأذكار الشاملة','shield','#a3e635'],
+  ['qibla.html','القبلة','compass','#f59e0b']
 ];
 function hexA(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
 function gridHtml(){return SECTIONS.map(([h,t,ic,c])=>`<a class="g3" href="${h}"><span class="gic" style="background:${hexA(c,.14)};border-color:${hexA(c,.45)};color:${c}"><svg viewBox="0 0 24 24">${I[ic]||''}</svg></span><b>${t}</b></a>`).join('')}
