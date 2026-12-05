@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>رَفِيقُ الْقَلْبِ — المصحف</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <style>.ayah{font-size:calc(1.42em * var(--qfs,1))}</style>
 </head>
@@ -58,7 +57,7 @@ function renderPage(p){
     if(it.s!==cur){if(cur!==0)html+='</span></div>';cur=it.s;
       const sn=Q.surahs[cur-1];
       html+=`<div class="surah-head quran-text">﴿ سورة ${sn.name} ﴾</div><div class="center faint" style="margin-bottom:8px">${sn.type} · ${RQ.AR(sn.count)} آية</div>`;
-      if(it.first&&cur!==1&&cur!==9)html+=`<div class="basmala quran-text">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>`;
+      if(it.first&&cur!==1&&cur!==9)html+=`<div class="basmala quran-text">${Q.surahs[0].ayahs[0].t}</div>`;
       html+=`<div class="mushaf-page" style="margin-bottom:12px"><span class="ayah">`;
     }
     html+=`<span class="ayah-tap" data-s="${it.s}" data-a="${it.a}" data-j="${it.j}">${it.t}<span class="ayah-num">${RQ.AR(it.a)}</span></span> `;

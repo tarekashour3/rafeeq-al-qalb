@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>رَفِيقُ الْقَلْبِ — الإعدادات والمصادر</title>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <style>
 .grp{display:flex;align-items:center;gap:6px;font-size:.95rem;font-weight:800;color:var(--gold);margin:22px 2px 8px;letter-spacing:0}
@@ -67,7 +66,7 @@ select.mini{width:auto;max-width:46%;min-height:40px;padding:6px 8px;font-size:.
       <option value="vibrate">اهتزاز فقط</option>
       <option value="silent">صامت</option>
     </select>
-    <div class="row" style="margin-top:4px"><span class="main"><b>إشعارات النظام</b><span class="faint" id="permTxt">لتصلك التذكيرات والتطبيق مغلق</span></span>
+    <div class="row" style="margin-top:4px"><span class="main"><b>إشعارات النظام</b><span class="faint" id="permTxt">تظهر التذكيرات والصفحة مفتوحة فقط</span></span>
       <button class="chip" id="permBtn">تفعيل</button></div>
   </div>
 
@@ -88,7 +87,7 @@ select.mini{width:auto;max-width:46%;min-height:40px;padding:6px 8px;font-size:.
 
   <div class="section-kicker">الإشعارات القرآنية</div>
   <div class="card">
-    <div class="row"><span class="main"><b>إشعار «اقرأ ولو آية»</b><span class="faint">إشعار دوري بآية كريمة عشوائية مع اسم سورتها ورقمها</span></span>
+    <div class="row"><span class="main"><b>إشعار «اقرأ ولو آية»</b><span class="faint">إشعار دوري بآية كريمة عشوائية مع اسم سورتها ورقمها — والصفحة مفتوحة</span></span>
       <label class="sw"><input type="checkbox" id="ayahSw"><i></i></label></div>
     <div id="ayahOpts">
       <label class="f">التكرار</label>
@@ -118,7 +117,7 @@ select.mini{width:auto;max-width:46%;min-height:40px;padding:6px 8px;font-size:.
 
   <div class="section-kicker">التذكيرات النصية بالأذكار</div>
   <div class="card" id="reminders">
-    <div class="row"><span class="main"><b>ذِكر على الشاشة</b><span class="faint">إشعار مصغّر بذكر من قائمة الـ ٢٥ — يُحسب في وردك</span></span>
+    <div class="row"><span class="main"><b>ذِكر على الشاشة</b><span class="faint">إشعار مصغّر بذكر من قائمة الـ ٢٥ (والصفحة مفتوحة) — يُحسب في وردك</span></span>
       <label class="sw"><input type="checkbox" id="dhikrSw"><i></i></label></div>
     <label class="f">التكرار</label>
     <div class="chips" id="dhikrEvery"></div>
