@@ -320,6 +320,7 @@ function dhCard(cat,it,i){
   const txt=S.tashkeel?it.t:stripTash(it.t);
   let src='';
   if(it.s)src+=`<div class="dh-src"><svg class="ei" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg> ${it.s}</div>`;
+  if(it.note)src+=`<div class="dh-src" style="margin-top:6px">${it.note}</div>`;
   if(it.f)src+=`<div class="dh-fadl"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/></svg> ${it.f}</div>`;
   return `<div class="dh-card${isDone?' done':''}" id="dh-${i}">
     <div class="dh-top">
