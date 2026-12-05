@@ -2,10 +2,10 @@
 (function(){
 "use strict";
 const AR=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
-const ED=[['ar.muyassar','التفسير الميسر'],['ar.jalalayn','الجلالين'],['ar.qurtubi','القرطبي']];
+const ED=[['ar.muyassar','التفسير الميسر'],['ar.jalalayn','الجلالين']];
 const COLORS=['rgba(52,168,83,.32)','rgba(59,130,246,.30)','rgba(236,72,153,.28)','rgba(245,158,11,.32)',null];
 const LS=(k,v)=>v===undefined?JSON.parse(localStorage.getItem('rq_'+k)||'null'):localStorage.setItem('rq_'+k,JSON.stringify(v));
-let Q=null,cur=null,ed=LS('tafsir_ed')||'ar.muyassar',built=false,audio=null;
+let Q=null,cur=null,ed=(['ar.muyassar','ar.jalalayn'].includes(LS('tafsir_ed'))?LS('tafsir_ed'):'ar.muyassar'),built=false,audio=null;
 function paintTabs(){document.querySelectorAll('#shTabs button').forEach(b=>b.classList.toggle('on',b.dataset.ed===ed))}
 function globalNo(s,a){let n=0;for(let i=0;i<s-1;i++)n+=Q.surahs[i].count;return n+a}
 function build(){
