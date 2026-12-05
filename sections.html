@@ -11,14 +11,49 @@
   <header class="topbar"></header>
   <div class="sechead"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>الأقسام والخدمات الإسلامية</div>
   <div class="grid3" id="tiles"></div>
-  <div class="card gold" style="margin-top:16px"><h3><span class="n">ﷺ</span> سيرة المصطفى</h3>
-    <div class="muted">قسم السيرة النبوية قيد التجهيز — سيُضاف بإذن الله بعد مراجعة المحتوى</div></div>
+
+  <div class="sechead" style="margin-top:18px"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>أبواب أخرى</div>
+  <div id="more"></div>
 </div>
 <script src="js/core.js"></script>
 <script src="js/reminders.js"></script>
 <script>
 RQ.chrome('sections.html','الأقسام','كل أبواب رَفِيقُ الْقَلْبِ');
-document.getElementById('tiles').innerHTML=RQ.gridHtml();
+const TILES=[
+  ['adhkar.html','الأذكار','beads','#c98a2e'],
+  ['hadith.html','الأحاديث','scroll','#8b5cf6'],
+  ['mushaf.html','القرآن','book','#2eb8a0'],
+  ['seerah.html','السيرة','flag','#e5484d'],
+  ['fiqh.html','الفقه','shield','#14b8a6'],
+  ['adhan.html','الأذان والصلاة','clock','#3b82f6'],
+  ['hajj.html','الحج والعمرة','kaaba','#2dd4bf'],
+  ['qisas.html','القصص','story','#b45309'],
+  ['dua.html','الدعاء','hands','#a855f7'],
+  ['taqweem.html','التقويم','cal','#3b82f6'],
+  ['send-wird.html','مشاركة الأجر','share','#f97316'],
+  ['taaat.html','الإنجاز اليومي','ring','#22d3ee'],
+  ['kids.html','الطفل المسلم','smile','#a855f7'],
+  ['mawarith.html','حاسبة المواريث','scale','#14b8a6'],
+  ['zakat.html','الزكاة والصدقات','heart','#f59e0b'],
+  ['khatma.html','مخطط الختمة','bookmark','#22c55e'],
+  ['radios.html','إذاعات القرآن','radio','#3b82f6'],
+  ['library.html','المكتبة الإسلامية','library','#2dd4bf']
+];
+document.getElementById('tiles').innerHTML=TILES.map(([h,t,ic,c])=>
+ `<a class="g3" href="${h}"><span class="gic" style="background:${RQ.hexA(c,.14)};border-color:${RQ.hexA(c,.45)};color:${c}"><svg viewBox="0 0 24 24">${RQ.I[ic]||''}</svg></span><b>${t}</b></a>`).join('');
+const MORE=[
+  ['nafha.html','نفحات اليوم','آية وحديث كل يوم'],
+  ['asma.html','أسماء الله الحسنى','٩٩ اسمًا'],
+  ['hifz.html','تحفيظ القرآن','تسميع ومقرئ'],
+  ['tasbeeh-zakat.html','المسبحة','تسبيح بعدّاد كبير'],
+  ['kids-companions.html','الصحبة الصالحة','حائط الصحبة'],
+  ['azkar.html','الأذكار الشاملة','١٣٣ بابًا'],
+  ['qibla.html','القبلة','بوصلة حية']
+];
+document.getElementById('more').innerHTML=MORE.map(([h,t,s])=>
+ `<a class="card" href="${h}" style="display:flex;align-items:center;gap:10px;padding:12px 14px;margin-bottom:8px">
+   <span style="flex:1"><b style="font-size:.95rem">${t}</b><div class="faint" style="font-size:.78rem">${s}</div></span>
+   <span class="faint">‹</span></a>`).join('');
 </script>
 </body>
 </html>

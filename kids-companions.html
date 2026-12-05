@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>رَفِيقُ الْقَلْبِ — الصحبة الصالحة وركن الطفل</title>
+  <title>رَفِيقُ الْقَلْبِ — الصحبة الصالحة</title>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -325,24 +325,25 @@
 <link rel="stylesheet" href="css/legacy.css">
 </head>
 <body>
-<script src="js/legacy.js" data-title="الصحبة الصالحة وركن الطفل" data-active="sections.html"></script>
+<script src="js/legacy.js" data-title="الصحبة الصالحة" data-active="sections.html"></script>
 
 <div class="app-container">
   <div class="top-bar">
-    <div class="page-title"><svg class="ei" viewBox="0 0 24 24"><path d="M7 11V6a2 2 0 014 0v5"/><path d="M11 11V4a2 2 0 014 0v7"/><path d="M15 11V7a2 2 0 014 0v6c0 4-2.5 8-7 8s-7-4-7-8v-1a2 2 0 014 0"/></svg> الصحبة الصالحة والطفل</div>
+    <div class="page-title"><svg class="ei" viewBox="0 0 24 24"><path d="M7 11V6a2 2 0 014 0v5"/><path d="M11 11V4a2 2 0 014 0v7"/><path d="M15 11V7a2 2 0 014 0v6c0 4-2.5 8-7 8s-7-4-7-8v-1a2 2 0 014 0"/></svg> الصحبة الصالحة</div>
     <a href="index.html" class="btn-ghost">الرئيسية</a>
   </div>
 
   <div class="section">
-    <div class="tabs-2">
-      <button class="tab-btn active" id="tabCompanions" type="button" onclick="switchSection('companions')"><svg class="ei" viewBox="0 0 24 24"><path d="M7 11V6a2 2 0 014 0v5"/><path d="M11 11V4a2 2 0 014 0v7"/><path d="M15 11V7a2 2 0 014 0v6c0 4-2.5 8-7 8s-7-4-7-8v-1a2 2 0 014 0"/></svg> حائط الصحبة</button>
-      <button class="tab-btn" id="tabKids" type="button" onclick="switchSection('kids')"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/></svg> ركن الطفل</button>
-    </div>
-
     <!-- إرسال ورد لصاحب -->
     <a href="send-wird.html" class="card" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;border-color:rgba(37,211,102,.45);background:rgba(37,211,102,.08)">
       <svg class="ei" viewBox="0 0 24 24" style="width:28px;height:28px;color:#25d366"><path d="M3 11l18-8-8 18-2-8z"/></svg>
       <span style="flex:1"><b style="color:var(--gold-light);font-size:14.5px">أرسل وردًا أو ذكرًا أو استغفارًا لصاحبك</b><br><span style="font-size:12px;color:var(--text-muted)">يصله برابط، ويصلك تأكيد «تم القراءة» بضغطة منه</span></span>
+    </a>
+
+    <a href="kids.html" class="card" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit">
+      <svg class="ei" viewBox="0 0 24 24" style="width:26px;height:26px;color:var(--gold)"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8"/><path d="M9 9.5h.01M15 9.5h.01"/></svg>
+      <span style="flex:1"><b style="color:var(--gold-light);font-size:14.5px">الطفل المسلم</b><br><span style="font-size:12px;color:var(--text-muted)">صار قسمًا مستقلًا: الوضوء والصلاة ونجوم التشجيع</span></span>
+      <span style="color:var(--text-muted)">‹</span>
     </a>
 
     <!-- قسم الصحبة الصالحة -->
@@ -405,38 +406,6 @@
       </div>
     </div>
 
-    <!-- ركن الطفل المستقل -->
-    <div id="kidsPanel" style="display:none;">
-      <div class="card">
-        <div style="font-size:14.5px; font-weight:800; color:var(--gold-light); margin-bottom:4px;"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/></svg> ركن الطفل المسلم
-        </div>
-        <div style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
-          خطوات مبسطة لتعليم الوضوء والصلاة وجمع نجوم التشجيع اليومية.
-        </div>
-
-        <div class="kid-box">
-          <div style="font-size:13px; font-weight:700; color:var(--gold-light); margin-bottom:4px;"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3l7 8a7 7 0 11-14 0z"/></svg> خطوات الوضوء باختصار</div>
-          <div style="font-size:12px; color:var(--text-cream); line-height:1.7;">
-            ١. النية والبسملة · ٢. غسل الكفين والوجه · ٣. غسل اليدين للمرفقين · ٤. مسح الرأس والأذنين · ٥. غسل الرجلين للكعبين.
-          </div>
-        </div>
-
-        <div class="kid-box">
-          <div style="font-size:13px; font-weight:700; color:var(--gold-light); margin-bottom:4px;"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3c2.5 2 4 3.5 4 6H8c0-2.5 1.5-4 4-6z"/><path d="M4 21v-9h16v9"/><path d="M2 21h20"/><path d="M9 21v-5h6v5"/></svg> الصلوات الخمس</div>
-          <div style="font-size:12px; color:var(--text-cream); line-height:1.7;">
-            الفجر (ركعتان) · الظهر (٤) · العصر (٤) · المغرب (٣) · العشاء (٤).
-          </div>
-        </div>
-
-        <div class="kid-box" style="margin-bottom:0; display:flex; justify-content:space-between; align-items:center;">
-          <div>
-            <div style="font-size:13px; font-weight:700; color:var(--gold-light);"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/></svg> نجوم اليوم</div>
-            <div style="font-size:12px; color:var(--text-muted);" id="kidsStarsLabel">٠ نجمة</div>
-          </div>
-          <button class="btn-gold" type="button" onclick="addKidStar()">+ إضافة نجمة</button>
-        </div>
-      </div>
-    </div>
   </div>
 </div>
 
@@ -493,7 +462,6 @@
   let selectedAvatar = "";
   let postsData = JSON.parse(localStorage.getItem("sakina_companion_posts") || "null") || defaultPosts;
   let openCommentsMap = {};
-  let kidStars = Number(localStorage.getItem("sakina_kid_stars") || "0");
 
   function toAr(n) {
     return String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
@@ -511,13 +479,6 @@
     localStorage.setItem("sakina_companion_posts", JSON.stringify(postsData));
   }
 
-  function switchSection(sec) {
-    const isComp = sec === "companions";
-    document.getElementById("companionsPanel").style.display = isComp ? "block" : "none";
-    document.getElementById("kidsPanel").style.display = isComp ? "none" : "block";
-    document.getElementById("tabCompanions").className = isComp ? "tab-btn active" : "tab-btn";
-    document.getElementById("tabKids").className = !isComp ? "tab-btn active" : "tab-btn";
-  }
 
   function pickAvatar(el) {
     selectedAvatar = el.getAttribute("data-av");
@@ -692,19 +653,7 @@
     }).join("");
   }
 
-  function updateKidStarsUI() {
-    document.getElementById("kidsStarsLabel").innerText = `${toAr(kidStars)} نجمة`;
-  }
-
-  function addKidStar() {
-    kidStars += 1;
-    localStorage.setItem("sakina_kid_stars", String(kidStars));
-    updateKidStarsUI();
-    showToast("أحسنت! أضفنا نجمة جديدة ");
-  }
-
   syncAuthUI();
-  updateKidStarsUI();
 </script>
 <script src="reminders.js"></script>
 </body>

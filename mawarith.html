@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رَفِيقُ الْقَلْبِ — حاسبة المواريث</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .mrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--gold-faint)}
+  .mrow:last-child{border-bottom:0}
+  .mrow b{font-size:.92rem;color:var(--text-cream)}
+  .mrow .faint{font-size:.74rem}
+  .step{display:flex;align-items:center;gap:6px}
+  .step button{width:34px;height:34px;border-radius:10px;background:var(--card);border:1px solid var(--gold-faint);color:var(--gold);font-size:1rem;line-height:1}
+  .step span{min-width:26px;text-align:center;font-weight:700}
+  .seg2{display:flex;gap:8px;flex-wrap:wrap}
+  .seg2 button{flex:1;min-width:88px;padding:9px 6px;border-radius:12px;background:var(--card);border:1px solid var(--gold-faint);color:var(--text-cream);font-size:.82rem;font-weight:700}
+  .seg2 button.on{background:var(--gold);color:#111;border-color:var(--gold)}
+  .res td,.res th{padding:7px 4px;font-size:.84rem;border-bottom:1px solid var(--gold-faint);text-align:right}
+  .res th{color:var(--gold);font-size:.76rem;font-weight:700}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="topbar"></header>
+  <div id="app"></div>
+</div>
+<script src="js/core.js"></script>
+<script src="js/reminders.js"></script>
+<script>
+RQ.chrome('sections.html','حاسبة المواريث','على قواعد أهل السنة في الفروض والعصبة');
+/* ---------- fractions ---------- */
+const g=(a,b)=>b?g(b,a%b):a;
+function F(n,d){if(d<0){n=-n;d=-d}const k=g(Math.abs(n),Math.abs(d))||1;return {n:n/k,d:d/k}}
+const add=(a,b)=>F(a.n*b.d+b.n*a.d,a.d*b.d);
+const mul=(a,b)=>F(a.n*b.n,a.d*b.d);
+const sub=(a,b)=>F(a.n*b.d-b.n*a.d,a.d*b.d);
+const cmp=(a,b)=>a.n*b.d-b.n*a.d;
+const ZERO=F(0,1);
+const one=()=>F(1,1);
+function fstr(f){if(f.n===0)return '٠';return RQ.AR(f.n)+'/'+RQ.AR(f.d)}
+function fpct(f){const v=f.n/f.d*100;return RQ.AR(Math.round(v*100)/100)+'٪'}
+function fmoney(f,amount){const v=Math.round(amount*f.n/f.d*100)/100;return RQ.AR(v.toLocaleString('en-US'))}
+
+/* ---------- inputs ---------- */
+let S={spouse:'none',wives:1,father:false,mother:false,sons:0,daughters:0,brothers:0,sisters:0,other:false,amount:''};
+const H={
+  husband:{name:'الزوج',note:'الربع مع الولد، والنصف بدونه'},
+  wife:{name:'الزوجة',note:'الثمن مع الولد، والربع بدونه'},
+  father:{name:'الأب',note:'السدس مع الولد، والباقي بدونه'},
+  mother:{name:'الأم',note:'السدس مع الولد أو الإخوة، والثلث بدونهما'},
+  sons:{name:'الابن',note:'عصبة، للذكر مثل حظ الأنثيين'},
+  daughters:{name:'البنت',note:'النصف أو الثلثان، والباقي عصبة مع الأخ'},
+  brothers:{name:'الأخ الشقيق',note:'عصبة عند عدم الولد والأب'},
+  sisters:{name:'الأخت الشقيقة',note:'النصف أو الثلثان، والباقي عصبة مع الأخ'}
+};
+
+function compute(){
+  const out={rows:[],error:null,warn:null,asl:null,awl:false,notes:[]};
+  const total=(S.spouse!=='none'?1:0)+S.sons+S.daughters+(S.father?1:0)+(S.mother?1:0)+S.brothers+S.sisters;
+  if(total===0){out.error='أدخل الورثة أولًا.';return out}
+  if(S.other){out.error='هذه الحالة فيها ورثة خارج نطاق الحاسبة (الجد، أولاد الابن، الإخوة لأب أو لأم، الأعمام وأبناؤهم، أو غيرهم). الحاسبة تتعامل مع: الزوجية، الأب، الأم، الأبناء، والإخوة الأشقاء فقط. راجع عالِمًا أو جهة إفتاء في هذه المسألة.';return out}
+  const hasDesc=S.sons+S.daughters>0, maleDesc=S.sons>0;
+  const sibs=S.brothers+S.sisters;
+  const fixed={}; const shares={};
+  const put=(k,f)=>{shares[k]=shares[k]?add(shares[k],f):f};
+  let asabah=null; // {kind:'father'|'children'|'siblings'}
+
+  if(S.spouse==='husband') put('husband', hasDesc?F(1,4):F(1,2));
+  if(S.spouse==='wife') put('wife', hasDesc?F(1,8):F(1,4));
+
+  // mother
+  if(S.mother){
+    let m;
+    if(hasDesc||sibs>=2) m=F(1,6);
+    else m=F(1,3);
+    put('mother',m);
+  }
+  // father
+  if(S.father){
+    if(maleDesc){ put('father',F(1,6)); }
+    else if(hasDesc){ put('father',F(1,6)); asabah={kind:'father'}; }
+    else { asabah={kind:'father'}; }
+  }
+  // daughters without sons
+  if(!maleDesc && S.daughters>0){ put('daughters', S.daughters===1?F(1,2):F(2,3)); }
+  // siblings
+  if(!hasDesc && !S.father){
+    if(S.brothers>0){ asabah={kind:'siblings'}; }
+    else if(S.sisters>0){ put('sisters', S.sisters===1?F(1,2):F(2,3)); }
+  }
+  // sons as asabah
+  if(maleDesc){ asabah={kind:'children'}; }
+
+  // Umariyyatan: spouse + mother + father, no descendants, <2 siblings
+  if(S.mother && S.father && !hasDesc && sibs<2 && S.spouse!=='none'){
+    const sp=S.spouse==='husband'?F(1,2):F(1,4);
+    shares['mother']=mul(sub(one(),sp),F(1,3));
+    out.notes.push('هذه من العمريتين: تأخذ الأم ثلث الباقي بعد نصيب الزوجية.');
+  }
+
+  let sum=ZERO;
+  Object.keys(shares).forEach(k=>{sum=add(sum,shares[k])});
+
+  if(cmp(sum,one())>0){
+    // عول
+    out.awl=true; out.asl=sum.d===1?sum:sum;
+    const k=sum;
+    Object.keys(shares).forEach(x=>{shares[x]=F(shares[x].n*k.d,shares[x].d*k.n)});
+    asabah=null;
+    out.notes.push('المسألة عالت: زاد مجموع الفروض على التركة، فنُقص نصيب كل وارث بنسبة واحدة.');
+  } else {
+    const rest=sub(one(),sum);
+    if(cmp(rest,ZERO)>0){
+      if(asabah){
+        if(asabah.kind==='father'){ put('father',rest); }
+        else if(asabah.kind==='children'){
+          if(S.daughters>0){
+            const parts=S.sons*2+S.daughters;
+            const per=F(rest.n,rest.d*parts);
+            if(S.sons) put('sons',mul(per,F(S.sons*2,1)));
+            if(S.daughters) put('daughters',mul(per,F(S.daughters,1)));
+          } else { put('sons',rest); }
+        } else if(asabah.kind==='siblings'){
+          if(S.sisters>0){
+            const parts=S.brothers*2+S.sisters;
+            const per=F(rest.n,rest.d*parts);
+            put('brothers',mul(per,F(S.brothers*2,1)));
+            if(S.sisters) put('sisters',mul(per,F(S.sisters,1)));
+          } else { put('brothers',rest); }
+        }
+      } else if(cmp(rest,ZERO)>0){
+        out.warn='بقي في التركة نصيب لا يصح توزيعه على من في الحاسبة (لا يوجد عاصب). هذه حالة تحتاج عالِمًا: الباقي يُردّ على أصحاب الفروض عند بعض المذاهب أو يكون لبيت المال.';
+      }
+    }
+  }
+
+  const keys=['husband','wife','father','mother','sons','daughters','brothers','sisters'];
+  keys.forEach(k=>{ if(shares[k]&&shares[k].n>0){
+    let label=H[k].name;
+    if(k==='wife') label=S.wives>1?('الزوجات ('+RQ.AR(S.wives)+')'):'الزوجة';
+    if(k==='sons') label=S.sons>1?('الأبناء ('+RQ.AR(S.sons)+')'):'الابن';
+    if(k==='daughters') label=S.daughters>1?('البنات ('+RQ.AR(S.daughters)+')'):'البنت';
+    if(k==='brothers') label=S.brothers>1?('الإخوة الأشقاء ('+RQ.AR(S.brothers)+')'):'الأخ الشقيق';
+    if(k==='sisters') label=S.sisters>1?('الأخوات الشقيقات ('+RQ.AR(S.sisters)+')'):'الأخت الشقيقة';
+    out.rows.push({k,label,f:shares[k]});
+  }});
+  let chk=ZERO; out.rows.forEach(r=>{chk=add(chk,r.f)});
+  out.total=chk;
+  return out;
+}
+
+/* ---------- UI ---------- */
+function stepper(k,label,note,min,max){
+  return `<div class="mrow"><span class="main"><b>${label}</b><div class="faint">${note}</div></span>
+   <span class="step"><button type="button" data-dec="${k}">−</button><span id="n_${k}">${RQ.AR(S[k])}</span><button type="button" data-inc="${k}">+</button></span></div>`;
+}
+function render(){
+  const res=compute();
+  document.getElementById('app').innerHTML=`
+  <div class="card gold"><h3><span class="n">⚖</span> حاسبة المواريث</h3>
+   <div class="muted" style="line-height:1.9;font-size:.85rem">على قواعد أهل السنة في الفروض والعصبة والعول، وعلى المذهب الحنفي فيما اختلف فيه. الحاسبة أداة مساعدة وليست بديلًا عن عالِم أو محكمة شرعية، ولا تُغني عن مراجعة جهة الإفتاء في المسائل الكبيرة.</div></div>
+
+  <div class="card"><h3><span class="n">١</span> الزوجية</h3>
+   <div class="seg2" id="spouse">
+     <button type="button" data-sp="none" class="${S.spouse==='none'?'on':''}">لا شيء</button>
+     <button type="button" data-sp="husband" class="${S.spouse==='husband'?'on':''}">الزوج</button>
+     <button type="button" data-sp="wife" class="${S.spouse==='wife'?'on':''}">الزوجة</button>
+   </div>
+   ${S.spouse==='wife'?stepper('wives','عدد الزوجات','يشتركن في نصيب واحد',1,4):''}
+  </div>
+
+  <div class="card"><h3><span class="n">٢</span> الأصول والفروع</h3>
+   <div class="mrow"><span class="main"><b>الأب</b><div class="faint">${H.father.note}</div></span>
+     <button type="button" class="chip ${S.father?'on':''}" data-tog="father">${S.father?'موجود':'غير موجود'}</button></div>
+   <div class="mrow"><span class="main"><b>الأم</b><div class="faint">${H.mother.note}</div></span>
+     <button type="button" class="chip ${S.mother?'on':''}" data-tog="mother">${S.mother?'موجودة':'غير موجودة'}</button></div>
+   ${stepper('sons','الأبناء','الذكر ضعف الأنثى',0,20)}
+   ${stepper('daughters','البنات','',0,20)}
+  </div>
+
+  <div class="card"><h3><span class="n">٣</span> الإخوة الأشقاء</h3>
+   <div class="faint" style="font-size:.78rem;margin-bottom:6px">لا يرث الإخوة مع وجود ولد أو أب.</div>
+   ${stepper('brothers','الأخ الشقيق','',0,20)}
+   ${stepper('sisters','الأخت الشقيقة','',0,20)}
+  </div>
+
+  <div class="card"><h3><span class="n">٤</span> ورثة آخرون؟</h3>
+   <div class="muted" style="font-size:.82rem;line-height:1.8">إن كان في المسألة جد أو أولاد ابن أو إخوة لأب أو لأم أو أعمام أو غيرهم، فالحاسبة لا تُعالجها بدقة.</div>
+   <button type="button" class="chip ${S.other?'on':''}" data-tog="other" style="margin-top:8px">${S.other?'يوجد ورثة آخرون — أوقف الحساب':'لا يوجد'}</button></div>
+
+  <div class="card"><h3><span class="n">٥</span> التركة (اختياري)</h3>
+   <input class="in" id="amount" inputmode="decimal" placeholder="مثال: ٦٠٠٠٠٠" value="${S.amount}">
+   <div class="faint" style="font-size:.76rem;margin-top:6px">التركة تُقسَّم بعد سداد الدَّين وتنفيذ الوصية.</div></div>
+
+  <div class="card ${res.error?'':'gold'}"><h3><span class="n">✓</span> النتيجة</h3>
+   ${res.error?`<div class="muted" style="color:var(--warn);line-height:1.9">${res.error}</div>`:
+     (res.rows.length?`<table class="res"><tr><th>الوارث</th><th>النصيب</th><th>النسبة</th>${S.amount?`<th>المبلغ</th>`:''}</tr>
+       ${res.rows.map(r=>`<tr><td>${r.label}</td><td>${fstr(r.f)}</td><td>${fpct(r.f)}</td>${S.amount?`<td>${fmoney(r.f,parseFloat(S.amount)||0)}</td>`:''}</tr>`).join('')}
+     </table>
+     ${res.warn?`<div class="muted" style="color:var(--warn);line-height:1.9;margin-top:8px">${res.warn}</div>`:''}
+     ${res.notes.map(n=>`<div class="muted" style="line-height:1.9;margin-top:6px;font-size:.82rem">• ${n}</div>`).join('')}
+     <div class="faint" style="margin-top:8px;font-size:.76rem">مجموع الأنصبة: ${fstr(res.total)}</div>`:'<div class="muted">أدخل الورثة.</div>')}
+  </div>
+
+  <div class="card"><h3><span class="n">!</span> حدود الحاسبة</h3>
+   <div class="muted" style="line-height:2;font-size:.82rem">
+    تدعم: الزوج أو الزوجة، الأب، الأم، الأبناء والبنات، والإخوة الأشقاء.<br>
+    ولا تدعم: الجد مع الإخوة، أولاد الابن، الإخوة لأب أو لأم، الأعمام وأبناء الأخ، مسألة الرد، المشتركة، الخنثى، الحمل، المناسخة، والغرقى. في هذه الحالات تسأل عالِمًا.<br>
+    المذهب: الفروض والعصبة والعول كما عند جمهور أهل السنة، وعلى المذهب الحنفي فيما وقع فيه خلاف.
+   </div></div>`;
+  bind();
+}
+function bind(){
+  document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{S.spouse=b.dataset.sp;if(S.spouse==='husband')S.wives=0;if(S.spouse==='wife'&&!S.wives)S.wives=1;render()});
+  document.querySelectorAll('[data-tog]').forEach(b=>b.onclick=()=>{const k=b.dataset.tog;S[k]=!S[k];render()});
+  document.querySelectorAll('[data-inc]').forEach(b=>b.onclick=()=>{const k=b.dataset.inc;S[k]=Math.min(20,S[k]+1);render()});
+  document.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{const k=b.dataset.dec;S[k]=Math.max(k==='wives'?1:0,S[k]-1);render()});
+  const a=document.getElementById('amount');
+  if(a){a.onchange=()=>{S.amount=a.value;render()}}
+}
+render();
+</script>
+</body>
+</html>

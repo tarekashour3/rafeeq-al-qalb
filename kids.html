@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رَفِيقُ الْقَلْبِ — الطفل المسلم</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .kid-box{background:var(--card2);border:1px solid var(--gold-faint);border-radius:14px;padding:12px;margin-bottom:10px}
+  .kid-box .kt{font-size:.92rem;font-weight:800;color:var(--gold-light);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+  .kid-box .kb{font-size:.85rem;color:var(--text-cream);line-height:1.9}
+  .stars{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+  .stars span{font-size:1.15rem;line-height:1}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="topbar"></header>
+  <div id="app"></div>
+</div>
+<script src="js/core.js"></script>
+<script src="js/reminders.js"></script>
+<script>
+RQ.chrome('sections.html','الطفل المسلم','وضوء وصلاة ونجوم تشجيع');
+const KEY='sakina_kid_stars';
+let stars=Number(localStorage.getItem(KEY)||'0');
+function saveStars(){localStorage.setItem(KEY,String(stars))}
+function starRow(){
+  const n=Math.min(stars,21);
+  return '<div class="stars">'+Array.from({length:n}).map(()=>'<span>⭐</span>').join('')+(stars>21?'<span class="faint" style="font-size:.8rem">+'+RQ.AR(stars-21)+'</span>':'')+'</div>';
+}
+function render(){
+  document.getElementById('app').innerHTML=`
+  <div class="card gold"><h3><span class="n">☺</span> ركن الطفل المسلم</h3>
+    <div class="muted" style="line-height:1.9">خطوات مبسطة لتعليم الوضوء والصلاة، ونجوم تشجيع يومية تُحفظ على جهازك.</div></div>
+
+  <div class="card">
+    <div class="kid-box">
+      <div class="kt"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8"><path d="M12 3l7 8a7 7 0 11-14 0z"/></svg> خطوات الوضوء</div>
+      <div class="kb">١. النية والبسملة · ٢. غسل الكفين والوجه · ٣. غسل اليدين للمرفقين · ٤. مسح الرأس والأذنين · ٥. غسل الرجلين للكعبين.</div>
+    </div>
+    <div class="kid-box">
+      <div class="kt"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8"><path d="M12 3c2.5 2 4 3.5 4 6H8c0-2.5 1.5-4 4-6z"/><path d="M4 21v-9h16v9"/><path d="M2 21h20"/><path d="M9 21v-5h6v5"/></svg> الصلوات الخمس</div>
+      <div class="kb">الفجر (ركعتان) · الظهر (٤) · العصر (٤) · المغرب (٣) · العشاء (٤).</div>
+    </div>
+    <div class="kid-box">
+      <div class="kt"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8"><path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/></svg> أركان الإسلام</div>
+      <div class="kb">الشهادتان · الصلاة · الزكاة · صوم رمضان · حج البيت لمن استطاع.</div>
+    </div>
+    <div class="kid-box" style="margin-bottom:0">
+      <div class="kt"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8"><path d="M4 12h16M12 4v16"/></svg> أذكار صغيرة</div>
+      <div class="kb">قبل الأكل: «بسم الله». بعده: «الحمد لله». قبل النوم: «باسمك اللهم أموت وأحيا». وعند الخروج: «بسم الله، توكلت على الله».</div>
+    </div>
+  </div>
+
+  <div class="card gold">
+    <h3><span class="n">★</span> نجوم اليوم</h3>
+    <div class="muted">كل صلاة أو ذكر أو خُلق حسن يُضاف له نجم، والتشجيع يكون بالكلمة قبل النجمة.</div>
+    <div style="font-size:1.05rem;font-weight:800;color:var(--gold);margin-top:8px">${RQ.AR(stars)} نجمة</div>
+    ${starRow()}
+    <button class="btn" id="addStar" style="margin-top:10px">+ إضافة نجمة</button>
+    <button class="btn ghost" id="resetStars" style="margin-top:8px">تصفير نجوم اليوم</button>
+  </div>
+
+  <div class="card"><h3><span class="n">‹</span> لأولياء الأمور</h3>
+    <div class="muted" style="line-height:1.9;font-size:.85rem">هذه الصفحة للتذكير والتعليم المبسط، وليست بديلًا عن تعليم الأهل. النجوم تُحفظ على هذا الجهاز فقط.</div>
+    <a class="btn ghost" href="kids-companions.html" style="margin-top:10px">الصحبة الصالحة ‹</a></div>`;
+  document.getElementById('addStar').onclick=()=>{stars++;saveStars();render()};
+  document.getElementById('resetStars').onclick=()=>{stars=0;saveStars();render()};
+}
+render();
+</script>
+</body>
+</html>
