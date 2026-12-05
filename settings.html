@@ -3,18 +3,59 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>رَفِيقُ الْقَلْبِ — إعدادات التذكير والإشعارات</title>
+<title>رَفِيقُ الْقَلْبِ — الإعدادات والمصادر</title>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<style>
+.grp{display:flex;align-items:center;gap:6px;font-size:.95rem;font-weight:800;color:var(--gold);margin:22px 2px 8px;letter-spacing:0}
+.sgroup{padding:0;overflow:hidden}
+.srow{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 14px;border-bottom:1px solid var(--gold-faint);width:100%;background:none;border-top:0;border-left:0;border-right:0;color:var(--ink);font-family:inherit;font-size:inherit;text-align:right;cursor:pointer;text-decoration:none}
+.srow:last-child{border-bottom:0}
+.srow.col{border-bottom:0;padding-bottom:2px;cursor:default}
+div.srow{cursor:default}
+.srow .ic{width:40px;height:40px;border-radius:12px;flex:none}
+.srow .ic svg{width:22px;height:22px}
+.srow .main{flex:1;min-width:0}
+.srow .main b{font-size:.92rem;display:block}
+.srow .main .faint{display:block;line-height:1.6}
+.srow .chev{color:var(--gold);font-size:1.3rem;flex:none}
+select.mini{width:auto;max-width:46%;min-height:40px;padding:6px 8px;font-size:.8rem}
+.pad{padding:6px 14px 12px}
+.chips.pad{padding:6px 14px 12px}
+.brand{text-align:center;margin:26px 0 10px}
+.brand .wordmark{font-size:1.8rem;color:var(--gold);line-height:1.4}
+.sw{height:40px;width:50px}.sw i{inset:5px 0}.sw i::after{top:5px}
+.sw input:checked + i::after,.sw input[checked] + i::after{inset-inline-start:25px}
+</style>
 </head>
 <body>
 <div class="page">
   <header class="topbar"></header>
-
-  <div class="section-kicker">تذكيرات تلقائية لقلبك</div>
+  <div class="section-kicker grp">المظهر والخطوط</div>
+  <div class="card sgroup">
+    <div class="srow"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 019.5 4 8.5 8.5 0 1020 14.5z"/></svg></span><span class="main"><b>الوضع الليلي</b><span class="faint">راحة للعين وقراءة هادئة في الظلام</span></span>
+      <label class="sw"><input type="checkbox" id="themeSw"><i></i></label></div>
+    <div class="srow col"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 7V5h16v2M12 5v14M9 19h6"/></svg></span><span class="main"><b>حجم خط المصحف</b><span class="faint">يُطبَّق على صفحات المصحف والآيات</span></span></div>
+    <div class="chips pad" id="fontChips"></div>
+  </div>
+  <div class="section-kicker grp">التلاوة ومواقيت الصلاة</div>
+  <div class="card sgroup">
+    <div class="srow"><span class="ic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></span><span class="main"><b>القارئ الافتراضي</b><span class="faint">يُستعمل في صفحة المصحف بالتفسير</span></span>
+      <select id="reciterSel" class="mini"><option value="0">مشاري راشد العفاسي</option><option value="1">عبد الباسط عبد الصمد</option><option value="2">محمود خليل الحصري</option><option value="3">محمد صديق المنشاوي</option><option value="4">ماهر المعيقلي</option><option value="5">سعد الغامدي</option><option value="6">ياسر الدوسري</option><option value="7">ناصر القطامي</option><option value="8">أحمد العجمي</option><option value="9">فارس عباد</option></select></div>
+    <div class="srow"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span class="main"><b id="locName">—</b><span class="faint" id="locCoords"></span></span>
+      <button class="chip" id="gpsBtn" type="button">حدّث موقعي</button></div>
+    <a class="srow" href="adhan.html" ><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="main"><b>إعدادات الأذان</b><span class="faint">صوت الأذان وتنبيهات الصلاة ومواقيتها</span></span><span class="chev">‹</span></a>
+    <div class="faint pad">طريقة الحساب: الهيئة المصرية العامة للمساحة (الفجر ١٩٫٥°، العشاء ١٧٫٥°) — تُحسب المواقيت على جهازك دون إنترنت.</div>
+    <div class="srow"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 2l1 4M12 22v-4"/><circle cx="12" cy="12" r="5"/></svg></span><span class="main"><b>تنبيه وقت الصلاة</b><span class="faint">إشعار عند دخول كل وقت (والتطبيق مفتوح)</span></span>
+      <label class="sw"><input type="checkbox" id="adhanSw"><i></i></label></div>
+    <div class="srow"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 21h4"/></svg></span><span class="main"><b>رسالة ما بعد الأذان</b><span class="faint">دعاء ما بعد الأذان بمصدره — بعد دقيقتين من دخول الوقت</span></span>
+      <label class="sw"><input type="checkbox" id="postAdhanSw"><i></i></label></div>
+    <div class="srow"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 21h4"/></svg></span><span class="main"><b>ذكر بعد الصلاة</b><span class="faint">تذكير بأذكار ما بعد الصلاة — بعد ٢٠ دقيقة من دخول الوقت</span></span>
+      <label class="sw"><input type="checkbox" id="afterPrayerSw"><i></i></label></div>
+    <div class="chips pad"><button class="chip" id="postTest" type="button">تجربة رسالة ما بعد الأذان</button></div>
+  </div>
+  <div class="section-kicker grp" id="reminders">التنبيهات والتذكير</div>
   <div id="headCards"></div>
-
-  <div class="section-kicker">إعدادات التذكير والإشعارات</div>
 
   <div class="card">
     <div class="row"><span class="main"><b>التذكيرات العامة</b><span class="faint">القرآن والتذكيرات الصوتية والصلاة على النبي ﷺ والسنن</span></span>
@@ -87,43 +128,43 @@
     <button class="btn ghost" id="dhikrTest">تجربة تذكير الآن</button>
   </div>
 
-  <div class="section-kicker">الصلاة</div>
-  <div class="card">
-    <div class="row"><span class="main"><b id="locName">—</b><span class="faint" id="locCoords"></span></span>
-      <button class="chip" id="gpsBtn">حدّث موقعي</button></div>
-    <div class="faint" style="margin-top:6px">طريقة الحساب: الهيئة المصرية العامة للمساحة (الفجر ١٩٫٥°، العشاء ١٧٫٥°) — تُحسب المواقيت على جهازك دون إنترنت.</div>
-    <div class="row" style="margin-top:8px"><span class="main"><b>تنبيه وقت الصلاة</b><span class="faint">إشعار عند دخول كل وقت (والتطبيق مفتوح)</span></span>
-      <label class="sw"><input type="checkbox" id="adhanSw"><i></i></label></div>
-    <div class="row"><span class="main"><b>رسالة ما بعد الأذان</b><span class="faint">دعاء ما بعد الأذان بمصدره — بعد دقيقتين من دخول الوقت</span></span>
-      <label class="sw"><input type="checkbox" id="postAdhanSw"><i></i></label></div>
-    <div class="row"><span class="main"><b>ذكر بعد الصلاة</b><span class="faint">تذكير بأذكار ما بعد الصلاة — بعد ٢٠ دقيقة من دخول الوقت</span></span>
-      <label class="sw"><input type="checkbox" id="afterPrayerSw"><i></i></label></div>
-    <div class="chips" style="margin-top:8px"><button class="chip" id="postTest">تجربة رسالة ما بعد الأذان</button></div>
+  <div class="section-kicker grp">المشاركة والدعم</div>
+  <div class="card sgroup">
+    <button class="srow" id="shareBtn" type="button"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/></svg></span><span class="main"><b>مشاركة التطبيق</b><span class="faint">انشر التطبيق بين أهلك وأصحابك — والدال على الخير كفاعله</span></span><span class="chev">‹</span></button>
+    <a class="srow" id="mailRow" href="#"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><span class="main"><b>إرسال اقتراح أو شكوى</b><span class="faint" id="mailTxt">نقرأ كل رسالة بإذن الله</span></span><span class="chev">‹</span></a>
   </div>
-
-  <div class="section-kicker">العرض والتخزين</div>
-  <div class="card">
-    <div class="row"><span class="main"><b>الوضع النهاري</b></span>
-      <label class="sw"><input type="checkbox" id="themeSw"><i></i></label></div>
-    <label class="f">حجم خط المصحف</label>
-    <div class="chips" id="fontChips"></div>
+  <div class="section-kicker grp">الخصوصية والبيانات</div>
+  <div class="card sgroup">
+    <div class="srow"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="main"><b>بياناتك على جهازك فقط</b><span class="faint">كل ما تحفظه (التقدم، الإعدادات، الختمة) يبقى في هذا الجهاز ولا يُرسل إلى أي جهة</span></span></div>
+    <a class="srow" href="privacy.html" ><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><span class="main"><b>سياسة الخصوصية</b><span class="faint">ما يُحفظ وما يُطلب من الإنترنت بالتفصيل</span></span><span class="chev">‹</span></a>
+    <button class="srow" id="exportBtn" type="button"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></span><span class="main"><b>نسخ احتياطي لتقدّمي</b><span class="faint">حفظ المفضلة والعدّادات والختمة والإعدادات في ملف</span></span><span class="chev">‹</span></button>
+    <button class="srow" id="importBtn" type="button"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 20V9M7 13l5-5 5 5M5 4h14"/></svg></span><span class="main"><b>استرجاع نسخة احتياطية</b><span class="faint">اختر ملفًا حفظته سابقًا</span></span><span class="chev">‹</span></button>
+    <input type="file" id="importFile" accept="application/json,.json" hidden>
+    <button class="srow" id="resetBtn" type="button"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span><span class="main"><b>مسح كل بيانات التطبيق</b><span class="faint">يعيد التطبيق كما كان أول مرة — لا يمكن التراجع</span></span><span class="chev">‹</span></button>
+    <div class="faint pad" id="dataMsg"></div>
   </div>
+  <div class="section-kicker grp">التخزين والعمل دون إنترنت</div>
   <div class="card">
     <h3><span class="n">⇓</span> العمل دون إنترنت</h3>
     <div class="muted">المصحف كاملًا (٦٠٤ صفحات) وكل المحتوى محفوظ مع التطبيق؛ فعّل التخزين ليعمل كل شيء بلا اتصال.</div>
     <button class="btn ghost" id="offlineBtn" style="margin-top:8px">تجهيز العمل دون إنترنت</button>
     <div class="faint" id="offlineState"></div>
   </div>
-  <div class="card">
-    <h3><span class="n">؟</span> عن التطبيق</h3>
-    <div class="muted">رَفِيقُ الْقَلْبِ — تطبيق إسلامي مجاني صدقة جارية، بلا إعلانات ولا اشتراكات. كل نص قرآني بالرسم العثماني من مصحف المدينة، وكل حديث بمصدره ودرجته.</div>
-    <div class="faint" style="margin-top:6px">الإذاعات من خدمة mp3quran العامة · خط أميري من Google Fonts</div>
+
+  <div class="card sgroup">
+    <div class="srow"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><span class="main"><b>الإصدار</b><span class="faint" id="verTxt"></span></span></div>
+  </div>
+  <div class="brand">
+    <div class="wordmark">رَفِيقُ الْقَلْبِ</div>
+    <div class="faint">تطبيق مجاني خالص لوجه الله تعالى، خالٍ من الإعلانات والاشتراكات — صدقة جارية.</div>
+    <div class="faint">نسألكم الدعاء بظهر الغيب</div>
+    <div class="faint" style="margin-top:6px">الإذاعات من mp3quran · الخط من Google Fonts</div>
   </div>
 </div>
 <script src="js/core.js"></script>
 <script src="js/reminders.js"></script>
 <script>
-RQ.chrome('settings.html','الإعدادات','إعدادات التذكير والإشعارات');
+RQ.chrome('settings.html','الإعدادات','الإعدادات والمصادر');
 const EVERY=[[5,'٥ دقائق'],[10,'١٠ دقائق'],[15,'١٥ دقيقة'],[30,'٣٠ دقيقة'],[60,'ساعة']];
 function chips(el,cur,cb){
  document.getElementById(el).innerHTML=EVERY.map(([m,l])=>`<button class="chip ${cur===m?'on':''}" data-m="${m}">${l}</button>`).join('');
@@ -232,8 +273,8 @@ document.getElementById('postAdhanSw').onchange=e=>{const c=REM.cfg();c.adhanx=O
 document.getElementById('afterPrayerSw').onchange=e=>{const c=REM.cfg();c.adhanx=Object.assign({post:true,after:true},c.adhanx);c.adhanx.after=e.target.checked;REM.save(c)};
 document.getElementById('postTest').onclick=()=>REM.firePostAdhan();
 // theme & font
-RQ.setSw(document.getElementById('themeSw'),RQ.theme()==='light');
-document.getElementById('themeSw').onchange=()=>{RQ.toggleTheme();document.getElementById('themeSw').checked=RQ.theme()==='light'};
+RQ.setSw(document.getElementById('themeSw'),RQ.theme()!=='light');
+document.getElementById('themeSw').onchange=()=>{RQ.toggleTheme();RQ.setSw(document.getElementById('themeSw'),RQ.theme()!=='light')};
 const FS=[[0.85,'صغير'],[1,'وسط'],[1.2,'كبير'],[1.4,'أكبر']];
 function drawFont(){document.getElementById('fontChips').innerHTML=FS.map(([v,l])=>
  `<button class="chip ${RQ.fontScale()===v?'on':''}" data-v="${v}">${l}</button>`).join('');
@@ -253,6 +294,52 @@ document.getElementById('offlineBtn').onclick=async()=>{
 if(RQ.LS('offline_ready'))document.getElementById('offlineState').textContent='جاهز للعمل دون إنترنت ✓';
 window.addEventListener('rem:ready',()=>draw());
 const _b=setInterval(()=>{if(REM.dlist){draw();clearInterval(_b)}},300);
+
+/* ---- new: reciter, share, feedback, backup, reset, version ---- */
+const SITE='https://tarekashour3.github.io/sakina-app/';
+const CONTACT={name:'CONTACT_NAME_PLACEHOLDER',email:'CONTACT_EMAIL_PLACEHOLDER'};  /* one place to change */
+const APP_VERSION='2.1 — ٥ ديسمبر ٢٠٢٦';
+document.getElementById('verTxt').textContent=APP_VERSION;
+(function(){const sel=document.getElementById('reciterSel');
+ sel.value=String(parseInt(localStorage.getItem('sakina_reciter')||'0',10)||0);
+ sel.onchange=()=>localStorage.setItem('sakina_reciter',sel.value);})();
+document.getElementById('shareBtn').onclick=async()=>{
+ const text='رَفِيقُ الْقَلْبِ — تطبيق إسلامي مجاني: مصحف بالتفسير، أذكار موثقة، مواقيت الصلاة وتذكيرات. والدال على الخير كفاعله.';
+ if(navigator.share){try{await navigator.share({title:'رَفِيقُ الْقَلْبِ',text,url:SITE});return}catch(e){if(e&&e.name==='AbortError')return}}
+ window.open('https://wa.me/?text='+encodeURIComponent(text+'\n'+SITE),'_blank');
+};
+(function(){const a=document.getElementById('mailRow');
+ a.href='mailto:'+CONTACT.email+'?subject='+encodeURIComponent('اقتراح أو شكوى — رَفِيقُ الْقَلْبِ')+'&body='+encodeURIComponent('السلام عليكم،\n\n');})();
+const dm=t=>document.getElementById('dataMsg').textContent=t;
+document.getElementById('exportBtn').onclick=()=>{
+ const o={app:'rafeeq-alqalb',version:1,saved:new Date().toISOString(),data:{}};
+ for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);o.data[k]=localStorage.getItem(k)}
+ const n=Object.keys(o.data).length;
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));
+ a.download='rafeeq-alqalb-backup-'+new Date().toISOString().slice(0,10)+'.json';
+ document.body.appendChild(a);a.click();a.remove();
+ dm('تم حفظ النسخة ('+RQ.AR(n)+' عنصرًا) ✓ — احتفظ بالملف في مكان آمن.');
+};
+document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
+document.getElementById('importFile').onchange=async e=>{
+ const f=e.target.files[0]; if(!f)return;
+ try{
+  const o=JSON.parse(await f.text());
+  if(o.app!=='rafeeq-alqalb'||!o.data||typeof o.data!=='object')throw 0;
+  const ks=Object.keys(o.data).filter(k=>/^(rq_|sk_|sakina_)/.test(k)&&typeof o.data[k]==='string');
+  if(!ks.length)throw 0;
+  if(!confirm('سيتم استبدال بياناتك الحالية ('+RQ.AR(ks.length)+' عنصرًا) بمحتوى النسخة. متابعة؟'))return;
+  ks.forEach(k=>localStorage.setItem(k,o.data[k]));
+  dm('تم الاسترجاع ✓ — جارٍ إعادة التحميل…');setTimeout(()=>location.reload(),900);
+ }catch(x){dm('الملف غير صالح — اختر نسخة حفظتها من هذا التطبيق.')}
+ e.target.value='';
+};
+document.getElementById('resetBtn').onclick=()=>{
+ if(!confirm('سيُمسح كل ما حفظته في هذا الجهاز: المفضلة، العدّادات، الختمة، الصدقات، والإعدادات. لا يمكن التراجع. هل أنت متأكد؟'))return;
+ if(!confirm('تأكيد أخير: مسح كل بيانات التطبيق؟'))return;
+ localStorage.clear();dm('تم المسح ✓ — جارٍ إعادة التحميل…');setTimeout(()=>location.href='index.html',900);
+};
 </script>
 </body>
 </html>
