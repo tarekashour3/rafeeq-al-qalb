@@ -35,8 +35,8 @@ function state(){let s=RQ.LS('adhkar_state');if(!s||s.day!==RQ.dayKey())s={day:R
 function save(s){RQ.LS('adhkar_state',s)}
 function catProgress(c){
   const s=state(), cs=s.cats[c.id]||{};
-  const total=c.items.reduce((a,i)=>a+(i.n||1),0);
-  const done=c.items.reduce((a,i,ix)=>a+Math.min(i.n||1,cs[ix]||0),0);
+  const total=c.items.reduce((a,i)=>a+(i.n===0?0:(i.n||1)),0);
+  const done=c.items.reduce((a,i,ix)=>a+(i.n===0?0:Math.min(i.n||1,cs[ix]||0)),0);
   return {done,total,pct:total?Math.round(done/total*100):0,complete:done>=total};
 }
 function home(){
@@ -52,7 +52,7 @@ function home(){
    <div class="grid">${CATS.map(c=>{
      const p=catProgress(c);
      return `<a class="tile ${p.complete?'done':''}" href="#${c.id}">${RQ.icon(c.icon)}
-      <b>${c.title} ${p.complete?'✓':''}</b><span class="sub">${RQ.AR(c.items.length)} ذكرًا</span>
+      <b>${c.title} ${p.complete?'✓':''}</b><span class="sub">${RQ.AR(c.items.filter(i=>i.n!==0).length)} ذكرًا</span>
       <div class="prog"><i style="width:${p.pct}%"></i></div>
       <span class="sub">${p.complete?'اكتملت اليوم':RQ.AR(p.pct)+'٪ اليوم'}</span></a>`}).join('')}</div>
    <div class="card gold" style="margin-top:14px"><h3><span class="n">✓</span> يُحسب تلقائيًا</h3>
@@ -65,17 +65,17 @@ function cat(id){
    <h2 style="color:var(--gold);font-size:1.2rem;margin-bottom:4px">${c.title}</h2>
    <div class="faint" style="margin-bottom:10px">${p.complete?'اكتملت اليوم ✓ — حُسبت في طاعاتك':RQ.AR(p.pct)+'٪ من ورد اليوم'}</div>
    ${c.items.map((it,ix)=>{
-     const cnt=Math.min(it.n||1,s.cats[id][ix]||0), target=it.n||1, done=cnt>=target;
+     const target=it.n===0?0:(it.n||1), cnt=target?Math.min(target,s.cats[id][ix]||0):0, done=target>0&&cnt>=target;
      return `<div class="card ${done?'gold':''}">
       <div class="quran-text" style="font-size:1.3em;line-height:2">${it.t}</div>
       ${it.f?`<div class="muted" style="margin-top:6px">${it.f}</div>`:''}
       <span class="src">${it.s||''} ${it.g?`<b class="grade ${it.g==='حسن'?'hasan':''}">${it.g}</b>`:''}</span>
       ${it.note?`<div class="muted" style="margin-top:6px;font-size:.8rem">${it.note}</div>`:''}
-      <button class="tapbar" data-ix="${ix}" ${done?'disabled':''}>
+      ${target?`<button class="tapbar" data-ix="${ix}" ${done?'disabled':''}>
         <span class="tb-cnt">${RQ.AR(cnt)} / ${RQ.AR(target)}</span>
         <span class="tb-lbl">${done?'تم ✓':'اضغط للتسبيح (متبقي '+RQ.AR(target-cnt)+')'}</span>
         <span class="tb-ic"><svg viewBox="0 0 24 24">${RQ.I.beads}</svg></span>
-      </button></div>`}).join('')}
+      </button>`:''}</div>`}).join('')}
    <a class="btn ghost" href="#">‹ العودة للأقسام</a>`;
   app.querySelectorAll('button[data-ix]').forEach(b=>b.onclick=()=>{
     const ix=+b.dataset.ix, target=CATS.find(x=>x.id===id).items[ix].n||1;
