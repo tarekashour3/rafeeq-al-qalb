@@ -7,14 +7,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --silk-black: #08080a;
-      --silk-card: #121217;
-      --gold-light: #f6e08b;
-      --gold-main: #d4af37;
-      --gold-dark: #9c7a1c;
-      --emerald-deep: #133827;
-      --text-cream: #f8f5ec;
-      --text-muted: #b8b09c;
+      --silk-black: var(--silk-black);
+      --silk-card: var(--silk-black);
+      --gold-light: var(--gold-light);
+      --gold-main: var(--gold-main);
+      --gold-dark: var(--gold-dark);
+      --emerald-deep: var(--green-deep);
+      --text-cream: var(--text-cream);
+      --text-muted: var(--text-muted);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -25,17 +25,17 @@
       font-family: 'Tajawal', sans-serif;
       min-height: 100vh;
       padding: 10px 10px 88px;
-      background-image: radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.14), transparent 60%);
+      background-image: radial-gradient(circle at 50% 0%, rgba(var(--gold-rgb),0.14), transparent 60%);
     }
 
     .app-container {
       max-width: 480px;
       margin: 0 auto;
-      border: 1.5px solid rgba(212, 175, 55, 0.75);
+      border: 1.5px solid rgba(var(--gold-rgb),0.75);
       border-radius: 22px;
       overflow: hidden;
-      background: #0d0d11;
-      box-shadow: 0 0 25px rgba(212, 175, 55, 0.14);
+      background: var(--silk-black);
+      box-shadow: 0 0 25px rgba(var(--gold-rgb),0.14);
     }
 
     .top-bar {
@@ -43,8 +43,8 @@
       justify-content: space-between;
       align-items: center;
       padding: 11px 14px;
-      background: linear-gradient(180deg, #070709 0%, #161208 100%);
-      border-bottom: 1.5px solid rgba(212, 175, 55, 0.45);
+      background: linear-gradient(180deg, var(--silk-black) 0%, var(--card2) 100%);
+      border-bottom: 1.5px solid rgba(var(--gold-rgb),0.45);
       gap: 8px;
     }
 
@@ -57,8 +57,8 @@
     .btn-ghost {
       padding: 6px 10px;
       border-radius: 10px;
-      border: 1px solid rgba(212, 175, 55, 0.4);
-      background: #0c0c10;
+      border: 1px solid rgba(var(--gold-rgb),0.4);
+      background: var(--bg2);
       color: var(--gold-light);
       font-family: 'Tajawal', sans-serif;
       font-size: 11.5px;
@@ -71,7 +71,7 @@
       padding: 7px 12px;
       border-radius: 10px;
       border: 1px solid var(--gold-main);
-      background: rgba(212, 175, 55, 0.16);
+      background: rgba(var(--gold-rgb),0.16);
       color: var(--gold-light);
       font-family: 'Tajawal', sans-serif;
       font-size: 12px;
@@ -83,7 +83,7 @@
       padding: 8px 14px;
       border-radius: 11px;
       border: 1px solid var(--gold-main);
-      background: linear-gradient(180deg, #194732 0%, var(--emerald-deep) 100%);
+      background: linear-gradient(180deg, var(--green-hi) 0%, var(--emerald-deep) 100%);
       color: var(--gold-light);
       font-family: 'Tajawal', sans-serif;
       font-size: 12.5px;
@@ -103,7 +103,7 @@
     .tab-btn {
       padding: 9px;
       border-radius: 12px;
-      border: 1px solid rgba(212, 175, 55, 0.32);
+      border: 1px solid rgba(var(--gold-rgb),0.32);
       background: var(--silk-card);
       color: var(--text-muted);
       font-family: 'Tajawal', sans-serif;
@@ -113,14 +113,14 @@
     }
 
     .tab-btn.active {
-      background: rgba(212, 175, 55, 0.18);
+      background: rgba(var(--gold-rgb),0.18);
       border-color: var(--gold-main);
       color: var(--gold-light);
     }
 
     .card {
       background: var(--silk-card);
-      border: 1px solid rgba(212, 175, 55, 0.3);
+      border: 1px solid rgba(var(--gold-rgb),0.3);
       border-radius: 16px;
       padding: 13px;
       margin-bottom: 11px;
@@ -130,8 +130,8 @@
       width: 100%;
       padding: 9px 11px;
       border-radius: 11px;
-      border: 1px solid rgba(212, 175, 55, 0.4);
-      background: #09090c;
+      border: 1px solid rgba(var(--gold-rgb),0.4);
+      background: var(--bg2);
       color: var(--text-cream);
       font-family: 'Tajawal', sans-serif;
       font-size: 13px;
@@ -153,8 +153,8 @@
     .avatar-chip {
       padding: 6px 10px;
       border-radius: 18px;
-      border: 1px solid rgba(212, 175, 55, 0.32);
-      background: #0b0b0f;
+      border: 1px solid rgba(var(--gold-rgb),0.32);
+      background: var(--silk-black);
       color: var(--text-cream);
       font-size: 13px;
       cursor: pointer;
@@ -162,7 +162,7 @@
 
     .avatar-chip.active {
       border-color: var(--gold-main);
-      background: rgba(212, 175, 55, 0.2);
+      background: rgba(var(--gold-rgb),0.2);
       color: var(--gold-light);
       font-weight: 700;
     }
@@ -171,8 +171,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: #0b0b0f;
-      border: 1px solid rgba(212, 175, 55, 0.35);
+      background: var(--silk-black);
+      border: 1px solid rgba(var(--gold-rgb),0.35);
       border-radius: 13px;
       padding: 9px 12px;
       margin-bottom: 11px;
@@ -181,7 +181,7 @@
 
     .post-card {
       background: var(--silk-card);
-      border: 1px solid rgba(212, 175, 55, 0.3);
+      border: 1px solid rgba(var(--gold-rgb),0.3);
       border-radius: 16px;
       padding: 13px;
       margin-bottom: 11px;
@@ -205,8 +205,8 @@
       width: 34px;
       height: 34px;
       border-radius: 50%;
-      background: rgba(212, 175, 55, 0.14);
-      border: 1px solid rgba(212, 175, 55, 0.45);
+      background: rgba(var(--gold-rgb),0.14);
+      border: 1px solid rgba(var(--gold-rgb),0.45);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -217,8 +217,8 @@
       font-size: 10.5px;
       padding: 2px 8px;
       border-radius: 12px;
-      background: rgba(212, 175, 55, 0.12);
-      border: 1px solid rgba(212, 175, 55, 0.3);
+      background: rgba(var(--gold-rgb),0.12);
+      border: 1px solid rgba(var(--gold-rgb),0.3);
       color: var(--gold-light);
       font-weight: 700;
     }
@@ -237,7 +237,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 6px;
-      border-top: 1px solid rgba(212, 175, 55, 0.16);
+      border-top: 1px solid rgba(var(--gold-rgb),0.16);
       padding-top: 9px;
       flex-wrap: wrap;
     }
@@ -245,12 +245,12 @@
     .comments-box {
       margin-top: 10px;
       padding-top: 9px;
-      border-top: 1px dashed rgba(212, 175, 55, 0.25);
+      border-top: 1px dashed rgba(var(--gold-rgb),0.25);
     }
 
     .comment-item {
-      background: #0b0b0f;
-      border: 1px solid rgba(212, 175, 55, 0.2);
+      background: var(--silk-black);
+      border: 1px solid rgba(var(--gold-rgb),0.2);
       border-radius: 10px;
       padding: 7px 10px;
       margin-bottom: 6px;
@@ -265,8 +265,8 @@
     }
 
     .kid-box {
-      background: #0b0b0f;
-      border: 1px solid rgba(212, 175, 55, 0.3);
+      background: var(--silk-black);
+      border: 1px solid rgba(var(--gold-rgb),0.3);
       border-radius: 14px;
       padding: 12px;
       margin-bottom: 10px;
@@ -277,7 +277,7 @@
       bottom: 78px;
       left: 50%;
       transform: translateX(-50%);
-      background: #1b1608;
+      background: var(--silk-elevated);
       color: var(--gold-light);
       border: 1px solid var(--gold-main);
       padding: 7px 14px;

@@ -7,15 +7,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --silk-black: #08080a;
-      --silk-card: #121217;
-      --silk-elevated: #17171e;
-      --gold-light: #f6e08b;
-      --gold-main: #d4af37;
-      --gold-dark: #9c7a1c;
-      --emerald-deep: #133827;
-      --text-cream: #f8f5ec;
-      --text-muted: #b8b09c;
+      --silk-black: var(--silk-black);
+      --silk-card: var(--silk-black);
+      --silk-elevated: var(--card2);
+      --gold-light: var(--gold-light);
+      --gold-main: var(--gold-main);
+      --gold-dark: var(--gold-dark);
+      --emerald-deep: var(--green-deep);
+      --text-cream: var(--text-cream);
+      --text-muted: var(--text-muted);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -26,17 +26,17 @@
       font-family: 'Tajawal', sans-serif;
       min-height: 100vh;
       padding: 10px 10px 88px;
-      background-image: radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.14), transparent 60%);
+      background-image: radial-gradient(circle at 50% 0%, rgba(var(--gold-rgb),0.14), transparent 60%);
     }
 
     .app-container {
       max-width: 480px;
       margin: 0 auto;
-      border: 1.5px solid rgba(212, 175, 55, 0.75);
+      border: 1.5px solid rgba(var(--gold-rgb),0.75);
       border-radius: 22px;
       overflow: hidden;
-      background: #0d0d11;
-      box-shadow: 0 0 25px rgba(212, 175, 55, 0.14);
+      background: var(--silk-black);
+      box-shadow: 0 0 25px rgba(var(--gold-rgb),0.14);
     }
 
     .top-bar {
@@ -44,8 +44,8 @@
       justify-content: space-between;
       align-items: center;
       padding: 11px 14px;
-      background: linear-gradient(180deg, #070709 0%, #161208 100%);
-      border-bottom: 1.5px solid rgba(212, 175, 55, 0.45);
+      background: linear-gradient(180deg, var(--silk-black) 0%, var(--card2) 100%);
+      border-bottom: 1.5px solid rgba(var(--gold-rgb),0.45);
       gap: 8px;
     }
 
@@ -58,8 +58,8 @@
     .btn-ghost {
       padding: 6px 11px;
       border-radius: 10px;
-      border: 1px solid rgba(212, 175, 55, 0.4);
-      background: #0c0c10;
+      border: 1px solid rgba(var(--gold-rgb),0.4);
+      background: var(--bg2);
       color: var(--gold-light);
       font-family: 'Tajawal', sans-serif;
       font-size: 12px;
@@ -72,7 +72,7 @@
       padding: 7px 12px;
       border-radius: 10px;
       border: 1px solid var(--gold-main);
-      background: rgba(212, 175, 55, 0.16);
+      background: rgba(var(--gold-rgb),0.16);
       color: var(--gold-light);
       font-family: 'Tajawal', sans-serif;
       font-size: 12px;
@@ -92,7 +92,7 @@
     .tab-btn {
       padding: 9px 6px;
       border-radius: 12px;
-      border: 1px solid rgba(212, 175, 55, 0.32);
+      border: 1px solid rgba(var(--gold-rgb),0.32);
       background: var(--silk-card);
       color: var(--text-muted);
       font-family: 'Tajawal', sans-serif;
@@ -102,27 +102,27 @@
     }
 
     .tab-btn.active {
-      background: rgba(212, 175, 55, 0.18);
+      background: rgba(var(--gold-rgb),0.18);
       border-color: var(--gold-main);
       color: var(--gold-light);
     }
 
     .card {
       background: var(--silk-card);
-      border: 1px solid rgba(212, 175, 55, 0.3);
+      border: 1px solid rgba(var(--gold-rgb),0.3);
       border-radius: 16px;
       padding: 13px;
       margin-bottom: 11px;
     }
 
     .banner-card {
-      background: linear-gradient(155deg, #1b1609 0%, #111116 100%);
-      border-color: rgba(212, 175, 55, 0.5);
+      background: linear-gradient(155deg, var(--card2) 0%, var(--silk-black) 100%);
+      border-color: rgba(var(--gold-rgb),0.5);
     }
 
     .resume-box {
-      background: #0b0b0f;
-      border: 1px solid rgba(212, 175, 55, 0.35);
+      background: var(--silk-black);
+      border: 1px solid rgba(var(--gold-rgb),0.35);
       border-radius: 14px;
       padding: 11px 12px;
       margin-bottom: 13px;
@@ -134,7 +134,7 @@
       padding: 9px;
       border-radius: 10px;
       border: 1px solid var(--gold-main);
-      background: linear-gradient(180deg, #194732 0%, var(--emerald-deep) 100%);
+      background: linear-gradient(180deg, var(--green-hi) 0%, var(--emerald-deep) 100%);
       color: var(--gold-light);
       font-family: 'Tajawal', sans-serif;
       font-size: 12.5px;
@@ -159,7 +159,7 @@
       padding: 11px 12px;
       border-radius: 13px;
       background: var(--silk-card);
-      border: 1px solid rgba(212, 175, 55, 0.25);
+      border: 1px solid rgba(var(--gold-rgb),0.25);
       margin-bottom: 8px;
       cursor: pointer;
     }
@@ -176,8 +176,8 @@
       width: 34px;
       height: 34px;
       border-radius: 10px;
-      background: rgba(212, 175, 55, 0.12);
-      border: 1px solid rgba(212, 175, 55, 0.38);
+      background: rgba(var(--gold-rgb),0.12);
+      border: 1px solid rgba(var(--gold-rgb),0.38);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -205,7 +205,7 @@
 
     .cat-tile {
       background: var(--silk-card);
-      border: 1px solid rgba(212, 175, 55, 0.28);
+      border: 1px solid rgba(var(--gold-rgb),0.28);
       border-radius: 15px;
       padding: 13px 10px;
       text-align: center;
@@ -223,13 +223,13 @@
       align-items: center;
       justify-content: center;
       font-size: 18px;
-      background: rgba(212, 175, 55, 0.12);
-      border: 1px solid rgba(212, 175, 55, 0.38);
+      background: rgba(var(--gold-rgb),0.12);
+      border: 1px solid rgba(var(--gold-rgb),0.38);
     }
 
     .dhikr-reader-card {
-      background: #0b0b0f;
-      border: 1px solid rgba(212, 175, 55, 0.3);
+      background: var(--silk-black);
+      border: 1px solid rgba(var(--gold-rgb),0.3);
       border-radius: 14px;
       padding: 12px;
       margin-bottom: 10px;
@@ -262,7 +262,7 @@
       padding: 5px 11px;
       border-radius: 18px;
       border: 1px solid var(--gold-main);
-      background: rgba(212, 175, 55, 0.14);
+      background: rgba(var(--gold-rgb),0.14);
       color: var(--gold-light);
       font-size: 12px;
       font-weight: 700;
@@ -271,7 +271,7 @@
 
     .repeat-pill.done {
       background: var(--emerald-deep);
-      border-color: #34a86b;
+      border-color: var(--green-line);
     }
 
     /* المسبحة الإلكترونية المطورة */
@@ -279,16 +279,16 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: #0b0b0f;
-      border: 1px solid rgba(212, 175, 55, 0.35);
+      background: var(--silk-black);
+      border: 1px solid rgba(var(--gold-rgb),0.35);
       border-radius: 13px;
       padding: 10px 12px;
       margin-bottom: 10px;
     }
 
     .active-formula-box {
-      background: #0b0b0f;
-      border: 1px solid rgba(212, 175, 55, 0.4);
+      background: var(--silk-black);
+      border: 1px solid rgba(var(--gold-rgb),0.4);
       border-radius: 14px;
       padding: 12px;
       margin-bottom: 10px;
@@ -306,7 +306,7 @@
     .formula-virtue {
       font-size: 11.5px;
       color: var(--text-muted);
-      background: rgba(212, 175, 55, 0.06);
+      background: rgba(var(--gold-rgb),0.06);
       border-radius: 9px;
       padding: 7px 9px;
       line-height: 1.5;
@@ -323,8 +323,8 @@
     .target-chip {
       padding: 5px 10px;
       border-radius: 18px;
-      border: 1px solid rgba(212, 175, 55, 0.35);
-      background: #0b0b0f;
+      border: 1px solid rgba(var(--gold-rgb),0.35);
+      background: var(--silk-black);
       color: var(--text-cream);
       font-family: 'Tajawal', sans-serif;
       font-size: 11.5px;
@@ -334,7 +334,7 @@
 
     .target-chip.active {
       background: linear-gradient(90deg, var(--gold-main), var(--gold-light));
-      color: #09090b;
+      color: var(--silk-black);
       border-color: var(--gold-light);
     }
 
@@ -350,8 +350,8 @@
       height: 170px;
       border-radius: 50%;
       border: 3px solid var(--gold-main);
-      background: radial-gradient(circle at 50% 35%, #194732 0%, #0b0b0f 76%);
-      box-shadow: 0 0 22px rgba(212, 175, 55, 0.18);
+      background: radial-gradient(circle at 50% 35%, var(--green-hi) 0%, var(--silk-black) 76%);
+      box-shadow: 0 0 22px rgba(var(--gold-rgb),0.18);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -388,8 +388,8 @@
       width: 100%;
       padding: 9px 11px;
       border-radius: 11px;
-      border: 1px solid rgba(212, 175, 55, 0.4);
-      background: #09090c;
+      border: 1px solid rgba(var(--gold-rgb),0.4);
+      background: var(--bg2);
       color: var(--text-cream);
       font-family: 'Tajawal', sans-serif;
       font-size: 13px;
@@ -400,8 +400,8 @@
       width: 100%;
       padding: 10px 12px;
       border-radius: 11px;
-      border: 1px solid rgba(212, 175, 55, 0.4);
-      background: #09090c;
+      border: 1px solid rgba(var(--gold-rgb),0.4);
+      background: var(--bg2);
       color: var(--text-cream);
       font-family: 'Tajawal', sans-serif;
       font-size: 13.5px;
@@ -409,7 +409,7 @@
     }
 
     .zakat-result {
-      background: rgba(212, 175, 55, 0.1);
+      background: rgba(var(--gold-rgb),0.1);
       border: 1px solid var(--gold-main);
       border-radius: 12px;
       padding: 12px;

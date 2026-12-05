@@ -2,6 +2,27 @@
 /* المظهر: تتبع الصفحات القديمة المظهر المختار في التطبيق (نفس مفتاح core.js) */
 (function(){const K='rq_theme';
  function apply(){let t=null;try{t=JSON.parse(localStorage.getItem(K)||'null')}catch(e){t=localStorage.getItem(K)}
+  const P={dark:['#09110e','#0c1713','#101f19','#162921','#d9b44a','#bfa046','#8c6e1e','rgba(217,180,74,.34)','rgba(217,180,74,.14)','#f3efe4','#c2b9a3','217,180,74'],
+   night:['#060b16','#091020','#0d172c','#14223e','#9ec5ff','#7aa4e6','#4c6fa8','rgba(158,197,255,.34)','rgba(158,197,255,.14)','#f2f6ff','#bccce8','158,197,255'],
+   warm:['#120c07','#191009','#22170e','#2e1f14','#e5b66c','#c79750','#8f6830','rgba(229,182,108,.36)','rgba(229,182,108,.14)','#f8f0e5','#d1c1ab','229,182,108'],
+   light:['#f5f1e6','#efe9da','#fffdf7','#f7f2e6','#8a6d1f','#a38229','#6b5314','rgba(138,109,31,.35)','rgba(138,109,31,.12)','#231d0c','#5c5544','138,109,31']};
+  const v=P[String(t).replace(/"/g,'')]||P.dark; const r=document.documentElement.style;
+  r.setProperty('--bg',v[0]); r.setProperty('--bg2',v[1]); r.setProperty('--card',v[2]); r.setProperty('--card2',v[3]);
+  r.setProperty('--gold',v[4]); r.setProperty('--gold-soft',v[5]); r.setProperty('--gold-deep',v[6]);
+  r.setProperty('--gold-line',v[7]); r.setProperty('--gold-faint',v[8]); r.setProperty('--gold-rgb',v[11]);
+  r.setProperty('--ink',v[9]); r.setProperty('--ink-dim',v[10]);
+  r.setProperty('--silk-black',v[0]); r.setProperty('--silk-card',v[2]); r.setProperty('--silk-elevated',v[3]);
+  r.setProperty('--gold-main',v[4]); r.setProperty('--gold-light',v[4]); r.setProperty('--gold-dark',v[6]);
+  r.setProperty('--text-cream',v[9]); r.setProperty('--text-muted',v[10]);
+  r.setProperty('--emerald-deep',v[1]); r.setProperty('--emerald-banner',v[3]);
+  r.setProperty('--mushaf-bg',v[2]); r.setProperty('--mushaf-frame',v[7]);
+  const G={dark:['#133827','#194732','#34a86b','21,115,71','#9fd8b8','#d8a0a0','160,60,60','#0b0b0e'],
+   night:['#102038','#16304d','#5d8fc4','40,90,150','#a8d8bd','#e0b0b0','170,80,80','#060b16'],
+   warm:['#33280f','#3f3416','#b7a45c','120,100,45','#cfe0b8','#e2b3a8','160,70,60','#14100a'],
+   light:['#e6efe4','#d3e6d6','#7fae8e','47,122,85','#14603c','#8a3030','150,50,50','#fdfbf3']}[String(t).replace(/"/g,'')]||['#133827','#194732','#34a86b','21,115,71','#9fd8b8','#d8a0a0','160,60,60','#0b0b0e'];
+  r.setProperty('--green-deep',G[0]); r.setProperty('--green-hi',G[1]); r.setProperty('--green-line',G[2]);
+  r.setProperty('--green-rgb',G[3]); r.setProperty('--ok-text',G[4]); r.setProperty('--warn-text',G[5]);
+  r.setProperty('--warn-rgb',G[6]); r.setProperty('--on-gold',G[7]);
   if(t) document.documentElement.dataset.theme=String(t).replace(/"/g,'');}
  apply();
  window.addEventListener('storage',e=>{if(e.key===K)apply()});

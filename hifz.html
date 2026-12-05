@@ -7,13 +7,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --silk-black: #09090b;
-      --silk-card: #121216;
-      --gold-light: #f6e08b;
-      --gold-main: #d4af37;
-      --gold-dark: #9c7a1c;
-      --text-cream: #f8f5ec;
-      --text-muted: #b8b09c;
+      --silk-black: var(--silk-black);
+      --silk-card: var(--card);
+      --gold-light: var(--gold-light);
+      --gold-main: var(--gold-main);
+      --gold-dark: var(--gold-dark);
+      --text-cream: var(--text-cream);
+      --text-muted: var(--text-muted);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -23,9 +23,9 @@
       color: var(--text-cream);
       font-family: 'Tajawal', sans-serif;
       background-image: 
-        radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.12), transparent 60%),
-        repeating-linear-gradient(45deg, rgba(212, 175, 55, 0.03) 0px, rgba(212, 175, 55, 0.03) 1px, transparent 1px, transparent 12px),
-        repeating-linear-gradient(-45deg, rgba(212, 175, 55, 0.03) 0px, rgba(212, 175, 55, 0.03) 1px, transparent 1px, transparent 12px);
+        radial-gradient(circle at 50% 0%, rgba(var(--gold-rgb),0.12), transparent 60%),
+        repeating-linear-gradient(45deg, rgba(var(--gold-rgb),0.03) 0px, rgba(var(--gold-rgb),0.03) 1px, transparent 1px, transparent 12px),
+        repeating-linear-gradient(-45deg, rgba(var(--gold-rgb),0.03) 0px, rgba(var(--gold-rgb),0.03) 1px, transparent 1px, transparent 12px);
       min-height: 100vh;
       padding: 14px;
     }
@@ -37,12 +37,12 @@
       border-radius: 22px;
       overflow: hidden;
       background: rgba(12, 12, 15, 0.96);
-      box-shadow: 0 0 30px rgba(212, 175, 55, 0.18);
+      box-shadow: 0 0 30px rgba(var(--gold-rgb),0.18);
     }
 
     /* حزام الكعبة المشرفة العلوي */
     .kiswah-belt {
-      background: linear-gradient(180deg, #070709 0%, #14120c 100%);
+      background: linear-gradient(180deg, var(--silk-black) 0%, var(--card2) 100%);
       border-bottom: 3px double var(--gold-main);
       padding: 14px 12px;
       text-align: center;
@@ -83,21 +83,21 @@
       font-family: 'Amiri', serif;
       font-size: 12px;
       color: var(--gold-light);
-      background: rgba(212, 175, 55, 0.08);
+      background: rgba(var(--gold-rgb),0.08);
     }
 
     /* رأس التطبيق */
     .header {
       padding: 16px;
       text-align: center;
-      border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+      border-bottom: 1px solid rgba(var(--gold-rgb),0.25);
     }
 
     .app-title {
       font-family: 'Amiri', serif;
       font-size: 32px;
       color: var(--gold-light);
-      text-shadow: 0 2px 10px rgba(212, 175, 55, 0.35);
+      text-shadow: 0 2px 10px rgba(var(--gold-rgb),0.35);
     }
 
     .app-sub {
@@ -128,10 +128,10 @@
     }
 
     .tab-btn.active {
-      background: linear-gradient(135deg, #2b2209, #17140b);
+      background: linear-gradient(135deg, var(--card2), var(--card2));
       border-color: var(--gold-light);
       color: var(--gold-light);
-      box-shadow: 0 0 12px rgba(212, 175, 55, 0.2);
+      box-shadow: 0 0 12px rgba(var(--gold-rgb),0.2);
     }
 
     .content { padding: 14px; }
@@ -139,7 +139,7 @@
     /* اختيار السورة */
     .controls-card {
       background: var(--silk-card);
-      border: 1px solid rgba(212, 175, 55, 0.35);
+      border: 1px solid rgba(var(--gold-rgb),0.35);
       border-radius: 14px;
       padding: 12px;
       margin-bottom: 14px;
@@ -157,7 +157,7 @@
       padding: 10px;
       border-radius: 10px;
       border: 1px solid var(--gold-main);
-      background: #0b0b0e;
+      background: var(--bg2);
       color: var(--text-cream);
       font-family: 'Tajawal', sans-serif;
       font-size: 14px;
@@ -177,10 +177,10 @@
     }
     .progress-bar {
       height: 8px;
-      background: #1e1e24;
+      background: var(--card);
       border-radius: 10px;
       overflow: hidden;
-      border: 1px solid rgba(212, 175, 55, 0.3);
+      border: 1px solid rgba(var(--gold-rgb),0.3);
     }
     .progress-fill {
       height: 100%;
@@ -191,8 +191,8 @@
 
     /* بطاقات الآيات */
     .ayah-card {
-      background: linear-gradient(180deg, #141418 0%, #0e0e11 100%);
-      border: 1px solid rgba(212, 175, 55, 0.4);
+      background: linear-gradient(180deg, var(--silk-card) 0%, var(--card) 100%);
+      border: 1px solid rgba(var(--gold-rgb),0.4);
       border-radius: 14px;
       padding: 14px;
       margin-bottom: 10px;
@@ -234,7 +234,7 @@
       padding: 8px 10px;
       border-radius: 10px;
       border: 1px solid var(--gold-main);
-      background: rgba(212, 175, 55, 0.14);
+      background: rgba(var(--gold-rgb),0.14);
       color: var(--gold-light);
       font-family: 'Tajawal', sans-serif;
       font-size: 13px;
@@ -250,7 +250,7 @@
       border-radius: 12px;
       border: none;
       background: linear-gradient(90deg, var(--gold-dark), var(--gold-main), var(--gold-light));
-      color: #09090b;
+      color: var(--silk-black);
       font-family: 'Tajawal', sans-serif;
       font-weight: 700;
       font-size: 15px;
@@ -264,7 +264,7 @@
       padding: 18px 12px;
       border: 1px dashed var(--gold-main);
       border-radius: 14px;
-      background: rgba(212, 175, 55, 0.05);
+      background: rgba(var(--gold-rgb),0.05);
       margin-bottom: 12px;
     }
 
@@ -273,7 +273,7 @@
       padding: 5px 14px;
       border-radius: 20px;
       background: var(--gold-main);
-      color: #09090b;
+      color: var(--silk-black);
       font-weight: 700;
       font-size: 13px;
       margin-bottom: 10px;
@@ -282,10 +282,10 @@
     .footer-sadaqah {
       text-align: center;
       padding: 14px;
-      border-top: 1px solid rgba(212, 175, 55, 0.25);
+      border-top: 1px solid rgba(var(--gold-rgb),0.25);
       font-size: 12px;
       color: var(--gold-light);
-      background: #08080a;
+      background: var(--silk-black);
     }
 
     .hidden { display: none; }

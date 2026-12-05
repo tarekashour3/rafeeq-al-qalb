@@ -6,13 +6,13 @@
   <title>رَفِيقُ الْقَلْبِ — الأذان والصلاة</title>
   <style>
     :root {
-      --silk-black: #08080a;
-      --silk-card: #121217;
-      --gold-light: #f6e08b;
-      --gold-main: #d4af37;
-      --gold-dark: #9c7a1c;
-      --text-cream: #f8f5ec;
-      --text-muted: #b8b09c;
+      --silk-black: var(--silk-black);
+      --silk-card: var(--silk-black);
+      --gold-light: var(--gold-light);
+      --gold-main: var(--gold-main);
+      --gold-dark: var(--gold-dark);
+      --text-cream: var(--text-cream);
+      --text-muted: var(--text-muted);
       --warn: #e9a44c;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -22,33 +22,33 @@
       font-family: "Segoe UI", Tahoma, Arial, sans-serif;
       min-height: 100vh;
       padding: 10px 10px 90px;
-      background-image: radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.14), transparent 60%);
+      background-image: radial-gradient(circle at 50% 0%, rgba(var(--gold-rgb),0.14), transparent 60%);
     }
     .app-container {
       max-width: 480px; margin: 0 auto;
-      border: 1.5px solid rgba(212, 175, 55, 0.75);
-      border-radius: 22px; overflow: hidden; background: #0d0d11;
-      box-shadow: 0 0 25px rgba(212, 175, 55, 0.14);
+      border: 1.5px solid rgba(var(--gold-rgb),0.75);
+      border-radius: 22px; overflow: hidden; background: var(--silk-black);
+      box-shadow: 0 0 25px rgba(var(--gold-rgb),0.14);
     }
     .top-bar {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 11px 14px; border-bottom: 1px solid rgba(212, 175, 55, 0.25);
-      background: linear-gradient(180deg, #070709 0%, #171309 100%);
+      padding: 11px 14px; border-bottom: 1px solid rgba(var(--gold-rgb),0.25);
+      background: linear-gradient(180deg, var(--silk-black) 0%, var(--silk-elevated) 100%);
     }
     .page-title { font-size: 18px; font-weight: 800; color: var(--gold-light); }
     .back-btn {
       padding: 6px 12px; border-radius: 20px; border: 1px solid var(--gold-main);
-      background: rgba(212, 175, 55, 0.14); color: var(--gold-light);
+      background: rgba(var(--gold-rgb),0.14); color: var(--gold-light);
       font-size: 12px; font-weight: 700; text-decoration: none;
     }
     .section { padding: 12px 14px; }
     .card {
-      background: var(--silk-card); border: 1px solid rgba(212, 175, 55, 0.3);
+      background: var(--silk-card); border: 1px solid rgba(var(--gold-rgb),0.3);
       border-radius: 16px; padding: 13px; margin-bottom: 12px;
     }
     .hero {
-      background: linear-gradient(160deg, #1b1608 0%, #111116 100%);
-      border-color: rgba(212, 175, 55, 0.55); text-align: center;
+      background: linear-gradient(160deg, var(--silk-elevated) 0%, var(--silk-black) 100%);
+      border-color: rgba(var(--gold-rgb),0.55); text-align: center;
     }
     .date-line { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
     .hero-next { font-size: 13px; color: var(--gold-light); font-weight: 700; }
@@ -61,20 +61,20 @@
       display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; text-align: center;
     }
     .t-slot {
-      background: #0a0a0e; border: 1px solid rgba(212, 175, 55, 0.22);
+      background: var(--silk-black); border: 1px solid rgba(var(--gold-rgb),0.22);
       border-radius: 9px; padding: 6px 1px; font-size: 10.5px;
     }
     .t-slot strong { display: block; color: var(--gold-light); font-size: 11px; margin-bottom: 2px; }
     .t-slot .t { display: inline-block; direction: ltr; unicode-bidi: isolate; font-size: 12px; }
     .t-slot .ap { display: block; font-size: 9px; color: var(--text-muted); }
-    .t-slot.next { border-color: var(--gold-main); background: rgba(212, 175, 55, 0.18); }
+    .t-slot.next { border-color: var(--gold-main); background: rgba(var(--gold-rgb),0.18); }
     .t-slot.sun { opacity: 0.8; }
     .loc-note { font-size: 10.5px; color: var(--text-muted); margin-top: 8px; }
 
     .group-title { font-size: 13.5px; font-weight: 700; color: var(--gold-light); margin: 6px 2px 9px; }
     .row {
       display: flex; justify-content: space-between; align-items: center;
-      gap: 10px; padding: 9px 0; border-top: 1px solid rgba(212, 175, 55, 0.12);
+      gap: 10px; padding: 9px 0; border-top: 1px solid rgba(var(--gold-rgb),0.12);
     }
     .row:first-of-type { border-top: 0; }
     .row .lbl { font-size: 13px; font-weight: 700; color: var(--text-cream); }
@@ -82,54 +82,54 @@
     .row > div:first-child { flex: 1; min-width: 0; }
 
     .switch {
-      width: 50px; height: 30px; border-radius: 16px; border: 1px solid rgba(212, 175, 55, 0.5);
-      background: #1b1b21; position: relative; cursor: pointer; flex-shrink: 0; padding: 0;
+      width: 50px; height: 30px; border-radius: 16px; border: 1px solid rgba(var(--gold-rgb),0.5);
+      background: var(--silk-elevated); position: relative; cursor: pointer; flex-shrink: 0; padding: 0;
     }
     .switch::after {
       content: ""; position: absolute; top: 4px; right: 4px; width: 20px; height: 20px;
       border-radius: 50%; background: var(--text-muted); transition: all .2s;
     }
-    .switch.on { background: rgba(212, 175, 55, 0.35); border-color: var(--gold-main); }
+    .switch.on { background: rgba(var(--gold-rgb),0.35); border-color: var(--gold-main); }
     .switch.on::after { right: 24px; background: var(--gold-light); }
 
     select, .btn-gold, .mini-btn, .seg button, .step button {
       font-family: inherit; cursor: pointer;
     }
     select {
-      background: #0b0b0f; color: var(--text-cream); border: 1px solid rgba(212,175,55,.4);
+      background: var(--silk-black); color: var(--text-cream); border: 1px solid rgba(var(--gold-rgb),.4);
       border-radius: 10px; padding: 7px 8px; font-size: 12px; max-width: 58%;
     }
     .btn-gold {
       padding: 8px 14px; border-radius: 10px; border: 1px solid var(--gold-main);
-      background: rgba(212, 175, 55, 0.16); color: var(--gold-light); font-size: 12.5px; font-weight: 700;
+      background: rgba(var(--gold-rgb),0.16); color: var(--gold-light); font-size: 12.5px; font-weight: 700;
     }
     .mini-btn {
       min-height: 40px; display: inline-flex; align-items: center; justify-content: center;
-      padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(212, 175, 55, 0.45);
-      background: rgba(212, 175, 55, 0.1); color: var(--gold-light); font-size: 11.5px; font-weight: 700;
+      padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(var(--gold-rgb),0.45);
+      background: rgba(var(--gold-rgb),0.1); color: var(--gold-light); font-size: 11.5px; font-weight: 700;
     }
-    .seg { display: flex; border: 1px solid rgba(212,175,55,.45); border-radius: 10px; overflow: hidden; flex-shrink: 0; }
+    .seg { display: flex; border: 1px solid rgba(var(--gold-rgb),.45); border-radius: 10px; overflow: hidden; flex-shrink: 0; }
     .seg button {
       background: transparent; color: var(--text-muted); border: 0; min-height: 40px; padding: 8px 12px; font-size: 11.5px;
-      border-left: 1px solid rgba(212,175,55,.25);
+      border-left: 1px solid rgba(var(--gold-rgb),.25);
     }
     .seg button:last-child { border-left: 0; }
-    .seg button.on { background: var(--gold-main); color: #09090b; font-weight: 800; }
+    .seg button.on { background: var(--gold-main); color: var(--silk-black); font-weight: 800; }
     .step { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .step button {
-      width: 28px; height: 28px; border-radius: 8px; border: 1px solid rgba(212,175,55,.5);
-      background: rgba(212,175,55,.12); color: var(--gold-light); font-size: 16px; font-weight: 800; line-height: 1;
+      width: 28px; height: 28px; border-radius: 8px; border: 1px solid rgba(var(--gold-rgb),.5);
+      background: rgba(var(--gold-rgb),.12); color: var(--gold-light); font-size: 16px; font-weight: 800; line-height: 1;
     }
     .step .val { min-width: 52px; text-align: center; font-size: 12.5px; font-weight: 700; }
     input[type=range] { width: 100%; accent-color: var(--gold-main); }
 
     .mz {
       display: flex; align-items: center; gap: 10px; padding: 9px 4px;
-      border-top: 1px solid rgba(212, 175, 55, 0.12); cursor: pointer;
+      border-top: 1px solid rgba(var(--gold-rgb),0.12); cursor: pointer;
     }
     .mz:first-of-type { border-top: 0; }
     .radio {
-      width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(212,175,55,.6); flex-shrink: 0; position: relative;
+      width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(var(--gold-rgb),.6); flex-shrink: 0; position: relative;
     }
     .mz.sel .radio::after {
       content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--gold-main);
@@ -139,7 +139,7 @@
     .mz-sub { font-size: 10px; color: var(--text-muted); margin-top: 1px; }
     .mz-info { flex: 1; min-width: 0; }
 
-    details.prayer { border-top: 1px solid rgba(212, 175, 55, 0.14); padding: 2px 0; }
+    details.prayer { border-top: 1px solid rgba(var(--gold-rgb),0.14); padding: 2px 0; }
     details.prayer:first-of-type { border-top: 0; }
     details.prayer summary {
       list-style: none; display: flex; justify-content: space-between; align-items: center;
@@ -152,8 +152,8 @@
     .prayer-body { padding: 0 2px 8px; }
 
     .notice {
-      background: #1a140a; border: 1px solid rgba(233, 164, 76, 0.55); border-radius: 14px;
-      padding: 11px 12px; margin-bottom: 12px; font-size: 11.5px; line-height: 1.7; color: #f1d9ae;
+      background: var(--silk-elevated); border: 1px solid rgba(233, 164, 76, 0.55); border-radius: 14px;
+      padding: 11px 12px; margin-bottom: 12px; font-size: 11.5px; line-height: 1.7; color: var(--gold-light);
     }
     .notice strong { color: var(--warn); }
     .notice ul { padding-right: 18px; margin-top: 4px; }
@@ -162,7 +162,7 @@
 
     .banner {
       display: none; position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 60;
-      width: calc(100% - 24px); max-width: 456px; background: #19150a;
+      width: calc(100% - 24px); max-width: 456px; background: var(--silk-elevated);
       border: 1.5px solid var(--gold-main); border-radius: 14px; padding: 10px 12px;
       font-size: 13px; color: var(--gold-light); text-align: center;
     }
