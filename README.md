@@ -2,7 +2,7 @@
 
 تطبيق إسلامي مجاني يعمل من المتصفح، بلا حساب ولا إعلانات، صدقة جارية.
 
-**التطبيق:** https://tarekashour3.github.io/sakina-app/
+**التطبيق:** https://tarekashour3.github.io/rafeeq-al-qalb/
 
 ## ما فيه
 
