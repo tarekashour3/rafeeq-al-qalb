@@ -15,7 +15,7 @@
   r.setProperty('--gold-main',v[4]); r.setProperty('--gold-light',v[4]); r.setProperty('--gold-dark',v[6]);
   r.setProperty('--text-cream',v[9]); r.setProperty('--text-muted',v[10]);
   r.setProperty('--emerald-deep',v[1]); r.setProperty('--emerald-banner',v[3]);
-  r.setProperty('--mushaf-bg',v[2]); r.setProperty('--mushaf-frame',v[7]);
+  r.setProperty('--mushaf-bg',v[1]); r.setProperty('--mushaf-frame',v[2]);
   const G={dark:['#133827','#194732','#34a86b','21,115,71','#9fd8b8','#d8a0a0','160,60,60','#0b0b0e'],
    night:['#102038','#16304d','#5d8fc4','40,90,150','#a8d8bd','#e0b0b0','170,80,80','#060b16'],
    warm:['#33280f','#3f3416','#b7a45c','120,100,45','#cfe0b8','#e2b3a8','160,70,60','#14100a'],
