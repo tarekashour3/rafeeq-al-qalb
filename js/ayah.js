@@ -107,11 +107,15 @@ function listen(){
   playAyah();
 }
 function save(){const k=cur.s+':'+cur.a;let l=LS('saved')||[];if(l.includes(k)){l=l.filter(x=>x!==k);toast('أُزيلت من المحفوظات')}else{l.push(k);toast('تم حفظ الآية')}LS('saved',l);refresh()}
-async function copy(){const t='﴿'+cur.text+'﴾ ['+RQ.plainName(cur.name)+': '+cur.a+']';
+function ayahLink(){
+  const base=location.origin+location.pathname.replace(/[^/]*$/,'')+'mushaf.html';
+  return base+'?a='+cur.s+':'+cur.a+(cur.page?'#p'+cur.page:'');
+}
+async function copy(){const t='﴿'+cur.text+'﴾ ['+RQ.plainName(cur.name)+': '+cur.a+']\n'+ayahLink();
  try{await navigator.clipboard.writeText(t);toast('تم نسخ الآية')}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('تم نسخ الآية')}catch(x){toast('تعذّر النسخ')}ta.remove()}}
 function color(){const k=cur.s+':'+cur.a;const m=LS('colors')||{};const i=COLORS.indexOf(m[k]||null);const nx=COLORS[(i+1)%COLORS.length];
  if(nx)m[k]=nx;else delete m[k];LS('colors',m);applyColors();toast(nx?'تم تلوين الآية':'أُزيل التلوين')}
-async function share(){const t='﴿'+cur.text+'﴾ ['+RQ.plainName(cur.name)+': '+cur.a+']\n— رَفِيقُ الْقَلْبِ';const r=await RQ.shareText(t);toast(r==='copied'?'تم نسخ النص للمشاركة':r?'تمت المشاركة':'تعذّرت المشاركة')}
+async function share(){const t='﴿'+cur.text+'﴾ ['+RQ.plainName(cur.name)+': '+cur.a+']\n— رَفِيقُ الْقَلْبِ\n'+ayahLink();const r=await RQ.shareText(t);toast(r==='copied'?'تم نسخ النص للمشاركة':r?'تمت المشاركة':'تعذّرت المشاركة')}
 function applyColors(){const m=LS('colors')||{};document.querySelectorAll('.ayah-tap').forEach(e=>{const c=m[e.dataset.s+':'+e.dataset.a];e.style.background=e.classList.contains('sel')&&!c?'':(c||'')})}
 window.AyahSheet={open,close,applyColors,globalNo:(s,a)=>Q?globalNo(s,a):0};
 })();

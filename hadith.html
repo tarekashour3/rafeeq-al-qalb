@@ -283,9 +283,14 @@ function hText(bId,num){
   const list=secCache[bId+'/'+view.sec]||[];
   const h=list.find(x=>x.hadithnumber===num);return h?h.text:'';
 }
+function shareLink(bId,num){
+  const b=bookOf(bId);
+  let sec=b.id==='nawawi'?0:(b.id==='muslim'&&MM?secOf(b,num):findSec(b,num));
+  return location.origin+location.pathname+'?b='+encodeURIComponent(bId)+'&n='+num+(sec!=null?'&s='+sec:'');
+}
 function shareText(bId,num){
   const b=bookOf(bId);const t=hText(bId,num);
-  return `${t}\n\n ${b.name_ar} — حديث رقم ${dn(bId,num)} (ترقيم عبد الباقي)\n— رَفِيقُ الْقَلْبِ`;
+  return `${t}\n\n ${b.name_ar} — حديث رقم ${dn(bId,num)} (ترقيم عبد الباقي)\n— رَفِيقُ الْقَلْبِ\n${shareLink(bId,num)}`;
 }
 async function shareH(bId,num){
   const t=shareText(bId,num);
@@ -378,7 +383,18 @@ async function doSearch(){
   }).join('');
 }
 function openRes(bId,n,s){view={tab:'lib',book:bId,sec:bId==='nawawi'?0:s,hl:'h-'+n};render()}
-Promise.all([fetch('hadith-data.json.txt').then(r=>r.json()),fetch('data/muslim-map.json').then(r=>r.json()).catch(()=>null)]).then(([d,m])=>{DATA=d;MM=m;render()}).catch(e=>{
+function deepHadith(){
+  const q=new URLSearchParams(location.search);
+  const b=q.get('b'), n=parseInt(q.get('n'),10);
+  if(!b||!n) return;
+  const bk=bookOf(b); if(!bk) return;
+  let s=q.get('s'); s=(s==null||s==='')?null:parseInt(s,10);
+  if(b==='nawawi') s=0;
+  if(s==null) s=(b==='muslim'&&MM)?secOf(bk,n):findSec(bk,n);
+  openRes(b,n,s);
+  setTimeout(function(){var e=document.getElementById('h-'+n);if(!e)return;e.classList.add('rq-flash');setTimeout(function(){e.classList.remove('rq-flash')},2800)},900);
+}
+Promise.all([fetch('hadith-data.json.txt').then(r=>r.json()),fetch('data/muslim-map.json').then(r=>r.json()).catch(()=>null)]).then(([d,m])=>{DATA=d;MM=m;render();deepHadith()}).catch(e=>{
   $('#app').innerHTML='<div class="empty">تعذر تحميل بيانات الحديث<br>تأكد من وجود hadith-data.json.txt بجوار الصفحة</div>';
 });
 </script>

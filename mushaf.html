@@ -100,8 +100,20 @@ function route(){
   const h=location.hash;
   if(h==='#index') renderIndex();
   else if(h.startsWith('#p')) renderPage(parseInt(h.slice(2))||1);
+
   else if(h.startsWith('#s')) renderSurah(parseInt(h.slice(2))||1);
   else { const last=RQ.LS('lastread'); if(last&&last.page) renderPage(last.page); else renderIndex(); }
+  // رابط آية مُشاركة: ?a=<سورة>:<آية> مع #p<صفحة> — يمرّ إلى الآية ويومض عليها
+  (function deepAyah(){
+    var q=new URLSearchParams(location.search).get('a'); if(!q) return;
+    var pp=q.split(':'), s2=pp[0], a2=pp[1]; if(!s2||!a2) return;
+    var tries=0;
+    (function look(){
+      var el=document.querySelector('.ayah-tap[data-s="'+s2+'"][data-a="'+a2+'"]');
+      if(el){el.scrollIntoView({block:'center'});el.classList.add('rq-flash');setTimeout(function(){el.classList.remove('rq-flash')},2800);return}
+      if(tries++<20) setTimeout(look,150);
+    })();
+  })();
 }
 (async()=>{ Q=await (await fetch('data/quran.json')).json(); route(); })();
 window.addEventListener('hashchange',()=>{ if(Q) route(); });
