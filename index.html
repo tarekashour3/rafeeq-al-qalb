@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#09110e">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -11,6 +11,7 @@
 <title>رَفِيقُ الْقَلْبِ — الرئيسية</title>
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/mockup.css">
+<link rel="stylesheet" href="css/audit-fixes.css">
 </head>
 <body>
 <div class="page">
@@ -117,14 +118,16 @@ if(last&&last.surah){cw.href='mushaf.html#p'+last.page;
 document.getElementById('grid').innerHTML=RQ.gridHtml();
 
 /* feed + daily hadith */
-(async()=>{
+async function rqFeedRender(){
  const F=await window.RQFeed.build(nowDate(),t,NOWQ.get('t')?(nowDate().getHours()+nowDate().getMinutes()/60):null);
  document.getElementById('feedCnt').textContent=AR(F.cards.length);
  document.getElementById('feed').innerHTML=F.html;
  document.querySelectorAll('[data-bump]').forEach(b=>b.onclick=e=>{e.preventDefault();const n=RQ.taaatBump('salawat');b.textContent='صليت: '+AR(n);if(n>=100)RQ.taaatSet('salawat',1)});
  document.getElementById('hdText').textContent=F.hadith.t;
  document.getElementById('hdSrc').textContent=F.hadith.ref;
-})();
+}
+rqFeedRender();
+window.addEventListener('rq:themechange',()=>{try{rqFeedRender()}catch(e){}});
 </script>
 <script>
 (function(){var t=document.querySelector('.topbar .title');if(!t||document.querySelector('.mklogo'))return;

@@ -192,18 +192,20 @@ const PT=(function(){
   function asrT(factor,j,t,lat){const d=sunPos(j+t).decl;
     const angle=-Math.atan(1/(factor+Math.tan(Math.abs(lat-d)*rad)))/rad;
     return angleTime(angle,j,t,lat,'cw')}
-  function compute(date,lat,lon,tz){
+  function compute(date,lat,lon,tz,o){
+    o=o||{};
+    const FA=o.fajrAngle||19.5, IA=o.ishaAngle||17.5, AF=o.asrFactor||1, IM=o.ishaMinutes||0;
     const y=date.getFullYear(),m=date.getMonth()+1,d=date.getDate();
     const j=jd(y,m,d)-lon/(15*24);
     let t={fajr:5/24,sunrise:6/24,dhuhr:12/24,asr:13/24,sunset:18/24,maghrib:18/24,isha:18/24};
     for(let i=0;i<1;i++){
-      t.fajr=angleTime(19.5,j,t.fajr,lat,'ccw')/24;
+      t.fajr=angleTime(FA,j,t.fajr,lat,'ccw')/24;
       t.sunrise=angleTime(0.833,j,t.sunrise,lat,'ccw')/24;
       t.dhuhr=midDay(j,t.dhuhr)/24;
-      t.asr=asrT(1,j,t.asr,lat)/24;
+      t.asr=asrT(AF,j,t.asr,lat)/24;
       t.sunset=angleTime(0.833,j,t.sunset,lat,'cw')/24;
       t.maghrib=t.sunset;
-      t.isha=angleTime(17.5,j,t.isha,lat,'cw')/24;}
+      t.isha=IM? t.maghrib+IM/60 : angleTime(IA,j,t.isha,lat,'cw')/24;}
     const out={};
     for(const k of ['fajr','sunrise','dhuhr','asr','maghrib','isha']){
       let h=t[k]*24+tz-lon/15; h=(h+24)%24; out[k]=h;}
@@ -268,6 +270,19 @@ function smartCard(){
   return {k:'قبل النوم',v:'أذكار النوم — لتبيت على ذكر',link:'adhkar.html#sleep'};
 }
 
+
+/* ---------- مراسي ثابتة للمشاركة (#) ---------- */
+function anchorHash(t){let h=5381;const s=String(t||'');for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(36)}
+function anchorId(prefix,t){return prefix+'-'+anchorHash(t)}
+function anchorLink(id){return location.origin+location.pathname+(id?'#'+id:'')}
+function anchorReveal(){
+  const id=location.hash.slice(1); if(!id) return;
+  const go=()=>{const el=document.getElementById(id); if(!el) return;
+    setTimeout(()=>{el.scrollIntoView({block:'center'});el.classList.add('rq-flash');setTimeout(()=>el.classList.remove('rq-flash'),2800)},250)};
+  if(document.readyState==='complete') go(); else window.addEventListener('load',go);
+}
+window.addEventListener('hashchange',anchorReveal);
+
 /* ---------- share / copy ---------- */
 async function shareText(t){ if(navigator.share){try{await navigator.share({text:t});return true}catch(e){return false}}
   try{await navigator.clipboard.writeText(t);return 'copied'}catch(e){return false}}
@@ -307,8 +322,8 @@ function gridHtml(){return SECTIONS.map(([h,t,ic,c])=>`<a class="g3" href="${h}"
 window.RQ={
   SECTIONS,THEMES,hexA,gridHtml,LS,AR,ARD,I,icon,chrome,
   theme,getThemeObj,setTheme,applyTheme,toggleTheme,openThemeMenu,closeThemeMenu,syncThemeUI,
-  fontScale,applyFontScale,prayerTimes,PRAYERS,nextPrayer,fmtTime,hijri,loc,qiblaBearing,
-  TAAAT,taaatState,taaatSave,taaatDone,taaatSet,taaatCount,taaatCounter,taaatBump,smartCard,shareText,dayKey,setSw,plainName
+  fontScale,applyFontScale,prayerTimes,PT,PRAYERS,nextPrayer,fmtTime,hijri,loc,qiblaBearing,
+  TAAAT,taaatState,taaatSave,taaatDone,taaatSet,taaatCount,taaatCounter,taaatBump,smartCard,shareText,anchorId,anchorLink,anchorReveal,dayKey,setSw,plainName
 };
 })();
 

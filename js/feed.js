@@ -15,6 +15,10 @@ const T={
 };
 const C={
  gold:'#e0be52',teal:'#2ba89a',amber:'#f59e0b',blue:'#3b82f6',purple:'#8b5cf6',green:'#34a853',pink:'#ec4899'};
+/* نفس الألوان في الوضع النهاري بدرجات أغمق لتصل ٤٫٥:١ على الخلفية الفاتحة */
+const CL={
+ gold:'#6b5314',teal:'#106b60',amber:'#7a4d0a',blue:'#24549c',purple:'#5b2e9e',green:'#1d6b34',pink:'#a3246a'};
+function pal(){return document.documentElement.dataset.theme==='light'?CL:C}
 function hexA(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
 function lastPrayer(cur,t){
   const L=[['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']];
@@ -28,27 +32,28 @@ function card(c,tag,color,h,body,src,act,href,extra){
 async function build(now,t,forcedCur){
   const cur=forcedCur!=null?forcedCur:(now.getHours()+now.getMinutes()/60);
   const dow=now.getDay(), fri=dow===5, doy=dayOfYear(now);
+  const P=pal();
   const lp=lastPrayer(cur,t), cards=[];
   const [adh,naf]=await Promise.all([jget('data/adhkar.json'),jget('data/nafhat.json')]);
   /* الجمعة */
-  if(fri&&cur>=t.asr&&cur<t.maghrib) cards.push(card('','🕌 ساعة إجابة وتحرٍّ للدعاء'.replace(/^\S+ /,''),C.gold,T.blessedHour.h,T.blessedHour.t,T.blessedHour.s,'أدعية وتضرع مستجاب','dua.html'));
+  if(fri&&cur>=t.asr&&cur<t.maghrib) cards.push(card('','🕌 ساعة إجابة وتحرٍّ للدعاء'.replace(/^\S+ /,''),P.gold,T.blessedHour.h,T.blessedHour.t,T.blessedHour.s,'أدعية وتضرع مستجاب','dua.html'));
   /* بعد الفريضة: ٤٠ دقيقة */
-  if(lp&&lp.since<=40/60) cards.push(card('','دقائق مباركة بعد الفريضة',C.teal,'أذكار ما بعد صلاة '+lp.name,T.afterPrayer.t,T.afterPrayer.s,'أذكار بعد الصلاة المفروضة','adhkar.html#after_prayer'));
+  if(lp&&lp.since<=40/60) cards.push(card('','دقائق مباركة بعد الفريضة',P.teal,'أذكار ما بعد صلاة '+lp.name,T.afterPrayer.t,T.afterPrayer.s,'أذكار بعد الصلاة المفروضة','adhkar.html#after_prayer'));
   /* وقت الكراهة */
-  if((cur>=t.fajr&&cur<t.sunrise+15/60)||(cur>=t.asr&&cur<t.maghrib)) cards.push(card('','تنبيه فقهي موقوت',C.amber,T.makruh.h,T.makruh.t,T.makruh.s,'الأذكار والاستغفار','adhkar.html'));
+  if((cur>=t.fajr&&cur<t.sunrise+15/60)||(cur>=t.asr&&cur<t.maghrib)) cards.push(card('','تنبيه فقهي موقوت',P.amber,T.makruh.h,T.makruh.t,T.makruh.s,'الأذكار والاستغفار','adhkar.html'));
   /* أذكار الصباح من البيانات */
   const pick=(id)=>{const g=adh&&adh.find(x=>x.id===id); if(!g) return null; const L=g.items.filter(i=>i.t&&i.t.length<160&&i.s); return L.length?L[doy%L.length]:null};
-  if(cur>=t.fajr&&cur<t.dhuhr){const it=pick('morning'); if(it) cards.push(card('quran-text','أذكار موقوتة',C.teal,'أذكار الصباح — بداية يومك بالذكر','«'+it.t+'»',it.s,'قراءة أذكار الصباح','adhkar.html#morning'))}
+  if(cur>=t.fajr&&cur<t.dhuhr){const it=pick('morning'); if(it) cards.push(card('quran-text','أذكار موقوتة',P.teal,'أذكار الصباح — بداية يومك بالذكر','«'+it.t+'»',it.s,'قراءة أذكار الصباح','adhkar.html#morning'))}
   /* السنن الرواتب: يوميًا */
-  cards.push(card('','اثنتا عشرة ركعة نافلة',C.blue,T.rawatib.h,T.rawatib.t,T.rawatib.s,'السنن الرواتب في طاعات اليوم','taaat.html'));
+  cards.push(card('','اثنتا عشرة ركعة نافلة',P.blue,T.rawatib.h,T.rawatib.t,T.rawatib.s,'السنن الرواتب في طاعات اليوم','taaat.html'));
   /* الاثنين والخميس */
-  if(dow===1||dow===4) cards.push(card('','سنّة اليوم',C.green,T.fastMonThu.h+' — اليوم '+(dow===1?'الاثنين':'الخميس'),T.fastMonThu.t,T.fastMonThu.s,'سجّل نيّتك في طاعات اليوم','taaat.html'));
+  if(dow===1||dow===4) cards.push(card('','سنّة اليوم',P.green,T.fastMonThu.h+' — اليوم '+(dow===1?'الاثنين':'الخميس'),T.fastMonThu.t,T.fastMonThu.s,'سجّل نيّتك في طاعات اليوم','taaat.html'));
   /* أذكار المساء */
-  if(cur>=t.asr||cur<t.fajr-0.5){const it=pick('evening'); if(it) cards.push(card('quran-text','أذكار موقوتة',C.purple,'أذكار المساء — طمأنينة وحفظ','«'+it.t+'»',it.s,'قراءة أذكار المساء','adhkar.html#evening'))}
+  if(cur>=t.asr||cur<t.fajr-0.5){const it=pick('evening'); if(it) cards.push(card('quran-text','أذكار موقوتة',P.purple,'أذكار المساء — طمأنينة وحفظ','«'+it.t+'»',it.s,'قراءة أذكار المساء','adhkar.html#evening'))}
   /* الجمعة: الكهف ثم الصلاة على النبي */
-  if(fri&&cur>=t.fajr&&cur<t.maghrib) cards.push(card('','سنّة يوم الجمعة',C.green,T.kahf.h,T.kahf.t,T.kahf.s,'قراءة سورة الكهف الآن','library.html#s18'));
+  if(fri&&cur>=t.fajr&&cur<t.maghrib) cards.push(card('','سنّة يوم الجمعة',P.green,T.kahf.h,T.kahf.t,T.kahf.s,'قراءة سورة الكهف الآن','library.html#s18'));
   if(fri){const n=(window.RQ&&RQ.taaatCounter('salawat'))||0;
-    cards.push(card('','خير أيام طلعت عليه الشمس',C.pink,T.salat.h,T.salat.t,T.salat.s,'','', `<span class="chipc" data-bump style="cursor:pointer">صليت: ${AR(n)}</span>`))}
+    cards.push(card('','خير أيام طلعت عليه الشمس',P.pink,T.salat.h,T.salat.t,T.salat.s,'','', `<span class="chipc" data-bump style="cursor:pointer">صليت: ${AR(n)}</span>`))}
   /* من هدي النبوة: حديث موثق من بيانات التطبيق، يتغير كل يوم */
   const hs=(naf||[]).filter(x=>x.kind==='hadith'); const h=hs.length?hs[doy%hs.length]:{t:'',ref:''};
   const html=cards.join('');

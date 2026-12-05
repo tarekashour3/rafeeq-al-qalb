@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>رَفِيقُ الْقَلْبِ — الأذان والصلاة</title>
   <style>
     :root {
@@ -54,7 +54,7 @@
     .hero-next { font-size: 13px; color: var(--gold-light); font-weight: 700; }
     .hero-count {
       font-size: 36px; font-weight: 800; color: var(--text-cream);
-      direction: ltr; letter-spacing: 1px; margin: 4px 0 2px;
+      direction: rtl; letter-spacing: 0; margin: 4px 0 2px;
     }
     .hero-sub { font-size: 11.5px; color: var(--text-muted); margin-bottom: 10px; }
     .times {
@@ -170,8 +170,13 @@
 
   </style>
 <link rel="stylesheet" href="css/legacy.css">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png">
+<link rel="stylesheet" href="css/audit-fixes.css">
 </head>
 <body>
+<script src="js/core.js"></script>
 <script src="js/legacy.js" data-title="الأذان والصلاة" data-active="sections.html"></script>
 
 <div class="banner" id="banner">
@@ -398,57 +403,20 @@
   var rad = Math.PI / 180;
   // dayShift: 0 today, 1 tomorrow (date in the chosen time zone). Returns instants (ms).
   function calc(nowMs, dayShift) {
-    var now = new Date(nowMs);
     var tz = tzHours(new Date(nowMs + dayShift * 86400000));
     var shifted = new Date(nowMs + tz * 3600000 + dayShift * 86400000);
     var Y = shifted.getUTCFullYear(), M = shifted.getUTCMonth() + 1, D = shifted.getUTCDate();
-    var lat = loc.lat, lon = loc.lon;
-    var a = Math.floor((14 - M) / 12), y = Y + 4800 - a, m = M + 12 * a - 3;
-    var jd = D + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045 - 0.5;
-    var d = jd - 2451545.0;
-    var g = (357.529 + 0.98560028 * d) % 360;
-    var q = (280.459 + 0.98564736 * d) % 360;
-    var L = (q + 1.915 * Math.sin(g * rad) + 0.020 * Math.sin(2 * g * rad)) % 360;
-    var e = 23.439 - 0.00000036 * d;
-    var RA = Math.atan2(Math.cos(e * rad) * Math.sin(L * rad), Math.cos(L * rad)) / rad / 15;
-    var decl = Math.asin(Math.sin(e * rad) * Math.sin(L * rad)) / rad;
-    var eqt = q / 15 - ((RA % 24) + 24) % 24;
-    if (eqt > 12) eqt -= 24; if (eqt < -12) eqt += 24;
-    var noon = 12 + tz - lon / 15 - eqt;
-    function ha(angle) {
-      var c = (Math.sin(angle * rad) - Math.sin(lat * rad) * Math.sin(decl * rad)) / (Math.cos(lat * rad) * Math.cos(decl * rad));
-      if (c < -1 || c > 1) return NaN;
-      return Math.acos(c) / rad / 15;
-    }
-    var factor = S.asr === "hanafi" ? 2 : 1;
-    var asrAlt = Math.atan(1 / (factor + Math.tan(Math.abs(lat - decl) * rad))) / rad;
-    var meth = METHODS[S.method] || METHODS.egypt;
     var base = Date.UTC(Y, M - 1, D);
-    function at(h) { return Math.ceil((base + (h - tz) * 3600000) / 60000) * 60000; }
-    var hs = ha(-0.833);
-    if (isNaN(hs)) hs = 6; // polar day/night: fall back to a 12h day so a time is always shown
-    var maghribH = noon + hs, sunriseH = noon - hs;
-    // high latitudes (aladhan default, angle-based): when the sun never reaches the Fajr/Isha angle,
-    // or the gap is longer than angle/60 of the night, use angle/60 of the night
-    var night = (((sunriseH - maghribH) % 24) + 24) % 24 || 0.0001;
-    var hf = ha(-meth.f), fajrH = noon - hf, pf = meth.f / 60 * night;
-    if (isNaN(hf) || sunriseH - fajrH > pf) fajrH = sunriseH - pf;
-    var ishaH;
-    if (meth.im) ishaH = maghribH + meth.im / 60;
-    else {
-      var hi = ha(-meth.i), pi = meth.i / 60 * night;
-      ishaH = noon + hi;
-      if (isNaN(hi) || ishaH - maghribH > pi) ishaH = maghribH + pi;
-    }
-    var hAsr = ha(asrAlt); if (isNaN(hAsr)) hAsr = hs;
-    var t = {
-      fajr: at(fajrH),
-      sunrise: at(sunriseH),
-      dhuhr: at(noon + 1 / 60),
-      asr: at(noon + hAsr),
-      maghrib: at(maghribH),
-      isha: at(ishaH)
-    };
+    // محرّك واحد للمواقيت: نفس محرّك js/core.js المستخدم في الرئيسية (الهيئة المصرية العامة للمساحة ١٩٫٥ / ١٧٫٥)
+    var meth = METHODS[S.method] || METHODS.egypt;
+    var h = RQ.PT.compute(new Date(Date.UTC(Y, M - 1, D, 12)), loc.lat, loc.lon, tz,
+                          { fajrAngle: meth.f, ishaAngle: meth.i, ishaMinutes: meth.im, asrFactor: S.asr === "hanafi" ? 2 : 1 });
+    if (isNaN(h.fajr)) h.fajr = h.sunrise - 1.5;   // ليل/نهار قطبي: قيمة احتياطية بدل فراغ
+    if (isNaN(h.isha)) h.isha = h.maghrib + 1.5;
+    var t = {};
+    ["fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"].forEach(function (k) {
+      t[k] = Math.round((base + (h[k] - tz) * 3600000) / 60000) * 60000;
+    });
     PR.forEach(function (k) { t[k] += (S.per[k].adj || 0) * 60000; });
     return t;
   }
@@ -458,7 +426,7 @@
     var h = dt.getUTCHours(), mi = dt.getUTCMinutes();
     var ap = h >= 12 ? "م" : "ص";
     h = h % 12; if (h === 0) h = 12;
-    return { t: (h < 10 ? "0" : "") + h + ":" + (mi < 10 ? "0" : "") + mi, ap: ap };
+    return { t: RQ.AR((h < 10 ? "0" : "") + h + ":" + (mi < 10 ? "0" : "") + mi), ap: ap };
   }
   function p2(n) { return (n < 10 ? "0" : "") + n; }
 
@@ -615,7 +583,7 @@
     if (!T || key !== dayKey) { compute(); pickNext(); }
     if (nextTime <= nowMs) pickNext();
     var diff = Math.max(0, Math.floor((nextTime - nowMs) / 1000));
-    $("heroCount").innerText = p2(Math.floor(diff / 3600)) + ":" + p2(Math.floor(diff / 60) % 60) + ":" + p2(diff % 60);
+    $("heroCount").innerText = RQ.AR(p2(Math.floor(diff / 3600)) + ":" + p2(Math.floor(diff / 60) % 60) + ":" + p2(diff % 60));
     if (S.enabled) {
       events().forEach(function (ev) {
         if (!fired[ev.id + ev.t] && nowMs >= ev.t && nowMs - ev.t < 90000) { fired[ev.id + ev.t] = 1; fireEvent(ev); }

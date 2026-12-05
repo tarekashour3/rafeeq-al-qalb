@@ -1,0 +1,46 @@
+/* رَفِيقُ الْقَلْبِ — audit-fixes.css : إصلاحات مراجعة ٦ ديسمبر ٢٠٢٦
+   تباين الوضع النهاري · الشريط السفلي مع شريط الإيماءات · أهداف لمس ٤٤px */
+/* ============================================================
+   إصلاحات المراجعة (٦ ديسمبر ٢٠٢٦)
+   ============================================================ */
+
+/* --- تباين الوضع النهاري: نصوص باهتة كانت تحت ٤٫٥:١ --- */
+[data-theme="light"]{
+  --ink-faint:#675f4f;   /* كان #8a8272 — 3.14:1 على bg2 */
+  --warn:#8a5a12;        /* كان #e3a844 — 1.87:1 */
+  --gold:#745a12;        /* كان #8a6d1f — 4.04:1 على bg2 */
+  --gold-soft:#6b5314;   /* كان #a38229 — 3.0:1 */
+}
+[data-theme="light"] .grade b,
+[data-theme="light"] .grade.sahih b,
+[data-theme="light"] .k{color:var(--gold-deep)}
+[data-theme="light"] .grade.hasan{color:#7a4d0a}
+[data-theme="light"] .pill.warn{color:#8a5a12;border-color:rgba(138,90,18,.45)}
+
+/* --- الشريط السفلي: يحترم شريط الإيماءات في الهواتف --- */
+.bottomnav,.rqnav{padding-bottom:env(safe-area-inset-bottom)}
+body:has(.bottomnav),body:has(.rqnav){padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+
+/* --- أهداف اللمس: ٤٤px على الأقل --- */
+.iconbtn{min-width:44px;min-height:44px}
+.chip,.mini,select,select.mini,.btn-gold,.mini-btn,.tab,.seg button,.step button,
+.hero .lp,.srow .chip,.act{min-height:44px}
+.iconbtn,.mini-btn,.seg button,.step button{display:inline-flex;align-items:center;justify-content:center}
+
+/* smart card: let the hint line wrap instead of cutting it with an ellipsis */
+#cardSmart .am span{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.55;padding-top:2px}
+
+/* ===== أهداف اللمس ٤٤px (دون تغيير الشكل) ===== */
+button,.act,.go,.lp,.tab,.chip,.mini,.mini-btn,.stbtn,.calnav,select,.rqtop a{min-height:44px !important}
+.stbtn,.calnav,.step button,.iconbtn,.rqtop a,.mini-btn{min-width:44px !important}
+.act,.lp,.hero .lp,.hero2 .lp,.chip,.srow .chip{display:inline-flex;align-items:center;justify-content:center}
+.iconbtn{width:44px;height:44px}
+/* مفتاح التشغيل: منطقة لمس ٤٤px حول المقبض دون تكبيره */
+.sw{position:relative}
+.sw::after{content:"";position:absolute;inset:-10px -6px;border-radius:999px}
+.sw input{position:absolute;inset:-10px -6px;width:auto;height:auto}
+.icon-btn{min-width:44px;min-height:44px !important}
+
+/* وميض قصير حول الذكر/الحديث عند فتح رابط مشارك */
+.rq-flash{animation:rqflash 2.6s ease-out 1;border-radius:16px}
+@keyframes rqflash{0%,55%{box-shadow:0 0 0 3px var(--gold),0 0 26px 6px rgba(217,180,74,.35)}100%{box-shadow:0 0 0 0 transparent}}

@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>رَفِيقُ الْقَلْبِ — الأذكار</title>
 <link rel="stylesheet" href="css/style.css">
 <style>
@@ -73,6 +73,10 @@
   .rd-mini{display:flex;gap:8px;justify-content:center;margin-top:12px}
   .rd-mini .btn{margin:0;width:auto;flex:0 0 auto;padding:9px 16px;font-size:.78rem}
 </style>
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png">
+<link rel="stylesheet" href="css/audit-fixes.css">
 </head>
 <body>
 <div class="page">
@@ -207,16 +211,26 @@ function renderReader(){
   if(und)und.onclick=()=>{const st=state();st.cats[id]=st.cats[id]||{};st.cats[id][ix]=Math.max(0,(st.cats[id][ix]||0)-1);save(st);renderReader()};
   const zer=q('rdZero');
   if(zer)zer.onclick=()=>{const st=state();st.cats[id]=st.cats[id]||{};st.cats[id][ix]=0;save(st);renderReader()};
+  const shareId=RQ.anchorId('d',it.t);
   q('rdShare').onclick=async()=>{
-    const t=body+(it.s?'\n\n '+it.s:'')+'\n\n— رَفِيقُ الْقَلْبِ';
+    const t=body+(it.s?'\n\n '+it.s:'')+'\n\n— رَفِيقُ الْقَلْبِ\n'+location.origin+location.pathname+'?d='+shareId+'#'+id;
     if(navigator.share){try{await navigator.share({text:t})}catch(e){}}
     else{try{await navigator.clipboard.writeText(t);flash(q('rdShare'))}catch(e){}}
   };
   q('rdCopy').onclick=async()=>{
-    const t=body+(it.s?'\n\n '+it.s:'')+'\n\n— رَفِيقُ الْقَلْبِ';
+    const t=body+(it.s?'\n\n '+it.s:'')+'\n\n— رَفِيقُ الْقَلْبِ\n'+location.origin+location.pathname+'?d='+shareId+'#'+id;
     try{await navigator.clipboard.writeText(t);flash(q('rdCopy'))}catch(e){}
   };
 }
+(function deepLink(){
+  const d=new URLSearchParams(location.search).get('d'); if(!d) return;
+  let tries=0;
+  (function look(){
+    const el=document.getElementById(d);
+    if(el){el.scrollIntoView({block:'center'});el.classList.add('rq-flash');setTimeout(()=>el.classList.remove('rq-flash'),2800);return}
+    if(tries++<12) setTimeout(look,120);
+  })();
+})();
 function flash(btn){if(!btn)return;const old=btn.innerHTML;btn.innerHTML='<b style="color:var(--gold)">✓</b>';setTimeout(()=>{btn.innerHTML=old},1100)}
 function home(){
   const sc=RQ.smartCard();
@@ -256,7 +270,7 @@ function cat(id){
    ${c.items.map((it,ix)=>{
      const target=it.n===0?0:(it.n||1), cnt=target?Math.min(target,s.cats[id][ix]||0):0, done=target>0&&cnt>=target;
      const body=tash?it.t:stripTash(it.t);
-     return `<div class="card ${done?'gold':''}" data-card="${ix}">
+     return `<div class="card ${done?'gold':''}" data-card="${ix}" id="${RQ.anchorId('d',it.t)}">
       <div class="quran-text" style="font-size:calc(1.3em * var(--dh-scale,1));line-height:2">${body}</div>
       ${it.f?`<div class="muted" style="margin-top:6px">${it.f}</div>`:''}
       <span class="src">${it.s||''} ${it.g?`<b class="grade ${it.g==='حسن'?'hasan':''}">${it.g}</b>`:''}</span>

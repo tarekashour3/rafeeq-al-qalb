@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>رَفِيقُ الْقَلْبِ - مُحفّظ القرآن الكريم</title>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
@@ -291,6 +291,10 @@
     .hidden { display: none; }
   </style>
 <link rel="stylesheet" href="css/legacy.css">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png">
+<link rel="stylesheet" href="css/audit-fixes.css">
 </head>
 <body>
 <script src="js/legacy.js" data-title="تحفيظ القرآن" data-active="sections.html"></script>
@@ -533,6 +537,16 @@ const SURAHS = [
     try { localStorage.setItem(HIFZ_KEY, JSON.stringify(all)); } catch (e) {}
   }
 
+  // نص القرآن المحلي — مصدر واحد داخل التطبيق، لا يعتمد على الشبكة
+  var quranPromise = null;
+  function quranData() {
+    if (!quranPromise) {
+      quranPromise = fetch("data/quran.json").then(function(r) { return r.json(); })
+        .catch(function(e) { quranPromise = null; throw e; });
+    }
+    return quranPromise;
+  }
+
   async function loadSurah() {
     const n = parseInt(document.getElementById("surahSelect").value, 10);
     const meta = SURAHS.find(function(s) { return s.n === n; });
@@ -543,10 +557,11 @@ const SURAHS = [
     try {
       let list = textCache[n];
       if (!list) {
-        const res = await fetch("https://api.alquran.cloud/v1/surah/" + n + "/quran-uthmani");
-        const j = await res.json();
-        if (!j || j.code !== 200 || !j.data || !j.data.ayahs) throw new Error("bad");
-        list = j.data.ayahs.map(function(a) { return a.text; });
+        // نص السورة من ملف التطبيق نفسه (data/quran.json) — يعمل بدون إنترنت
+        const j = await quranData();
+        const s = j.surahs.find(function(x) { return x.n === n; });
+        if (!s || !s.ayahs) throw new Error("bad");
+        list = s.ayahs.map(function(a) { return a.t; });
         if (n !== 1 && n !== 9) list[0] = stripBasmala(list[0]);
         textCache[n] = list;
       }

@@ -5,7 +5,7 @@
   const P={dark:['#09110e','#0c1713','#101f19','#162921','#d9b44a','#bfa046','#8c6e1e','rgba(217,180,74,.34)','rgba(217,180,74,.14)','#f3efe4','#c2b9a3','217,180,74'],
    night:['#060b16','#091020','#0d172c','#14223e','#9ec5ff','#7aa4e6','#4c6fa8','rgba(158,197,255,.34)','rgba(158,197,255,.14)','#f2f6ff','#bccce8','158,197,255'],
    warm:['#120c07','#191009','#22170e','#2e1f14','#e5b66c','#c79750','#8f6830','rgba(229,182,108,.36)','rgba(229,182,108,.14)','#f8f0e5','#d1c1ab','229,182,108'],
-   light:['#f5f1e6','#efe9da','#fffdf7','#f7f2e6','#8a6d1f','#a38229','#6b5314','rgba(138,109,31,.35)','rgba(138,109,31,.12)','#231d0c','#5c5544','138,109,31']};
+   light:['#f5f1e6','#efe9da','#fffdf7','#f7f2e6','#6b5314','#5b4710','#4a3a0c','rgba(107,83,20,.38)','rgba(116,90,18,.12)','#231d0c','#5c5544','107,83,20']};
   const v=P[String(t).replace(/"/g,'')]||P.dark; const r=document.documentElement.style;
   r.setProperty('--bg',v[0]); r.setProperty('--bg2',v[1]); r.setProperty('--card',v[2]); r.setProperty('--card2',v[3]);
   r.setProperty('--gold',v[4]); r.setProperty('--gold-soft',v[5]); r.setProperty('--gold-deep',v[6]);
@@ -60,3 +60,11 @@ function fix(){try{const w=document.createTreeWalker(document.body,NodeFilter.SH
 let t=null;const run=()=>{clearTimeout(t);t=setTimeout(fix,60)};
 const start=()=>{fix();new MutationObserver(run).observe(document.body,{childList:true,subtree:true,characterData:true})};
 document.readyState==='loading'?document.addEventListener('DOMContentLoaded',start):start();})();
+
+/* مراسي ثابتة للمشاركة: نفس المنطق في core.js */
+(function(){function h(t){let x=5381;const s=String(t||'');for(let i=0;i<s.length;i++)x=((x<<5)+x+s.charCodeAt(i))>>>0;return x.toString(36)}
+ window.RQAnchor={id:(p,t)=>p+'-'+h(t),link:id=>location.origin+location.pathname+(id?'#'+id:''),
+  reveal:function(){const id=location.hash.slice(1);if(!id)return;const go=function(){const el=document.getElementById(id);if(!el)return;
+    setTimeout(function(){el.scrollIntoView({block:'center'});el.classList.add('rq-flash');setTimeout(function(){el.classList.remove('rq-flash')},2800)},250)};
+    if(document.readyState==='complete')go();else window.addEventListener('load',go)}};
+ window.addEventListener('hashchange',window.RQAnchor.reveal);})();

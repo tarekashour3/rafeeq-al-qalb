@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>رَفِيقُ الْقَلْبِ — الأذكار</title>
 <style>
   /* رَفِيقُ الْقَلْبِ — same design language as the rest of the app (tokens from css/style.css) */
@@ -222,6 +222,10 @@
 </style>
 <link rel="stylesheet" href="css/legacy.css">
 <link rel="stylesheet" href="css/mockup.css">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png">
+<link rel="stylesheet" href="css/audit-fixes.css">
 </head>
 <body>
 <script src="js/legacy.js" data-title="الأذكار الشاملة" data-active="sections.html"></script>
@@ -256,6 +260,15 @@ function iconBtn(html,fn,on,title){return `<button class="iconbtn${on?' on':''}"
 const IDX_TITLE=id=>{const x=DATA.indexes.find(g=>g.cats.includes(id));return x?x.title:''};
 
 /* ---------- views ---------- */
+function deepLink(){
+  const d=new URLSearchParams(location.search).get('d'); if(!d) return;
+  let tries=0;
+  (function look(){
+    const el=document.getElementById(d);
+    if(el){el.scrollIntoView({block:'center'});el.classList.add('rq-flash');setTimeout(()=>el.classList.remove('rq-flash'),2800);return}
+    if(tries++<12) setTimeout(look,120);
+  })();
+}
 function go(h){location.hash=h}
 function route(){
   const h=location.hash||'#/';
@@ -396,8 +409,9 @@ function viewDhikr(cat){
   const tRs=$('#tReset'); if(tRs)tRs.onclick=()=>askReset(cat);
   const tF=$('#tFocus'); if(tF)tF.onclick=()=>document.body.classList.toggle('focus');
   const start=S.last&&S.last.cat===cat?S.last.idx:0;
-  if(start>0){const el=document.getElementById('dh-'+start);
+  if(start>0){const el=document.getElementById(RQAnchor.id('d',c.items[start].t));
     if(el)setTimeout(()=>el.scrollIntoView({block:'start'}),50);}
+  deepLink();
 }
 function dhCard(cat,it,i){
   const done=dhState(cat,i),target=it.c,isDone=done>=target;
@@ -407,7 +421,7 @@ function dhCard(cat,it,i){
   if(it.s)src+=`<div class="dh-src"><svg class="ei" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg> ${it.s}</div>`;
   if(it.note)src+=`<div class="dh-src" style="margin-top:6px">${it.note}</div>`;
   if(it.f)src+=`<div class="dh-fadl"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/></svg> ${it.f}</div>`;
-  return `<div class="dh-card${isDone?' done':''}" id="dh-${i}">
+  return `<div class="dh-card${isDone?' done':''}" id="${RQAnchor.id('d',it.t)}" data-ix="${i}">
     <div class="dh-top">
       <div class="dh-actions">
         ${iconBtn(`<svg class="ei" viewBox="0 0 24 24">${SHARE_SVG}</svg>`,`shareDh(${cat},${i})`,false,'مشاركة')}
@@ -560,7 +574,8 @@ function favDh(cat,i){
 }
 function dhShareText(cat,i){
   const it=DATA.categories[cat].items[i];
-  return it.t+(it.f?'\n\n '+it.f:'')+(it.s?'\n\n '+it.s:'')+'\n\n— رَفِيقُ الْقَلْبِ';
+  return it.t+(it.f?'\n\n '+it.f:'')+(it.s?'\n\n '+it.s:'')+'\n\n— رَفِيقُ الْقَلْبِ\n'+
+    location.origin+location.pathname+'?d='+RQAnchor.id('d',it.t)+'#/dhikr/'+cat;
 }
 async function shareDh(cat,i){
   const t=dhShareText(cat,i);
