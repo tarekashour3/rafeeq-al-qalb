@@ -1,5 +1,5 @@
 /* رَفِيقُ الْقَلْبِ — legacy.css : يوحّد الصفحات القديمة مع هوية التطبيق */
-@import url('https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&display=swap');
+@import url('fonts.css');
 .belt,.kiswah-belt,.back-btn,a.btn-ghost[href="index.html"]{display:none !important}
 body{padding-bottom:84px !important}
 .app-container{border:1px solid rgba(224,190,82,.28) !important;box-shadow:none !important;border-radius:18px !important}

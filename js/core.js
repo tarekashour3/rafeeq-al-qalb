@@ -221,3 +221,13 @@ function gridHtml(){return SECTIONS.map(([h,t,ic,c])=>`<a class="g3" href="${h}"
 window.RQ={SECTIONS,hexA,gridHtml,LS,AR,ARD,I,icon,chrome,theme,toggleTheme,fontScale,applyFontScale,prayerTimes,PRAYERS,nextPrayer,fmtTime,hijri,loc,qiblaBearing,
  TAAAT,taaatState,taaatSave,taaatDone,taaatSet,taaatCount,taaatCounter,taaatBump,smartCard,shareText,dayKey,setSw,plainName};
 })();
+
+/* Quranic marks (U+0670, U+06D6-06ED) need a font that has them; some phones' UI fonts lack them (boxes).
+   Any element holding such marks gets Amiri, which has every mark used in this app. */
+(function(){const RE=/[\u0670\u06D6-\u06ED]/,FF="'Amiri','Scheherazade New',serif",SKIP=/^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|OPTION)$/;
+function fix(){try{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+ while(n=w.nextNode()){if(!RE.test(n.nodeValue))continue;const p=n.parentElement;if(!p||p.dataset.fontfix||SKIP.test(p.tagName))continue;
+  p.dataset.fontfix='1';if(getComputedStyle(p).fontFamily.indexOf('Amiri')<0)p.style.fontFamily=FF}}catch(e){}}
+let t=null;const run=()=>{clearTimeout(t);t=setTimeout(fix,60)};
+const start=()=>{fix();new MutationObserver(run).observe(document.body,{childList:true,subtree:true,characterData:true})};
+document.readyState==='loading'?document.addEventListener('DOMContentLoaded',start):start();})();

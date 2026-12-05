@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@700&display=swap");
+@import url("fonts.css");
 /* رفيق القلب — Design System v1 (black/gold Kaaba identity) */
 :root{
   --bg:#0a0a0c; --bg2:#0d0d10; --card:#141417; --card2:#1a1a1f;
