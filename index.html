@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0a0a0c">
+<meta name="theme-color" content="#09110e">
 <link rel="manifest" href="manifest.json">
 <title>رَفِيقُ الْقَلْبِ — الرئيسية</title>
 <link rel="stylesheet" href="css/style.css">
@@ -17,6 +17,7 @@
     <div class="loc">
       <span class="lp" id="locPill"></span>
       <a class="lp" href="qibla.html" id="qiblaPill"></a>
+      <button type="button" class="lp" id="quickThemeBtn" style="cursor:pointer"></button>
     </div>
     <span class="nextlbl" id="nextLbl">—</span>
     <div class="count" id="pCount">--:--:--</div>
@@ -29,9 +30,9 @@
 
   <a class="acard" id="cardSmart" href="#"></a>
   <a class="acard" id="cardWird" href="mushaf.html"></a>
-  <a class="acard" id="cardRing" href="taaat.html" style="border-color:rgba(59,130,246,.32);background:rgba(59,130,246,.10)">
+  <a class="acard" id="cardRing" href="taaat.html">
     <span class="am"><b>طاعات اليوم</b><span id="ringTxt">ابدأ يومك بطاعة</span></span>
-    <svg width="54" height="54" viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" fill="none" stroke="rgba(59,130,246,.2)" stroke-width="6"/><circle id="ringC" cx="27" cy="27" r="22" fill="none" stroke="#3b82f6" stroke-width="6" stroke-dasharray="138.2" stroke-dashoffset="138.2" stroke-linecap="round" transform="rotate(-90 27 27)"/><text id="ringN" x="27" y="31" text-anchor="middle" fill="#7aa5f8" font-size="11" font-weight="700" direction="ltr">٠%</text></svg>
+    <svg width="54" height="54" viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" fill="none" stroke="var(--gold-faint)" stroke-width="6"/><circle id="ringC" cx="27" cy="27" r="22" fill="none" stroke="var(--gold)" stroke-width="6" stroke-dasharray="138.2" stroke-dashoffset="138.2" stroke-linecap="round" transform="rotate(-90 27 27)"/><text id="ringN" x="27" y="31" text-anchor="middle" fill="var(--gold)" font-size="11" font-weight="700" direction="ltr">٠%</text></svg>
   </a>
 
   <div class="sechead"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>الأقسام والخدمات الإسلامية</div>
@@ -42,8 +43,8 @@
 
   <div class="sechead"><svg viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19a2 2 0 002 2h13"/></svg>متابعة القراءة في أمهات الكتب</div>
   <div class="books">
-    <a class="bk" href="hadith.html"><span class="bic" style="background:rgba(139,92,246,.15);color:#b394f7"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><b>صحيح البخاري ومسلم</b><span class="s">الحديث الشريف بترقيم معتمد</span><span class="go2">استئناف القراءة ‹</span></a>
-    <a class="bk" href="hadith.html"><span class="bic" style="background:rgba(224,190,82,.14);color:#f4d878"><svg viewBox="0 0 24 24"><path d="M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z"/></svg></span><b>الأربعون النووية</b><span class="s">بشرح ابن رجب الحنبلي</span><span class="go2">استئناف القراءة ‹</span></a>
+    <a class="bk" href="hadith.html"><span class="bic"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><b>صحيح البخاري ومسلم</b><span class="s">الحديث الشريف بترقيم معتمد</span><span class="go2">استئناف القراءة ‹</span></a>
+    <a class="bk" href="hadith.html"><span class="bic"><svg viewBox="0 0 24 24"><path d="M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z"/></svg></span><b>الأربعون النووية</b><span class="s">بشرح ابن رجب الحنبلي</span><span class="go2">استئناف القراءة ‹</span></a>
   </div>
 
   <div class="hadeeth">
@@ -68,6 +69,8 @@ const picon={fajr:'moon',sunrise:'sunrise',dhuhr:'sun',asr:'sun',maghrib:'moon',
 const svg=n=>`<svg viewBox="0 0 24 24">${RQ.I[n]}</svg>`;
 document.getElementById('locPill').innerHTML=svg('pin')+RQ.loc().city+', مصر';
 document.getElementById('qiblaPill').innerHTML=svg('compass')+'القبلة '+AR(Math.round(RQ.qiblaBearing()))+'°';
+const qt=document.getElementById('quickThemeBtn');
+if(qt){RQ.syncThemeUI(); qt.onclick=e=>{e.stopPropagation();RQ.openThemeMenu(e.currentTarget);};}
 document.getElementById('hijri').textContent=RQ.hijri();
 document.getElementById('prow').innerHTML=RQ.PRAYERS.map(([k,n])=>`<div class="pc" data-k="${k}"><div class="pn">${svg(picon[k])}${n}</div><div class="pt">${RQ.fmtTime(t[k]).replace(/ [صم]$/,'')}</div></div>`).join('');
 function tick(){
@@ -87,13 +90,12 @@ tick(); setInterval(tick,1000);
 /* smart + wird + ring cards */
 const sc=RQ.smartCard();
 const cs=document.getElementById('cardSmart');
-cs.href=sc.link; cs.style.cssText='border-color:rgba(43,168,154,.35);background:rgba(43,168,154,.10)';
-cs.innerHTML=`<span class="aic" style="background:rgba(43,168,154,.18);color:#3ec9b4"><svg viewBox="0 0 24 24" style="stroke:#3ec9b4">${RQ.I.moon}</svg></span><span class="am"><b>${sc.k}</b><span>${sc.v}</span></span><span class="go" style="background:#2ba89a">افتح</span>`;
+cs.href=sc.link;
+cs.innerHTML=`<span class="aic"><svg viewBox="0 0 24 24">${RQ.I.moon}</svg></span><span class="am"><b>${sc.k}</b><span>${sc.v}</span></span><span class="go">افتح</span>`;
 const last=RQ.LS('lastread'); const cw=document.getElementById('cardWird');
-cw.style.cssText='border-color:rgba(52,168,83,.32);background:rgba(52,168,83,.10)';
 if(last&&last.surah){cw.href='mushaf.html#p'+last.page;
- cw.innerHTML=`<span class="aic" style="background:rgba(52,168,83,.16);color:#5cc46f"><svg viewBox="0 0 24 24" style="stroke:#5cc46f">${RQ.I.book}</svg></span><span class="am"><b>أكمل تلاوتك — سورة ${last.surahName}</b><span>صفحة ${AR(last.page)}</span></span><span class="go" style="background:#34a853">متابعة</span>`;
-}else{cw.innerHTML=`<span class="aic" style="background:rgba(52,168,83,.16);color:#5cc46f"><svg viewBox="0 0 24 24" style="stroke:#5cc46f">${RQ.I.book}</svg></span><span class="am"><b>ابدأ وردك من المصحف</b><span>لم تبدأ القراءة بعد</span></span><span class="go" style="background:#34a853">ابدأ</span>`}
+ cw.innerHTML=`<span class="aic"><svg viewBox="0 0 24 24">${RQ.I.book}</svg></span><span class="am"><b>أكمل تلاوتك — سورة ${last.surahName}</b><span>صفحة ${AR(last.page)}</span></span><span class="go">متابعة</span>`;
+}else{cw.innerHTML=`<span class="aic"><svg viewBox="0 0 24 24">${RQ.I.book}</svg></span><span class="am"><b>ابدأ وردك من المصحف</b><span>لم تبدأ القراءة بعد</span></span><span class="go">ابدأ</span>`}
 (function(){const c=RQ.taaatCount(),n=RQ.TAAAT.length,p=c/n;
  document.getElementById('ringC').setAttribute('stroke-dashoffset',(138.2*(1-p)).toFixed(1));
  document.getElementById('ringN').textContent=AR(Math.round(p*100))+'%';
@@ -101,7 +103,7 @@ if(last&&last.surah){cw.href='mushaf.html#p'+last.page;
 
 document.getElementById('grid').innerHTML=RQ.gridHtml();
 
-/* feed + daily hadith (data-driven, see js/feed.js) */
+/* feed + daily hadith */
 (async()=>{
  const F=await window.RQFeed.build(nowDate(),t,NOWQ.get('t')?(nowDate().getHours()+nowDate().getMinutes()/60):null);
  document.getElementById('feedCnt').textContent=AR(F.cards.length);
