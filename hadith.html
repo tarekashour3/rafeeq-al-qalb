@@ -116,6 +116,10 @@ const norm=s=>(s||'').replace(TASH_RE,'').replace(/[أإآٱ]/g,'ا').replace(/�
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._x);t._x=setTimeout(()=>t.style.display='none',1600)}
 function bookOf(id){return DATA.books.find(b=>b.id===id)}
 function secRange(b,n){const s=b.sections[String(n)];return s?`${s.first}–${s.last}`:''}
+let MM=null;
+function dn(bId,n){if(bId!=='muslim'||!MM||!MM.a[n])return String(n);const g=MM.g[n];return g>1?`${MM.a[n]} · رواية ${MM.k[n]} من ${g}`:String(MM.a[n])}
+function secOf(b,n){if(b.id==='muslim'&&MM&&MM.b[n]!=null)return MM.b[n];return findSec(b,n)}
+function jumpTarget(b,num){if(b.id==='muslim'&&MM){for(let i=1;i<MM.a.length;i++)if(MM.a[i]===num)return i;return null}return num}
 function findSec(b,num){for(const k in b.sections){const s=b.sections[k];if(num>=s.first&&num<=s.last)return parseInt(k)}return null}
 function fontSet(d){font=Math.min(28,Math.max(13,font+d));LS.set('hFont',font);document.documentElement.style.setProperty('--h-fs',font+'px')}
 
@@ -200,9 +204,10 @@ function openSec(n){view.sec=n;view.hl=null;render()}
 function doJump(){
   const b=bookOf(view.book);const num=parseInt($('#jumpN').value);
   if(!num)return toast('أدخل رقم حديث صحيحًا');
-  const s=findSec(b,num);
-  if(s===null)return toast('الرقم خارج نطاق هذا الكتاب');
-  view.sec=s;view.hl='h-'+num;render();
+  const tn=jumpTarget(b,num);if(tn===null)return toast('الرقم خارج نطاق هذا الكتاب');
+  const s=secOf(b,tn);
+  if(s===null||s===0)return toast('الرقم خارج نطاق هذا الكتاب');
+  view.sec=s;view.hl='h-'+tn;render();
 }
 async function loadChapter(bookId,n){
   const el=$('#chapBody');if(!el)return;
@@ -241,7 +246,7 @@ function hadithCard(b,h,idx){
         <button class="iconbtn" onclick="copyH('${b.id}',${num})" title="نسخ"><svg class="ei" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
         <button class="iconbtn${isFav?' on':''}" onclick="favH('${b.id}',${num},${view.sec})" title="حفظ">${isFav?'★':'☆'}</button>
       </div>
-      <span class="h-num">حديث رقم ${num}</span>
+      <span class="h-num">حديث رقم ${dn(b.id,num)}</span>
     </div>
     <div class="h-text" id="ht-${num}">${h.text}</div>
     ${grades}${sharh}</div>`;
@@ -276,7 +281,7 @@ function hText(bId,num){
 }
 function shareText(bId,num){
   const b=bookOf(bId);const t=hText(bId,num);
-  return `${t}\n\n ${b.name_ar} — حديث رقم ${num} (ترقيم عبد الباقي)\n— رَفِيقُ الْقَلْبِ`;
+  return `${t}\n\n ${b.name_ar} — حديث رقم ${dn(bId,num)} (ترقيم عبد الباقي)\n— رَفِيقُ الْقَلْبِ`;
 }
 async function shareH(bId,num){
   const t=shareText(bId,num);
@@ -324,11 +329,11 @@ function vSaved(){
     return `<div class="row" onclick="openFav(${i})">
       <button class="iconbtn" onclick="event.stopPropagation();unFav(${i})" title="إزالة">✕</button>
       <div class="tx"><div class="t1" style="font-size:12px;line-height:1.8">${f.snip}…</div>
-      <div class="t2">${b.name_ar} · حديث رقم ${f.n}</div></div>
+      <div class="t2">${b.name_ar} · حديث رقم ${dn(f.b,f.n)}</div></div>
       <span class="num-badge"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/></svg></span></div>`;
   }).join('');
 }
-function openFav(i){const f=fav[i];view={tab:'lib',book:f.b,sec:f.b==='nawawi'?0:(f.s??findSec(bookOf(f.b),f.n)),hl:'h-'+f.n};render()}
+function openFav(i){const f=fav[i];view={tab:'lib',book:f.b,sec:f.b==='nawawi'?0:(f.b==='muslim'&&MM?secOf(bookOf(f.b),f.n):(f.s??findSec(bookOf(f.b),f.n))),hl:'h-'+f.n};render()}
 function unFav(i){fav.splice(i,1);LS.set('hFav',fav);render()}
 /* search */
 async function doSearch(){
@@ -351,7 +356,7 @@ async function doSearch(){
       }
       for(const h of bookCache[bId]){
         if(h.text&&norm(h.text).includes(nq)){
-          const s=findSec(bookOf(bId),h.hadithnumber);
+          const s=secOf(bookOf(bId),h.hadithnumber);
           if(s!==null&&s!==0)results.push({b:bId,n:h.hadithnumber,t:h.text,s});
           if(results.length>=80)break;
         }
@@ -364,12 +369,12 @@ async function doSearch(){
     const b=bookOf(r.b);
     return `<div class="row" onclick="openRes('${r.b}',${r.n},${r.s??0})">
       <div class="tx"><div class="t1" style="font-size:12px;line-height:1.8">${norm(r.t).slice(0,90)}…</div>
-      <div class="t2">${b.name_ar} · حديث رقم ${r.n}</div></div>
+      <div class="t2">${b.name_ar} · حديث رقم ${dn(r.b,r.n)}</div></div>
       <span class="num-badge">←</span></div>`;
   }).join('');
 }
 function openRes(bId,n,s){view={tab:'lib',book:bId,sec:bId==='nawawi'?0:s,hl:'h-'+n};render()}
-fetch('hadith-data.json.txt').then(r=>r.json()).then(d=>{DATA=d;render()}).catch(e=>{
+Promise.all([fetch('hadith-data.json.txt').then(r=>r.json()),fetch('data/muslim-map.json').then(r=>r.json()).catch(()=>null)]).then(([d,m])=>{DATA=d;MM=m;render()}).catch(e=>{
   $('#app').innerHTML='<div class="empty">تعذر تحميل بيانات الحديث<br>تأكد من وجود hadith-data.json.txt بجوار الصفحة</div>';
 });
 </script>
