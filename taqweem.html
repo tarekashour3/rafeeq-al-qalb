@@ -59,12 +59,8 @@ const todayP=hp(today);
 let view={y:todayP.year,m:todayP.month};
 function daysOf(y,m){return MAP.filter(x=>x.y===y&&x.m===m)}
 function notableFor(m,d){return NOTABLE.filter(n=>n[0]===m&&n[1]===d)}
-function nextOcc(y,m,d){
-  const hit=MAP.find(x=>x.y===y&&x.m===m&&x.d===d);
-  if(hit) return hit.date;
-  const hit2=MAP.find(x=>x.m===m&&x.d===d&&x.date>=today);
-  return hit2?hit2.date:null;
-}
+function occInMonth(y,m,d){const h=MAP.find(x=>x.y===y&&x.m===m&&x.d===d);return h?h.date:null}
+function nextOcc(m,d){const h=MAP.find(x=>x.m===m&&x.d===d&&x.date>=today);return h?h.date:null}
 function render(){
   const ds=daysOf(view.y,view.m);
   const first=ds.length?ds[0]:null;
@@ -95,9 +91,9 @@ function render(){
     ${first?`<div class="faint center" style="margin-top:10px;font-size:.78rem">أول يوم في الشهر يوافق ${firstGreg}</div>`:''}
   </div>
   ${inMonth.length?`<div class="card"><h3><span class="n">★</span> أيام هذا الشهر</h3>
-    ${inMonth.map(n=>{const dt=nextOcc(view.y,n[0],n[1]);return `<div class="row"><span class="main"><b>${RQ.AR(n[1])} ${MONTHS[n[0]-1]}</b><span class="faint">${n[2]}${n[3]?' — '+n[3]:''}</span></span>${dt?`<span class="pill">${dt.toLocaleDateString('ar-EG',{day:'numeric',month:'short'})}</span>`:''}</div>`}).join('')}</div>`:''}
+    ${inMonth.map(n=>{const dt=occInMonth(view.y,n[0],n[1]);return `<div class="row"><span class="main"><b>${RQ.AR(n[1])} ${MONTHS[n[0]-1]}</b><span class="faint">${n[2]}${n[3]?' — '+n[3]:''}</span></span>${dt?`<span class="pill">${dt.toLocaleDateString('ar-EG',{day:'numeric',month:'short'})}</span>`:''}</div>`}).join('')}</div>`:''}
   <div class="card"><h3><span class="n">◷</span> الأيام القادمة</h3>
-    ${NOTABLE.map(n=>{const dt=nextOcc(view.y,n[0],n[1]);if(!dt)return '';const diff=Math.round((dt-today)/86400000);
+    ${NOTABLE.map(n=>({n,dt:nextOcc(n[0],n[1])})).filter(x=>x.dt).sort((a,b)=>a.dt-b.dt).map(({n,dt})=>{const diff=Math.round((dt-today)/86400000);
       return `<div class="row"><span class="main"><b>${n[2]}</b><span class="faint">${RQ.AR(n[1])} ${MONTHS[n[0]-1]} · ${dt.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'})}</span></span>
       <span class="pill">${diff===0?'اليوم':diff===1?'غدًا':'بعد '+RQ.AR(diff)+' يومًا'}</span></div>`}).join('')}</div>
   <div class="card"><div class="muted" style="line-height:2;font-size:.82rem">التقويم محسوب على تقويم أم القرى من جهازك، وبداية الشهر قد تختلف يومًا بحسب رؤية الهلال في بلدك. والأيام المنقولة أعلاه على المشهور في كتب أهل العلم.</div></div>`;
