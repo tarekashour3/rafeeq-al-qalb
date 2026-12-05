@@ -3,23 +3,7 @@
 "use strict";
 const AR=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const ED=[['ar.muyassar','التفسير الميسر'],['ar.jalalayn','الجلالين']];
-const REC=[
- ['ar.alafasy',128,'مشاري العفاسي'],
- ['ar.abdulbasitmurattal',64,'عبد الباسط عبد الصمد'],
- ['ar.husary',128,'محمود خليل الحصري'],
- ['ar.minshawi',128,'محمد صديق المنشاوي'],
- ['ar.mahermuaiqly',128,'ماهر المعيقلي'],
- ['ar.abdurrahmaansudais',64,'عبد الرحمن السديس'],
- ['ar.saoodshuraym',64,'سعود الشريم'],
- ['ar.hudhaify',128,'علي الحذيفي'],
- ['ar.shaatree',128,'أبو بكر الشاطري'],
- ['ar.ahmedajamy',128,'أحمد بن علي العجمي'],
- ['ar.muhammadayyoub',128,'محمد أيوب'],
- ['ar.muhammadjibreel',128,'محمد جبريل'],
- ['ar.hanirifai',64,'هاني الرفاعي'],
- ['ar.abdullahbasfar',64,'عبد الله بصفر'],
- ['ar.husarymujawwad',128,'محمود خليل الحصري (المجود)']
-];
+const REC=window.RECITERS;
 const COLORS=['rgba(52,168,83,.32)','rgba(59,130,246,.30)','rgba(236,72,153,.28)','rgba(245,158,11,.32)',null];
 const LS=(k,v)=>v===undefined?JSON.parse(localStorage.getItem('rq_'+k)||'null'):localStorage.setItem('rq_'+k,JSON.stringify(v));
 let Q=null,cur=null,ed=(['ar.muyassar','ar.jalalayn'].includes(LS('tafsir_ed'))?LS('tafsir_ed'):'ar.muyassar'),built=false,audio=null;

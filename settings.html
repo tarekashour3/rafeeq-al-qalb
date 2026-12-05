@@ -41,7 +41,7 @@ select.mini{width:auto;max-width:46%;min-height:40px;padding:6px 8px;font-size:.
   <div class="section-kicker grp">التلاوة ومواقيت الصلاة</div>
   <div class="card sgroup">
     <div class="srow"><span class="ic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></span><span class="main"><b>القارئ الافتراضي</b><span class="faint">يُستعمل في صفحة المصحف بالتفسير</span></span>
-      <select id="reciterSel" class="mini"><option value="0">مشاري راشد العفاسي</option><option value="1">عبد الباسط عبد الصمد</option><option value="2">محمود خليل الحصري</option><option value="3">محمد صديق المنشاوي</option><option value="4">ماهر المعيقلي</option><option value="5">سعد الغامدي</option><option value="6">ياسر الدوسري</option><option value="7">ناصر القطامي</option><option value="8">أحمد العجمي</option><option value="9">فارس عباد</option></select></div>
+      <select id="reciterSel" class="mini"></select></div>
     <div class="srow"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span class="main"><b id="locName">—</b><span class="faint" id="locCoords"></span></span>
       <button class="chip" id="gpsBtn" type="button">حدّث موقعي</button></div>
     <a class="srow" href="adhan.html" ><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="main"><b>إعدادات الأذان</b><span class="faint">صوت الأذان وتنبيهات الصلاة ومواقيتها</span></span><span class="chev">‹</span></a>
@@ -164,6 +164,7 @@ select.mini{width:auto;max-width:46%;min-height:40px;padding:6px 8px;font-size:.
 </div>
 <script src="js/core.js"></script>
 <script src="js/reminders.js"></script>
+<script src="js/reciters.js"></script>
 <script>
 RQ.chrome('settings.html','الإعدادات','الإعدادات والمصادر');
 const EVERY=[[5,'٥ دقائق'],[10,'١٠ دقائق'],[15,'١٥ دقيقة'],[30,'٣٠ دقيقة'],[60,'ساعة']];
@@ -301,9 +302,11 @@ const SITE='https://tarekashour3.github.io/sakina-app/';
 const CONTACT={name:'رفيق القلب',email:'rafeeqalqalb.app@gmail.com',whatsapp:'201228331367'};  /* one place to change — international form, no plus, no leading zero */
 const APP_VERSION='2.1 — ٥ ديسمبر ٢٠٢٦';
 document.getElementById('verTxt').textContent=APP_VERSION;
-(function(){const sel=document.getElementById('reciterSel');
- sel.value=String(parseInt(localStorage.getItem('sakina_reciter')||'0',10)||0);
- sel.onchange=()=>localStorage.setItem('sakina_reciter',sel.value);})();
+(function(){const sel=document.getElementById('reciterSel'),R=window.RECITERS||[];
+ R.forEach(r=>{const o=document.createElement('option');o.value=r[0];o.textContent=r[2];sel.appendChild(o)});
+ const cur=JSON.parse(localStorage.getItem('rq_reciter')||'null');
+ sel.value=R.some(r=>r[0]===cur)?cur:(R[0]?R[0][0]:'');
+ sel.onchange=()=>localStorage.setItem('rq_reciter',JSON.stringify(sel.value));})();
 document.getElementById('shareBtn').onclick=async()=>{
  const text='رَفِيقُ الْقَلْبِ — تطبيق إسلامي مجاني: مصحف بالتفسير، أذكار موثقة، مواقيت الصلاة وتذكيرات. والدال على الخير كفاعله.';
  if(navigator.share){try{await navigator.share({title:'رَفِيقُ الْقَلْبِ',text,url:SITE});return}catch(e){if(e&&e.name==='AbortError')return}}
