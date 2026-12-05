@@ -47,7 +47,8 @@ function toggle(i){
   const s=stations[i];
   if(playing===i&&!audio.paused){audio.pause();playing=i;draw();return}
   playing=i; audio.src=s.url; document.getElementById('offCard').classList.add('hidden');
-  audio.play().catch(()=>{ if(!navigator.onLine) showOff(true); });
+  audio.play().catch(()=>{ if(!navigator.onLine) showOff(true);
+    else showOff(true,'تعذّر التشغيل، اضغط مرة أخرى','قد يكون البث مشغولًا الآن أو الشبكة بطيئة. اضغط إعادة المحاولة.'); });
   document.getElementById('playerCard').classList.remove('hidden');
   document.getElementById('plName').textContent=s.name;
   draw();
@@ -55,7 +56,7 @@ function toggle(i){
 document.getElementById('playBtn').onclick=()=>{audio.paused?audio.play():audio.pause()};
 document.getElementById('stopBtn').onclick=()=>{audio.pause();audio.src='';playing=null;document.getElementById('playerCard').classList.add('hidden');draw()};
 audio.onpause=()=>draw(); audio.onplay=()=>draw();
-function showOff(on,msg){const c=document.getElementById('offCard');c.classList.toggle('hidden',!on);if(on){document.getElementById('offT').textContent=msg||'لا يوجد اتصال بالإنترنت'}}
+function showOff(on,msg,sub){const c=document.getElementById('offCard');c.classList.toggle('hidden',!on);if(on){document.getElementById('offT').textContent=msg||'لا يوجد اتصال بالإنترنت';document.getElementById('offS').textContent=sub||'الإذاعات بث مباشر ولا تعمل دون إنترنت. ستعمل فور عودة الاتصال.'}}
 document.getElementById('offIc').innerHTML=RQ.I.wifioff;
 document.getElementById('offRetry').onclick=()=>{if(playing!==null){const i=playing;playing=null;toggle(i)}else showOff(!navigator.onLine)};
 audio.onerror=()=>{ if(playing!==null) showOff(true, navigator.onLine?'تعذّر تشغيل هذه الإذاعة الآن':'لا يوجد اتصال بالإنترنت') };

@@ -113,6 +113,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .hero2 .moon{color:var(--mk-moon);opacity:1;filter:drop-shadow(0 0 16px var(--mk-glow)) drop-shadow(0 0 4px var(--mk-glow))}
 .hero2 .lp{background:rgba(6,14,12,.62);border-color:var(--gold-line);box-shadow:0 0 12px rgba(0,0,0,.18)}
 [data-theme="light"] .hero2 .lp{background:rgba(255,253,247,.80)}
+/* شريحة «القادمة» في المظهر الفاتح: كانت ذهبية على ذهبي فاتح (تباين ٣٫٢ فقط) — نحافظ على الشكل ونغمّق الحرف */
+[data-theme="light"] .hero2 .nextlbl{color:var(--gold-deep);border-color:rgba(138,109,31,.42)}
 [data-theme="night"] .hero2 .lp{background:rgba(6,12,26,.62)}
 [data-theme="warm"] .hero2 .lp{background:rgba(26,16,8,.62)}
 .hero2 .nextlbl{box-shadow:0 0 16px var(--mk-glow), inset 0 1px 0 rgba(255,255,255,.08)}
