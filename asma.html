@@ -5,29 +5,64 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>رَفِيقُ الْقَلْبِ — أسماء الله الحسنى</title>
 <link rel="stylesheet" href="css/style.css">
+<style>
+.nrow{display:flex;gap:12px;align-items:flex-start;padding:12px 4px;border-bottom:1px solid var(--gold-faint)}
+.nrow:last-child{border-bottom:none}
+.nrow .nb{flex:none;min-width:30px;height:30px;border-radius:9px;background:var(--gold-faint);color:var(--gold);font-size:.78rem;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:4px}
+.nrow .nn{font-family:'Amiri',serif;font-size:1.45rem;color:var(--gold);line-height:1.7;display:block}
+.nrow .nm{font-size:.85rem;color:var(--ink-dim);line-height:1.9;display:block}
+.sf h3{font-size:.98rem}
+.sf p{font-size:.86rem;color:var(--ink-dim);line-height:2;margin:0}
+.big{display:flex;align-items:center;gap:12px;padding:16px;text-decoration:none;color:var(--ink);cursor:pointer}
+.big .bi{flex:none;width:46px;height:46px;border-radius:14px;background:var(--gold-faint);display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:var(--gold)}
+.big b{display:block;font-size:1rem}
+.big span{display:block;font-size:.76rem;color:var(--ink-faint);margin-top:2px}
+.sbox{width:100%;box-sizing:border-box;padding:10px 14px;border-radius:12px;border:1px solid var(--gold-line);background:var(--card);color:var(--ink);font:inherit;margin-bottom:8px}
+.back{display:inline-block;font-size:.82rem;color:var(--gold);margin:4px 0 8px;cursor:pointer;background:none;border:none;font-family:inherit;padding:6px 0}
+</style>
 </head>
 <body>
 <div class="page">
   <header class="topbar"></header>
-  <div class="banner">
-    <div class="quran-text" style="font-size:1.15em;line-height:2">﴿وَلِلَّهِ الْأَسْمَاءُ الْحُسْنَىٰ فَادْعُوهُ بِهَا﴾</div>
-    <span class="src">سورة الأعراف — آية 180</span>
-    <div class="muted" style="margin-top:6px;font-size:.85rem">«إن لله تسعة وتسعين اسمًا، مائة إلا واحدًا، من أحصاها دخل الجنة» — متفق عليه: البخاري 2736 ومسلم 2677 <b class="grade">صحيح</b></div>
-  </div>
-  <div class="grid" id="names"></div>
-  <div class="faint center" style="margin-top:10px">القائمة على رواية الترمذي (3475) المشهورة</div>
+  <div id="view"></div>
 </div>
 <script src="js/core.js"></script>
 <script src="js/reminders.js"></script>
 <script>
-RQ.chrome('sections.html','أسماء الله الحسنى','٩٩ اسمًا');
-(async()=>{
- const names=await (await fetch('data/asma.json')).json();
- document.getElementById('names').innerHTML=names.map((x,i)=>
-  `<div class="tile center" style="align-items:center"><span class="faint">${RQ.AR(i+1)}</span>
-    <b class="quran-text" style="font-size:1.35em;color:var(--gold)">${x.n}</b>
-    <span class="faint" style="font-size:.72rem;text-align:center;line-height:1.7">${x.m}</span></div>`).join('');
-})();
+RQ.chrome('sections.html','أسماء الله الحسنى','');
+const V=document.getElementById('view');
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const norm=s=>String(s).replace(/[\u064b-\u065f\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
+let NAMES=null,SIF=null;
+const BANNER=`<div class="banner"><div class="quran-text" style="font-size:1.15em;line-height:2">﴿وَلِلَّهِ الْأَسْمَاءُ الْحُسْنَىٰ فَادْعُوهُ بِهَا﴾</div>
+<span class="src">سورة الأعراف — آية 180</span>
+<div class="muted" style="margin-top:6px;font-size:.85rem">«إن لله تسعة وتسعين اسمًا، مائة إلا واحدًا، من أحصاها دخل الجنة» — متفق عليه: البخاري 2736 ومسلم 2677 <b class="grade">صحيح</b></div></div>`;
+async function load(){
+ if(!NAMES){NAMES=await (await fetch('data/asma.json')).json();SIF=await (await fetch('data/sifat.json')).json();}
+}
+function index(){
+ V.innerHTML=BANNER+
+ `<a class="card big" href="#names"><span class="bi">٩٩</span><div style="flex:1"><b>أسماء الله الحسنى</b><span>${RQ.AR(NAMES.length)} اسمًا مرتبة، تحت كل اسم شرحه</span></div><span class="faint">‹</span></a>
+  <a class="card big" href="#sifat"><span class="bi">✦</span><div style="flex:1"><b>أسماء الله وصفاته</b><span>الفرق بين الاسم والصفة، وأنواع الصفات وقواعدها</span></div><span class="faint">‹</span></a>
+  <div class="faint center" style="margin-top:12px;font-size:.78rem">الأسماء وشرحها: معجم أسماء الله الحسنى — إسلام ويب<br>الصفات: «أسماء الله وصفاته على مذهب أهل السنة والجماعة» — إسلام أون لاين</div>`;
+}
+function names(){
+ V.innerHTML=`<button class="back" onclick="location.hash=''">‹ رجوع</button><input class="sbox" id="q" placeholder="ابحث عن اسم…" oninput="filt()"><div class="card" id="nl" style="padding:4px 14px">`+
+ NAMES.map(x=>`<div class="nrow" data-k="${esc(norm(x.n))}"><span class="nb">${RQ.AR(x.i)}</span><div><b class="nn">${esc(x.n)}</b><span class="nm">${esc(x.m)}</span></div></div>`).join('')+`</div>
+ <div class="faint center" style="margin:10px 0;font-size:.76rem">المصدر: معجم أسماء الله الحسنى — إسلام ويب (islamweb.net)، بترتيبه</div>`;
+}
+function filt(){const q=norm(document.getElementById('q').value.trim());
+ document.querySelectorAll('#nl .nrow').forEach(r=>r.style.display=(!q||r.dataset.k.includes(q))?'':'none');}
+function sifat(){
+ V.innerHTML=`<button class="back" onclick="location.hash=''">‹ رجوع</button>`+SIF.map(s=>`<div class="section-kicker">${esc(s.h)}</div>`+
+  (s.p?`<p class="muted" style="font-size:.85rem;line-height:2;margin:0 0 8px">${esc(s.p)}</p>`:'')+
+  s.i.map(x=>`<div class="card sf"><h3>${esc(x.t)}</h3><p>${esc(x.b)}</p></div>`).join('')+
+  (s.n?`<p class="muted" style="font-size:.85rem;line-height:2;margin:6px 0">${esc(s.n)}</p>`:'')).join('')+
+  `<div class="faint center" style="margin:10px 0;font-size:.76rem">المصدر: «أسماء الله وصفاته على مذهب أهل السنة والجماعة» — إدريس أحمد، إسلام أون لاين (islamonline.net)</div>`;
+}
+async function route(){await load();const h=location.hash.slice(1);
+ (h==='names'?names:h==='sifat'?sifat:index)();window.scrollTo(0,0);}
+addEventListener('hashchange',route);route();
 </script>
 </body>
 </html>

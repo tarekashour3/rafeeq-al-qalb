@@ -284,7 +284,7 @@ document.getElementById('offlineBtn').onclick=async()=>{
  const st=document.getElementById('offlineState');
  st.textContent='جارٍ تجهيز الملفات…';
  try{
-   const files=['data/quran.json','data/adhkar.json','data/dhikr25.json','data/dua.json','data/qisas.json','data/nafhat.json','data/asma.json','data/radios.json'];
+   const files=['data/quran.json','data/adhkar.json','data/dhikr25.json','data/dua.json','data/qisas.json','data/nafhat.json','data/asma.json','data/sifat.json','data/radios.json'];
    for(const f of files) await fetch(f);
    if('caches' in window){const c=await caches.open('rafeeq-v1'); await c.addAll(files.concat(['index.html','mushaf.html','css/style.css','js/core.js','js/reminders.js']));}
    RQ.LS('offline_ready',1); st.textContent='تم — التطبيق جاهز للعمل دون إنترنت ✓';
