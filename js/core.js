@@ -23,7 +23,7 @@ const I={
  compass:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
  mosque:'<path d="M12 3c2.5 2 4 3.5 4 6H8c0-2.5 1.5-4 4-6z"/><path d="M4 21v-9h16v9"/><path d="M2 21h20"/><path d="M9 21v-5h6v5"/>',
  hands:'<path d="M7 11V6a2 2 0 014 0v5"/><path d="M11 11V4a2 2 0 014 0v7"/><path d="M15 11V7a2 2 0 014 0v6c0 4-2.5 8-7 8s-7-4-7-8v-1a2 2 0 014 0"/>',
- star:'<path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/>',
+ star:'<path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/>', lantern:'<path d="M12 2.5V5"/><path d="M9 5h6"/><path d="M8 8.5C8 7 9.8 6 12 6s4 1 4 2.5V17c0 1.5-1.8 2.5-4 2.5S8 18.5 8 17z"/><path d="M12 10v6"/><path d="M9.5 19.5h5"/>',
  beads:'<circle cx="6" cy="6" r="2.5"/><circle cx="12" cy="4.5" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="19" cy="12" r="2.5"/><circle cx="17" cy="18" r="2.5"/><circle cx="12" cy="20" r="2.5"/><circle cx="7" cy="18" r="2.5"/><circle cx="5" cy="12" r="2.5"/>',
  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
  bed:'<path d="M3 18v-8"/><path d="M3 14h18v4"/><path d="M3 18h18"/><circle cx="7" cy="11" r="1.6"/>',
@@ -60,7 +60,7 @@ function icon(n,cls){return `<span class="ic ${cls||''}"><svg viewBox="0 0 24 24
 const THEMES=[
   {id:'dark',  label:'الزمردي الذهبي', short:'الزمردي', ic:'mosque',  color:'#d9b44a'},
   {id:'night', label:'سكينة الليل',    short:'الليل',   ic:'moon',    color:'#9ec5ff'},
-  {id:'warm',  label:'دفء الطمأنينة',  short:'الدفء',   ic:'star',    color:'#e2b36b'},
+  {id:'warm',  label:'دفء الطمأنينة',  short:'الدفء',   ic:'lantern', color:'#e2b36b'},
   {id:'light', label:'النهاري الفاتح', short:'النهاري', ic:'sun',     color:'#8a6d1f'}
 ];
 const THEME_TO_META={dark:'#09110e',night:'#070c18',warm:'#140e09',light:'#f5f1e6'};
