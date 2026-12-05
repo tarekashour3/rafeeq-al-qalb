@@ -8,39 +8,39 @@
   --gold:#d9b44a;
   --gold-soft:#bfa046;
   --gold-deep:#8c6e1e;
-  --gold-line:rgba(217,180,74,.30);
-  --gold-faint:rgba(217,180,74,.12);
+  --gold-line:rgba(217,180,74,.34);
+  --gold-faint:rgba(217,180,74,.14);
   --ink:#f3efe4;
   --ink-dim:#c2b9a3;
   --ink-faint:#8e8878;
 }
 [data-theme="night"]{
-  --bg:#070c18;
-  --bg2:#0b1224;
-  --card:#0f1930;
-  --card2:#162442;
+  --bg:#060b16;
+  --bg2:#091020;
+  --card:#0d172c;
+  --card2:#14223e;
   --gold:#9ec5ff;
   --gold-soft:#7aa4e6;
   --gold-deep:#4c6fa8;
-  --gold-line:rgba(158,197,255,.28);
-  --gold-faint:rgba(158,197,255,.11);
-  --ink:#eef4ff;
-  --ink-dim:#b5c5e0;
-  --ink-faint:#7d8fae;
+  --gold-line:rgba(158,197,255,.34);
+  --gold-faint:rgba(158,197,255,.14);
+  --ink:#f2f6ff;
+  --ink-dim:#bccce8;
+  --ink-faint:#8295b8;
 }
 [data-theme="warm"]{
-  --bg:#140e09;
-  --bg2:#1c130c;
-  --card:#241910;
-  --card2:#302116;
-  --gold:#e2b36b;
-  --gold-soft:#c49652;
+  --bg:#120c07;
+  --bg2:#191009;
+  --card:#22170e;
+  --card2:#2e1f14;
+  --gold:#e5b66c;
+  --gold-soft:#c79750;
   --gold-deep:#8f6830;
-  --gold-line:rgba(226,179,107,.32);
-  --gold-faint:rgba(226,179,107,.12);
-  --ink:#f7efe4;
-  --ink-dim:#cbbba6;
-  --ink-faint:#968674;
+  --gold-line:rgba(229,182,108,.36);
+  --gold-faint:rgba(229,182,108,.14);
+  --ink:#f8f0e5;
+  --ink-dim:#d1c1ab;
+  --ink-faint:#9b8a76;
 }
 [data-theme="light"]{
   --bg:#f5f1e6;
