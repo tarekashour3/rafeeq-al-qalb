@@ -58,7 +58,7 @@ function icon(n,cls){return `<span class="ic ${cls||''}"><svg viewBox="0 0 24 24
 
 /* ---------- multi-theme (Emerald / Night / Warm / Light) ---------- */
 const THEMES=[
-  {id:'dark',  label:'الزمردي الذهبي', short:'الزمردي', ic:'moon',    color:'#d9b44a'},
+  {id:'dark',  label:'الزمردي الذهبي', short:'الزمردي', ic:'mosque',  color:'#d9b44a'},
   {id:'night', label:'سكينة الليل',    short:'الليل',   ic:'moon',    color:'#9ec5ff'},
   {id:'warm',  label:'دفء الطمأنينة',  short:'الدفء',   ic:'star',    color:'#e2b36b'},
   {id:'light', label:'النهاري الفاتح', short:'النهاري', ic:'sun',     color:'#8a6d1f'}
