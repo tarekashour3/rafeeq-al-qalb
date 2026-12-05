@@ -10,10 +10,11 @@
 <body>
 <div class="page">
   <header class="topbar"></header>
-  <div class="muted" style="margin:8px 0">بث قرآني مباشر عبر خدمة mp3quran العامة — يحتاج اتصالًا بالإنترنت</div>
+  <div class="muted" style="margin:8px 0">بث قرآني مباشر — يحتاج اتصالًا بالإنترنت</div>
   <div class="chips" id="modeChips" style="margin-bottom:10px">
     <button class="chip on" data-m="live">بث مباشر</button>
   </div>
+  <div class="card hidden" id="offCard" style="text-align:center"><div style="color:var(--gold)"><svg viewBox="0 0 24 24" style="width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round" id="offIc"></svg></div><b id="offT">لا يوجد اتصال بالإنترنت</b><div class="faint" id="offS">الإذاعات بث مباشر ولا تعمل دون إنترنت. ستعمل فور عودة الاتصال.</div><button class="chip" id="offRetry" style="margin-top:8px">إعادة المحاولة</button></div>
   <div id="list"></div>
   <div class="card gold hidden" id="playerCard">
     <h3><span class="n">▶</span> <span id="plName">—</span></h3>
@@ -46,7 +47,8 @@ function draw(){
 function toggle(i){
   const s=stations[i];
   if(playing===i&&!audio.paused){audio.pause();playing=i;draw();return}
-  playing=i; audio.src=s.url; audio.play().catch(()=>{});
+  playing=i; audio.src=s.url; document.getElementById('offCard').classList.add('hidden');
+  audio.play().catch(()=>{ if(!navigator.onLine) showOff(true); });
   document.getElementById('playerCard').classList.remove('hidden');
   document.getElementById('plName').textContent=s.name;
   draw();
@@ -54,6 +56,14 @@ function toggle(i){
 document.getElementById('playBtn').onclick=()=>{audio.paused?audio.play():audio.pause()};
 document.getElementById('stopBtn').onclick=()=>{audio.pause();audio.src='';playing=null;document.getElementById('playerCard').classList.add('hidden');draw()};
 audio.onpause=()=>draw(); audio.onplay=()=>draw();
+function showOff(on,msg){const c=document.getElementById('offCard');c.classList.toggle('hidden',!on);if(on){document.getElementById('offT').textContent=msg||'لا يوجد اتصال بالإنترنت'}}
+document.getElementById('offIc').innerHTML=RQ.I.wifioff;
+document.getElementById('offRetry').onclick=()=>{if(playing!==null){const i=playing;playing=null;toggle(i)}else showOff(!navigator.onLine)};
+audio.onerror=()=>{ if(playing!==null) showOff(true, navigator.onLine?'تعذّر تشغيل هذه الإذاعة الآن':'لا يوجد اتصال بالإنترنت') };
+audio.onplaying=()=>showOff(false);
+window.addEventListener('offline',()=>{ if(playing!==null) showOff(true) });
+window.addEventListener('online',()=>showOff(false));
+if(!navigator.onLine) showOff(true);
 load();
 </script>
 </body>

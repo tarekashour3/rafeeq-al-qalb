@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>سَكِينَة — المصحف الشريف</title>
+  <title>رَفِيقُ الْقَلْبِ — المصحف الشريف</title>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -401,14 +401,16 @@
       border: 1px solid rgba(212, 175, 55, 0.45);
     }
   </style>
+<link rel="stylesheet" href="css/legacy.css">
 </head>
 <body>
+<script src="js/legacy.js" data-title="مكتبة القرآن والتلاوات" data-active="mushaf.html"></script>
 
 <div class="app-container">
   <div class="top-bar">
-    <button class="icon-btn" type="button" onclick="openSettingsDrawer()" title="إعدادات المصحف">⚙️</button>
+    <button class="icon-btn" type="button" onclick="openSettingsDrawer()" title="إعدادات المصحف"><svg class="ei" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9L19 19M19 5l-2.1 2.1M7.1 16.9L5 19"/></svg></button>
     <button class="icon-btn" type="button" onclick="openIndexDrawer()" title="الفهرس والصفحات">☰</button>
-    <button class="icon-btn" type="button" id="bookmarkBtn" onclick="toggleBookmark()" title="حفظ الفاصلة">🔖</button>
+    <button class="icon-btn" type="button" id="bookmarkBtn" onclick="toggleBookmark()" title="حفظ الفاصلة"><svg class="ei" viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg></button>
     <button class="icon-btn" type="button" id="autoScrollBtn" onclick="toggleAutoScroll()" title="تمرير تلقائي">︾</button>
     <span class="surah-pill" id="topSurahPill">الفاتحة • ص ١</span>
     <a href="index.html" class="btn-ghost">الرئيسية</a>
@@ -455,7 +457,7 @@
 
   <div class="page-pager">
     <button class="btn-ghost" type="button" onclick="changePage(currentPage - 1)">← الصفحة السابقة</button>
-    <button class="btn-gold" type="button" onclick="openAudioDock()">🎧 استماع</button>
+    <button class="btn-gold" type="button" onclick="openAudioDock()"><svg class="ei" viewBox="0 0 24 24"><path d="M4 14a8 8 0 0116 0"/><rect x="3" y="14" width="4" height="6" rx="2"/><rect x="17" y="14" width="4" height="6" rx="2"/></svg> استماع</button>
     <button class="btn-gold" type="button" onclick="changePage(currentPage + 1)">الصفحة التالية →</button>
   </div>
 </div>
@@ -499,15 +501,15 @@
     </div>
 
     <div class="setting-box">
-      <div class="setting-title">📖 التفسير المعتمد عند الضغط على الآية</div>
+      <div class="setting-title"><svg class="ei" viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19a2 2 0 002 2h13"/><path d="M9 7h6"/></svg> التفسير المعتمد عند الضغط على الآية</div>
       <div class="seg-row">
         <button class="btn-gold" type="button" id="tafsirMuyassarBtn" onclick="setTafsirMode('muyassar')">التفسير الميسر</button>
-        <button class="btn-ghost" type="button" id="tafsirKathirBtn" onclick="setTafsirMode('kathir')">تفسير ابن كثير</button>
+        <button class="btn-ghost" type="button" id="tafsirKathirBtn" onclick="setTafsirMode('jalalayn')">تفسير الجلالين</button>
       </div>
     </div>
 
     <div class="setting-box">
-      <div class="setting-title">🎨 لون ورق المصحف</div>
+      <div class="setting-title"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3l7 8a7 7 0 11-14 0z"/></svg> لون ورق المصحف</div>
       <div class="color-dots">
         <button class="color-dot-btn" type="button" style="background:#111115;" title="داكن" onclick="setMushafTheme('dark')"></button>
         <button class="color-dot-btn" type="button" style="background:#f5edd6;" title="بيج تقليدي" onclick="setMushafTheme('beige')"></button>
@@ -518,7 +520,7 @@
     </div>
 
     <div class="setting-box">
-      <div class="setting-title">🔤 حجم خط المصحف</div>
+      <div class="setting-title"><svg class="ei" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5z"/><path d="M12 11v6M9 14h6"/></svg> حجم خط المصحف</div>
       <div class="seg-row">
         <button class="btn-ghost" type="button" onclick="adjustFontSize(-2)">تصغير الخط -</button>
         <span id="fontSizeReadout" style="font-size:12px; color:var(--gold-light); align-self:center;">٢٢px</span>
@@ -543,33 +545,33 @@
 <!-- مشغل الصوت -->
 <div class="audio-dock" id="audioDock">
   <div class="audio-head">
-    <span id="audioTrackTitle">🎧 تلاوة سورة الفاتحة</span>
+    <span id="audioTrackTitle"><svg class="ei" viewBox="0 0 24 24"><path d="M4 14a8 8 0 0116 0"/><rect x="3" y="14" width="4" height="6" rx="2"/><rect x="17" y="14" width="4" height="6" rx="2"/></svg> تلاوة سورة الفاتحة</span>
     <button class="btn-ghost" type="button" onclick="closeAudioDock()">إغلاق ✕</button>
   </div>
   <select class="reciter-select" id="reciterSelect" onchange="updateAudioSource()"></select>
   <div class="audio-row-flex">
     <button class="btn-gold" type="button" id="styleMurattalBtn" onclick="setRecitationStyle('murattal')">مرتل</button>
     <button class="btn-ghost" type="button" id="styleMujawwadBtn" onclick="setRecitationStyle('mujawwad')">مجود</button>
-    <a id="downloadSurahLink" href="#" download class="btn-gold" style="margin-right:auto;">⬇️ تنزيل السورة</a>
+    <a id="downloadSurahLink" href="#" download class="btn-gold" style="margin-right:auto;">تنزيل السورة</a>
   </div>
   <audio id="quranAudioPlayer" controls preload="none"></audio>
 </div>
 
 <nav class="bottom-nav">
   <a href="index.html" class="nav-item">
-    <span>🏠</span>
+    <span><svg class="ei" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></span>
     <span>الرئيسية</span>
   </a>
   <a href="library.html" class="nav-item active">
-    <span>📖</span>
+    <span><svg class="ei" viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19a2 2 0 002 2h13"/><path d="M9 7h6"/></svg></span>
     <span>المصحف</span>
   </a>
   <a href="hifz.html" class="nav-item">
-    <span>🧠</span>
+    <span><svg class="ei" viewBox="0 0 24 24"><path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2z"/><path d="M12 6v14"/></svg></span>
     <span>المحفّظ</span>
   </a>
   <a href="azkar.html#/tasbeeh" class="nav-item">
-    <span>📿</span>
+    <span><svg class="ei" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="12" cy="4.5" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="19" cy="12" r="2.5"/><circle cx="17" cy="18" r="2.5"/><circle cx="12" cy="20" r="2.5"/><circle cx="7" cy="18" r="2.5"/><circle cx="5" cy="12" r="2.5"/></svg></span>
     <span>السبحة</span>
   </a>
 </nav>
@@ -662,16 +664,16 @@
   };
 
   const recitersList = [
-    { name: "مشاري راشد العفاسي", murattal: "https://server8.mp3quran.net/afs/", mujawwad: "https://server8.mp3quran.net/afs/" },
+    { name: "مشاري راشد العفاسي", murattal: "https://server8.mp3quran.net/afs/", mujawwad: null },
     { name: "عبد الباسط عبد الصمد", murattal: "https://server7.mp3quran.net/basit/", mujawwad: "https://server7.mp3quran.net/basit/Almusshaf-Al-Mojawwad/" },
     { name: "محمود خليل الحصري", murattal: "https://server13.mp3quran.net/husr/", mujawwad: "https://server13.mp3quran.net/husr/Almusshaf-Al-Mojawwad/" },
     { name: "محمد صديق المنشاوي", murattal: "https://server10.mp3quran.net/minsh/", mujawwad: "https://server10.mp3quran.net/minsh/Almusshaf-Al-Mojawwad/" },
-    { name: "ماهر المعيقلي", murattal: "https://server12.mp3quran.net/maher/", mujawwad: "https://server12.mp3quran.net/maher/" },
-    { name: "سعد الغامدي", murattal: "https://server7.mp3quran.net/s_gmd/", mujawwad: "https://server7.mp3quran.net/s_gmd/" },
-    { name: "ياسر الدوسري", murattal: "https://server11.mp3quran.net/yasser/", mujawwad: "https://server11.mp3quran.net/yasser/" },
-    { name: "ناصر القطامي", murattal: "https://server6.mp3quran.net/qtm/", mujawwad: "https://server6.mp3quran.net/qtm/" },
-    { name: "أحمد العجمي", murattal: "https://server10.mp3quran.net/ajm/", mujawwad: "https://server10.mp3quran.net/ajm/" },
-    { name: "فارس عباد", murattal: "https://server8.mp3quran.net/frs_a/", mujawwad: "https://server8.mp3quran.net/frs_a/" }
+    { name: "ماهر المعيقلي", murattal: "https://server12.mp3quran.net/maher/", mujawwad: "https://cdn.mp3quran.net/audio/maher-muaiqly/r3/" },
+    { name: "سعد الغامدي", murattal: "https://server7.mp3quran.net/s_gmd/", mujawwad: null },
+    { name: "ياسر الدوسري", murattal: "https://server11.mp3quran.net/yasser/", mujawwad: null },
+    { name: "ناصر القطامي", murattal: "https://server6.mp3quran.net/qtm/", mujawwad: null },
+    { name: "أحمد العجمي", murattal: "https://server10.mp3quran.net/ajm/", mujawwad: null },
+    { name: "فارس عباد", murattal: "https://server8.mp3quran.net/frs_a/", mujawwad: null }
   ];
 
   let currentPage = parseInt(localStorage.getItem("sakina_bookmark_page") || "1", 10);
@@ -860,7 +862,7 @@
   function setTafsirMode(mode) {
     tafsirMode = mode;
     document.getElementById("tafsirMuyassarBtn").className = mode === "muyassar" ? "btn-gold" : "btn-ghost";
-    document.getElementById("tafsirKathirBtn").className = mode === "kathir" ? "btn-gold" : "btn-ghost";
+    document.getElementById("tafsirKathirBtn").className = mode === "jalalayn" ? "btn-gold" : "btn-ghost";
   }
 
   function setMushafTheme(theme) {
@@ -885,15 +887,22 @@
     try { localStorage.setItem("sakina_quran_font", String(fontSize)); } catch (e) {}
   }
 
-  function openTafsir(surahName, ayahNum, ayahText) {
-    const label = tafsirMode === "muyassar" ? "التفسير الميسر" : "تفسير ابن كثير";
+  async function openTafsir(surahName, ayahNum, ayahText) {
+    const label = tafsirMode === "muyassar" ? "التفسير الميسر" : "تفسير الجلالين";
+    const ed = tafsirMode === "muyassar" ? "ar.muyassar" : "ar.jalalayn";
     document.getElementById("tafsirTitle").innerText = `${label} — ${surahName} (${toArNum(ayahNum)})`;
     document.getElementById("tafsirAyahText").innerText = `﴿ ${ayahText} ﴾`;
-    document.getElementById("tafsirBodyText").innerText =
-      tafsirMode === "muyassar"
-        ? "بيان ميسر لمعاني الآية الكريمة وما ترشد إليه من توحيد الله وطاعته والعمل الصالح."
-        : "تفسير الآية بالمأثور وبيان سياقها وما ورد فيها من السنن وأقوال السلف الصالح.";
+    const body = document.getElementById("tafsirBodyText");
+    body.innerText = "جارٍ التحميل…";
     document.getElementById("tafsirDrawer").classList.add("open");
+    try {
+      const r = await fetch(`https://api.alquran.cloud/v1/ayah/${currentSurahNum}:${ayahNum}/${ed}`);
+      const j = await r.json();
+      if (!j.data || !j.data.text) throw new Error("empty");
+      body.innerText = j.data.text;
+    } catch (e) {
+      body.innerText = "تعذّر تحميل التفسير. يتطلب هذا الجزء اتصالًا بالإنترنت، وسيظهر عند عودة الاتصال.";
+    }
   }
   function closeTafsirDrawer() {
     document.getElementById("tafsirDrawer").classList.remove("open");
@@ -924,10 +933,14 @@
     const idx = parseInt(document.getElementById("reciterSelect").value || "0", 10);
     try { localStorage.setItem("sakina_reciter", String(idx)); } catch (e) {}
     const rec = recitersList[idx] || recitersList[0];
+    const hasMuj = !!rec.mujawwad;
+    const mb = document.getElementById("styleMujawwadBtn");
+    mb.disabled = !hasMuj; mb.style.opacity = hasMuj ? "1" : ".4";
+    if (!hasMuj && recitationStyle === "mujawwad") { recitationStyle = "murattal"; document.getElementById("styleMurattalBtn").className = "btn-gold"; mb.className = "btn-ghost"; }
     const base = recitationStyle === "mujawwad" ? rec.mujawwad : rec.murattal;
     const padded = String(currentSurahNum).padStart(3, "0");
     const url = `${base}${padded}.mp3`;
-    document.getElementById("audioTrackTitle").innerText = `🎧 سورة ${currentSurahName} — ${rec.name}`;
+    document.getElementById("audioTrackTitle").innerText = ` سورة ${currentSurahName} — ${rec.name}`;
     document.getElementById("quranAudioPlayer").src = url;
     document.getElementById("downloadSurahLink").href = url;
   }

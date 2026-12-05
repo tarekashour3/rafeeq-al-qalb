@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>سَكِينَة — إعدادات التذكير والإشعارات</title>
+<title>رَفِيقُ الْقَلْبِ — إعدادات التذكير والإشعارات</title>
 <style>
   :root{
     --silk-black:#08080a; --silk-card:#121217;
@@ -88,10 +88,12 @@
     background:#1d1a10;border:1px solid var(--gold-main);color:#f6e08b;
     padding:9px 18px;border-radius:20px;font-size:12px;z-index:60;display:none;font-weight:700}
 </style>
+<link rel="stylesheet" href="css/legacy.css">
 </head>
 <body>
+<script src="js/legacy.js" data-title="إعدادات التذكير والإشعارات" data-active="settings.html"></script>
 <div class="app">
-  <div class="belt">سَكِينَة</div>
+  <div class="belt">رَفِيقُ الْقَلْبِ</div>
   <div class="topbar">
     <button class="iconbtn" onclick="location.href='index.html'" title="رجوع">➜</button>
     <div class="title">إعدادات التذكير والإشعارات</div>
@@ -99,16 +101,16 @@
   </div>
 
   <div class="hero">
-    <div class="hbell">🔔</div>
-    <div class="h1">🌿 التذكير القرآني والصوتي</div>
+    <div class="hbell"><svg class="ei" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0112 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2.2 2.2 0 004 0"/></svg></div>
+    <div class="h1"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/></svg> التذكير القرآني والصوتي</div>
     <div class="h2">اجعل يومك عامراً بذكر الله وتلاوة آياته والصلاة على نبيه ﷺ</div>
   </div>
-  <div class="limit-note">💡 ملاحظة مهمة: كل الإشعارات تعمل ما دام الموقع مفتوحاً أو مثبتاً على الشاشة الرئيسية. عند قفل الهاتف أو إغلاق الصفحة تتوقف التنبيهات — والحل النهائي هو تطبيق أندرويد قادم بإذن الله.</div>
+  <div class="limit-note"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/></svg> ملاحظة مهمة: كل الإشعارات تعمل ما دام الموقع مفتوحاً أو مثبتاً على الشاشة الرئيسية. عند قفل الهاتف أو إغلاق الصفحة تتوقف التنبيهات — والحل النهائي هو تطبيق أندرويد قادم بإذن الله.</div>
 
-  <div class="group-title">التذكيرات العامة 🔔</div>
+  <div class="group-title">التذكيرات العامة <svg class="ei" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0112 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2.2 2.2 0 004 0"/></svg></div>
   <div class="group">
     <div class="row">
-      <span class="ic">🔔</span>
+      <span class="ic"><svg class="ei" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0112 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2.2 2.2 0 004 0"/></svg></span>
       <div class="tx"><div class="t1">تفعيل التذكيرات</div>
       <div class="t2">المفتاح الرئيسي لكل التذكيرات في هذه الصفحة</div></div>
       <label class="switch"><input type="checkbox" id="onSw" onchange="toggleMain(this.checked)"><span class="tr"></span></label>
@@ -116,18 +118,18 @@
     <div class="sub">
       <div class="lb">نمط التنبيه المفضل:</div>
       <select id="styleSel" onchange="saveAll()" style="width:100%">
-        <option value="sound">🔔 صوت فقط</option>
-        <option value="vibrate">📳 اهتزاز فقط</option>
-        <option value="both">🔔📳 صوت واهتزاز</option>
-        <option value="silent">🔕 صامت (إشعار بلا صوت)</option>
+        <option value="sound"> صوت فقط</option>
+        <option value="vibrate"> اهتزاز فقط</option>
+        <option value="both"> صوت واهتزاز</option>
+        <option value="silent"> صامت (إشعار بلا صوت)</option>
       </select>
     </div>
   </div>
 
-  <div class="group-title">ساعات الهدوء 🌙</div>
+  <div class="group-title">ساعات الهدوء <svg class="ei" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 019.5 4 8.5 8.5 0 1020 14.5z"/></svg></div>
   <div class="group">
     <div class="row">
-      <span class="ic">🌙</span>
+      <span class="ic"><svg class="ei" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 019.5 4 8.5 8.5 0 1020 14.5z"/></svg></span>
       <div class="tx"><div class="t1">تفعيل ساعات الهدوء</div>
       <div class="t2">تُلغي التذكيرات المتكررة داخل هذا النطاق فقط، ولا تؤثر على التذكيرات المجدولة كأذكار الصباح وقيام الليل</div></div>
       <label class="switch"><input type="checkbox" id="quietSw" onchange="saveAll()"><span class="tr"></span></label>
@@ -153,10 +155,10 @@
     </div>
   </div>
 
-  <div class="group-title">الإشعارات القرآنية 📖</div>
+  <div class="group-title">الإشعارات القرآنية <svg class="ei" viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19a2 2 0 002 2h13"/><path d="M9 7h6"/></svg></div>
   <div class="group">
     <div class="row">
-      <span class="ic">📖</span>
+      <span class="ic"><svg class="ei" viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19a2 2 0 002 2h13"/><path d="M9 7h6"/></svg></span>
       <div class="tx"><div class="t1">إشعار «اقرأ ولو آية»</div>
       <div class="t2">إشعار دوري بآية كريمة عثمانية مع اسم سورتها ورقمها</div></div>
       <label class="switch"><input type="checkbox" id="ayahSw" onchange="saveAll()"><span class="tr"></span></label>
@@ -164,30 +166,30 @@
     <div class="sub">
       <div class="lb">طريقة اختيار الآيات:</div>
       <select id="ayahModeSel" onchange="saveAll()" style="width:100%">
-        <option value="random">🎲 آيات عشوائية</option>
-        <option value="seq">📜 آيات متتابعة من حيث توقفت</option>
+        <option value="random"> آيات عشوائية</option>
+        <option value="seq"> آيات متتابعة من حيث توقفت</option>
       </select>
     </div>
     <div class="sub">
-      <button class="btn-primary" onclick="testAyah()">✈️ تجربة إرسال إشعار الآية الآن</button>
+      <button class="btn-primary" onclick="testAyah()"> تجربة إرسال إشعار الآية الآن</button>
     </div>
   </div>
 
-  <div class="group-title">التذكيرات الصوتية 🔊</div>
+  <div class="group-title">التذكيرات الصوتية <svg class="ei" viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4H4z"/><path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/></svg></div>
   <div class="group">
     <div class="row">
-      <span class="ic">🤲</span>
+      <span class="ic"><svg class="ei" viewBox="0 0 24 24"><path d="M7 11V6a2 2 0 014 0v5"/><path d="M11 11V4a2 2 0 014 0v7"/><path d="M15 11V7a2 2 0 014 0v6c0 4-2.5 8-7 8s-7-4-7-8v-1a2 2 0 014 0"/></svg></span>
       <div class="tx"><div class="t1">تذكير صوتي بذكر الله</div>
       <div class="count-badge" id="dhikrCount">11 من 11 ذكراً مفعلاً</div></div>
       <label class="switch"><input type="checkbox" id="dhikrSw" onchange="saveAll()"><span class="tr"></span></label>
     </div>
     <div class="sub" style="display:flex;gap:8px">
-      <button class="btn" style="flex:1" onclick="toggleDhikrList()">🎚️ تخصيص الأذكار</button>
+      <button class="btn" style="flex:1" onclick="toggleDhikrList()"><svg class="ei" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9L19 19M19 5l-2.1 2.1M7.1 16.9L5 19"/></svg> تخصيص الأذكار</button>
       <button class="btn" style="flex:1" onclick="testDhikr()">▶️ استماع عشوائي</button>
     </div>
     <div class="dhikr-list" id="dhikrList"></div>
     <div class="row">
-      <span class="ic">💜</span>
+      <span class="ic"><svg class="ei" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-9.5A3.8 3.8 0 0112 7a3.8 3.8 0 017 3.5C19 15.5 12 20 12 20z"/></svg></span>
       <div class="tx"><div class="t1">تذكير صوتي «صلِّ على الحبيب ﷺ»</div>
       <div class="t2">يُدخِل الصلاة على النبي ﷺ في التذكيرات باستمرار: اللهم صلِّ وسلم وبارك على نبينا محمد ﷺ</div></div>
       <label class="switch"><input type="checkbox" id="salawatSw" onchange="saveAll()"><span class="tr"></span></label>
@@ -197,70 +199,70 @@
     </div>
   </div>
 
-  <div class="group-title">✨ التذكيرات الذكية والسنن</div>
+  <div class="group-title"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/></svg> التذكيرات الذكية والسنن</div>
   <div class="group-sub">إشعارات في مواعيدها المباركة لتعينك على الطاعة وسنن النبي ﷺ</div>
   <div class="group">
     <div class="row">
-      <span class="ic">☀️</span>
+      <span class="ic"><svg class="ei" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg></span>
       <div class="tx"><div class="t1">إشعار أذكار الصباح</div>
       <div class="t2">يومياً ٦:٣٠ صباحاً — لبدء يومك ببركة وحفظ</div></div>
       <label class="switch"><input type="checkbox" class="smartSw" data-k="sabah" onchange="saveAll()"><span class="tr"></span></label>
     </div>
     <div class="row">
-      <span class="ic">🕌</span>
+      <span class="ic"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3c2.5 2 4 3.5 4 6H8c0-2.5 1.5-4 4-6z"/><path d="M4 21v-9h16v9"/><path d="M2 21h20"/><path d="M9 21v-5h6v5"/></svg></span>
       <div class="tx"><div class="t1">إشعار صلاة الضحى</div>
       <div class="t2">يومياً ٩:٣٠ صباحاً — صدقة عن كل مفصل في جسدك</div></div>
       <label class="switch"><input type="checkbox" class="smartSw" data-k="duha" onchange="saveAll()"><span class="tr"></span></label>
     </div>
     <div class="row">
-      <span class="ic">🌇</span>
+      <span class="ic"><svg class="ei" viewBox="0 0 24 24"><path d="M3 18h18M7 18a5 5 0 0110 0M12 6v3M4.5 11l1.8 1.8M19.5 11l-1.8 1.8"/></svg></span>
       <div class="tx"><div class="t1">إشعار أذكار المساء</div>
       <div class="t2">يومياً ٤:٤٥ عصراً — لحفظ المساء وشراح الصدر</div></div>
       <label class="switch"><input type="checkbox" class="smartSw" data-k="masa" onchange="saveAll()"><span class="tr"></span></label>
     </div>
     <div class="row">
-      <span class="ic">🌌</span>
+      <span class="ic"><svg class="ei" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 019.5 4 8.5 8.5 0 1020 14.5z"/></svg></span>
       <div class="tx"><div class="t1">إشعار أذكار النوم وسورة الملك</div>
-      <div class="t2">يومياً ١٠:٣٠ مساءً — حصنك قبل النوم والمنجية من عذاب القبر</div></div>
+      <div class="t2">يومياً ١٠:٣٠ مساءً — أذكارك قبل النوم والمنجية من عذاب القبر</div></div>
       <label class="switch"><input type="checkbox" class="smartSw" data-k="noom" onchange="saveAll()"><span class="tr"></span></label>
     </div>
     <div class="row">
-      <span class="ic">🌙</span>
+      <span class="ic"><svg class="ei" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 019.5 4 8.5 8.5 0 1020 14.5z"/></svg></span>
       <div class="tx"><div class="t1">إشعار قيام الليل والتهجد</div>
       <div class="t2">يومياً ٢:١٥ فجراً — وقت النزول الإلهي واستجابة الدعاء</div></div>
       <label class="switch"><input type="checkbox" class="smartSw" data-k="qiyam" onchange="saveAll()"><span class="tr"></span></label>
     </div>
     <div class="row">
-      <span class="ic">🕌</span>
+      <span class="ic"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3c2.5 2 4 3.5 4 6H8c0-2.5 1.5-4 4-6z"/><path d="M4 21v-9h16v9"/><path d="M2 21h20"/><path d="M9 21v-5h6v5"/></svg></span>
       <div class="tx"><div class="t1">تذكير سنن الجمعة وسورة الكهف</div>
       <div class="t2">كل جمعة ٩:٠٠ صباحاً — قراءة الكهف، الغسل، التبكير، والإكثار من الصلاة على النبي ﷺ</div></div>
       <label class="switch"><input type="checkbox" class="smartSw" data-k="jumua" onchange="saveAll()"><span class="tr"></span></label>
     </div>
     <div class="row">
-      <span class="ic">⏰</span>
+      <span class="ic"><svg class="ei" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
       <div class="tx"><div class="t1">تذكير ساعة الاستجابة يوم الجمعة</div>
       <div class="t2">قبل المغرب بساعة (من مواقيت يومك) — آخر ساعة مستجابة يوم الجمعة</div></div>
       <label class="switch"><input type="checkbox" class="smartSw" data-k="istijaba" onchange="saveAll()"><span class="tr"></span></label>
     </div>
     <div class="row">
-      <span class="ic">🍽️</span>
+      <span class="ic"></span>
       <div class="tx"><div class="t1">تذكير صيام الإثنين والخميس والأيام البيض</div>
       <div class="t2">صباح الإثنين والخميس، ومساءً قبل الأيام البيض (١٣، ١٤، ١٥ هجرياً)</div></div>
       <label class="switch"><input type="checkbox" class="smartSw" data-k="siyam" onchange="saveAll()"><span class="tr"></span></label>
     </div>
   </div>
 
-  <div class="group-title">🕌 بعد الصلوات</div>
+  <div class="group-title"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3c2.5 2 4 3.5 4 6H8c0-2.5 1.5-4 4-6z"/><path d="M4 21v-9h16v9"/><path d="M2 21h20"/><path d="M9 21v-5h6v5"/></svg> بعد الصلوات</div>
   <div class="group-sub">محتوى مأثور بعد كل صلاة: رسالة قصيرة بعد الأذان، وذكر بعد الصلاة. تحتاج اتصالاً بالإنترنت مرة يومياً لحساب المواقيت من موقعك المحفوظ.</div>
   <div class="group">
     <div class="row">
-      <span class="ic">📜</span>
+      <span class="ic"><svg class="ei" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span>
       <div class="tx"><div class="t1">رسالة بعد انتهاء الأذان</div>
       <div class="t2">بعد ٥ دقائق من كل أذان — تتبدل تلقائياً بين ١٢ رسالة</div></div>
       <label class="switch"><input type="checkbox" id="afterAdhanSw" onchange="saveAll()"><span class="tr"></span></label>
     </div>
     <div class="row">
-      <span class="ic">📿</span>
+      <span class="ic"><svg class="ei" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="12" cy="4.5" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="19" cy="12" r="2.5"/><circle cx="17" cy="18" r="2.5"/><circle cx="12" cy="20" r="2.5"/><circle cx="7" cy="18" r="2.5"/><circle cx="5" cy="12" r="2.5"/></svg></span>
       <div class="tx"><div class="t1">أذكار بعد كل صلاة</div>
       <div class="t2">بعد ٢٠ دقيقة من كل أذان — التسبيح والتحميد والتكبير ٣٣ مأثورة</div></div>
       <label class="switch"><input type="checkbox" id="afterPrayerSw" onchange="saveAll()"><span class="tr"></span></label>
@@ -273,13 +275,13 @@
   <div class="group-title">روابط سريعة</div>
   <div class="group">
     <a class="row" href="adhan.html">
-      <span class="ic">🕌</span>
+      <span class="ic"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3c2.5 2 4 3.5 4 6H8c0-2.5 1.5-4 4-6z"/><path d="M4 21v-9h16v9"/><path d="M2 21h20"/><path d="M9 21v-5h6v5"/></svg></span>
       <div class="tx"><div class="t1">الأذان وإعدادات الصلاة</div>
       <div class="t2">المؤذن، نمط الأذان، طريقة الحساب، الموقع</div></div>
       <span class="chev">❮</span>
     </a>
     <a class="row" href="settings.html">
-      <span class="ic">⚙️</span>
+      <span class="ic"><svg class="ei" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9L19 19M19 5l-2.1 2.1M7.1 16.9L5 19"/></svg></span>
       <div class="tx"><div class="t1">الإعدادات العامة</div>
       <div class="t2">المظهر، الخطوط، المصادر</div></div>
       <span class="chev">❮</span>
@@ -337,7 +339,7 @@ function toggleMain(on){
   var c=SakinaReminders.load();c.on=on;SakinaReminders.save(c);
   if(!on){toast("توقفت كل التذكيرات");return}
   SakinaReminders.requestPermission(function(r){
-    if(r==='granted')toast("التذكيرات مفعّلة 🔔");
+    if(r==='granted')toast("التذكيرات مفعّلة ");
     else if(r==='denied')toast("التذكيرات مفعّلة داخل الصفحة (إشعارات النظام ممنوعة من المتصفح)");
     else if(r==='unsupported')toast("التذكيرات مفعّلة داخل الصفحة");
     else toast("التذكيرات مفعّلة");
@@ -380,7 +382,7 @@ function testAyah(){
   fetch("https://api.alquran.cloud/v1/ayah/"+(Math.floor(Math.random()*6236)+1)+"/quran-uthmani")
     .then(function(r){return r.json()}).then(function(j){
       if(!j||j.code!==200)throw 0;
-      SakinaReminders.notify("اقرأ ولو آية 📖",j.data.text+" ﴿"+j.data.numberInSurah+"﴾ — سورة "+j.data.surah.name.replace(/سُورَةُ /,""));
+      SakinaReminders.notify("اقرأ ولو آية ",j.data.text+" ﴿"+j.data.numberInSurah+"﴾ — سورة "+j.data.surah.name.replace(/سُورَةُ /,""));
     }).catch(function(){toast("تعذر جلب الآية — تحقق من الاتصال")});
 }
 function testDhikr(){
@@ -388,12 +390,12 @@ function testDhikr(){
   var list=c.adhkar.filter(function(i){return SakinaReminders.DHIKR_LIST[i]});
   if(!list.length)list=[0];
   var d=SakinaReminders.DHIKR_LIST[list[Math.floor(Math.random()*list.length)]];
-  SakinaReminders.notify("تذكير بذكر الله 🤲",d.b);
+  SakinaReminders.notify("تذكير بذكر الله ",d.b);
 }
 function testSalawat(){SakinaReminders.notify("صلِّ على الحبيب ﷺ","اللهم صلِّ وسلم وبارك على نبينا محمد ﷺ")}
 function testAdhanMsg(){
   var m=SakinaReminders.ADHAN_MSGS[Math.floor(Math.random()*SakinaReminders.ADHAN_MSGS.length)];
-  SakinaReminders.notify("بعد الأذان 🕌",m);
+  SakinaReminders.notify("بعد الأذان ",m);
 }
 paint();
 </script>

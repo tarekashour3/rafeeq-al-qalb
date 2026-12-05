@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>سَكِينَة — الحديث الشريف</title>
+<title>رَفِيقُ الْقَلْبِ — الحديث الشريف</title>
 <style>
   :root{
     --silk-black:#08080a; --silk-card:#121217;
@@ -77,7 +77,7 @@
   .grade.weak b{color:#ecc}
   .expander{margin-top:12px;border-top:1px dashed rgba(212,175,55,.2);padding-top:10px}
   .expander summary{cursor:pointer;font-size:12.5px;font-weight:800;color:var(--gold-light);list-style:none}
-  .expander summary::before{content:"📖 ";}
+  .expander summary::before{content:"<svg class="ei" viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19a2 2 0 002 2h13"/><path d="M9 7h6"/></svg> ";}
   .sharh-body{max-height:55vh;overflow-y:auto;margin-top:10px;font-size:calc(var(--h-fs,17px) - 3px);
     line-height:2;color:var(--text-cream);padding-left:6px}
   .sharh-body p{margin-bottom:12px}
@@ -95,8 +95,10 @@
   .daily-verse{background:linear-gradient(160deg,#19150a 0%,#111116 100%);border-color:rgba(212,175,55,.48)}
   .day-lbl{font-size:11px;color:var(--text-muted);margin-bottom:8px;text-align:center}
 </style>
+<link rel="stylesheet" href="css/legacy.css">
 </head>
 <body>
+<script src="js/legacy.js" data-title="الحديث الشريف" data-active="sections.html"></script>
 <div class="app" id="app"><div class="loading">جارٍ التحميل…</div></div>
 <div class="toast" id="toast"></div>
 <script>
@@ -119,9 +121,9 @@ function fontSet(d){font=Math.min(28,Math.max(13,font+d));LS.set('hFont',font);d
 function render(){
   document.documentElement.style.setProperty('--h-fs',font+'px');
   const tabs=`<div class="tabs">
-    <div class="tab${view.tab==='lib'?' on':''}" onclick="view={tab:'lib',book:null,sec:null};render()">📚 المكتبة</div>
-    <div class="tab${view.tab==='daily'?' on':''}" onclick="view={tab:'daily',book:null,sec:null};render()">✨ حديث اليوم</div>
-    <div class="tab${view.tab==='saved'?' on':''}" onclick="view={tab:'saved',book:null,sec:null};render()">⭐ المحفوظة</div>
+    <div class="tab${view.tab==='lib'?' on':''}" onclick="view={tab:'lib',book:null,sec:null};render()"><svg class="ei" viewBox="0 0 24 24"><path d="M4 4h4v16H4zM10 4h4v16h-4z"/><path d="M16 5l4 1-3 14-4-1z"/></svg> المكتبة</div>
+    <div class="tab${view.tab==='daily'?' on':''}" onclick="view={tab:'daily',book:null,sec:null};render()"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/></svg> حديث اليوم</div>
+    <div class="tab${view.tab==='saved'?' on':''}" onclick="view={tab:'saved',book:null,sec:null};render()"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/></svg> المحفوظة</div>
   </div>`;
   let body='';
   if(view.tab==='lib'&&view.sec!==null)body=vChapter();
@@ -152,14 +154,14 @@ function vLib(){
       <div class="bd">${b.desc}</div>
     </div>`).join('')+`
     <div class="card" style="border-style:dashed">
-      <div style="font-size:13px;font-weight:800;color:var(--gold-light);margin-bottom:8px">🔍 بحث في الحديث</div>
+      <div style="font-size:13px;font-weight:800;color:var(--gold-light);margin-bottom:8px"><svg class="ei" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg> بحث في الحديث</div>
       <div class="chips" id="scop">
         <button class="chip on" data-s="all" onclick="pickScope(this)">الكل</button>
         <button class="chip" data-s="bukhari" onclick="pickScope(this)">البخاري</button>
         <button class="chip" data-s="muslim" onclick="pickScope(this)">مسلم</button>
         <button class="chip" data-s="nawawi" onclick="pickScope(this)">الأربعون</button>
       </div>
-      <div class="searchbox"><span class="si">🔍</span>
+      <div class="searchbox"><span class="si"><svg class="ei" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span>
         <input id="sq" placeholder="ابحث بنص الحديث…" onkeydown="if(event.key==='Enter')doSearch()">
       </div>
       <div id="sres"></div>
@@ -175,7 +177,7 @@ function vBook(){
     <input id="jumpN" type="number" min="1" placeholder="افتح حديثًا برقمه (ترقيم عبد الباقي)…">
     <button onclick="doJump()">فتح</button>
   </div>
-  <div class="searchbox"><span class="si">🔍</span>
+  <div class="searchbox"><span class="si"><svg class="ei" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span>
     <input id="bq" placeholder="ابحث في أبواب ${b.name_ar}…" oninput="bookFilter()">
   </div>
   <div id="chlist">${secs.map(n=>{const s=b.sections[String(n)];return `
@@ -234,8 +236,8 @@ function hadithCard(b,h,idx){
   return `<div class="hcard" id="h-${num}">
     <div class="h-top">
       <div class="h-actions">
-        <button class="iconbtn" onclick="shareH('${b.id}',${num})" title="مشاركة">🔗</button>
-        <button class="iconbtn" onclick="copyH('${b.id}',${num})" title="نسخ">📋</button>
+        <button class="iconbtn" onclick="shareH('${b.id}',${num})" title="مشاركة"></button>
+        <button class="iconbtn" onclick="copyH('${b.id}',${num})" title="نسخ"><svg class="ei" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
         <button class="iconbtn${isFav?' on':''}" onclick="favH('${b.id}',${num},${view.sec})" title="حفظ">${isFav?'★':'☆'}</button>
       </div>
       <span class="h-num">حديث رقم ${num}</span>
@@ -273,7 +275,7 @@ function hText(bId,num){
 }
 function shareText(bId,num){
   const b=bookOf(bId);const t=hText(bId,num);
-  return `${t}\n\n📜 ${b.name_ar} — حديث رقم ${num} (ترقيم عبد الباقي)\n— تطبيق سكينة`;
+  return `${t}\n\n ${b.name_ar} — حديث رقم ${num} (ترقيم عبد الباقي)\n— رَفِيقُ الْقَلْبِ`;
 }
 async function shareH(bId,num){
   const t=shareText(bId,num);
@@ -282,10 +284,10 @@ async function shareH(bId,num){
 }
 function copyH(bId,num){copyText(shareText(bId,num))}
 function copyText(t){
-  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>toast('تم النسخ 📋')).catch(()=>fbCopy(t))}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>toast('تم النسخ ')).catch(()=>fbCopy(t))}
   else fbCopy(t);
 }
-function fbCopy(t){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('تم النسخ 📋')}catch(e){toast('تعذر النسخ')}ta.remove()}
+function fbCopy(t){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('تم النسخ ')}catch(e){toast('تعذر النسخ')}ta.remove()}
 function favH(bId,num,sec){
   const i=fav.findIndex(f=>f.b===bId&&f.n===num);
   if(i>=0){fav.splice(i,1);toast('أُزيل من المحفوظة')}
@@ -322,7 +324,7 @@ function vSaved(){
       <button class="iconbtn" onclick="event.stopPropagation();unFav(${i})" title="إزالة">✕</button>
       <div class="tx"><div class="t1" style="font-size:12px;line-height:1.8">${f.snip}…</div>
       <div class="t2">${b.name_ar} · حديث رقم ${f.n}</div></div>
-      <span class="num-badge">⭐</span></div>`;
+      <span class="num-badge"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/></svg></span></div>`;
   }).join('');
 }
 function openFav(i){const f=fav[i];view={tab:'lib',book:f.b,sec:f.b==='nawawi'?0:(f.s??findSec(bookOf(f.b),f.n)),hl:'h-'+f.n};render()}

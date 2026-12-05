@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>سَكِينَة — الصحبة الصالحة وركن الطفل</title>
+  <title>رَفِيقُ الْقَلْبِ — الصحبة الصالحة وركن الطفل</title>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -322,19 +322,21 @@
       border: 1px solid rgba(212, 175, 55, 0.45);
     }
   </style>
+<link rel="stylesheet" href="css/legacy.css">
 </head>
 <body>
+<script src="js/legacy.js" data-title="الصحبة الصالحة وركن الطفل" data-active="sections.html"></script>
 
 <div class="app-container">
   <div class="top-bar">
-    <div class="page-title">🤝 الصحبة الصالحة والطفل</div>
+    <div class="page-title"><svg class="ei" viewBox="0 0 24 24"><path d="M7 11V6a2 2 0 014 0v5"/><path d="M11 11V4a2 2 0 014 0v7"/><path d="M15 11V7a2 2 0 014 0v6c0 4-2.5 8-7 8s-7-4-7-8v-1a2 2 0 014 0"/></svg> الصحبة الصالحة والطفل</div>
     <a href="index.html" class="btn-ghost">الرئيسية</a>
   </div>
 
   <div class="section">
     <div class="tabs-2">
-      <button class="tab-btn active" id="tabCompanions" type="button" onclick="switchSection('companions')">🤝 حائط الصحبة</button>
-      <button class="tab-btn" id="tabKids" type="button" onclick="switchSection('kids')">🌟 ركن الطفل</button>
+      <button class="tab-btn active" id="tabCompanions" type="button" onclick="switchSection('companions')"><svg class="ei" viewBox="0 0 24 24"><path d="M7 11V6a2 2 0 014 0v5"/><path d="M11 11V4a2 2 0 014 0v7"/><path d="M15 11V7a2 2 0 014 0v6c0 4-2.5 8-7 8s-7-4-7-8v-1a2 2 0 014 0"/></svg> حائط الصحبة</button>
+      <button class="tab-btn" id="tabKids" type="button" onclick="switchSection('kids')"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/></svg> ركن الطفل</button>
     </div>
 
     <!-- قسم الصحبة الصالحة -->
@@ -351,11 +353,11 @@
         <input type="text" class="input-field" id="loginNameInput" placeholder="اكتب اسمك أو كنيتك (مثال: أبو آدم، سمير...)" maxlength="30" />
 
         <div class="avatar-row" id="avatarPicker">
-          <button class="avatar-chip active" type="button" data-av="🕌" onclick="pickAvatar(this)">🕌</button>
-          <button class="avatar-chip" type="button" data-av="🌙" onclick="pickAvatar(this)">🌙</button>
-          <button class="avatar-chip" type="button" data-av="📿" onclick="pickAvatar(this)">📿</button>
-          <button class="avatar-chip" type="button" data-av="🌿" onclick="pickAvatar(this)">🌿</button>
-          <button class="avatar-chip" type="button" data-av="⭐" onclick="pickAvatar(this)">⭐</button>
+          <button class="avatar-chip active" type="button" data-av="" onclick="pickAvatar(this)"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3c2.5 2 4 3.5 4 6H8c0-2.5 1.5-4 4-6z"/><path d="M4 21v-9h16v9"/><path d="M2 21h20"/><path d="M9 21v-5h6v5"/></svg></button>
+          <button class="avatar-chip" type="button" data-av="" onclick="pickAvatar(this)"><svg class="ei" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 019.5 4 8.5 8.5 0 1020 14.5z"/></svg></button>
+          <button class="avatar-chip" type="button" data-av="" onclick="pickAvatar(this)"><svg class="ei" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="12" cy="4.5" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="19" cy="12" r="2.5"/><circle cx="17" cy="18" r="2.5"/><circle cx="12" cy="20" r="2.5"/><circle cx="7" cy="18" r="2.5"/><circle cx="5" cy="12" r="2.5"/></svg></button>
+          <button class="avatar-chip" type="button" data-av="" onclick="pickAvatar(this)"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/></svg></button>
+          <button class="avatar-chip" type="button" data-av="" onclick="pickAvatar(this)"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/></svg></button>
         </div>
 
         <button class="btn-emerald" type="button" style="width:100%;" onclick="loginUser()">دخول إلى الصحبة ✓</button>
@@ -365,7 +367,7 @@
       <div id="feedArea" style="display:none;">
         <div class="user-strip">
           <div style="display:flex; align-items:center; gap:8px;">
-            <span id="currentUserBadge" style="font-size:18px;">🕌</span>
+            <span id="currentUserBadge" style="font-size:18px;"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3c2.5 2 4 3.5 4 6H8c0-2.5 1.5-4 4-6z"/><path d="M4 21v-9h16v9"/><path d="M2 21h20"/><path d="M9 21v-5h6v5"/></svg></span>
             <div>
               <div style="font-size:13px; font-weight:800; color:var(--gold-light);" id="currentUserName">مستخدم</div>
               <div style="font-size:10.5px; color:var(--text-muted);">متصل بحائط الصحبة</div>
@@ -379,9 +381,9 @@
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px;">
             <span style="font-size:13px; font-weight:700; color:var(--gold-light);">انشر دعاءً أو تذكيراً للصحبة</span>
             <select class="select-field" id="postCategorySelect" style="width:auto; padding:5px 9px; font-size:11.5px;">
-              <option value="دعاء">🤲 دعاء</option>
-              <option value="تذكير">📿 تذكير وذكر</option>
-              <option value="كلمة طيبة">🌿 كلمة طيبة</option>
+              <option value="دعاء"> دعاء</option>
+              <option value="تذكير"> تذكير وذكر</option>
+              <option value="كلمة طيبة"> كلمة طيبة</option>
             </select>
           </div>
 
@@ -400,22 +402,21 @@
     <!-- ركن الطفل المستقل -->
     <div id="kidsPanel" style="display:none;">
       <div class="card">
-        <div style="font-size:14.5px; font-weight:800; color:var(--gold-light); margin-bottom:4px;">
-          🌟 ركن الطفل المسلم
+        <div style="font-size:14.5px; font-weight:800; color:var(--gold-light); margin-bottom:4px;"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/></svg> ركن الطفل المسلم
         </div>
         <div style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
           خطوات مبسطة لتعليم الوضوء والصلاة وجمع نجوم التشجيع اليومية.
         </div>
 
         <div class="kid-box">
-          <div style="font-size:13px; font-weight:700; color:var(--gold-light); margin-bottom:4px;">💧 خطوات الوضوء باختصار</div>
+          <div style="font-size:13px; font-weight:700; color:var(--gold-light); margin-bottom:4px;"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3l7 8a7 7 0 11-14 0z"/></svg> خطوات الوضوء باختصار</div>
           <div style="font-size:12px; color:var(--text-cream); line-height:1.7;">
             ١. النية والبسملة · ٢. غسل الكفين والوجه · ٣. غسل اليدين للمرفقين · ٤. مسح الرأس والأذنين · ٥. غسل الرجلين للكعبين.
           </div>
         </div>
 
         <div class="kid-box">
-          <div style="font-size:13px; font-weight:700; color:var(--gold-light); margin-bottom:4px;">🕌 الصلوات الخمس</div>
+          <div style="font-size:13px; font-weight:700; color:var(--gold-light); margin-bottom:4px;"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3c2.5 2 4 3.5 4 6H8c0-2.5 1.5-4 4-6z"/><path d="M4 21v-9h16v9"/><path d="M2 21h20"/><path d="M9 21v-5h6v5"/></svg> الصلوات الخمس</div>
           <div style="font-size:12px; color:var(--text-cream); line-height:1.7;">
             الفجر (ركعتان) · الظهر (٤) · العصر (٤) · المغرب (٣) · العشاء (٤).
           </div>
@@ -423,7 +424,7 @@
 
         <div class="kid-box" style="margin-bottom:0; display:flex; justify-content:space-between; align-items:center;">
           <div>
-            <div style="font-size:13px; font-weight:700; color:var(--gold-light);">⭐ نجوم اليوم</div>
+            <div style="font-size:13px; font-weight:700; color:var(--gold-light);"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/></svg> نجوم اليوم</div>
             <div style="font-size:12px; color:var(--text-muted);" id="kidsStarsLabel">٠ نجمة</div>
           </div>
           <button class="btn-gold" type="button" onclick="addKidStar()">+ إضافة نجمة</button>
@@ -437,19 +438,19 @@
 
 <nav class="bottom-nav">
   <a href="index.html" class="nav-item">
-    <span>🏠</span>
+    <span><svg class="ei" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></span>
     <span>الرئيسية</span>
   </a>
   <a href="library.html" class="nav-item">
-    <span>📖</span>
+    <span><svg class="ei" viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19a2 2 0 002 2h13"/><path d="M9 7h6"/></svg></span>
     <span>المصحف</span>
   </a>
   <a href="azkar.html" class="nav-item">
-    <span>📿</span>
+    <span><svg class="ei" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="12" cy="4.5" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="19" cy="12" r="2.5"/><circle cx="17" cy="18" r="2.5"/><circle cx="12" cy="20" r="2.5"/><circle cx="7" cy="18" r="2.5"/><circle cx="5" cy="12" r="2.5"/></svg></span>
     <span>الأذكار</span>
   </a>
   <a href="kids-companions.html" class="nav-item active">
-    <span>🤝</span>
+    <span><svg class="ei" viewBox="0 0 24 24"><path d="M7 11V6a2 2 0 014 0v5"/><path d="M11 11V4a2 2 0 014 0v7"/><path d="M15 11V7a2 2 0 014 0v6c0 4-2.5 8-7 8s-7-4-7-8v-1a2 2 0 014 0"/></svg></span>
     <span>الصحبة</span>
   </a>
 </nav>
@@ -459,7 +460,7 @@
     {
       id: "p1",
       author: "أبو آدم",
-      avatar: "🕌",
+      avatar: "",
       category: "دعاء",
       time: "اليوم",
       text: "اللهم ارزق صحبتنا راحة البال وسعة الرزق وتوفيقاً في كل خطوة، واجمعنا على الخير دائماً.",
@@ -472,7 +473,7 @@
     {
       id: "p2",
       author: "رفيق الخير",
-      avatar: "📿",
+      avatar: "",
       category: "تذكير",
       time: "اليوم",
       text: "تذكير خفيف للصحبة: لا تنسوا وردكم اليومي واستغفاراً يفتح أبواب الطمأنينة.",
@@ -483,7 +484,7 @@
   ];
 
   let currentUser = JSON.parse(localStorage.getItem("sakina_companion_user") || "null");
-  let selectedAvatar = "🕌";
+  let selectedAvatar = "";
   let postsData = JSON.parse(localStorage.getItem("sakina_companion_posts") || "null") || defaultPosts;
   let openCommentsMap = {};
   let kidStars = Number(localStorage.getItem("sakina_kid_stars") || "0");
@@ -520,7 +521,7 @@
 
   function loginUser() {
     const rawName = document.getElementById("loginNameInput").value.trim();
-    const name = rawName || "رفيق سَكِينَة";
+    const name = rawName || "رفيق القلب";
     currentUser = { name, avatar: selectedAvatar };
     localStorage.setItem("sakina_companion_user", JSON.stringify(currentUser));
     syncAuthUI();
@@ -538,7 +539,7 @@
       document.getElementById("loginCard").style.display = "none";
       document.getElementById("feedArea").style.display = "block";
       document.getElementById("currentUserName").innerText = currentUser.name;
-      document.getElementById("currentUserBadge").innerText = currentUser.avatar || "🕌";
+      document.getElementById("currentUserBadge").innerText = currentUser.avatar || "";
       renderPosts();
     } else {
       document.getElementById("loginCard").style.display = "block";
@@ -558,7 +559,7 @@
     const newPost = {
       id: "p_" + Date.now(),
       author: currentUser.name,
-      avatar: currentUser.avatar || "🕌",
+      avatar: currentUser.avatar || "",
       category,
       time: "الآن",
       text,
@@ -616,7 +617,7 @@
   function sharePost(postId) {
     const p = postsData.find(x => x.id === postId);
     if (!p) return;
-    const shareText = `${p.text}\n— من الصحبة الصالحة في تطبيق سَكِينَة (${p.author})`;
+    const shareText = `${p.text}\n— من الصحبة الصالحة في رَفِيقُ الْقَلْبِ (${p.author})`;
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(shareText).then(() => {
         showToast("تم نسخ البوست للمشاركة ✓");
@@ -648,7 +649,7 @@
         <div class="post-card">
           <div class="post-header">
             <div class="post-author-wrap">
-              <div class="post-badge">${p.avatar || "🕌"}</div>
+              <div class="post-badge">${p.avatar || `<svg class="ei" viewBox="0 0 24 24"><path d="M12 3c2.5 2 4 3.5 4 6H8c0-2.5 1.5-4 4-6z"/><path d="M4 21v-9h16v9"/><path d="M2 21h20"/><path d="M9 21v-5h6v5"/></svg>`}</div>
               <div>
                 <div style="font-size:13px; font-weight:800; color:var(--gold-light);">${p.author}</div>
                 <div style="font-size:10.5px; color:var(--text-muted);">${p.time || "اليوم"}</div>
@@ -661,10 +662,10 @@
 
           <div class="post-actions">
             <button class="btn-gold" type="button" onclick="toggleLike('${p.id}')">
-              ${p.likedByMe ? "🤲 أمّنت" : "🤲 آمين"} (${toAr(p.likes)})
+              ${p.likedByMe ? " أمّنت" : " آمين"} (${toAr(p.likes)})
             </button>
             <button class="btn-ghost" type="button" onclick="toggleCommentsBox('${p.id}')">
-              💬 تعليقات (${toAr((p.comments || []).length)})
+               تعليقات (${toAr((p.comments || []).length)})
             </button>
             <button class="btn-ghost" type="button" onclick="sharePost('${p.id}')">
               ↗ مشاركة
@@ -693,7 +694,7 @@
     kidStars += 1;
     localStorage.setItem("sakina_kid_stars", String(kidStars));
     updateKidStarsUI();
-    showToast("أحسنت! أضفنا نجمة جديدة ⭐");
+    showToast("أحسنت! أضفنا نجمة جديدة ");
   }
 
   syncAuthUI();

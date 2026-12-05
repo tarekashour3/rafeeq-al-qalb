@@ -7,12 +7,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <style>
-.dial{width:260px;height:260px;border-radius:50%;border:2px solid var(--gold-line);margin:16px auto;
- position:relative;background:var(--grad-gold)}
-.needle{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;transition:transform .2s}
-.needle::after{content:"";margin-top:8px;width:0;height:0;border:10px solid transparent;border-bottom:70px solid var(--gold)}
-.kaaba{position:absolute;top:14px;left:50%;transform:translateX(-50%);font-size:1.4rem}
-.center-dot{position:absolute;top:50%;left:50%;width:14px;height:14px;border-radius:50%;background:var(--gold);transform:translate(-50%,-50%)}
+.dialw{width:290px;height:290px;margin:18px auto;position:relative}
+.dialw svg{width:100%;height:100%;overflow:visible}
+#dialG{transition:transform .25s linear;transform-origin:150px 150px}
+.fix{position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:0;height:0;border:7px solid transparent;border-top:0;border-bottom:12px solid var(--gold)}
+.aligned{box-shadow:0 0 30px rgba(224,190,82,.55);border-radius:50%}
 </style>
 </head>
 <body>
@@ -23,11 +22,20 @@
     <div style="font-size:2rem;color:var(--gold);font-weight:700" id="deg">—</div>
     <div class="faint">درجة من الشمال باتجاه عقارب الساعة</div>
   </div>
-  <div class="dial">
-    <div class="needle" id="needle"></div>
-    <div class="kaaba" style="color:var(--gold)"><svg viewBox="0 0 24 24" style="width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7" id="kaabaIc"></svg></div>
-    <div class="center-dot"></div>
-  </div>
+  <div class="dialw" id="dialW"><span class="fix"></span>
+    <svg viewBox="0 0 300 300"><defs><radialGradient id="dg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="rgba(224,190,82,.10)"/><stop offset="1" stop-color="rgba(20,16,6,.9)"/></radialGradient></defs>
+     <circle cx="150" cy="150" r="146" fill="url(#dg)" stroke="rgba(224,190,82,.55)" stroke-width="2"/>
+     <g id="dialG"><g id="ticks"></g>
+      <text x="150" y="42" text-anchor="middle" fill="#d4af37" font-size="14" font-weight="700" font-family="Tajawal,sans-serif">شمال</text>
+      <text x="150" y="266" text-anchor="middle" fill="#d4af37" font-size="14" font-weight="700" font-family="Tajawal,sans-serif">جنوب</text>
+      <text x="262" y="155" text-anchor="middle" fill="#d4af37" font-size="14" font-weight="700" font-family="Tajawal,sans-serif">شرق</text>
+      <text x="38" y="155" text-anchor="middle" fill="#d4af37" font-size="14" font-weight="700" font-family="Tajawal,sans-serif">غرب</text>
+      <g id="qG"><path d="M150 150 L143 150 L150 40 L157 150Z" fill="#d4af37" opacity=".92"/>
+       <circle cx="150" cy="28" r="20" fill="#14100a" stroke="#d4af37" stroke-width="2"/>
+       <g transform="translate(138 16)" fill="none" stroke="#d4af37" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" id="kaabaG"></g></g>
+     </g>
+     <circle cx="150" cy="150" r="13" fill="#14100a" stroke="#d4af37" stroke-width="2"/><circle cx="150" cy="150" r="6" fill="#d4af37"/>
+    </svg></div>
   <div class="card">
     <div class="row"><span class="main"><b>بوصلة حية</b><span class="faint" id="compState">تتحرك مع دوران الموبايل</span></span>
       <button class="chip" id="compBtn">تفعيل</button></div>
@@ -38,11 +46,12 @@
 <script src="js/reminders.js"></script>
 <script>
 RQ.chrome('sections.html','القبلة','');
-document.getElementById('kaabaIc').innerHTML=RQ.I.kaaba;
+document.getElementById('kaabaG').innerHTML='<svg viewBox="0 0 24 24" width="24" height="24">'+RQ.I.kaaba+'</svg>';
+(function(){let t='';for(let i=0;i<72;i++){const m=i%9===0,l=i%3===0;const a=i*5;t+=`<line x1="150" y1="${m?8:l?10:12}" x2="150" y2="${m?24:l?20:18}" stroke="#d4af37" stroke-width="${m?3:l?2:1}" opacity="${m?1:.7}" transform="rotate(${a} 150 150)"/>`}document.getElementById('ticks').innerHTML=t})();
 let bearing=RQ.qiblaBearing();
 function draw(){
  document.getElementById('deg').textContent=RQ.AR(Math.round(bearing))+'°';
- document.getElementById('needle').style.transform='rotate('+bearing+'deg)';
+ document.getElementById('qG').setAttribute('transform','rotate('+bearing+' 150 150)');
  const l=RQ.loc();
  document.getElementById('locNote').textContent='المحسوب من: '+l.city+' ('+RQ.AR(l.lat.toFixed(2))+', '+RQ.AR(l.lon.toFixed(2))+') — غيّره من الإعدادات';
 }
@@ -59,7 +68,8 @@ document.getElementById('compBtn').onclick=async()=>{
 function onOrient(e){
  let heading=e.webkitCompassHeading!=null?e.webkitCompassHeading:(e.alpha!=null?(360-e.alpha):null);
  if(heading==null)return;
- document.getElementById('needle').style.transform='rotate('+(bearing-heading)+'deg)';
+ document.getElementById('dialG').style.transform='rotate('+(-heading)+'deg)';
+ let d=((bearing-heading)%360+540)%360-180; document.getElementById('dialW').classList.toggle('aligned',Math.abs(d)<4);
 }
 </script>
 </body>

@@ -16,6 +16,7 @@
   <div id="view"></div>
 </div>
 <script src="js/core.js"></script>
+<script src="js/ayah.js"></script>
 <script src="js/reminders.js"></script>
 <script>
 RQ.chrome('mushaf.html','المصحف الشريف','رواية حفص — مصحف المدينة ٦٠٤ صفحات');
@@ -51,7 +52,7 @@ function renderPage(p){
   for(const s of Q.surahs)for(const a of s.ayahs)if(a.p===p)items.push({s:s.n,name:s.name,type:s.type,a:a.a,t:a.t,j:a.j,first:a.a===1});
   const surNames=[...new Set(items.map(i=>i.s))];
   const juz=items[0].j;
-  let html=`<div class="center faint">صفحة ${RQ.AR(p)} من ٦٠٤ · الجزء ${RQ.AR(juz)}</div>`;
+  let html=`<div class="mushaf-meta"><span>صفحة ${RQ.AR(p)} من ٦٠٤</span><span>الجزء ${RQ.AR(juz)}</span><span>اضغط على أي آية: تفسير، استماع، حفظ، نسخ</span></div>`;
   let cur=0;
   for(const it of items){
     if(it.s!==cur){if(cur!==0)html+='</span></div>';cur=it.s;
@@ -60,12 +61,16 @@ function renderPage(p){
       if(it.first&&cur!==1&&cur!==9)html+=`<div class="basmala quran-text">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>`;
       html+=`<div class="mushaf-page" style="margin-bottom:12px"><span class="ayah">`;
     }
-    html+=`${it.t}<span class="ayah-num">${RQ.AR(it.a)}</span>`;
+    html+=`<span class="ayah-tap" data-s="${it.s}" data-a="${it.a}" data-j="${it.j}">${it.t}<span class="ayah-num">${RQ.AR(it.a)}</span></span> `;
   }
   html+='</span></div>';
   html+=`<div class="pagenav"><button class="btn ghost" id="prev">‹ السابقة</button><span class="pg">${RQ.AR(p)}</span><button class="btn ghost" id="next">التالية ›</button></div>`;
   html+=`<button class="btn" id="wirdBtn">تمّت قراءة هذه الصفحة</button><a class="btn ghost" href="#index">فهرس السور</a>`;
   view.innerHTML=html;
+  const meta={};items.forEach(i=>meta[i.s+':'+i.a]=i);
+  view.querySelectorAll('.ayah-tap').forEach(el=>el.onclick=()=>{const it=meta[el.dataset.s+':'+el.dataset.a];
+    AyahSheet.open({s:it.s,a:it.a,text:it.t,name:it.name,page:p,juz:it.j,el});});
+  AyahSheet.applyColors();
   RQ.LS('lastread',{surah:surNames[0],surahName:Q.surahs[surNames[0]-1].name,page:p});
   document.getElementById('prev').onclick=()=>location.hash='#p'+(p-1);
   document.getElementById('next').onclick=()=>location.hash='#p'+(p+1);

@@ -3,123 +3,113 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a0a0c">
+<link rel="manifest" href="manifest.json">
 <title>رَفِيقُ الْقَلْبِ — الرئيسية</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <div class="page">
   <header class="topbar"></header>
 
-  <div id="hero" class="hero">
-    <div class="next">الصلاة القادمة</div>
-    <div class="pname" id="pName">—</div>
+  <div class="hero2">
+    <div class="moon"><svg viewBox="0 0 24 24"><path d="M20 12.5A8 8 0 1 1 11.5 4 6.5 6.5 0 0 0 20 12.5Z"/></svg></div>
+    <div class="loc">
+      <span class="lp" id="locPill"></span>
+      <a class="lp" href="qibla.html" id="qiblaPill"></a>
+    </div>
+    <span class="nextlbl" id="nextLbl">—</span>
     <div class="count" id="pCount">--:--:--</div>
-    <div class="hijri" id="hijri"></div>
-    <div class="ptimes" id="ptimes"></div>
+    <div class="sub" id="pSub"></div>
+    <div class="passed" id="pPassed"></div>
+    <div class="prow" id="prow"></div>
   </div>
 
-  <a id="qiblaLink" href="qibla.html" class="smart" style="display:flex;align-items:center;gap:10px">
-    <span id="qiblaIc"></span>
-    <span style="flex:1"><span class="k">اتجاه القبلة</span><div class="v" id="qiblaV">—</div></span>
-    <span class="pill">بوصلة حية</span>
+  <div class="card faint center" id="hijri" style="padding:10px"></div>
+
+  <a class="acard" id="cardSmart" href="#"></a>
+  <a class="acard" id="cardWird" href="mushaf.html"></a>
+  <a class="acard" id="cardRing" href="taaat.html" style="border-color:rgba(59,130,246,.32);background:rgba(59,130,246,.10)">
+    <span class="am"><b>طاعات اليوم</b><span id="ringTxt">ابدأ يومك بطاعة</span></span>
+    <svg width="54" height="54" viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" fill="none" stroke="rgba(59,130,246,.2)" stroke-width="6"/><circle id="ringC" cx="27" cy="27" r="22" fill="none" stroke="#3b82f6" stroke-width="6" stroke-dasharray="138.2" stroke-dashoffset="138.2" stroke-linecap="round" transform="rotate(-90 27 27)"/><text id="ringN" x="27" y="31" text-anchor="middle" fill="#7aa5f8" font-size="11" font-weight="700" direction="ltr">٠%</text></svg>
   </a>
 
-  <a id="smart" href="#" class="smart" style="display:block"></a>
+  <div class="sechead"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>الأقسام والخدمات الإسلامية</div>
+  <div class="grid3" id="grid"></div>
 
-  <div class="card gold">
-    <h3><span class="n">✓</span> طاعات اليوم</h3>
-    <div class="ringwrap">
-      <div class="ring" id="ring"><b id="ringN">٠/١٧</b></div>
-      <div style="flex:1">
-        <div class="muted" id="ringTxt">ابدأ يومك بطاعة</div>
-        <div class="chips" style="margin-top:8px"><a class="chip" href="taaat.html">افتح قائمة الطاعات</a></div>
-      </div>
-    </div>
+  <div class="sechead"><svg viewBox="0 0 24 24"><path d="M12 3l2 5 5 .5-4 3.5 1.2 5L12 14.5 7.800 17l1.200-5L5 8.500 10 8z"/></svg>نفحات وتوجيهات اللحظة <span class="cnt" id="feedCnt">٠</span></div>
+  <div id="feed"></div>
+
+  <div class="sechead"><svg viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19a2 2 0 002 2h13"/></svg>متابعة القراءة في أمهات الكتب</div>
+  <div class="books">
+    <a class="bk" href="hadith.html"><span class="bic" style="background:rgba(139,92,246,.15);color:#b394f7"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><b>صحيح البخاري ومسلم</b><span class="s">الحديث الشريف بترقيم معتمد</span><span class="go2">استئناف القراءة ‹</span></a>
+    <a class="bk" href="hadith.html"><span class="bic" style="background:rgba(224,190,82,.14);color:#f4d878"><svg viewBox="0 0 24 24"><path d="M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z"/></svg></span><b>الأربعون النووية</b><span class="s">بشرح ابن رجب الحنبلي</span><span class="go2">استئناف القراءة ‹</span></a>
   </div>
 
-  <div class="card" id="wirdCard">
-    <h3><span class="n">﴾</span> كمّل وردك</h3>
-    <div id="wirdBox" class="muted">جارٍ التحميل…</div>
-  </div>
-
-  <div class="section-kicker">الأقسام</div>
-  <div class="grid" id="tiles"></div>
-
-  <div class="card gold" id="nafha">
-    <h3><span class="n">✦</span> نفحة اليوم</h3>
-    <div id="nafhaBox" class="muted">جارٍ التحميل…</div>
+  <div class="hadeeth">
+    <h5><span id="hdIc"></span>من هدي النبوة</h5>
+    <p id="hdText"></p>
+    <div class="fsrc" id="hdSrc"></div>
   </div>
 </div>
 <script src="js/core.js"></script>
 <script src="js/reminders.js"></script>
+<script src="js/feed.js"></script>
 <script>
 RQ.chrome('index.html','رَفِيقُ الْقَلْبِ','طمأنينة وسكينة');
-document.getElementById('qiblaIc').outerHTML=RQ.icon('compass');
-document.getElementById('hijri').textContent=RQ.hijri();
-
-const t=RQ.prayerTimes();
+document.getElementById('hdIc').innerHTML=RQ.icon('star');
+const NOWQ=new URLSearchParams(location.search);
+function nowDate(){const d=new Date();if(NOWQ.get('d')!==null&&NOWQ.get('d')!==''){d.setDate(d.getDate()+((+NOWQ.get('d')-d.getDay()+7)%7))}
+  if(NOWQ.get('t')){const[a,b]=NOWQ.get('t').split(':');d.setHours(+a,+b,0,0)}return d}
+const AR=RQ.AR;
+const t=RQ.prayerTimes(nowDate());
 const pnames=Object.fromEntries(RQ.PRAYERS);
-document.getElementById('ptimes').innerHTML=RQ.PRAYERS.map(([k,n])=>
- `<div data-k="${k}"><b>${n}</b><span>${RQ.fmtTime(t[k])}</span></div>`).join('');
+const picon={fajr:'moon',sunrise:'sunrise',dhuhr:'sun',asr:'sun',maghrib:'moon',isha:'moon'};
+const svg=n=>`<svg viewBox="0 0 24 24">${RQ.I[n]}</svg>`;
+document.getElementById('locPill').innerHTML=svg('pin')+RQ.loc().city+', مصر';
+document.getElementById('qiblaPill').innerHTML=svg('compass')+'القبلة '+AR(Math.round(RQ.qiblaBearing()))+'°';
+document.getElementById('hijri').textContent=RQ.hijri();
+document.getElementById('prow').innerHTML=RQ.PRAYERS.map(([k,n])=>`<div class="pc" data-k="${k}"><div class="pn">${svg(picon[k])}${n}</div><div class="pt">${RQ.fmtTime(t[k]).replace(/ [صم]$/,'')}</div></div>`).join('');
 function tick(){
-  const now=new Date();
+  const now=nowDate(); const live=!NOWQ.get('t'); const cur=live?(new Date().getHours()+new Date().getMinutes()/60+new Date().getSeconds()/3600):(now.getHours()+now.getMinutes()/60);
   const np=RQ.nextPrayer(now,t);
-  document.getElementById('pName').textContent=pnames[np.key];
-  let sec=Math.max(0,Math.round((np.at-(now.getHours()+now.getMinutes()/60+now.getSeconds()/3600))*3600));
+  document.getElementById('nextLbl').textContent='القادمة: صلاة '+pnames[np.key]+' '+RQ.fmtTime(np.at%24);
+  const sec=Math.max(0,Math.round((np.at-cur)*3600));
   const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;
-  document.getElementById('pCount').textContent='متبقّي '+RQ.AR(h)+':'+RQ.AR(String(m).padStart(2,'0'))+':'+RQ.AR(String(s).padStart(2,'0'));
-  document.querySelectorAll('.ptimes div').forEach(d=>d.classList.toggle('now',d.dataset.k===np.key));
+  document.getElementById('pCount').textContent=AR(String(h).padStart(2,'0'))+':'+AR(String(m).padStart(2,'0'))+':'+AR(String(s).padStart(2,'0'));
+  document.getElementById('pSub').textContent='الوقت المتبقي على صلاة '+pnames[np.key];
+  const lp=window.RQFeed.lastPrayer(cur,t);
+  document.getElementById('pPassed').textContent=lp?'✓ مضى على صلاة '+lp.name+' '+AR(Math.floor(lp.since*60))+' دقيقة':'';
+  document.querySelectorAll('.pc').forEach(d=>d.classList.toggle('now',d.dataset.k===np.key));
 }
 tick(); setInterval(tick,1000);
-document.getElementById('qiblaV').textContent='بعد عن الشمال: '+RQ.AR(Math.round(RQ.qiblaBearing()))+'°';
 
+/* smart + wird + ring cards */
 const sc=RQ.smartCard();
-document.getElementById('smart').innerHTML=`<span class="k">${sc.k}</span><div class="v">${sc.v}</div>`;
-document.getElementById('smart').href=sc.link;
+const cs=document.getElementById('cardSmart');
+cs.href=sc.link; cs.style.cssText='border-color:rgba(43,168,154,.35);background:rgba(43,168,154,.10)';
+cs.innerHTML=`<span class="aic" style="background:rgba(43,168,154,.18);color:#3ec9b4"><svg viewBox="0 0 24 24" style="stroke:#3ec9b4">${RQ.I.moon}</svg></span><span class="am"><b>${sc.k}</b><span>${sc.v}</span></span><span class="go" style="background:#2ba89a">افتح</span>`;
+const last=RQ.LS('lastread'); const cw=document.getElementById('cardWird');
+cw.style.cssText='border-color:rgba(52,168,83,.32);background:rgba(52,168,83,.10)';
+if(last&&last.surah){cw.href='mushaf.html#p'+last.page;
+ cw.innerHTML=`<span class="aic" style="background:rgba(52,168,83,.16);color:#5cc46f"><svg viewBox="0 0 24 24" style="stroke:#5cc46f">${RQ.I.book}</svg></span><span class="am"><b>أكمل تلاوتك — سورة ${last.surahName}</b><span>صفحة ${AR(last.page)}</span></span><span class="go" style="background:#34a853">متابعة</span>`;
+}else{cw.innerHTML=`<span class="aic" style="background:rgba(52,168,83,.16);color:#5cc46f"><svg viewBox="0 0 24 24" style="stroke:#5cc46f">${RQ.I.book}</svg></span><span class="am"><b>ابدأ وردك من المصحف</b><span>لم تبدأ القراءة بعد</span></span><span class="go" style="background:#34a853">ابدأ</span>`}
+(function(){const c=RQ.taaatCount(),n=RQ.TAAAT.length,p=c/n;
+ document.getElementById('ringC').setAttribute('stroke-dashoffset',(138.2*(1-p)).toFixed(1));
+ document.getElementById('ringN').textContent=AR(Math.round(p*100))+'%';
+ document.getElementById('ringTxt').textContent='تقدمك في الورد والصلوات اليومية — '+AR(c)+' من '+AR(n)+' مكتمل';})();
 
-function ring(){
-  const c=RQ.taaatCount();
-  document.getElementById('ringN').textContent=RQ.AR(c)+'/'+RQ.AR(RQ.TAAAT.length);
-  document.getElementById('ring').style.setProperty('--p',Math.round(c/RQ.TAAAT.length*100));
-  document.getElementById('ringTxt').textContent=c===0?'ابدأ يومك بطاعة':c===RQ.TAAAT.length?'ما شاء الله، اكتمل يومك':'الحلقة تمتلئ — أكمل';
-}
-ring();
+document.getElementById('grid').innerHTML=RQ.gridHtml();
 
+/* feed + daily hadith (data-driven, see js/feed.js) */
 (async()=>{
-  const last=RQ.LS('lastread');
-  const wb=document.getElementById('wirdBox');
-  if(last&&last.surah){
-    wb.innerHTML=`آخر قراءة: سورة <b>${last.surahName}</b> — صفحة ${RQ.AR(last.page)}<div class="chips" style="margin-top:8px"><a class="chip on" href="mushaf.html#p${last.page}">تابع القراءة</a><a class="chip" href="khatma.html">خطتي للختمة</a></div>`;
-  } else {
-    wb.innerHTML=`لم تبدأ بعد — ابدأ وردك اليومي من المصحف<div class="chips" style="margin-top:8px"><a class="chip on" href="mushaf.html">افتح المصحف</a><a class="chip" href="khatma.html">ضع خطة ختمة</a></div>`;
-  }
-  const nf=await (await fetch('data/nafhat.json')).json();
-  const dayIdx=Math.floor(Date.now()/86400000)%nf.length;
-  const n=nf[dayIdx];
-  document.getElementById('nafhaBox').innerHTML=
-   `<div class="${n.kind==='ayah'?'quran-text':''}" style="font-size:${n.kind==='ayah'?'1.35em':'1.02em'};line-height:2">${n.t}</div>
-    <span class="src"><b>${n.kind==='ayah'?'آية':'حديث'}</b> — ${n.ref}</span>
-    <div class="chips" style="margin-top:8px"><a class="chip" href="nafha.html">نفحات الأسبوع</a></div>`;
+ const F=await window.RQFeed.build(nowDate(),t,NOWQ.get('t')?(nowDate().getHours()+nowDate().getMinutes()/60):null);
+ document.getElementById('feedCnt').textContent=AR(F.cards.length);
+ document.getElementById('feed').innerHTML=F.html;
+ document.querySelectorAll('[data-bump]').forEach(b=>b.onclick=e=>{e.preventDefault();const n=RQ.taaatBump('salawat');b.textContent='صليت: '+AR(n);if(n>=100)RQ.taaatSet('salawat',1)});
+ document.getElementById('hdText').textContent=F.hadith.t;
+ document.getElementById('hdSrc').textContent=F.hadith.ref;
 })();
-
-const tiles=[
- ['mushaf.html','المصحف','book','القرآن الكريم — ٦٠٤ صفحات'],
- ['khatma.html','الختمة','ring','خطتك حتى تمام القرآن'],
- ['adhkar.html','الأذكار','beads','حصن المسلم موثقًا'],
- ['dua.html','الأدعية','hands','قرآنية ونبوية وجوامع'],
- ['qisas.html','قصص الأنبياء','story','بالقرآن والصحيح'],
- ['hajj.html','الحج والعمرة','kaaba','المناسك خطوة بخطوة'],
- ['radios.html','الإذاعات','radio','بث قرآني مباشر'],
- ['sadaqah.html','سجل الصدقات','heart','صدقتك بينك وبين الله'],
- ['fiqh.html','المكتبة الفقهية','book2','الفقه الميسر وغيره'],
- ['zakat.html','حساب الزكاة','scale','زكاة المال بسهولة'],
- ['asma.html','أسماء الله الحسنى','star','٩٩ اسمًا'],
- ['nafha.html','نفحات اليوم','sun','آية وحديث كل يوم'],
-];
-document.getElementById('tiles').innerHTML=tiles.map(([h,t,ic,sub])=>
- `<a class="tile" href="${h}">${RQ.icon(ic)}<b>${t}</b><span class="sub">${sub}</span></a>`).join('');
 </script>
 </body>
 </html>

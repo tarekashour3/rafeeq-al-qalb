@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>سَكِينَة — الأذكار</title>
+<title>رَفِيقُ الْقَلْبِ — الأذكار</title>
 <style>
   :root{
     --silk-black:#08080a; --silk-card:#121217;
@@ -144,8 +144,10 @@
   body.focus .belt,body.focus .topbar,body.focus .pbar,body.focus .progress-line,body.focus .dh-actions{display:none}
   body.focus .app{border:none;box-shadow:none}
 </style>
+<link rel="stylesheet" href="css/legacy.css">
 </head>
 <body>
+<script src="js/legacy.js" data-title="الأذكار الشاملة" data-active="sections.html"></script>
 <div class="app" id="app"><div class="empty">جارٍ التحميل…</div></div>
 <div class="sheet-bg" id="sheetBg" onclick="closeSheet()"></div>
 <div class="sheet" id="sheet"></div>
@@ -204,7 +206,7 @@ function viewHome(){
   if(S.last){
     const c=DATA.categories[S.last.cat];
     if(c) resume=`<div class="card resume">
-      <div class="rt">🔖 متابعة قراءة الأذكار</div>
+      <div class="rt"><svg class="ei" viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg> متابعة قراءة الأذكار</div>
       <div class="rn">${c.title}</div>
       <button class="btn-green" onclick="go('#/dhikr/${S.last.cat}')">▶ متابعة الذكر الآن</button>
     </div>`;
@@ -213,9 +215,9 @@ function viewHome(){
   $('#app').innerHTML=`
     <div class="belt">أَذْكَارُ المُسْلِم</div>
     <div class="topbar">
-      <button class="iconbtn" onclick="go('#/hisn')" title="بحث">🔍</button>
+      <button class="iconbtn" onclick="go('#/hisn')" title="بحث"><svg class="ei" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
       <div class="title">أذكار المسلم</div>
-      <button class="iconbtn" onclick="location.href='index.html'" title="الرئيسية">🏠</button>
+      <button class="iconbtn" onclick="location.href='index.html'" title="الرئيسية"><svg class="ei" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></button>
     </div>
     <div class="section">
       ${featCard()}
@@ -224,10 +226,10 @@ function viewHome(){
       ${DATA.routines.slice(0,5).map(r=>rowRoutine(r)).join('')}
       <div class="grid-title">الأقسام الرئيسية للأذكار</div>
       <div class="tiles">
-        <a class="tile" href="#/hisn"><div class="ti">🛡️</div><div class="tn">حصن المسلم</div><div class="ts">١٣٣ بابًا موثقًا</div></a>
-        <a class="tile" href="#/routines"><div class="ti">☀️</div><div class="tn">أذكار اليوم والليلة</div><div class="ts">رواتب الصباح والمساء</div></a>
-        <a class="tile" href="#/fav"><div class="ti">⭐</div><div class="tn">أذكاري المفضلة</div><div class="ts">${favN?favN+' ذكر محفوظ':'٠ أذكار محفوظة'}</div></a>
-        <a class="tile" href="#/tasbeeh"><div class="ti">📿</div><div class="tn">المسبحة الذكية</div><div class="ts">تسبيح وعداد إلكتروني</div></a>
+        <a class="tile" href="#/hisn"><div class="ti"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><div class="tn">الأذكار الشاملة</div><div class="ts">١٣٣ بابًا موثقًا</div></a>
+        <a class="tile" href="#/routines"><div class="ti"><svg class="ei" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg></div><div class="tn">أذكار اليوم والليلة</div><div class="ts">رواتب الصباح والمساء</div></a>
+        <a class="tile" href="#/fav"><div class="ti"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/></svg></div><div class="tn">أذكاري المفضلة</div><div class="ts">${favN?favN+' ذكر محفوظ':'٠ أذكار محفوظة'}</div></a>
+        <a class="tile" href="#/tasbeeh"><div class="ti"><svg class="ei" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="12" cy="4.5" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="19" cy="12" r="2.5"/><circle cx="17" cy="18" r="2.5"/><circle cx="12" cy="20" r="2.5"/><circle cx="7" cy="18" r="2.5"/><circle cx="5" cy="12" r="2.5"/></svg></div><div class="tn">المسبحة الذكية</div><div class="ts">تسبيح وعداد إلكتروني</div></a>
       </div>
     </div>`;
 }
@@ -236,7 +238,7 @@ function rowRoutine(r){
   return `<a class="row" href="#/dhikr/${r.cat}">
     <div class="tx"><div class="t1">${r.title}</div><div class="t2">${r.desc}</div></div>
     <span class="tag">${r.tag}</span>
-    <div class="ic">${r.icon}</div>
+    <div class="ic">${RQEI(r.icon)}</div>
   </a>`;
 }
 function viewRoutines(){
@@ -244,14 +246,14 @@ function viewRoutines(){
    `<div class="section">${DATA.routines.map(r=>rowRoutine(r)).join('')}</div>`;
 }
 function viewHisn(filterIdx=-1,q=''){
-  $('#app').innerHTML=topbar('أبواب حصن المسلم ('+DATA.categories.length+')')+`
+  $('#app').innerHTML=topbar('أبواب الأذكار الشاملة ('+DATA.categories.length+')')+`
   <div class="section">
-    <div class="searchbox"><span class="si">🔍</span>
-      <input id="hq" placeholder="ابحث في ${DATA.categories.length} بابًا من أذكار حصن المسلم…" value="${q.replace(/"/g,'&quot;')}" oninput="hisnRender()">
+    <div class="searchbox"><span class="si"><svg class="ei" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span>
+      <input id="hq" placeholder="ابحث في ${DATA.categories.length} بابًا من أذكار الأذكار الشاملة…" value="${q.replace(/"/g,'&quot;')}" oninput="hisnRender()">
     </div>
     <select class="filter" id="hf" onchange="hisnRender()">
-      <option value="-1">🔖 جميع أبواب وتصنيفات حصن المسلم</option>
-      ${DATA.indexes.map(x=>`<option value="${x.id}">🔖 فهرس: ${x.title}</option>`).join('')}
+      <option value="-1"> جميع أبواب وتصنيفات الأذكار الشاملة</option>
+      ${DATA.indexes.map(x=>`<option value="${x.id}"> فهرس: ${x.title}</option>`).join('')}
     </select>
     <div id="hlist"></div>
   </div>`;
@@ -271,7 +273,7 @@ function hisnRender(){
     return `<a class="row" href="#/dhikr/${c.id}">${last}
       <div class="tx"><div class="t1">${c.title}</div>
       <div class="t2"><span style="color:var(--gold-light)">${IDX_TITLE(c.id)}</span> · ${c.n} ذكر موثق</div></div>
-      <div class="ic">📖</div></a>`;
+      <div class="ic"><svg class="ei" viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19a2 2 0 002 2h13"/><path d="M9 7h6"/></svg></div></a>`;
   }).join(''):'<div class="empty">لا نتائج مطابقة</div>';
 }
 function dhState(cat,idx){return S.dhCounts[cat+':'+idx]||0}
@@ -302,20 +304,20 @@ function dhCard(cat,it,i){
   const fav=S.fav.includes(cat+':'+i);
   const txt=S.tashkeel?it.t:stripTash(it.t);
   let src='';
-  if(it.s)src+=`<div class="dh-src">📜 ${it.s}</div>`;
-  if(it.f)src+=`<div class="dh-fadl">✨ ${it.f}</div>`;
+  if(it.s)src+=`<div class="dh-src"><svg class="ei" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg> ${it.s}</div>`;
+  if(it.f)src+=`<div class="dh-fadl"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/></svg> ${it.f}</div>`;
   return `<div class="dh-card${isDone?' done':''}" id="dh-${i}">
     <div class="dh-top">
       <div class="dh-actions">
-        ${iconBtn('🔗',`shareDh(${cat},${i})`,false,'مشاركة')}
-        ${iconBtn('📋',`copyDh(${cat},${i})`,false,'نسخ')}
+        ${iconBtn('',`shareDh(${cat},${i})`,false,'مشاركة')}
+        ${iconBtn('',`copyDh(${cat},${i})`,false,'نسخ')}
         ${iconBtn(fav?'★':'☆',`favDh(${cat},${i})`,fav,'مفضلة')}
       </div>
       <div class="dh-count">العدد: ${done} / ${target}</div>
     </div>
     <div class="dh-text">${txt}</div>
     ${src}
-    <button class="tapbtn" ${isDone?'disabled':''} onclick="tapDh(${cat},${i})">${isDone?'✓ تم':'👆 اضغط للتسبيح (متبقي '+(target-done)+')'}</button>
+    <button class="tapbtn" ${isDone?'disabled':''} onclick="tapDh(${cat},${i})">${isDone?'✓ تم':' اضغط للتسبيح (متبقي '+(target-done)+')'}</button>
   </div>`;
 }
 function refreshDh(cat){
@@ -348,7 +350,7 @@ function favDh(cat,i){
 }
 function dhShareText(cat,i){
   const it=DATA.categories[cat].items[i];
-  return it.t+(it.f?'\n\n✨ '+it.f:'')+(it.s?'\n\n📜 '+it.s:'')+'\n\n— تطبيق سكينة';
+  return it.t+(it.f?'\n\n '+it.f:'')+(it.s?'\n\n '+it.s:'')+'\n\n— رَفِيقُ الْقَلْبِ';
 }
 async function shareDh(cat,i){
   const t=dhShareText(cat,i);
@@ -357,12 +359,12 @@ async function shareDh(cat,i){
 }
 function copyDh(cat,i){copyText(dhShareText(cat,i))}
 function copyText(t){
-  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>toast('تم النسخ 📋')).catch(()=>fallbackCopy(t))}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>toast('تم النسخ ')).catch(()=>fallbackCopy(t))}
   else fallbackCopy(t);
 }
 function fallbackCopy(t){
   const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);
-  ta.select();try{document.execCommand('copy');toast('تم النسخ 📋')}catch(e){toast('تعذر النسخ')}ta.remove();
+  ta.select();try{document.execCommand('copy');toast('تم النسخ ')}catch(e){toast('تعذر النسخ')}ta.remove();
 }
 function viewFav(){
   let body;
@@ -373,7 +375,7 @@ function viewFav(){
     return `<a class="row" href="#/dhikr/${cat}">
       <div class="tx"><div class="t1" style="font-size:12.5px;line-height:1.8">${stripTash(it.t).slice(0,60)}…</div>
       <div class="t2">${stripTash(c.title)}</div></div>
-      <div class="ic">⭐</div></a>`;
+      <div class="ic"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/></svg></div></a>`;
   }).join('');
   $('#app').innerHTML=topbar('أذكاري المفضلة')+`<div class="section">${body}</div>`;
 }
@@ -382,14 +384,14 @@ function tsF(){return DATA.tasbeeh[S.tsFormula]||DATA.tasbeeh[0]}
 function viewTasbeeh(){
   const f=tsF();
   $('#app').innerHTML=topbar('المسبحة الإلكترونية المطورة',iconBtn('↺','tsReset()',false,'إعادة'))+`
-  <div class="ts-total"><div><div class="lbl">إجمالي التسبيحات المحفوظة</div><div class="val">${S.tsTotal} تسبيحة</div></div><div style="font-size:24px">📿</div></div>
+  <div class="ts-total"><div><div class="lbl">إجمالي التسبيحات المحفوظة</div><div class="val">${S.tsTotal} تسبيحة</div></div><div style="font-size:24px"><svg class="ei" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="12" cy="4.5" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="19" cy="12" r="2.5"/><circle cx="17" cy="18" r="2.5"/><circle cx="12" cy="20" r="2.5"/><circle cx="7" cy="18" r="2.5"/><circle cx="5" cy="12" r="2.5"/></svg></div></div>
   <div class="ts-pick">
     <div class="ts-sel" onclick="openSheet()">
       <div style="font-size:11px;color:var(--gold-light);font-weight:700;margin-bottom:4px">الذكر المأثور</div>
       <div class="txt">${S.tashkeel?f.t:stripTash(f.t)}</div>
-      ${f.f?`<div class="fdl">✨ ${f.f}</div>`:''}
-      ${f.s?`<div class="fdl">📜 ${f.s}${f.g?' — '+f.g:''}</div>`:''}
-      ${f.note?`<div class="fdl" style="color:var(--gold-dark)">⚠️ ${f.note}</div>`:''}
+      ${f.f?`<div class="fdl"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/></svg> ${f.f}</div>`:''}
+      ${f.s?`<div class="fdl"><svg class="ei" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg> ${f.s}${f.g?' — '+f.g:''}</div>`:''}
+      ${f.note?`<div class="fdl" style="color:var(--gold-dark)"><svg class="ei" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.1"/></svg> ${f.note}</div>`:''}
       <div class="chg">تغيير الصيغة (${DATA.tasbeeh.length}) ▼</div>
     </div>
   </div>
@@ -401,12 +403,12 @@ function viewTasbeeh(){
   <div class="circle" id="tsCircle" onclick="tsTap()">
     <div class="num">${S.tsCount}</div>
     <div class="of">${S.tsGoal?('من '+S.tsGoal):'مفتوح'}</div>
-    <div class="tap">👆</div>
+    <div class="tap"></div>
   </div>
   <div class="ts-controls">
     ${iconBtn('↺','tsReset()',false,'إعادة')}
-    ${iconBtn(S.vib?'📳':'📴','tsVib()',S.vib,'اهتزاز')}
-    ${iconBtn(S.sound?'🔊':'🔇','tsSound()',S.sound,'صوت')}
+    ${iconBtn(S.vib?'':'','tsVib()',S.vib,'اهتزاز')}
+    ${iconBtn(S.sound?'':'','tsSound()',S.sound,'صوت')}
     <button class="ts-undo" onclick="tsUndo()">↩ تراجع (-1)</button>
   </div>
   <label class="ts-any"><input type="checkbox" ${S.tsAny?'checked':''} onchange="S.tsAny=this.checked;LS.set('tsAny',S.tsAny)"> تفعيل النقر في أي مكان على الشاشة للتسبيح</label>`;

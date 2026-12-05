@@ -11,6 +11,9 @@
 <div class="page">
   <header class="topbar"></header>
 
+  <div class="section-kicker">تذكيرات تلقائية لقلبك</div>
+  <div id="headCards"></div>
+
   <div class="section-kicker">إعدادات التذكير والإشعارات</div>
 
   <div class="card">
@@ -126,8 +129,21 @@ function chips(el,cur,cb){
  document.getElementById(el).innerHTML=EVERY.map(([m,l])=>`<button class="chip ${cur===m?'on':''}" data-m="${m}">${l}</button>`).join('');
  document.querySelectorAll('#'+el+' .chip').forEach(b=>b.onclick=()=>cb(+b.dataset.m));
 }
-function draw(){
+
+function headCards(){
  const c=REM.cfg();
+ const defs=[['ayah','اقرأ ولو آية','book','#5cc46f','rgba(52,168,83,.10)','rgba(52,168,83,.32)',c.ayah,'#ayahSw'],['dhikr','اذكر الله','moon','#3ec9b4','rgba(43,168,154,.10)','rgba(43,168,154,.35)',c.dhikr,'#dhikrSw']];
+ document.getElementById('headCards').innerHTML=defs.map(d=>`<div class="acard" style="border-color:${d[5]};background:${d[4]};cursor:default">
+  <span class="aic" style="background:${d[5]};color:${d[3]}"><svg viewBox="0 0 24 24" style="stroke:${d[3]}">${RQ.I[d[2]]}</svg></span>
+  <span class="am"><b>${d[1]}</b><span>${d[6].on?'مُفعَّل · كل '+RQ.AR(d[6].every)+' دقيقة':'متوقف'}</span></span>
+  <button class="go hc-test" data-k="${d[0]}" style="background:${d[3]};border:none;color:#06140f;margin-inline-start:6px">جرّب</button>
+  <label class="sw"><input type="checkbox" class="hc-sw" data-k="${d[0]}" ${d[6].on?'checked':''}><i></i></label></div>`).join('')+
+  '<div class="faint" style="margin:-2px 4px 10px">تصلك هذه التذكيرات والموقع مفتوح. للوصول إليك والتطبيق مغلق يلزم تطبيق الأندرويد.</div>';
+ document.querySelectorAll('.hc-sw').forEach(e=>e.onchange=()=>{const k=e.dataset.k,c2=REM.cfg();c2[k].on=e.checked;REM.save(c2);draw()});
+ document.querySelectorAll('.hc-test').forEach(e=>e.onclick=()=>{e.dataset.k==='ayah'?REM.fireAyah(true):REM.fireDhikr(true)});
+}
+function draw(){
+ const c=REM.cfg(); headCards();
  RQ.setSw(document.getElementById('masterSw'),c.master);
  document.getElementById('patternSel').value=c.pattern;
  RQ.setSw(document.getElementById('quietSw'),c.quiet.on);

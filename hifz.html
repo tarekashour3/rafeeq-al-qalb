@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>سَكِينَة - مُحفّظ القرآن الكريم</title>
+  <title>رَفِيقُ الْقَلْبِ - مُحفّظ القرآن الكريم</title>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -290,8 +290,10 @@
 
     .hidden { display: none; }
   </style>
+<link rel="stylesheet" href="css/legacy.css">
 </head>
 <body>
+<script src="js/legacy.js" data-title="تحفيظ القرآن" data-active="sections.html"></script>
 
 <div class="app-container">
   <!-- حزام كسوة الكعبة المشرفة -->
@@ -306,7 +308,7 @@
 
   <!-- العنوان -->
   <div class="header">
-    <div class="app-title">سَكِينَة</div>
+    <div class="app-title">مُحَفِّظُ الْقُرْآنِ</div>
     <div class="app-sub">مُحفّظ القرآن الكريم الذكي</div>
   </div>
 
@@ -654,12 +656,12 @@ const SURAHS = [
       for (let i = 0; i < currentSurah.list.length && repeatActive; i++) {
         textEl.innerText = currentSurah.list[i];
         for (let r = 0; r < times && repeatActive; r++) {
-          badge.innerText = "الشيخ يقرأ الآية " + (i + 1) + " من " + currentSurah.list.length + " — التكرار " + (r + 1) + " من " + times + " 🔊";
+          badge.innerText = "الشيخ يقرأ الآية " + (i + 1) + " من " + currentSurah.list.length + " — التكرار " + (r + 1) + " من " + times + " ";
           await playAudio(audioList[i]);
           if (repeatActive) await sleep(700);
         }
         if (repeatActive) {
-          badge.innerText = "دورك الآن: ردّد الآية بصوتك 🎙️";
+          badge.innerText = "دورك الآن: ردّد الآية بصوتك ";
           await sleep(4000);
         }
       }

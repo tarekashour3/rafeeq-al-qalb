@@ -1,4 +1,4 @@
-/* سَكِينَة — محرك التذكير والإشعارات v2
+/* رَفِيقُ الْقَلْبِ — محرك التذكير والإشعارات v2
    يعمل ما دام الموقع مفتوحاً أو مثبتاً على الشاشة الرئيسية.
    يُستخدم من notifications.html ويُحمَّل في كل الصفحات. */
 (function () {
@@ -56,7 +56,7 @@
       v: 2, on: false, every: 15, style: "sound",
       quietOn: false, quietFrom: "22:00", quietTo: "06:00",
       dhikrOn: true, adhkar: DHIKR_LIST.map(function (_, i) { return i; }), salawatOn: true,
-      ayahOn: false, ayahMode: "random",
+      ayahOn: true, ayahMode: "random",
       smart: { sabah: false, duha: false, masa: false, noom: false, qiyam: false, jumua: false, istijaba: false, siyam: false },
       afterAdhanOn: false, afterPrayerOn: false
     };

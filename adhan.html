@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>سَكِينَة — الأذان والصلاة</title>
+  <title>رَفِيقُ الْقَلْبِ — الأذان والصلاة</title>
   <style>
     :root {
       --silk-black: #08080a;
@@ -181,8 +181,10 @@
       border: 1px solid rgba(212, 175, 55, 0.45);
     }
   </style>
+<link rel="stylesheet" href="css/legacy.css">
 </head>
 <body>
+<script src="js/legacy.js" data-title="الأذان والصلاة" data-active="sections.html"></script>
 
 <div class="banner" id="banner">
   <div id="bannerText">حان وقت الصلاة</div>
@@ -195,7 +197,7 @@
 <div class="app-container">
   <div class="top-bar">
     <a class="back-btn" href="index.html">← الرئيسية</a>
-    <div class="page-title">🕌 الأذان والصلاة</div>
+    <div class="page-title"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3c2.5 2 4 3.5 4 6H8c0-2.5 1.5-4 4-6z"/><path d="M4 21v-9h16v9"/><path d="M2 21h20"/><path d="M9 21v-5h6v5"/></svg> الأذان والصلاة</div>
   </div>
 
   <div class="section">
@@ -212,13 +214,13 @@
 
     <!-- What a website cannot do -->
     <div class="notice">
-      <strong>تنبيه مهم:</strong> سَكِينَة موقع ويب، وليست تطبيق أندرويد. لذلك الأذان هنا يعمل <strong>فقط أثناء فتح هذه الصفحة في المتصفح</strong> والجهاز غير مقفول.
+      <strong>تنبيه مهم:</strong> رَفِيقُ الْقَلْبِ موقع ويب حاليًا، وليس تطبيق أندرويد بعد. لذلك الأذان هنا يعمل <strong>فقط أثناء فتح هذه الصفحة في المتصفح</strong> والجهاز غير مقفول.
       <ul>
         <li>لا يمكنه تشغيل الأذان والصفحة مغلقة أو الشاشة مقفولة.</li>
         <li>لا يوجد قلب الهاتف للإسكات، ولا كتم تلقائي لوضع الصامت وقت الصلاة.</li>
         <li>لا توجد منبهات دقيقة على مستوى النظام ولا استثناء من توفير البطارية.</li>
       </ul>
-      هذه الأشياء تحتاج تحويل سَكِينَة إلى تطبيق أندرويد.
+      هذه الأشياء تحتاج تحويل رَفِيقُ الْقَلْبِ إلى تطبيق أندرويد.
     </div>
 
     <!-- Master switch -->
@@ -234,14 +236,14 @@
     </div>
 
     <!-- Muezzin library -->
-    <div class="group-title">🎙️ مكتبة المؤذنين</div>
+    <div class="group-title"><svg class="ei" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg> مكتبة المؤذنين</div>
     <div class="card">
       <div id="mzList"></div>
       <div class="status" id="mzNote"></div>
     </div>
 
     <!-- Style / volume -->
-    <div class="group-title">🔊 الصوت والنمط</div>
+    <div class="group-title"><svg class="ei" viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4H4z"/><path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/></svg> الصوت والنمط</div>
     <div class="card">
       <div class="row">
         <div>
@@ -261,7 +263,7 @@
     </div>
 
     <!-- Alerts -->
-    <div class="group-title">🔔 التنبيهات (صوتي منطوق)</div>
+    <div class="group-title"><svg class="ei" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0112 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2.2 2.2 0 004 0"/></svg> التنبيهات (صوتي منطوق)</div>
     <div class="card">
       <div class="row">
         <div>
@@ -292,11 +294,11 @@
     </div>
 
     <!-- Per prayer -->
-    <div class="group-title">🕋 تخصيص كل صلاة</div>
+    <div class="group-title"><svg class="ei" viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="13" rx="1"/><path d="M5 10h14"/><path d="M12 3l7 4H5z"/></svg> تخصيص كل صلاة</div>
     <div class="card" id="perPrayer"></div>
 
     <!-- Calculation -->
-    <div class="group-title">🧮 طريقة الحساب والتوقيت</div>
+    <div class="group-title"><svg class="ei" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg> طريقة الحساب والتوقيت</div>
     <div class="card">
       <div class="row">
         <div><div class="lbl">طريقة الحساب</div></div>
@@ -337,10 +339,10 @@
 </div>
 
 <nav class="bottom-nav">
-  <a href="index.html" class="nav-item"><span>🏠</span><span>الرئيسية</span></a>
-  <a href="library.html" class="nav-item"><span>📖</span><span>المصحف</span></a>
-  <a href="adhan.html" class="nav-item active"><span>🕌</span><span>الأذان</span></a>
-  <a href="azkar.html#/tasbeeh" class="nav-item"><span>📿</span><span>السبحة</span></a>
+  <a href="index.html" class="nav-item"><span><svg class="ei" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></span><span>الرئيسية</span></a>
+  <a href="library.html" class="nav-item"><span><svg class="ei" viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19a2 2 0 002 2h13"/><path d="M9 7h6"/></svg></span><span>المصحف</span></a>
+  <a href="adhan.html" class="nav-item active"><span><svg class="ei" viewBox="0 0 24 24"><path d="M12 3c2.5 2 4 3.5 4 6H8c0-2.5 1.5-4 4-6z"/><path d="M4 21v-9h16v9"/><path d="M2 21h20"/><path d="M9 21v-5h6v5"/></svg></span><span>الأذان</span></a>
+  <a href="azkar.html#/tasbeeh" class="nav-item"><span><svg class="ei" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="12" cy="4.5" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="19" cy="12" r="2.5"/><circle cx="17" cy="18" r="2.5"/><circle cx="12" cy="20" r="2.5"/><circle cx="7" cy="18" r="2.5"/><circle cx="5" cy="12" r="2.5"/></svg></span><span>السبحة</span></a>
 </nav>
 
 <script>
@@ -550,7 +552,7 @@
       var f = fmt(T.today[k], tzNow);
       return '<div class="t-slot' + (k === "sunrise" ? " sun" : "") + '" data-k="' + k + '"><strong>' + NAMES[k] + '</strong><span class="t">' + f.t + '</span><span class="ap">' + f.ap + "</span></div>";
     }).join("");
-    $("locNote").innerText = "📍 " + loc.name + " · " + $("selMethod").selectedOptions[0].text;
+    $("locNote").innerText = " " + loc.name + " · " + $("selMethod").selectedOptions[0].text;
     renderDates();
   }
 
@@ -782,7 +784,7 @@
       try { localStorage.setItem("sakinaLoc", JSON.stringify({ lat: loc.lat, lon: loc.lon })); } catch (e) {}
       compute(); pickNext();
     }, function () {
-      $("locNote").innerText = "📍 " + loc.name + " · فعّل الموقع لمواقيت مدينتك";
+      $("locNote").innerText = " " + loc.name + " · فعّل الموقع لمواقيت مدينتك";
     }, { timeout: 10000, maximumAge: 3600000 });
   }
   window.__sakina = { fire: function (k, t) { fireEvent({ k: k, type: t || "adhan" }); } };

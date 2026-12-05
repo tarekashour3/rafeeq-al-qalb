@@ -1,17 +1,13 @@
-/* رَفِيقُ الْقَلْبِ — service worker للعمل دون إنترنت */
-const CACHE='rafeeq-v1';
-self.addEventListener('install',e=>self.skipWaiting());
-self.addEventListener('activate',e=>e.waitUntil(clients.claim()));
+/* رَفِيقُ الْقَلْبِ — service worker: يعمل دون إنترنت، ويجلب الأحدث أولًا عند الاتصال */
+const CACHE='rafeeq-v2';
+const CORE=["./", "manifest.json", "icon.svg", "css/style.css", "js/core.js", "js/feed.js", "js/ayah.js", "js/reminders.js", "data/adhkar.json", "data/nafhat.json", "data/dhikr25.json", "data/dua.json", "data/asma.json", "data/qisas.json", "data/radios.json", "adhan.html", "adhkar.html", "asma.html", "azkar.html", "dua.html", "fiqh.html", "hadith.html", "hajj.html", "hifz.html", "index.html", "khatma.html", "kids-companions.html", "library.html", "mushaf.html", "nafha.html", "notifications.html", "qibla.html", "qisas.html", "radios.html", "sadaqah.html", "sections.html", "settings.html", "taaat.html", "tasbeeh-zakat.html", "zakat.html"];
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(u).catch(()=>{})))))});
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>clients.claim())));
 self.addEventListener('fetch',e=>{
-  if(e.request.method!=='GET')return;
-  const url=new URL(e.request.url);
-  const isFont=url.origin==='https://fonts.googleapis.com'||url.origin==='https://fonts.gstatic.com';
-  e.respondWith(
-    caches.match(e.request).then(hit=>hit||fetch(e.request).then(r=>{
-      if(r.ok&&(url.origin===location.origin||isFont)){
-        const copy=r.clone(); caches.open(CACHE).then(c=>c.put(e.request,copy));
-      }
-      return r;
-    }).catch(()=>caches.match('index.html')))
-  );
+  const r=e.request; if(r.method!=='GET')return;
+  const url=new URL(r.url);
+  if(/\.(mp3|m4a|aac)$/.test(url.pathname)||url.hostname.includes('radiojar')||url.hostname.includes('api.alquran.cloud'))return;
+  const keep=url.origin===location.origin||url.hostname==='fonts.googleapis.com'||url.hostname==='fonts.gstatic.com';
+  e.respondWith(fetch(r).then(res=>{if(res.ok&&keep){const cp=res.clone();caches.open(CACHE).then(c=>c.put(r,cp))}return res})
+    .catch(()=>caches.match(r,{ignoreSearch:true}).then(h=>h||caches.match('index.html'))));
 });

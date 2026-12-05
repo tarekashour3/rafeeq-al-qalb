@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>سَكِينَة — الأذكار والمسبحة</title>
+  <title>رَفِيقُ الْقَلْبِ — الأذكار والمسبحة</title>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -453,28 +453,29 @@
       border: 1px solid rgba(212, 175, 55, 0.45);
     }
   </style>
+<link rel="stylesheet" href="css/legacy.css">
 </head>
 <body>
+<script src="js/legacy.js" data-title="الأذكار والمسبحة والزكاة" data-active="sections.html"></script>
 
 <div class="app-container" id="appRoot">
   <div class="top-bar">
-    <div class="page-title" id="mainHeaderTitle">📿 الأذكار والمسبحة</div>
+    <div class="page-title" id="mainHeaderTitle"><svg class="ei" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="12" cy="4.5" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="19" cy="12" r="2.5"/><circle cx="17" cy="18" r="2.5"/><circle cx="12" cy="20" r="2.5"/><circle cx="7" cy="18" r="2.5"/><circle cx="5" cy="12" r="2.5"/></svg> الأذكار والمسبحة</div>
     <a href="index.html" class="btn-ghost">الرئيسية</a>
   </div>
 
   <div class="section">
     <div class="tabs-3">
-      <button class="tab-btn active" id="tabAdhkar" type="button" onclick="switchMainTab('adhkar')">📖 الأذكار</button>
-      <button class="tab-btn" id="tabTasbeeh" type="button" onclick="switchMainTab('tasbeeh')">🫧 المسبحة</button>
-      <button class="tab-btn" id="tabZakat" type="button" onclick="switchMainTab('zakat')">🪙 الزكاة</button>
+      <button class="tab-btn active" id="tabAdhkar" type="button" onclick="switchMainTab('adhkar')"><svg class="ei" viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19a2 2 0 002 2h13"/><path d="M9 7h6"/></svg> الأذكار</button>
+      <button class="tab-btn" id="tabTasbeeh" type="button" onclick="switchMainTab('tasbeeh')"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3l7 8a7 7 0 11-14 0z"/></svg> المسبحة</button>
+      <button class="tab-btn" id="tabZakat" type="button" onclick="switchMainTab('zakat')"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3v18M8 21h8"/><path d="M7 7l-4 7a3.5 3.5 0 007 0zM17 7l-4 7a3.5 3.5 0 007 0z"/><path d="M5 7h14"/></svg> الزكاة</button>
     </div>
 
     <!-- قسم الأذكار -->
     <div id="adhkarPanel">
       <div id="adhkarHomeView">
         <div class="card banner-card">
-          <div style="font-size:15px; font-weight:800; color:var(--gold-light);">
-            ☀️ ألا بذكر الله تطمئن القلوب
+          <div style="font-size:15px; font-weight:800; color:var(--gold-light);"><svg class="ei" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg> ألا بذكر الله تطمئن القلوب
           </div>
           <div style="font-size:12px; color:var(--text-muted); margin-top:4px; line-height:1.55;">
             حصنك الحصين ووردك اليومي من هدي النبي ﷺ والسنن المأثورة.
@@ -483,7 +484,7 @@
 
         <div class="resume-box">
           <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
-            <span style="color:var(--gold-light); font-weight:700;">🔖 متابعة قراءة الأذكار</span>
+            <span style="color:var(--gold-light); font-weight:700;"><svg class="ei" viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg> متابعة قراءة الأذكار</span>
             <span style="color:var(--text-muted);" id="lastRoutineLabel">أذكار الصباح</span>
           </div>
           <button class="resume-btn" type="button" onclick="openRoutine(lastRoutineKey)">▶ متابعة الذكر الآن</button>
@@ -496,7 +497,7 @@
 
         <div class="routine-item" onclick="openRoutine('morning')">
           <div class="routine-right">
-            <div class="routine-badge">☀️</div>
+            <div class="routine-badge"><svg class="ei" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg></div>
             <div>
               <div class="routine-title">أذكار الصباح</div>
               <div class="routine-desc">حفظ وبركة حتى يمسي العبد</div>
@@ -507,7 +508,7 @@
 
         <div class="routine-item" onclick="openRoutine('evening')">
           <div class="routine-right">
-            <div class="routine-badge">🌙</div>
+            <div class="routine-badge"><svg class="ei" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 019.5 4 8.5 8.5 0 1020 14.5z"/></svg></div>
             <div>
               <div class="routine-title">أذكار المساء</div>
               <div class="routine-desc">سكينة وحفظ حتى يصبح العبد</div>
@@ -518,7 +519,7 @@
 
         <div class="routine-item" onclick="openRoutine('sleep')">
           <div class="routine-right">
-            <div class="routine-badge">✨</div>
+            <div class="routine-badge"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/></svg></div>
             <div>
               <div class="routine-title">أذكار النوم</div>
               <div class="routine-desc">سكينة الليل وحفظ الرحمن</div>
@@ -529,7 +530,7 @@
 
         <div class="routine-item" onclick="openRoutine('wakeup')">
           <div class="routine-right">
-            <div class="routine-badge">🌅</div>
+            <div class="routine-badge"><svg class="ei" viewBox="0 0 24 24"><path d="M3 18h18M7 18a5 5 0 0110 0M12 6v3M4.5 11l1.8 1.8M19.5 11l-1.8 1.8"/></svg></div>
             <div>
               <div class="routine-title">أذكار الاستيقاظ من النوم</div>
               <div class="routine-desc">الحمد لله الذي أحيانا بعد ما أماتنا</div>
@@ -540,7 +541,7 @@
 
         <div class="routine-item" onclick="openRoutine('prayer')">
           <div class="routine-right">
-            <div class="routine-badge">🕌</div>
+            <div class="routine-badge"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3c2.5 2 4 3.5 4 6H8c0-2.5 1.5-4 4-6z"/><path d="M4 21v-9h16v9"/><path d="M2 21h20"/><path d="M9 21v-5h6v5"/></svg></div>
             <div>
               <div class="routine-title">الأذكار بعد السلام من الصلاة</div>
               <div class="routine-desc">الاستغفار والتسبيح دبر كل فريضة</div>
@@ -555,22 +556,22 @@
 
         <div class="cat-grid-2">
           <div class="cat-tile" onclick="openRoutine('hisn')">
-            <div class="cat-icon">🛡️</div>
-            <div style="font-size:13px; font-weight:700; color:var(--gold-light);">حصن المسلم</div>
+            <div class="cat-icon"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+            <div style="font-size:13px; font-weight:700; color:var(--gold-light);">الأذكار الشاملة</div>
             <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">أدعية وأذكار مأثورة</div>
           </div>
           <div class="cat-tile" onclick="openRoutine('daynight')">
-            <div class="cat-icon">🌞</div>
+            <div class="cat-icon"><svg class="ei" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg></div>
             <div style="font-size:13px; font-weight:700; color:var(--gold-light);">أذكار اليوم والليلة</div>
             <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">رواتب وأوراد يومية</div>
           </div>
           <div class="cat-tile" onclick="openFavoritesView()">
-            <div class="cat-icon">⭐</div>
+            <div class="cat-icon"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/></svg></div>
             <div style="font-size:13px; font-weight:700; color:var(--gold-light);">أذكاري المفضلة</div>
             <div style="font-size:11px; color:var(--text-muted); margin-top:2px;" id="favCountLabel">٠ أذكار محفوظة</div>
           </div>
           <div class="cat-tile" onclick="switchMainTab('tasbeeh')">
-            <div class="cat-icon">🫧</div>
+            <div class="cat-icon"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3l7 8a7 7 0 11-14 0z"/></svg></div>
             <div style="font-size:13px; font-weight:700; color:var(--gold-light);">المسبحة الذكية</div>
             <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">تسبيح وعداد إلكتروني</div>
           </div>
@@ -639,8 +640,7 @@
     <!-- قسم الزكاة -->
     <div id="zakatPanel" style="display:none;">
       <div class="card">
-        <div style="font-size:14px; font-weight:700; color:var(--gold-light); margin-bottom:4px;">
-          🪙 حاسبة زكاة المال (نسبة ٢.٥٪)
+        <div style="font-size:14px; font-weight:700; color:var(--gold-light); margin-bottom:4px;"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3v18M8 21h8"/><path d="M7 7l-4 7a3.5 3.5 0 007 0zM17 7l-4 7a3.5 3.5 0 007 0z"/><path d="M5 7h14"/></svg> حاسبة زكاة المال (نسبة ٢.٥٪)
         </div>
         <div style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
           أدخل إجمالي المال المدخر الذي حال عليه الحول وبلغ النصاب:
@@ -654,19 +654,19 @@
 
 <nav class="bottom-nav">
   <a href="index.html" class="nav-item">
-    <span>🏠</span>
+    <span><svg class="ei" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></span>
     <span>الرئيسية</span>
   </a>
   <a href="library.html" class="nav-item">
-    <span>📖</span>
+    <span><svg class="ei" viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19a2 2 0 002 2h13"/><path d="M9 7h6"/></svg></span>
     <span>المصحف</span>
   </a>
   <a href="hifz.html" class="nav-item">
-    <span>🧠</span>
+    <span><svg class="ei" viewBox="0 0 24 24"><path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2z"/><path d="M12 6v14"/></svg></span>
     <span>المحفّظ</span>
   </a>
   <a href="azkar.html" class="nav-item">
-    <span>📿</span>
+    <span><svg class="ei" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="12" cy="4.5" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="19" cy="12" r="2.5"/><circle cx="17" cy="18" r="2.5"/><circle cx="12" cy="20" r="2.5"/><circle cx="7" cy="18" r="2.5"/><circle cx="5" cy="12" r="2.5"/></svg></span>
     <span>الأذكار</span>
   </a>
 </nav>
@@ -711,7 +711,7 @@
       ]
     },
     hisn: {
-      title: "حصن المسلم",
+      title: "الأذكار الشاملة",
       items: [
         { id: "h1", text: "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ.", count: 7, benefit: "تفويض الأمر لله وكفايته لعبده." },
         { id: "h2", text: "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ.", count: 10, benefit: "كنز من كنوز الجنة وعون على الطاعة." }
