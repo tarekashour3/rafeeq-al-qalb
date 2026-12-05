@@ -315,3 +315,31 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   background:linear-gradient(180deg,rgba(229,182,108,.14),rgba(229,182,108,0) 78%),var(--bg2);
   border:1.5px solid var(--gold-line);border-bottom:none;border-radius:50% 50% 0 0 / 54% 54% 0 0;
   margin-top:-16px;padding-top:11px}
+
+/* اختيار القارئ — نافذة الآية */
+.sheet .recpill{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin:0 0 8px;
+  padding:7px 12px;border:1px solid var(--gold-faint);border-radius:11px;background:var(--card2);
+  color:var(--ink-faint);font-family:inherit;font-size:.78rem;font-weight:700;cursor:pointer}
+.sheet .recpill b{color:var(--gold);font-weight:700}
+.sheet .recpill svg{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
+.recback{position:fixed;inset:0;z-index:62;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .2s}
+.recback.open{opacity:1;pointer-events:auto}
+.recpick{position:fixed;left:0;right:0;bottom:0;z-index:63;max-width:520px;margin:0 auto;display:flex;flex-direction:column;
+  max-height:72vh;padding:8px 14px 14px;background:var(--card);border:1px solid var(--gold-line);border-bottom:none;
+  border-radius:22px 22px 0 0;transform:translateY(105%);transition:transform .25s;overflow:hidden}
+.recpick.open{transform:none}
+.recpick .grab{width:44px;height:4px;border-radius:4px;background:var(--gold-line);margin:2px auto 10px}
+.rechead{display:flex;flex-direction:column;gap:3px;padding:0 2px 10px;border-bottom:1px solid var(--gold-faint)}
+.rechead b{color:var(--gold);font-size:.95rem}
+.rechead span{color:var(--ink-faint);font-size:.72rem}
+.reclist{overflow:auto;min-height:0;margin-top:4px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.reclist{scrollbar-width:thin;scrollbar-color:var(--gold-line) transparent}
+.reclist::-webkit-scrollbar{width:4px}
+.reclist::-webkit-scrollbar-thumb{background:var(--gold-line);border-radius:4px}
+.recrow{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:12px 6px;
+  border:none;border-bottom:1px solid var(--gold-faint);background:none;color:var(--ink);
+  font-family:inherit;font-size:.9rem;text-align:right;cursor:pointer}
+.recrow:last-child{border-bottom:none}
+.recrow .rk{color:var(--gold);opacity:0}
+.recrow.on{color:var(--gold);font-weight:700}
+.recrow.on .rk{opacity:1}

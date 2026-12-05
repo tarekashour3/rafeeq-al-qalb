@@ -3,6 +3,23 @@
 "use strict";
 const AR=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const ED=[['ar.muyassar','التفسير الميسر'],['ar.jalalayn','الجلالين']];
+const REC=[
+ ['ar.alafasy',128,'مشاري العفاسي'],
+ ['ar.abdulbasitmurattal',64,'عبد الباسط عبد الصمد'],
+ ['ar.husary',128,'محمود خليل الحصري'],
+ ['ar.minshawi',128,'محمد صديق المنشاوي'],
+ ['ar.mahermuaiqly',128,'ماهر المعيقلي'],
+ ['ar.abdurrahmaansudais',64,'عبد الرحمن السديس'],
+ ['ar.saoodshuraym',64,'سعود الشريم'],
+ ['ar.hudhaify',128,'علي الحذيفي'],
+ ['ar.shaatree',128,'أبو بكر الشاطري'],
+ ['ar.ahmedajamy',128,'أحمد بن علي العجمي'],
+ ['ar.muhammadayyoub',128,'محمد أيوب'],
+ ['ar.muhammadjibreel',128,'محمد جبريل'],
+ ['ar.hanirifai',64,'هاني الرفاعي'],
+ ['ar.abdullahbasfar',64,'عبد الله بصفر'],
+ ['ar.husarymujawwad',128,'محمود خليل الحصري (المجود)']
+];
 const COLORS=['rgba(52,168,83,.32)','rgba(59,130,246,.30)','rgba(236,72,153,.28)','rgba(245,158,11,.32)',null];
 const LS=(k,v)=>v===undefined?JSON.parse(localStorage.getItem('rq_'+k)||'null'):localStorage.setItem('rq_'+k,JSON.stringify(v));
 let Q=null,cur=null,ed=(['ar.muyassar','ar.jalalayn'].includes(LS('tafsir_ed'))?LS('tafsir_ed'):'ar.muyassar'),built=false,audio=null;
@@ -17,6 +34,7 @@ function build(){
  <div class="grab"></div>
  <div class="acardh"><div class="t"><b id="shRef"></b><span id="shPg"></span></div><div class="q" id="shQ"></div></div>
  <div class="tabs" id="shTabs">${ED.map(e=>`<button data-ed="${e[0]}">${e[1]}</button>`).join('')}</div>
+ <button class="recpill" id="shRec" aria-haspopup="dialog"><span>القارئ: <b id="shRecName"></b></span><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></button>
  <div class="sbody" id="shBody"></div>
  <div id="shNoteBox" class="hidden" style="margin-top:8px"><input type="text" id="shNote" placeholder="اكتب ملاحظتك على الآية"><button class="btn" id="shNoteSave" style="margin:6px 0 0">حفظ الملاحظة</button></div>
  <div class="bar">
@@ -27,10 +45,17 @@ function build(){
   <button id="bNote">${ic('note')}ملاحظة</button>
   <button id="bShare">${ic('share')}مشاركة</button>
  </div>
+</div>
+<div class="recback" id="recBack"></div>
+<div class="recpick" id="recPick" role="dialog" aria-label="اختيار القارئ">
+ <div class="grab"></div>
+ <div class="rechead"><b>اختيار القارئ</b><span>يُحفظ اختيارك ويُطبَّق على كل آية</span></div>
+ <div class="reclist" id="recList"></div>
 </div>`);
   const $=id=>document.getElementById(id);
   $('shBack').onclick=close;
   document.querySelectorAll('#shTabs button').forEach(b=>b.onclick=()=>{ed=b.dataset.ed;LS('tafsir_ed',ed);paintTabs();load()});
+  $('shRec').onclick=openRec; $('recBack').onclick=closeRec;
   $('bListen').onclick=listen; $('bSave').onclick=save; $('bCopy').onclick=copy; $('bColor').onclick=color; $('bNote').onclick=()=>{$('shNoteBox').classList.toggle('hidden')}; $('bShare').onclick=share;
   $('shNoteSave').onclick=()=>{const n=LS('notes')||{};n[cur.s+':'+cur.a]=$('shNote').value;LS('notes',n);toast('تم حفظ الملاحظة');$('shNoteBox').classList.add('hidden')};
 }
@@ -62,20 +87,40 @@ function open(o){ // o:{s,a,text,name,page,juz,el}
   document.getElementById('shPg').textContent='صفحة '+AR(o.page)+' • جزء '+AR(o.juz);
   document.getElementById('shQ').textContent='﴿ '+o.text+' ﴾';
   document.getElementById('bListen').innerHTML=`<svg viewBox="0 0 24 24">${RQ.I.playtri}</svg>استماع`;
+  updateRec();
   if(audio){audio.pause();audio=null}
   refresh(); load();
   document.getElementById('shBack').classList.add('open'); document.getElementById('sheet').classList.add('open');
 }
-function close(){document.getElementById('sheet').classList.remove('open');document.getElementById('shBack').classList.remove('open');if(audio){audio.pause();audio=null}}
-function listen(){
+function close(){document.getElementById('sheet').classList.remove('open');document.getElementById('shBack').classList.remove('open');closeRec();if(audio){audio.pause();audio=null}}
+function recIdx(){const s=LS('reciter');const i=REC.findIndex(r=>r[0]===s);return i<0?0:i}
+function audioUrl(s,a){const r=REC[recIdx()];return `https://cdn.islamic.network/quran/audio/${r[1]}/${r[0]}/${globalNo(s,a)}.mp3`}
+function updateRec(){const n=document.getElementById('shRecName');if(n)n.textContent=REC[recIdx()][2];paintRecs()}
+function paintRecs(){const l=document.getElementById('recList');if(!l)return;const c=recIdx();
+ l.innerHTML=REC.map((r,i)=>`<button class="recrow${i===c?' on':''}" data-i="${i}"><span class="rn">${r[2]}</span><span class="rk">✓</span></button>`).join('');
+ l.querySelectorAll('.recrow').forEach(b=>b.onclick=()=>pickRec(+b.dataset.i))}
+function openRec(){paintRecs();document.getElementById('recBack').classList.add('open');document.getElementById('recPick').classList.add('open')}
+function closeRec(){const b=document.getElementById('recBack'),p=document.getElementById('recPick');if(b)b.classList.remove('open');if(p)p.classList.remove('open')}
+function pickRec(i){
+  const playing=!!(audio&&!audio.paused);
+  LS('reciter',REC[i][0]);
+  if(playing){audio.pause();audio=null}
+  updateRec(); closeRec();
+  if(playing) playAyah();
+  toast('القارئ: '+REC[i][2]);
+}
+function playAyah(){
   const b=document.getElementById('bListen');
-  if(audio&&!audio.paused){audio.pause();audio=null;b.innerHTML=`<svg viewBox="0 0 24 24">${RQ.I.playtri}</svg>استماع`;return}
-  const url=`https://cdn.islamic.network/quran/audio/128/ar.alafasy/${globalNo(cur.s,cur.a)}.mp3`;
-  audio=new Audio(url);
+  audio=new Audio(audioUrl(cur.s,cur.a));
   b.innerHTML=`<svg viewBox="0 0 24 24">${RQ.I.pause}</svg>إيقاف`;
   audio.onended=()=>{b.innerHTML=`<svg viewBox="0 0 24 24">${RQ.I.playtri}</svg>استماع`;audio=null};
   audio.onerror=()=>{toast('تعذّر تشغيل التلاوة. يتطلب اتصالًا بالإنترنت.');b.innerHTML=`<svg viewBox="0 0 24 24">${RQ.I.playtri}</svg>استماع`;audio=null};
   audio.play().catch(()=>{toast('تعذّر تشغيل التلاوة');audio=null});
+}
+function listen(){
+  const b=document.getElementById('bListen');
+  if(audio&&!audio.paused){audio.pause();audio=null;b.innerHTML=`<svg viewBox="0 0 24 24">${RQ.I.playtri}</svg>استماع`;return}
+  playAyah();
 }
 function save(){const k=cur.s+':'+cur.a;let l=LS('saved')||[];if(l.includes(k)){l=l.filter(x=>x!==k);toast('أُزيلت من المحفوظات')}else{l.push(k);toast('تم حفظ الآية')}LS('saved',l);refresh()}
 async function copy(){const t='﴿'+cur.text+'﴾ ['+RQ.plainName(cur.name)+': '+cur.a+']';
