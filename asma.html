@@ -32,6 +32,7 @@
 RQ.chrome('sections.html','أسماء الله الحسنى','');
 const V=document.getElementById('view');
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const mean=m=>esc(m).replace(/﴿([^﴾]*)﴾/g,'<span class="quran-text" style="color:var(--gold)">﴿$1﴾</span>');
 const norm=s=>String(s).replace(/[\u064b-\u065f\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
 let NAMES=null,SIF=null;
 const BANNER=`<div class="banner"><div class="quran-text" style="font-size:1.15em;line-height:2">﴿وَلِلَّهِ الْأَسْمَاءُ الْحُسْنَىٰ فَادْعُوهُ بِهَا﴾</div>
@@ -42,14 +43,14 @@ async function load(){
 }
 function index(){
  V.innerHTML=BANNER+
- `<a class="card big" href="#names"><span class="bi">٩٩</span><div style="flex:1"><b>أسماء الله الحسنى</b><span>${RQ.AR(NAMES.length)} اسمًا مرتبة، تحت كل اسم شرحه</span></div><span class="faint">‹</span></a>
+ `<a class="card big" href="#names"><span class="bi">٩٩</span><div style="flex:1"><b>أسماء الله الحسنى</b><span>${RQ.AR(NAMES.length)} اسمًا مرتبة، وتحت كل اسم معناه</span></div><span class="faint">‹</span></a>
   <a class="card big" href="#sifat"><span class="bi">✦</span><div style="flex:1"><b>أسماء الله وصفاته</b><span>الفرق بين الاسم والصفة، وأنواع الصفات وقواعدها</span></div><span class="faint">‹</span></a>
-  <div class="faint center" style="margin-top:12px;font-size:.78rem">الأسماء وشرحها: معجم أسماء الله الحسنى — إسلام ويب<br>الصفات: «أسماء الله وصفاته على مذهب أهل السنة والجماعة» — إسلام أون لاين</div>`;
+  <div class="faint center" style="margin-top:12px;font-size:.78rem">الأسماء وشرحها: surahquran.com — أسماء الله الحسنى<br>الصفات: «أسماء الله وصفاته على مذهب أهل السنة والجماعة» — إسلام أون لاين</div>`;
 }
 function names(){
  V.innerHTML=`<button class="back" onclick="location.hash=''">‹ رجوع</button><input class="sbox" id="q" placeholder="ابحث عن اسم…" oninput="filt()"><div class="card" id="nl" style="padding:4px 14px">`+
- NAMES.map(x=>`<div class="nrow" data-k="${esc(norm(x.n))}"><span class="nb">${RQ.AR(x.i)}</span><div><b class="nn">${esc(x.n)}</b><span class="nm">${esc(x.m)}</span></div></div>`).join('')+`</div>
- <div class="faint center" style="margin:10px 0;font-size:.76rem">المصدر: معجم أسماء الله الحسنى — إسلام ويب (islamweb.net)، بترتيبه</div>`;
+ NAMES.map(x=>`<div class="nrow" data-k="${esc(norm(x.n))}"><span class="nb">${RQ.AR(x.i)}</span><div><b class="nn">${esc(x.n)}</b><span class="nm">${mean(x.m)}</span></div></div>`).join('')+`</div>
+ <div class="faint center" style="margin:10px 0;font-size:.76rem">المصدر: surahquran.com — «أسماء الله الحسنى في القرآن الكريم» (الأسماء ٩٩ بترتيبها وشرحها)</div>`;
 }
 function filt(){const q=norm(document.getElementById('q').value.trim());
  document.querySelectorAll('#nl .nrow').forEach(r=>r.style.display=(!q||r.dataset.k.includes(q))?'':'none');}
