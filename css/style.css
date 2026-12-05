@@ -27,7 +27,7 @@ a{color:inherit; text-decoration:none}
   background:var(--bg); padding:12px 4px 10px; border-bottom:1px solid var(--gold-faint)}
 .topbar .title{font-size:1.2rem; font-weight:700; color:var(--gold); flex:1}
 .topbar .title small{display:block; font-size:.68rem; color:var(--ink-faint); font-weight:400}
-.iconbtn{width:38px; height:38px; border-radius:12px; border:1px solid var(--gold-line);
+.iconbtn{width:40px; height:40px; border-radius:12px; border:1px solid var(--gold-line);
   background:var(--card); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; color:var(--gold)}
 .iconbtn svg{width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
 
