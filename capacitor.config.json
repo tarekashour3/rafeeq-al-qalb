@@ -1,0 +1,11 @@
+{
+  "appId": "com.rafeeqalqalb.app",
+  "appName": "رفيق القلب",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

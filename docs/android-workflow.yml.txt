@@ -1,0 +1,72 @@
+name: build-apk
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/android.yml'
+      - 'capacitor.config.json'
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: تجهيز ملفات الموقع داخل www
+        run: |
+          mkdir -p www
+          rsync -a --exclude '.git' --exclude '.github' --exclude 'www' --exclude 'node_modules' --exclude 'android' --exclude 'docs' ./ www/
+          test -f www/index.html
+
+      - name: تثبيت Capacitor
+        run: |
+          npm init -y >/dev/null
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 --no-audit --no-fund
+
+      - name: إنشاء مشروع أندرويد ومزامنة الملفات
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: أيقونة التطبيق من أيقونة الموقع
+        run: |
+          if command -v convert >/dev/null 2>&1; then
+            for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+              dir=${d%%:*}; sz=${d##*:}
+              mkdir -p "android/app/src/main/res/mipmap-$dir"
+              convert icons/icon-512.png -resize "${sz}x${sz}" "android/app/src/main/res/mipmap-$dir/ic_launcher.png"
+              cp "android/app/src/main/res/mipmap-$dir/ic_launcher.png" "android/app/src/main/res/mipmap-$dir/ic_launcher_round.png"
+            done
+          fi
+
+      - name: بناء APK للتجربة
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: رفع الملف كأثر للبناء
+        uses: actions/upload-artifact@v4
+        with:
+          name: rafeeq-al-qalb-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: نشر الملف في إصدار ليصبح رابطًا مباشرًا
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: رفيق القلب — نسخة تجربة ${{ github.run_number }}
+          body: |
+            نسخة تجربة (APK) مبنية تلقائيًا من آخر نسخة من الموقع.
+            التثبيت: افتح الرابط من الهاتف، واسمح بالتثبيت من مصدر غير معروف عند الطلب.
+          files: android/app/build/outputs/apk/debug/app-debug.apk
+          fail_on_unmatched_files: true
