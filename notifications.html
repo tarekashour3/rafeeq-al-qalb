@@ -93,6 +93,19 @@
 <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png">
 <link rel="stylesheet" href="css/audit-fixes.css">
+
+<style id="rqNotifyLook">
+/* معاينة الإشعار كما يظهر فعلا في شريط إشعارات الهاتف: أيقونة صغيرة، اسم التطبيق، عنوان، نص */
+.rqnprev{display:flex;gap:10px;align-items:flex-start;background:#1b1b1d;border:1px solid #2f2f33;border-radius:18px;padding:12px 14px}
+.rqnpi{width:22px;height:22px;flex:none;margin-top:2px;color:#d8c08a}
+.rqnpi svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rqnptx{flex:1;min-width:0}
+.rqnph{display:flex;justify-content:space-between;font-size:11px;color:#9a9aa0;margin-bottom:3px}
+.rqnpt{font-size:13.5px;font-weight:700;color:#f2f2f4;display:block;margin-bottom:2px}
+.rqnpb{font-size:13px;color:#d7d7db;line-height:1.65;font-family:'Amiri',serif}
+.rqnpact{margin-top:8px;font-size:12px;color:#d8c08a;border:1px solid #3a3a3f;border-radius:10px;padding:5px 12px;display:inline-block}
+.rqnpnote{margin-top:8px;font-size:11px;color:var(--text-muted);text-align:center;line-height:1.6}
+</style>
 </head>
 <body>
 <script src="js/legacy.js" data-title="إعدادات التذكير والإشعارات" data-active="settings.html"></script>
@@ -143,6 +156,27 @@
       <input type="time" id="quietFrom" onchange="saveAll()" value="22:00">
       <span style="font-size:12px;color:var(--text-muted)">إلى</span>
       <input type="time" id="quietTo" onchange="saveAll()" value="06:00">
+    </div>
+  </div>
+
+  
+  <div class="group-title">السكوت وقت الصلاة</div>
+  <div class="group">
+    <div class="row">
+      <span class="ic"><svg class="ei" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 019.5 4 8.5 8.5 0 1020 14.5z"/><path d="M4 4l16 16"/></svg></span>
+      <div class="tx"><div class="t1">إسكات الهاتف عند دخول وقت الصلاة</div>
+      <div class="t2">من الأذان، ولمدة تختارها أنت، ثم يرجع الهاتف كما كان بالضبط: إن كان صامتًا يبقى صامتًا، وإن كان على الاهتزاز يرجع اهتزازًا. لا يجعله عاليًا أبدًا. يحتاج إذن «الوصول لعدم الإزعاج» من إعدادات الهاتف مرة واحدة.</div></div>
+      <label class="switch"><input type="checkbox" id="silSw"><span class="tr"></span></label>
+    </div>
+    <div class="sub" id="silBox" style="display:none">
+      <div class="lb">مدة السكوت:</div>
+      <select id="silMin" style="width:100%">
+        <option value="10">١٠ دقائق</option>
+        <option value="15" selected>١٥ دقيقة</option>
+        <option value="20">٢٠ دقيقة</option>
+      </select>
+      <div id="silState" style="margin-top:10px;font-size:12px;line-height:1.7;color:var(--text-muted)"></div>
+      <button class="btn ghost" id="silGrant" style="display:none;margin-top:8px">امنح إذن عدم الإزعاج</button>
     </div>
   </div>
 
@@ -402,6 +436,37 @@ function testAdhanMsg(){
   SakinaReminders.notify("بعد الأذان ",m);
 }
 paint();
+</script>
+
+<script id="rqSilenceJs">
+(function(){
+  var P=null;
+  try{ P=(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.RqAdhan)||null; }catch(e){}
+  var sw=document.getElementById('silSw'), sel=document.getElementById('silMin'),
+      box=document.getElementById('silBox'), st=document.getElementById('silState'),
+      grant=document.getElementById('silGrant');
+  function paint(s){
+    if(!st) return;
+    if(!s){ st.textContent='هذا الخيار يعمل داخل تطبيق أندرويد فقط.'; if(grant) grant.style.display='none'; return; }
+    sw.checked=!!s.on;
+    sel.value=String(s.minutes||15);
+    box.style.display=s.on?'':'none';
+    if(!s.on){ st.textContent='غير مفعّل — لن يُسكت الهاتف أبدًا إلا إذا شغّلته أنت.'; grant.style.display='none'; return; }
+    if(!s.granted){
+      st.innerHTML='يحتاج إذن «الوصول لعدم الإزعاج» من إعدادات الهاتف، مرة واحدة فقط.';
+      grant.style.display='';
+    } else {
+      st.innerHTML=s.active?'مفعّل — الهاتف صامت الآن، ويعود تلقائيًا كما كان.':'مفعّل — يُسكت الهاتف من الأذان '+(s.minutes||15)+' دقيقة ثم يعود كما كان.';
+      grant.style.display='none';
+    }
+  }
+  function load(){ if(!P||!P.silence){ paint(null); return; } P.silence().then(paint).catch(function(){ paint(null); }); }
+  function save(){ if(!P||!P.silenceSet) return; P.silenceSet({on:!!sw.checked, minutes:parseInt(sel.value,10)||15}).then(paint).catch(function(){}); }
+  if(sw){ sw.onchange=save; sel.onchange=save; }
+  if(grant){ grant.onclick=function(){ if(P&&P.silenceGrant) P.silenceGrant(); }; }
+  load();
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) load(); });
+})();
 </script>
 </body>
 </html>

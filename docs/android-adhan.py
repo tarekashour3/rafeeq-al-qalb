@@ -26,12 +26,15 @@ PERMS = [
     "android.permission.FOREGROUND_SERVICE",
     "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
     "android.permission.USE_FULL_SCREEN_INTENT",
+    "android.permission.ACCESS_NOTIFICATION_POLICY",
 ]
 
 APP_CHILDREN = """
         <receiver android:name=".AdhanAlarmReceiver" android:exported="false" />
 
         <receiver android:name=".ReminderAlarmReceiver" android:exported="false" />
+
+        <receiver android:name=".SilenceEndReceiver" android:exported="false" />
 
         <receiver android:name=".BootReceiver" android:exported="true">
             <intent-filter>
@@ -66,6 +69,7 @@ public class MainActivity extends BridgeActivity {{
         super.onCreate(savedInstanceState);
         RqAdhan.ensureChannel(this);
         RqAdhan.scheduleAll(this);
+        RqSilence.restoreIfExpired(this);
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return;
         String[] need;
         if (Build.VERSION.SDK_INT >= 33) {{
@@ -251,12 +255,8 @@ public class RqAdhan {{
             b.setPriority(Notification.PRIORITY_HIGH);
             b.setDefaults(Notification.DEFAULT_SOUND | Notification.DEFAULT_VIBRATE);
         }}
+        /* ايقونة صغيرة فقط مثل اي اشعار عادي: الايقونة الكبيرة كانت تُرسم دائرة ضخمة تخرج من البطاقة */
         b.setSmallIcon(c.getResources().getIdentifier("ic_stat_adhan", "drawable", c.getPackageName()));
-        try {{
-            b.setLargeIcon(BitmapFactory.decodeResource(c.getResources(),
-                c.getResources().getIdentifier("ic_launcher", "mipmap", c.getPackageName())));
-        }} catch (Exception e) {{
-        }}
         b.setColor(0xFFC8A24A);
         /* اسم التطبيق يرسمه أندرويد في رأس الإشعار، فلا نكرّره في العنوان ولا في النص ولا في السطر الفرعي */
         b.setContentTitle(title == null || title.length() == 0 ? "تذكير" : title);
@@ -529,6 +529,7 @@ public class AdhanAlarmReceiver extends BroadcastReceiver {{
     public void onReceive(Context context, Intent intent) {{
         String name = intent == null ? "" : intent.getStringExtra("n");
         RqAdhan.notifyPrayer(context, name);
+        RqSilence.start(context);
         RqAdhan.scheduleAll(context);
     }}
 }}
@@ -546,9 +547,148 @@ public class BootReceiver extends BroadcastReceiver {{
         RqAdhan.ensureChannel(context);
         RqAdhan.scheduleAll(context);
         RqReminders.armAll(context);
+        /* لو أُعيد تشغيل الهاتف داخل نافذة السكوت نرجّع الصوت كما كان بدل أن يبقى صامتًا */
+        RqSilence.restore(context);
     }}
 }}
 """
+
+RQ_SILENCE = """package {{package}};
+
+import android.app.AlarmManager;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.media.AudioManager;
+import android.os.Build;
+
+/* السكوت وقت الصلاة: نسكت الهاتف عند دخول الوقت لمدة يختارها المستخدم،
+   ثم نرجّع حالته كما كانت بالضبط: صامت يبقى صامت، اهتزاز يرجع اهتزاز، رنين يرجع رنين.
+   ولا نجعله عاليا أبدا. */
+public class RqSilence {{
+    static final String PREFS = "rq_silence";
+    static final int END_REQ = 7611;
+
+    static SharedPreferences p(Context c) {{
+        return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }}
+
+    static boolean on(Context c) {{
+        return p(c).getBoolean("on", false);
+    }}
+
+    static void setOn(Context c, boolean v) {{
+        p(c).edit().putBoolean("on", v).apply();
+    }}
+
+    static int minutes(Context c) {{
+        int m = p(c).getInt("minutes", 15);
+        return (m == 10 || m == 15 || m == 20) ? m : 15;
+    }}
+
+    static void setMinutes(Context c, int m) {{
+        if (m != 10 && m != 15 && m != 20) m = 15;
+        p(c).edit().putInt("minutes", m).apply();
+    }}
+
+    /* إذن الوصول لعدم الإزعاج: أندرويد لا يسمح بتغيير وضع الرنين بدونه */
+    static boolean granted(Context c) {{
+        try {{
+            NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            return nm != null && nm.isNotificationPolicyAccessGranted();
+        }} catch (Exception e) {{
+            return false;
+        }}
+    }}
+
+    static boolean active(Context c) {{
+        return p(c).getLong("until", 0L) > System.currentTimeMillis();
+    }}
+
+    static void start(Context c) {{
+        if (!on(c) || !granted(c)) return;
+        AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+        if (am == null) return;
+        SharedPreferences sp = p(c);
+        if (!sp.getBoolean("have", false)) {{
+            sp.edit()
+                .putBoolean("have", true)
+                .putInt("mode", am.getRingerMode())
+                .putInt("vol", am.getStreamVolume(AudioManager.STREAM_RING))
+                .apply();
+        }}
+        long until = System.currentTimeMillis() + minutes(c) * 60000L;
+        sp.edit().putLong("until", until).apply();
+        try {{
+            am.setRingerMode(AudioManager.RINGER_MODE_SILENT);
+        }} catch (Exception e) {{
+        }}
+        scheduleEnd(c, until);
+    }}
+
+    static void scheduleEnd(Context c, long at) {{
+        try {{
+            AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+            if (am == null) return;
+            Intent i = new Intent(c, SilenceEndReceiver.class);
+            PendingIntent pi = PendingIntent.getBroadcast(c, END_REQ, i,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {{
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+            }} else if (Build.VERSION.SDK_INT >= 23) {{
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+            }} else {{
+                am.setExact(AlarmManager.RTC_WAKEUP, at, pi);
+            }}
+        }} catch (Exception e) {{
+        }}
+    }}
+
+    /* الإرجاع الدقيق: نفس وضع الرنين ونفس درجة صوت الرنين التي كانت قبل الأذان */
+    static void restore(Context c) {{
+        SharedPreferences sp = p(c);
+        if (!sp.getBoolean("have", false)) {{
+            sp.edit().putLong("until", 0L).apply();
+            return;
+        }}
+        int mode = sp.getInt("mode", AudioManager.RINGER_MODE_NORMAL);
+        int vol = sp.getInt("vol", -1);
+        AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+        if (am != null) {{
+            try {{
+                am.setRingerMode(mode);
+            }} catch (Exception e) {{
+            }}
+            try {{
+                if (vol >= 0) am.setStreamVolume(AudioManager.STREAM_RING, vol, 0);
+            }} catch (Exception e) {{
+            }}
+        }}
+        sp.edit().putBoolean("have", false).putLong("until", 0L).remove("mode").remove("vol").apply();
+    }}
+
+    static void restoreIfExpired(Context c) {{
+        SharedPreferences sp = p(c);
+        if (!sp.getBoolean("have", false)) return;
+        if (sp.getLong("until", 0L) <= System.currentTimeMillis()) restore(c);
+    }}
+}}"""
+
+SILENCE_RECEIVER = """package {{package}};
+
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+
+/* نهاية نافذة السكوت: نرجّع الصوت كما كان حتى لو كان التطبيق مغلقا أو مقتولا */
+public class SilenceEndReceiver extends BroadcastReceiver {{
+    @Override
+    public void onReceive(Context context, Intent intent) {{
+        RqSilence.restore(context);
+    }}
+}}"""
 
 SERVICE = """package {package};
 
@@ -643,6 +783,7 @@ PLUGIN = """package {package};
 
 import android.content.Context;
 import android.content.Intent;
+import android.provider.Settings;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -676,6 +817,43 @@ public class RqAdhanPlugin extends Plugin {{
         ret.put("scheduled", RqAdhan.prefs(getContext()).getInt("scheduled", 0));
         ret.put("audioCached", RqAdhan.audioFile(getContext()).exists());
         call.resolve(ret);
+    }}
+
+    @PluginMethod
+    public void silence(PluginCall call) {{
+        Context c = getContext();
+        JSObject ret = new JSObject();
+        ret.put("on", RqSilence.on(c));
+        ret.put("minutes", RqSilence.minutes(c));
+        ret.put("granted", RqSilence.granted(c));
+        ret.put("active", RqSilence.active(c));
+        ret.put("until", RqSilence.p(c).getLong("until", 0L));
+        call.resolve(ret);
+    }}
+
+    @PluginMethod
+    public void silenceSet(PluginCall call) {{
+        Context c = getContext();
+        Boolean on = call.getBoolean("on", Boolean.FALSE);
+        Integer mins = call.getInt("minutes", 15);
+        RqSilence.setOn(c, on != null && on);
+        RqSilence.setMinutes(c, mins == null ? 15 : mins);
+        JSObject ret = new JSObject();
+        ret.put("on", RqSilence.on(c));
+        ret.put("minutes", RqSilence.minutes(c));
+        ret.put("granted", RqSilence.granted(c));
+        call.resolve(ret);
+    }}
+
+    @PluginMethod
+    public void silenceGrant(PluginCall call) {{
+        try {{
+            Intent i = new Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+        }} catch (Exception e) {{
+        }}
+        call.resolve();
     }}
 
     @PluginMethod
@@ -1179,6 +1357,8 @@ def main():
         "RqReminders.java": REMINDERS,
         "RqTts.java": TTS,
         "ReminderAlarmReceiver.java": REMINDER_RECEIVER,
+        "RqSilence.java": RQ_SILENCE,
+        "SilenceEndReceiver.java": SILENCE_RECEIVER,
         "MainActivity.java": MAIN_ACTIVITY,
     }
     for name, tpl in files.items():

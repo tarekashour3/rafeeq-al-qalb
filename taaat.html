@@ -10,6 +10,22 @@
 <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png">
 <link rel="stylesheet" href="css/audit-fixes.css">
+<style id="taaatBig">
+/* كل طاعة في صف كبير: أيقونة دائرية بلونها، الاسم، ودائرة تُعلّم الإنجاز */
+.trow{display:flex;align-items:center;gap:12px;padding:14px;margin:0 0 10px;border:1px solid var(--gold-line);
+  border-radius:16px;background:var(--card)}
+.trow .tic{width:46px;height:46px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid currentColor}
+.trow .tic svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.trow .tname{flex:1;font-size:1.05rem;font-weight:700;line-height:1.55}
+.trow .topen{font-size:.8rem;color:var(--gold);border:1px solid var(--gold-line);border-radius:20px;padding:6px 14px;text-decoration:none;flex:none}
+.trow .tdone{width:42px;height:42px;flex:none;border-radius:50%;border:2px solid var(--gold-line);background:none;
+  color:var(--gold);font-size:1.1rem;line-height:1;font-family:inherit}
+.trow.on .tdone{background:var(--gold);border-color:var(--gold);color:#12100c}
+.trow.on .tname{color:var(--gold)}
+.section-kicker{font-size:.9rem;margin:22px 0 10px;font-weight:700}
+.ring{width:112px;height:112px}
+.ring b{font-size:1.1rem}
+</style>
 </head>
 <body>
 <div class="page">
@@ -31,16 +47,25 @@
 RQ.chrome('taaat.html','طاعات اليوم','١٧ طاعة — حلقتك اليومية');
 const LINK={wird:'mushaf.html',kahf:'mushaf.html#s18',adhkar_sabah:'adhkar.html#morning',adhkar_masaa:'adhkar.html#evening',
  adhkar_after:'adhkar.html#after_prayer',adhkar_nawm:'adhkar.html#sleep',salawat:'adhkar.html#salawat',dua:'dua.html',sadaqah:'sadaqah.html'};
+const ICON={fajr:['moon','#7c83e0'],dhuhr:['sun','#e6a93b'],asr:['clock','#e08a3c'],maghrib:['sunrise','#d9663f'],isha:['star','#7d6bd8'],
+ adhkar_sabah:['beads','#e0a83b'],adhkar_masaa:['beads','#8b6bd8'],adhkar_after:['beads','#34a883'],adhkar_nawm:['beads','#5b74c9'],
+ wird:['book','#2eb8a0'],kahf:['scroll','#22a06b'],rawatib:['star','#e6a93b'],duha:['sunrise','#e08a3c'],qiyam:['moon','#5b74c9'],
+ salawat:['heart','#e0648c'],dua:['hands','#a855f7'],sadaqah:['drop','#34a883']};
 function draw(){
   const groups={};
   RQ.TAAAT.forEach(t=>{(groups[t.g]=groups[t.g]||[]).push(t)});
   document.getElementById('groups').innerHTML=Object.entries(groups).map(([g,items])=>
-   `<div class="section-kicker">${g}</div><div class="card" style="padding:4px 16px">
-    ${items.map(t=>{const done=RQ.taaatDone(t.id);
-      return `<div class="row"><span class="main"><b>${t.n}</b></span>
-       ${LINK[t.id]?`<a class="chip" href="${LINK[t.id]}">افتح</a>`:''}
-       <label class="sw"><input type="checkbox" data-id="${t.id}" ${done?'checked':''}><i></i></label></div>`}).join('')}</div>`).join('');
-  document.querySelectorAll('input[data-id]').forEach(cb=>cb.onchange=()=>{RQ.taaatSet(cb.dataset.id,cb.checked);ring()});
+   `<div class="section-kicker">${g}</div>`+items.map(t=>{
+     const done=RQ.taaatDone(t.id), ic=ICON[t.id]||['star','#e6a93b'], c=ic[1];
+     return `<div class="trow${done?' on':''}">
+       <span class="tic" style="color:${c};border-color:${RQ.hexA(c,.45)};background:${RQ.hexA(c,.16)}"><svg viewBox="0 0 24 24">${RQ.I[ic[0]]||RQ.I.star}</svg></span>
+       <span class="tname">${t.n}</span>
+       ${LINK[t.id]?`<a class="topen" href="${LINK[t.id]}">افتح</a>`:''}
+       <button class="tdone" data-t="${t.id}" aria-pressed="${done?'true':'false'}" aria-label="تعليم ${t.n}">${done?'✓':''}</button>
+     </div>`}).join('')).join('');
+  document.querySelectorAll('.tdone').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.t; RQ.taaatSet(id,!RQ.taaatDone(id)); draw();
+  });
   ring();
 }
 function ring(){
