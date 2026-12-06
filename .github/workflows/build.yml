@@ -43,6 +43,9 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: صلاحيات تحديد الموقع (الموقع الجغرافي للتطبيق)
+        run: python3 docs/android-patch.py
+
       - name: أيقونة التطبيق من أيقونة الموقع
         run: |
           if command -v convert >/dev/null 2>&1; then
