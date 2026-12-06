@@ -113,11 +113,17 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.Locale;
 
 public class RqAdhan {{
     static final String PREFS = "rq_adhan";
     static final String CH_ADHAN = "rq_adhan";
-    static final String CH_REMIND = "rq_reminders";
+    static final String CH_REMIND = "rq_rem";
+    static final String CH_TIMES = "rq_times";
+    static final int TIMES_ID = 7490;
     static final int NOTIF_ID = 7401;
     static final int REMIND_ID = 7402;
     static final int MAX_ALARMS = 12;
@@ -153,28 +159,68 @@ public class RqAdhan {{
         return new File(c.getFilesDir(), "adhan.mp3");
     }}
 
+    static String mode(Context c) {{
+        String m = prefs(c).getString("alert", "both");
+        if (!"sound".equals(m) && !"vibrate".equals(m) && !"silent".equals(m)) m = "both";
+        return m;
+    }}
+
+    static void setMode(Context c, String m) {{
+        if (!"sound".equals(m) && !"vibrate".equals(m) && !"silent".equals(m) && !"both".equals(m)) m = "both";
+        prefs(c).edit().putString("alert", m).apply();
+        ensureChannel(c);
+    }}
+
+    /* قناة الإشعار تحدد الصوت والاهتزاز عند إنشائها ولا يمكن تغييرها بعد ذلك،
+       فلكل نمط قناة مستقلة: صوت فقط، اهتزاز فقط، الاثنان معًا. */
+    static String chan(Context c, String base) {{
+        return base + "_" + mode(c);
+    }}
+
     static void ensureChannel(Context c) {{
         if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
-        if (nm.getNotificationChannel(CH_ADHAN) == null) {{
-            NotificationChannel ch = new NotificationChannel(CH_ADHAN, "الأذان", NotificationManager.IMPORTANCE_HIGH);
-            ch.setDescription("تنبيه وقت الصلاة");
-            ch.enableVibration(true);
-            ch.setVibrationPattern(new long[] {{ 0, 400, 250, 400, 250, 600 }});
-            ch.enableLights(true);
-            ch.setLightColor(0xFFC8A24A);
-            Uri sound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
-            AudioAttributes attrs = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build();
-            ch.setSound(sound, attrs);
-            nm.createNotificationChannel(ch);
+        Uri sound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+        AudioAttributes attrs = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build();
+        String[][] groups = new String[][] {{
+            {{ CH_ADHAN, "الأذان" }},
+            {{ CH_REMIND, "التذكيرات" }}
+        }};
+        String[] modes = new String[] {{ "both", "sound", "vibrate", "silent" }};
+        for (String[] g : groups) {{
+            for (String m : modes) {{
+                String id = g[0] + "_" + m;
+                if (nm.getNotificationChannel(id) != null) continue;
+                String label = g[1] + ("sound".equals(m) ? " — صوت" : ("vibrate".equals(m) ? " — اهتزاز" : ("silent".equals(m) ? " — صامت" : " — صوت واهتزاز")));
+                NotificationChannel ch = new NotificationChannel(id, label, NotificationManager.IMPORTANCE_HIGH);
+                ch.setDescription("تنبيه وقت الصلاة والتذكيرات");
+                if ("silent".equals(m)) {{
+                    ch.setSound(null, null);
+                    ch.enableVibration(false);
+                }} else if ("vibrate".equals(m)) {{
+                    ch.setSound(null, null);
+                    ch.enableVibration(true);
+                    ch.setVibrationPattern(new long[] {{ 0, 400, 250, 400, 250, 600 }});
+                }} else if ("sound".equals(m)) {{
+                    ch.setSound(sound, attrs);
+                    ch.enableVibration(false);
+                }} else {{
+                    ch.setSound(sound, attrs);
+                    ch.enableVibration(true);
+                    ch.setVibrationPattern(new long[] {{ 0, 400, 250, 400, 250, 600 }});
+                }}
+                ch.enableLights(true);
+                ch.setLightColor(0xFFC8A24A);
+                nm.createNotificationChannel(ch);
+            }}
         }}
-        if (nm.getNotificationChannel(CH_REMIND) == null) {{
-            NotificationChannel ch = new NotificationChannel(CH_REMIND, "التذكيرات", NotificationManager.IMPORTANCE_DEFAULT);
-            ch.setDescription("تذكيرات الأذكار والقرآن");
-            ch.enableVibration(true);
-            ch.enableLights(true);
-            ch.setLightColor(0xFFC8A24A);
+        if (nm.getNotificationChannel(CH_TIMES) == null) {{
+            NotificationChannel ch = new NotificationChannel(CH_TIMES, "مواعيد الصلاة", NotificationManager.IMPORTANCE_LOW);
+            ch.setDescription("شريط دائم بمواعيد الصلاة اليوم");
+            ch.setShowBadge(false);
+            ch.setSound(null, null);
+            ch.enableVibration(false);
             nm.createNotificationChannel(ch);
         }}
     }}
@@ -186,10 +232,15 @@ public class RqAdhan {{
     }}
 
     static Notification build(Context c, String title, String body, String channel, boolean ongoing) {{
+        return build(c, title, body, channel, ongoing, null);
+    }}
+
+    static Notification build(Context c, String title, String body, String channel, boolean ongoing, String group) {{
         ensureChannel(c);
+        String chId = CH_TIMES.equals(channel) ? channel : chan(c, channel);
         Notification.Builder b;
         if (Build.VERSION.SDK_INT >= 26) {{
-            b = new Notification.Builder(c, channel);
+            b = new Notification.Builder(c, chId);
         }} else {{
             b = new Notification.Builder(c);
             b.setPriority(Notification.PRIORITY_HIGH);
@@ -211,15 +262,19 @@ public class RqAdhan {{
         b.setOngoing(ongoing);
         b.setShowWhen(true);
         b.setWhen(System.currentTimeMillis());
-        b.setCategory(CH_ADHAN.equals(channel) ? Notification.CATEGORY_ALARM : Notification.CATEGORY_REMINDER);
+        b.setCategory(channel.startsWith(CH_ADHAN) ? Notification.CATEGORY_ALARM : Notification.CATEGORY_REMINDER);
         b.setVisibility(Notification.VISIBILITY_PUBLIC);
         b.setVibrate(new long[] {{ 0, 400, 250, 400, 250, 600 }});
         PendingIntent open = PendingIntent.getActivity(c, 11, openApp(c),
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         b.setContentIntent(open);
         b.addAction(0, "افتح", open);
-        if (Build.VERSION.SDK_INT >= 29 && CH_ADHAN.equals(channel)) {{
+        if (Build.VERSION.SDK_INT >= 29 && channel.startsWith(CH_ADHAN)) {{
             b.setFullScreenIntent(open, true);
+        }}
+        if (group != null) {{
+            b.setGroup(group);
+            b.setGroupSummary(false);
         }}
         return b.build();
     }}
@@ -245,12 +300,95 @@ public class RqAdhan {{
         }}
     }}
 
+    static int remindSeq = 0;
+
     static void notifyReminder(Context c, String title, String body) {{
         ensureChannel(c);
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
+        /* معرّف جديد لكل تذكير: الإشعارات تتراكم بدل أن يمسح كل واحد سابقه */
+        int id = REMIND_ID + (int) ((System.currentTimeMillis() / 1000L) % 1000000L) * 10 + (remindSeq++ % 10);
         try {{
-            nm.notify(REMIND_ID, build(c, title, body, CH_REMIND, false));
+            nm.notify(id, build(c, title, body, CH_REMIND, false, "rq_reminders"));
+        }} catch (Exception e) {{
+        }}
+    }}
+
+    static String timesText(Context c) {{
+        try {{
+            JSONArray a = new JSONArray(prefs(c).getString("times", "[]"));
+            Calendar today = Calendar.getInstance();
+            SimpleDateFormat f = new SimpleDateFormat("h:mm a", new Locale("ar", "EG"));
+            StringBuilder sb = new StringBuilder();
+            int n = 0;
+            for (int i = 0; i < a.length(); i++) {{
+                JSONObject o = a.optJSONObject(i);
+                if (o == null) continue;
+                long t = o.optLong("t");
+                Calendar cal = Calendar.getInstance();
+                cal.setTimeInMillis(t);
+                if (cal.get(Calendar.YEAR) != today.get(Calendar.YEAR)
+                        || cal.get(Calendar.DAY_OF_YEAR) != today.get(Calendar.DAY_OF_YEAR)) continue;
+                if (n > 0) sb.append("\n");
+                sb.append(o.optString("n", "")).append("   ").append(f.format(new Date(t)));
+                n++;
+                if (n >= 6) break;
+            }}
+            return n == 0 ? null : sb.toString();
+        }} catch (Exception e) {{
+            return null;
+        }}
+    }}
+
+    static void notifyTimes(Context c) {{
+        ensureChannel(c);
+        String lines = timesText(c);
+        if (lines == null) return;
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null) return;
+        try {{
+            Notification.Builder b;
+            if (Build.VERSION.SDK_INT >= 26) {{
+                b = new Notification.Builder(c, CH_TIMES);
+            }} else {{
+                b = new Notification.Builder(c);
+                b.setPriority(Notification.PRIORITY_LOW);
+            }}
+            b.setSmallIcon(c.getResources().getIdentifier("ic_stat_adhan", "drawable", c.getPackageName()));
+            b.setColor(0xFFC8A24A);
+            b.setContentTitle("مواعيد الصلاة اليوم");
+            b.setContentText(lines.split("\n")[0]);
+            b.setStyle(new Notification.BigTextStyle().bigText(lines));
+            b.setOngoing(true);
+            b.setOnlyAlertOnce(true);
+            b.setShowWhen(false);
+            b.setVisibility(Notification.VISIBILITY_PUBLIC);
+            PendingIntent open = PendingIntent.getActivity(c, 12, openApp(c),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            b.setContentIntent(open);
+            nm.notify(TIMES_ID, b.build());
+        }} catch (Exception e) {{
+        }}
+    }}
+
+    static void scheduleRollover(Context c) {{
+        try {{
+            AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+            if (am == null) return;
+            Calendar cal = Calendar.getInstance();
+            cal.add(Calendar.DAY_OF_YEAR, 1);
+            cal.set(Calendar.HOUR_OF_DAY, 0);
+            cal.set(Calendar.MINUTE, 2);
+            cal.set(Calendar.SECOND, 0);
+            Intent i = new Intent(c, BootReceiver.class);
+            i.setAction("com.rafeeqalqalb.ROLLOVER");
+            PendingIntent pi = PendingIntent.getBroadcast(c, 7911, i,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            try {{
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cal.getTimeInMillis(), pi);
+            }} catch (Exception e) {{
+                am.set(AlarmManager.RTC_WAKEUP, cal.getTimeInMillis(), pi);
+            }}
         }} catch (Exception e) {{
         }}
     }}
@@ -296,6 +434,8 @@ public class RqAdhan {{
     static int scheduleAll(Context c) {{
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return 0;
+        notifyTimes(c);
+        scheduleRollover(c);
         cancelAll(c);
         int count = 0;
         if (!prefs(c).getBoolean("enabled", false)) {{
@@ -486,7 +626,10 @@ ICON_XML = """<?xml version="1.0" encoding="utf-8"?>
     android:tint="#FFFFFFFF">
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M12,2a3,3 0 0,1 3,3v7a3,3 0 0,1 -6,0V5a3,3 0 0,1 3,-3zM5,11a7,7 0 0,0 14,0h-2a5,5 0 0,1 -10,0zM11,19h2v3h-2z" />
+        android:pathData="M13.3,1.4a2.6,2.6 0 1,0 2.1,4.2a2.05,2.05 0 1,1 -2.1,-4.2z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,5.8c3.5,2.1 5.3,4.6 5.3,7.7V19h2.2v2.6H4.5V19h2.2v-5.5c0,-3.1 1.8,-5.6 5.3,-7.7z" />
 </vector>
 """
 
@@ -509,6 +652,8 @@ public class RqAdhanPlugin extends Plugin {{
         Boolean enabled = call.getBoolean("enabled", Boolean.TRUE);
         String audioUrl = call.getString("audioUrl", "");
         Integer volume = call.getInt("volume", 100);
+        String alert = call.getString("alert", null);
+        if (alert != null) RqAdhan.setMode(getContext(), alert);
         RqAdhan.save(getContext(), times, enabled != null && enabled, audioUrl, volume == null ? 100 : volume);
         int scheduled = RqAdhan.scheduleAll(getContext());
         RqAdhan.prefetch(getContext(), audioUrl);
@@ -585,6 +730,8 @@ public class RqAdhanPlugin extends Plugin {{
     @PluginMethod
     public void reminders(PluginCall call) {{
         String plan = call.getString("plan", "{{}}");
+        String alert = call.getString("alert", null);
+        if (alert != null) RqAdhan.setMode(getContext(), alert);
         RqReminders.save(getContext(), plan);
         int armed = RqReminders.armAll(getContext());
         JSObject ret = new JSObject();

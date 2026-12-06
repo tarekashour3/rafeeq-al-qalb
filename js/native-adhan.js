@@ -54,7 +54,9 @@
     var enabled = alertsOn() && c.enabled !== false;
     var url = FILES[c.muezzin] || FILES.alafasy1;
     try {
-      P.schedule({ times: JSON.stringify(times()), enabled: !!enabled, audioUrl: url, volume: c.volume || 100 });
+      var p = c.pattern || "sound_vibrate";
+      var alert = p === "sound" ? "sound" : (p === "vibrate" ? "vibrate" : (p === "silent" ? "silent" : "both"));
+      P.schedule({ times: JSON.stringify(times()), enabled: !!enabled, audioUrl: url, volume: c.volume || 100, alert: alert });
     } catch (e) {}
     setTimeout(refreshStatus, 1500);
   }

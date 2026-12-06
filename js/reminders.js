@@ -45,9 +45,13 @@ function toast(html,link){
 }
 function notify(title,body){
  if('Notification' in window && Notification.permission==='granted'){
-  try{new Notification(title,{body})}catch(e){}
+  try{new Notification(title,{body});return}catch(e){}
  }
+ /* في المتصفح دون إذن إشعارات: نعرض التنبيه على الصفحة ونطلب الإذن بدل الصمت */
+ try{toast('<b style="color:var(--gold)">'+title+'</b><br><span class="quran-text" style="font-size:1.05em">'+body+'</span>','notifications.html')}catch(e){}
+ try{if('Notification' in window && Notification.permission==='default')Notification.requestPermission()}catch(e){}
 }
+function alertMode(){const p=cfg().pattern||'sound_vibrate';return p==='sound'?'sound':(p==='vibrate'?'vibrate':(p==='silent'?'silent':'both'))}
 /* --- تذكير نصي بذكر --- */
 function fireDhikr(){
  const c=cfg(); if(!c.master||!c.dhikr.on||!DLIST) return;
@@ -182,7 +186,7 @@ function pushNative(){
  const plan={dhikr:{on:!!(c.master&&c.dhikr.on),every:c.dhikr.every,pool:dhikrPool(c)},
              ayah:{on:!!(c.master&&c.ayah.on),every:c.ayah.every,pool:ayahPool(c,40)},
              quiet:c.quiet};
- try{P.reminders({plan:JSON.stringify(plan)}).then(()=>{NATIVE=true}).catch(()=>{NATIVE=false})}catch(e){}
+ try{P.reminders({plan:JSON.stringify(plan),alert:alertMode()}).then(()=>{NATIVE=true}).catch(()=>{NATIVE=false})}catch(e){}
 }
 function tick(){
  const c=cfg();
