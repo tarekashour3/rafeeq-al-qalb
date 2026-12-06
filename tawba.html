@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>رَفِيقُ الْقَلْبِ — باب التوبة</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/mockup.css">
+<link rel="stylesheet" href="css/audit-fixes.css">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png">
+</head>
+<body>
+<div class="page">
+  <header class="topbar"></header>
+  <div id="app"></div>
+</div>
+<script src="js/core.js"></script>
+<script src="js/reminders.js"></script>
+<script>
+RQ.chrome('sections.html','باب التوبة','الرجوع إلى الله خطوة بخطوة');
+
+const ICO={ayat:'book',ahadith:'scroll',istighfar:'beads',steps:'heart'};
+function head(s){
+  const ic=ICO[s.id]||'star';
+  return `<div class="sechead" id="${s.id}"><svg viewBox="0 0 24 24">${RQ.I[ic]||RQ.I.star}</svg>${s.title}</div>`;
+}
+function quoteBlock(it,cls){
+  const q=it.quote.map(x=>x.trim()).filter(Boolean).join('<br>');
+  return `<div class="${cls}">﴿${q}﴾</div>`;
+}
+function itemCard(it,kind){
+  const q=it.quote.map(x=>x.trim()).filter(Boolean).join(' ');
+  const body=(kind==='verses')?`<div class="quran-text" style="font-size:1.24em;line-height:2.15">﴿${q}﴾</div>`
+                              :`<div class="quran-text" style="font-size:1.12em;line-height:2.05">${q}</div>`;
+  return `<div class="card">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span class="pill">${it.n}</span>
+      <b style="color:var(--gold-soft);font-size:.95rem">${it.head}</b></div>
+    ${body}
+    <span class="src">${it.ref}</span>
+    ${it.notes?`<div style="line-height:1.95;margin-top:8px;font-size:.92rem">${it.notes}</div>`:''}
+  </div>`;
+}
+function section(s){
+  if(s.kind==='prose') return `<div class="card gold">${s.blocks.map(b=>`<div style="line-height:2">${b.html}</div>`).join('')}</div>`;
+  if(s.kind==='verses'||s.kind==='hadiths'){
+    return head(s)+s.items.map(it=>itemCard(it,s.kind)).join('');
+  }
+  if(s.kind==='istighfar'){
+    let h=head(s);
+    if(s.lead) h+=`<div class="card"><div style="line-height:2;font-size:.94rem">${s.lead}</div></div>`;
+    h+=s.forms.map(it=>itemCard(it,'hadiths')).join('');
+    if(s.table.rows.length){
+      h+=`<div class="card"><h3><span class="n">${RQ.AR(s.table.rows.length)}</span>أعداده في السنة</h3>
+        <table class="simple"><tr>${s.table.head.map(c=>`<th>${c}</th>`).join('')}</tr>
+        ${s.table.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+    }
+    const f=s.fruits;
+    if(f.quote.length){
+      h+=`<div class="card"><h3><span class="n">✦</span>ثمرات الاستغفار</h3>
+        <div class="quran-text" style="font-size:1.2em;line-height:2.1">${f.quote.map(x=>`﴿${x}﴾`).join('<br>')}</div>
+        <span class="src">${f.ref}</span>
+        ${f.notes?`<div style="line-height:1.95;margin-top:8px;font-size:.92rem">${f.notes}</div>`:''}</div>`;
+    }
+    return h;
+  }
+  if(s.kind==='steps'){
+    let h=head(s);
+    if(s.note) h+=`<div class="card"><div class="muted" style="line-height:1.9">${s.note}</div></div>`;
+    h+=s.subs.map(sub=>{
+      const body=sub.blocks.map(b=>b.type==='ul'
+        ?`<ul style="padding-inline-start:20px;line-height:2;margin:6px 0">${b.items.map(i=>`<li>${i}</li>`).join('')}</ul>`
+        :`<div style="line-height:2;margin:6px 0">${b.html}</div>`).join('');
+      const m=/^([٠-٩0-9]+)\.\s*(.+)$/.exec(sub.title);
+      const badge=m?m[1]:'✦', ttl=m?m[2]:sub.title;
+      return `<div class="card"><h3><span class="n">${badge}</span>${ttl}</h3>${body}</div>`;
+    }).join('');
+    return h;
+  }
+  return '';
+}
+(async()=>{
+  const d=await (await fetch('data/tawba.json')).json();
+  const app=document.getElementById('app');
+  const chips=d.sections.filter(s=>s.id!=='intro').map(s=>`<a class="chip" href="#${s.id}">${s.title.replace(/^[٠-٩0-9]+\.\s*/,'')}</a>`).join('');
+  const parts=d.sections.map(section);
+  const toc=`<div class="chips" style="margin:12px 0 2px">${chips}</div>`;
+  app.innerHTML=parts[0]+toc+parts.slice(1).join('')+
+    `<div class="faint center" style="padding:6px 0 20px">كل آية وكل حديث في هذه الصفحة بنصّه ومرجعه</div>`;
+})();
+</script>
+</body>
+</html>

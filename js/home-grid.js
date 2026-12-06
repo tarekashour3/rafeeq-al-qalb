@@ -7,6 +7,7 @@
     ['mushaf.html', 'القرآن', 'book', '#2eb8a0'],
     ['hadith.html', 'الأحاديث', 'scroll', '#8b5cf6'],
     ['adhkar.html', 'الأذكار', 'beads', '#c98a2e'],
+    ['tawba.html', 'باب التوبة', 'drop', '#0ea5e9'],
     ['qisas.html', 'قصص الأنبياء', 'story', '#b45309'],
     ['tasbeeh-zakat.html', 'المسبحة', 'ring', '#34d399'],
     ['hifz.html', 'محفظ القرآن', 'mic', '#d4af37'],

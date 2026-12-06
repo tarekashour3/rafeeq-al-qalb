@@ -292,6 +292,7 @@ function plainName(n){return String(n).replace(/[ؐ-ًؚ-ٰٟۖ-ۭ࣓-ࣣ࣡-ࣿ
 
 const SECTIONS=[
   ['adhkar.html','الأذكار','beads','#c98a2e'],
+  ['tawba.html','باب التوبة','drop','#0ea5e9'],
   ['hadith.html','الأحاديث','scroll','#8b5cf6'],
   ['mushaf.html','القرآن','book','#2eb8a0'],
   ['seerah.html','السيرة','flag','#e5484d'],
