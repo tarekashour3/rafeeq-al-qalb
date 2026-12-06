@@ -46,16 +46,12 @@ jobs:
       - name: صلاحيات تحديد الموقع (الموقع الجغرافي للتطبيق)
         run: python3 docs/android-patch.py
 
-      - name: أيقونة التطبيق من أيقونة الموقع
+      - name: أيقونة التطبيق
         run: |
-          if command -v convert >/dev/null 2>&1; then
-            for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
-              dir=${d%%:*}; sz=${d##*:}
-              mkdir -p "android/app/src/main/res/mipmap-$dir"
-              convert icons/icon-512.png -resize "${sz}x${sz}" "android/app/src/main/res/mipmap-$dir/ic_launcher.png"
-              cp "android/app/src/main/res/mipmap-$dir/ic_launcher.png" "android/app/src/main/res/mipmap-$dir/ic_launcher_round.png"
-            done
-          fi
+          # الأيقونة تُثبَّت داخل docs/android-patch.py من ملفات جاهزة في docs/android-icons
+          # (خطوة convert القديمة كانت تُتخطّى بصمت إذا لم يوجد ImageMagick)
+          test -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          test -f android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png
 
       - name: بناء APK للتجربة
         run: |
