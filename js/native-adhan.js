@@ -92,6 +92,20 @@
     refreshStatus();
   }
 
+
+  // في التطبيق: التذكيرات تظهر كإشعار نظام بنفس هوية التطبيق (أيقونة، اسم، لون، نص كامل)
+  try {
+    if (window.Notification && P.notify) {
+      var NativeNotification = function (title, opts) {
+        try { P.notify({ title: String(title || ""), body: String((opts && opts.body) || "") }); } catch (e) {}
+        this.close = function () {};
+      };
+      NativeNotification.permission = "granted";
+      NativeNotification.requestPermission = function () { return Promise.resolve("granted"); };
+      window.Notification = NativeNotification;
+    }
+  } catch (e) {}
+
   push();
   window.addEventListener("load", push);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) push(); });

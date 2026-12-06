@@ -8,6 +8,7 @@ hand over the prayer times and the chosen muezzin. Safe to run more than once.
 """
 import json
 import os
+import re
 import sys
 
 ROOT = os.getcwd()
@@ -96,6 +97,7 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.BitmapFactory;
 import android.media.AudioAttributes;
 import android.media.RingtoneManager;
 import android.net.Uri;
@@ -112,9 +114,12 @@ import java.net.URL;
 
 public class RqAdhan {{
     static final String PREFS = "rq_adhan";
-    static final String CHANNEL = "rq_adhan";
+    static final String CH_ADHAN = "rq_adhan";
+    static final String CH_REMIND = "rq_reminders";
     static final int NOTIF_ID = 7401;
+    static final int REMIND_ID = 7402;
     static final int MAX_ALARMS = 12;
+    static final String APP = "رَفِيقُ الْقَلْبِ";
 
     static SharedPreferences prefs(Context c) {{
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
@@ -127,46 +132,103 @@ public class RqAdhan {{
     static void ensureChannel(Context c) {{
         if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (nm == null || nm.getNotificationChannel(CHANNEL) != null) return;
-        NotificationChannel ch = new NotificationChannel(CHANNEL, "الأذان", NotificationManager.IMPORTANCE_HIGH);
-        ch.setDescription("تنبيه وقت الصلاة");
-        ch.enableVibration(true);
-        ch.setVibrationPattern(new long[] {{ 0, 400, 250, 400, 250, 600 }});
-        ch.enableLights(true);
-        Uri sound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
-        AudioAttributes attrs = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build();
-        ch.setSound(sound, attrs);
-        nm.createNotificationChannel(ch);
-    }}
-
-    static Notification build(Context c, String name, boolean ongoing) {{
-        ensureChannel(c);
-        Notification.Builder b;
-        if (Build.VERSION.SDK_INT >= 26) {{
-            b = new Notification.Builder(c, CHANNEL);
-        }} else {{
-            b = new Notification.Builder(c);
-            b.setPriority(Notification.PRIORITY_HIGH);
-            b.setDefaults(Notification.DEFAULT_SOUND | Notification.DEFAULT_VIBRATE);
+        if (nm == null) return;
+        if (nm.getNotificationChannel(CH_ADHAN) == null) {{
+            NotificationChannel ch = new NotificationChannel(CH_ADHAN, "الأذان", NotificationManager.IMPORTANCE_HIGH);
+            ch.setDescription("تنبيه وقت الصلاة");
+            ch.enableVibration(true);
+            ch.setVibrationPattern(new long[] {{ 0, 400, 250, 400, 250, 600 }});
+            ch.enableLights(true);
+            ch.setLightColor(0xFFC8A24A);
+            Uri sound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+            AudioAttributes attrs = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build();
+            ch.setSound(sound, attrs);
+            nm.createNotificationChannel(ch);
         }}
-        b.setSmallIcon(android.R.drawable.ic_lock_idle_alarm);
-        b.setContentTitle("رَفِيقُ الْقَلْبِ · الأذان");
-        b.setContentText(name == null || name.length() == 0 ? "حان الآن وقت الصلاة" : "حان الآن وقت صلاة " + name);
-        b.setAutoCancel(!ongoing);
-        b.setOngoing(ongoing);
-        b.setVibrate(new long[] {{ 0, 400, 250, 400, 250, 600 }});
-        PendingIntent open = PendingIntent.getActivity(c, 11, openApp(c), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        b.setContentIntent(open);
-        if (Build.VERSION.SDK_INT >= 29) {{
-            b.setFullScreenIntent(open, true);
+        if (nm.getNotificationChannel(CH_REMIND) == null) {{
+            NotificationChannel ch = new NotificationChannel(CH_REMIND, "التذكيرات", NotificationManager.IMPORTANCE_DEFAULT);
+            ch.setDescription("تذكيرات الأذكار والقرآن");
+            ch.enableVibration(true);
+            ch.enableLights(true);
+            ch.setLightColor(0xFFC8A24A);
+            nm.createNotificationChannel(ch);
         }}
-        return b.build();
     }}
 
     static Intent openApp(Context c) {{
         Intent i = new Intent(c, MainActivity.class);
         i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         return i;
+    }}
+
+    static Notification build(Context c, String title, String body, String channel, boolean ongoing) {{
+        ensureChannel(c);
+        Notification.Builder b;
+        if (Build.VERSION.SDK_INT >= 26) {{
+            b = new Notification.Builder(c, channel);
+        }} else {{
+            b = new Notification.Builder(c);
+            b.setPriority(Notification.PRIORITY_HIGH);
+            b.setDefaults(Notification.DEFAULT_SOUND | Notification.DEFAULT_VIBRATE);
+        }}
+        b.setSmallIcon(c.getResources().getIdentifier("ic_stat_adhan", "drawable", c.getPackageName()));
+        try {{
+            b.setLargeIcon(BitmapFactory.decodeResource(c.getResources(),
+                c.getResources().getIdentifier("ic_launcher", "mipmap", c.getPackageName())));
+        }} catch (Exception e) {{
+        }}
+        b.setColor(0xFFC8A24A);
+        b.setSubText(APP);
+        b.setContentTitle(title == null || title.length() == 0 ? APP : title);
+        String text = body == null ? "" : body;
+        b.setContentText(text);
+        b.setStyle(new Notification.BigTextStyle().bigText(text).setSummaryText(APP));
+        b.setAutoCancel(!ongoing);
+        b.setOngoing(ongoing);
+        b.setShowWhen(true);
+        b.setWhen(System.currentTimeMillis());
+        b.setCategory(CH_ADHAN.equals(channel) ? Notification.CATEGORY_ALARM : Notification.CATEGORY_REMINDER);
+        b.setVisibility(Notification.VISIBILITY_PUBLIC);
+        b.setVibrate(new long[] {{ 0, 400, 250, 400, 250, 600 }});
+        PendingIntent open = PendingIntent.getActivity(c, 11, openApp(c),
+            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        b.setContentIntent(open);
+        b.addAction(0, "افتح", open);
+        if (Build.VERSION.SDK_INT >= 29 && CH_ADHAN.equals(channel)) {{
+            b.setFullScreenIntent(open, true);
+        }}
+        return b.build();
+    }}
+
+    static void notifyPrayer(Context c, String name) {{
+        ensureChannel(c);
+        String body = name == null || name.length() == 0 ? "حان الآن وقت الصلاة" : "حان الآن وقت صلاة " + name;
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm != null) {{
+            try {{
+                nm.notify(NOTIF_ID, build(c, "الأذان", body, CH_ADHAN, false));
+            }} catch (Exception e) {{
+            }}
+        }}
+        if (!audioFile(c).exists()) return;
+        try {{
+            Intent svc = new Intent(c, AdhanService.class);
+            svc.putExtra("n", name);
+            svc.putExtra("volume", prefs(c).getInt("volume", 100));
+            if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(svc);
+            else c.startService(svc);
+        }} catch (Exception e) {{
+        }}
+    }}
+
+    static void notifyReminder(Context c, String title, String body) {{
+        ensureChannel(c);
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null) return;
+        try {{
+            nm.notify(REMIND_ID, build(c, title, body, CH_REMIND, false));
+        }} catch (Exception e) {{
+        }}
     }}
 
     static JSONArray times(Context c) {{
@@ -240,26 +302,6 @@ public class RqAdhan {{
         return count;
     }}
 
-    static void notifyNow(Context c, String name) {{
-        ensureChannel(c);
-        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (nm != null) {{
-            try {{
-                nm.notify(NOTIF_ID, build(c, name, false));
-            }} catch (Exception e) {{
-            }}
-        }}
-        if (!audioFile(c).exists()) return;
-        try {{
-            Intent svc = new Intent(c, AdhanService.class);
-            svc.putExtra("n", name);
-            svc.putExtra("volume", prefs(c).getInt("volume", 100));
-            if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(svc);
-            else c.startService(svc);
-        }} catch (Exception e) {{
-        }}
-    }}
-
     static void prefetch(final Context c, final String url) {{
         if (url == null || url.length() == 0) return;
         final String saved = prefs(c).getString("cachedUrl", "");
@@ -316,7 +358,7 @@ public class AdhanAlarmReceiver extends BroadcastReceiver {{
     @Override
     public void onReceive(Context context, Intent intent) {{
         String name = intent == null ? "" : intent.getStringExtra("n");
-        RqAdhan.notifyNow(context, name);
+        RqAdhan.notifyPrayer(context, name);
         RqAdhan.scheduleAll(context);
     }}
 }}
@@ -410,6 +452,19 @@ public class AdhanService extends Service {{
 }}
 """
 
+ICON_XML = """<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:tint="#FFFFFFFF">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,2a3,3 0 0,1 3,3v7a3,3 0 0,1 -6,0V5a3,3 0 0,1 3,-3zM5,11a7,7 0 0,0 14,0h-2a5,5 0 0,1 -10,0zM11,19h2v3h-2z" />
+</vector>
+"""
+
 PLUGIN = """package {package};
 
 import com.getcapacitor.JSObject;
@@ -445,12 +500,73 @@ public class RqAdhanPlugin extends Plugin {{
     }}
 
     @PluginMethod
+    public void notify(PluginCall call) {{
+        String title = call.getString("title", "رَفِيقُ الْقَلْبِ");
+        String body = call.getString("body", "");
+        RqAdhan.notifyReminder(getContext(), title, body);
+        call.resolve();
+    }}
+
+    @PluginMethod
     public void test(PluginCall call) {{
-        RqAdhan.notifyNow(getContext(), "تجربة");
+        RqAdhan.notifyPrayer(getContext(), "تجربة");
         call.resolve();
     }}
 }}
 """
+
+
+
+GRADLE = os.path.join(ROOT, "android", "app", "build.gradle")
+
+SIGNING_BLOCK = """    signingConfigs {
+        rqstable {
+            storeFile file("../../android-keystore/rafeeq-release.jks")
+            storePassword "rafeeq-al-qalb-2026"
+            keyAlias "rafeeq"
+            keyPassword "rafeeq-al-qalb-2026"
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            signingConfig signingConfigs.rqstable
+        }
+    }"""
+
+
+def patch_signing():
+    """One stable signing key for every build.
+
+    assembleDebug on a fresh runner generates a new debug keystore each run, so
+    every APK was signed by a different certificate and could not install over
+    the previous one. Sign the debug build with the keystore committed in the
+    repo instead.
+    """
+    if not os.path.isfile(GRADLE):
+        fail("app/build.gradle not found")
+    keystore = os.path.join(ROOT, "android-keystore", "rafeeq-release.jks")
+    if not os.path.isfile(keystore):
+        fail("keystore missing at android-keystore/rafeeq-release.jks")
+    with open(GRADLE, encoding="utf-8") as fh:
+        gradle = fh.read()
+    if "rqstable" in gradle:
+        print("android-adhan: signing already configured")
+        return
+    pattern = re.compile(
+        r"    buildTypes \{\n        release \{\n            minifyEnabled false\n"
+        r"            proguardFiles getDefaultProguardFile\('proguard-android.txt'\), 'proguard-rules.pro'\n"
+        r"        \}\n    \}"
+    )
+    if not pattern.search(gradle):
+        fail("unexpected buildTypes block in app/build.gradle")
+    gradle = pattern.sub(SIGNING_BLOCK, gradle, count=1)
+    with open(GRADLE, "w", encoding="utf-8") as fh:
+        fh.write(gradle)
+    print("android-adhan: debug build now signed with the repo keystore")
 
 
 def fail(msg):
@@ -491,6 +607,11 @@ def main():
     pkg_dir = os.path.join(MAIN, "java", *app_id.split("."))
     if not os.path.isdir(pkg_dir):
         fail("package dir not found: " + pkg_dir)
+    drawable = os.path.join(MAIN, "res", "drawable")
+    os.makedirs(drawable, exist_ok=True)
+    with open(os.path.join(drawable, "ic_stat_adhan.xml"), "w", encoding="utf-8") as fh:
+        fh.write(ICON_XML)
+
     files = {
         "RqAdhan.java": RQ_ADHAN,
         "RqAdhanPlugin.java": PLUGIN,
@@ -510,6 +631,7 @@ def main():
         if perm not in check:
             fail("verification failed, missing " + perm)
     print("android-adhan: verified permissions and components in the generated manifest")
+    patch_signing()
 
 
 if __name__ == "__main__":
