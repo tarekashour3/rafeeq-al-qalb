@@ -28,12 +28,10 @@
     <div class="center faint" id="who"></div>
     <div class="hero3"><div class="k" id="kk"></div><div class="tx" id="tx"></div><div class="meta" id="mt"></div><span class="cnt hidden" id="cnt"></span></div>
     <div class="card">
-      <label class="f">اسمك (يصل لصاحبك مع التأكيد، اختياري)</label>
-      <input type="text" id="myName" maxlength="30" placeholder="اكتب اسمك">
-      <div class="faint" id="toWho" style="margin-top:4px"></div>
+      <div class="faint" id="toWho" style="line-height:1.9">الورد كامل داخل الرابط، يبقى على جهازك وتقرأه متى شئت.</div>
     </div>
-    <button class="btn wa" id="done">تم القراءة</button>
-    <div class="faint center" id="note" style="margin-top:8px;line-height:1.8">اضغط «تم القراءة» فيفتح واتساب برسالة جاهزة لصاحبك، اضغط إرسال فقط. التأكيد يصل بضغطتك أنت، وليس تلقائيًا.</div>
+    <button class="btn" id="done">تم بحمد الله</button>
+    <div class="faint center" id="note" style="margin-top:8px;line-height:1.8">علامة القراءة تُحفظ على جهازك أنت. لا نطلب رقمك ولا نُعلم أحدًا عنك.</div>
     <a class="btn ghost" href="index.html" style="margin-top:14px">افتح رَفِيقُ الْقَلْبِ</a>
   </div>
 </div>
@@ -44,21 +42,18 @@ RQ.chrome('wird.html','رَفِيقُ الْقَلْبِ','ورد من صاحب'
 const q=new URLSearchParams(location.search), $=id=>document.getElementById(id);
 const lim=(s,n)=>String(s||'').slice(0,n);
 const t=lim(q.get('t'),600).trim(), kindL=lim(q.get('l')||'ورد',20), s=lim(q.get('s'),200), c=parseInt(q.get('c'),10)||0, f=lim(q.get('f'),30).trim();
-let p=String(q.get('p')||'').replace(/[^\d]/g,''); if(p.length<8||p.length>15)p='';
 if(!t){$('empty').classList.remove('hidden')}
 else{
   $('main').classList.remove('hidden');
   $('who').textContent=f?('من '+f):'من صاحب لك';
   $('kk').textContent=kindL; $('tx').textContent=t; $('mt').textContent=s;
   if(c>0){$('cnt').textContent='كرّره '+RQ.AR(c)+' مرة';$('cnt').classList.remove('hidden')}
-  $('toWho').textContent=p?('سيصل التأكيد إلى الرقم: +'+p):'';
-  if(!p){$('done').textContent='تم القراءة (انسخ التأكيد)';$('note').textContent='لا يحمل الرابط رقمًا للتأكيد. سننسخ لك الرسالة لترسلها لصاحبك.'}
-  $('done').onclick=async()=>{
-    const me=$('myName').value.trim();
-    const m='السلام عليكم ورحمة الله،\n'+(me?'أنا '+me+' ':'')+'قرأت '+kindL+' الذي أرسلته لي من رَفِيقُ الْقَلْبِ. جزاك الله خيرًا، وتقبّل الله منا ومنك.';
-    if(p){location.href='https://wa.me/'+p+'?text='+encodeURIComponent(m)}
-    else{try{await navigator.clipboard.writeText(m);$('note').textContent='تم نسخ رسالة التأكيد. ألصقها لصاحبك.'}catch(e){$('note').textContent=m}}
-    $('done').textContent='تم القراءة ✓';
+  $('done').onclick=()=>{
+    try{const k='rq_wird_read';const a=JSON.parse(localStorage.getItem(k)||'[]');
+      const id=(kindL+'|'+t).slice(0,120);
+      if(a.indexOf(id)<0){a.push(id);localStorage.setItem(k,JSON.stringify(a))}}catch(e){}
+    $('done').textContent='تم بحمد الله ✓';
+    $('note').textContent='سُجّلت قراءتك على جهازك. تقبّل الله منك.';
   };
 }
 </script>

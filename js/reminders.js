@@ -5,13 +5,80 @@
 "use strict";
 const DEFAULTS={
  master:true, pattern:'sound_vibrate',
- quiet:{on:true,from:'23:00',to:'04:00'},
+ quiet:{on:false,from:'23:00',to:'04:00'},
  dhikr:{on:true,every:15,adhkar:null},
  ayah:{on:true,every:60,method:'random'},
  voice:{on:false,every:30,adhkar:[8,5,6,7,3,1,2,4,10,12,13]},
- adhanx:{post:true,after:true}
+ adhanx:{post:true,after:true},
+ smart:{sabah:false,duha:false,masa:false,noom:false,qiyam:false,jumua:false,istijaba:false,siyam:false}
 };
-function cfg(){const c=RQ.LS('reminders2');return c?Object.assign({},DEFAULTS,c):{...DEFAULTS}}
+/* تذكيرات الأوقات الثابتة: كل واحد له مقعد إشعار وأيقونة مستقلين،
+   والوقت يُحسب هنا من مواقيت المستخدم ثم يُجدول في أندرويد. */
+const SMART_ITEMS=[
+ {id:'sabah',time:'06:30',title:'أذكار الصباح',body:'حان وقت أذكار الصباح — حصّن يومك بذكر الله'},
+ {id:'duha',time:'09:30',title:'صلاة الضحى',body:'وقت صلاة الضحى — ركعتان تجزئان صدقة عن مفاصلك'},
+ {id:'masa',time:'16:45',title:'أذكار المساء',body:'حان وقت أذكار المساء — اختم نهارك بالذكر'},
+ {id:'noom',time:'22:30',title:'أذكار النوم وسورة الملك',body:'حصنك قبل النوم: أذكار النوم وسورة الملك'},
+ {id:'qiyam',third:true,title:'قيام الليل والتهجد',body:'دخل الثلث الأخير من الليل — وقت النزول الإلهي واستجابة الدعاء'},
+ {id:'jumua',time:'09:00',days:[5],title:'سنن الجمعة وسورة الكهف',body:'قراءة الكهف، الغسل، التبكير، والإكثار من الصلاة على النبي ﷺ'},
+ {id:'istijaba',rel:'maghrib',offset:-60,days:[5],title:'ساعة الاستجابة يوم الجمعة',body:'آخر ساعة قبل المغرب — أكثر من الدعاء فهي ساعة إجابة'},
+ {id:'siyam',time:'20:00',days:[0,3],title:'صيام الإثنين والخميس والأيام البيض',body:'ذكّر نفسك بصيام الغد — الإثنين والخميس والأيام البيض'}
+];
+function smartPlan(c){
+ const out=[];
+ if(!c.smart) return out;
+ const now=Date.now();
+ const base=new Date(); base.setHours(0,0,0,0);
+ for(let d=0;d<7;d++){
+  const day=new Date(base.getTime()+d*86400000);
+  let pt=null, ptOk=false;
+  for(const s of SMART_ITEMS){
+   if(!c.smart[s.id]) continue;
+   if(s.days&&s.days.indexOf(day.getDay())<0) continue;
+   let at;
+   if(s.third){
+    /* الثلث الأخير: من مغرب هذه الليلة إلى فجر اليوم التالي، نقسمه ثلاثًا.
+       يتحرك مع الفصول، فيُحسب لكل ليلة من مواقيت المستخدم نفسه. */
+    let pt1=null, pt2=null;
+    const nx=new Date(day.getTime()+86400000);
+    try{pt1=RQ.prayerTimes(day)}catch(e){}
+    try{pt2=RQ.prayerTimes(nx)}catch(e){}
+    if(!pt1||!pt2||typeof pt1.maghrib!=='number'||typeof pt2.fajr!=='number') continue;
+    const mag=day.getTime()+Math.round(pt1.maghrib*3600000);
+    const faj=nx.getTime()+Math.round(pt2.fajr*3600000);
+    if(!(faj>mag)) continue;
+    at=mag+Math.round((faj-mag)*2/3);
+   } else if(s.rel){
+    if(!ptOk){try{pt=RQ.prayerTimes(day);ptOk=true}catch(e){ptOk=false}}
+    if(!pt||typeof pt[s.rel]!=='number') continue;
+    at=day.getTime()+Math.round(pt[s.rel]*3600000)+(s.offset||0)*60000;
+   } else {
+    const p=s.time.split(':');
+    at=day.getTime()+(+p[0])*3600000+(+p[1])*60000;
+   }
+   if(at<=now+60000) continue;
+   out.push({id:s.id,t:at,title:s.title,body:s.body});
+  }
+ }
+ return out;
+}
+function cfg(){
+ const c=RQ.LS('reminders2');
+ if(!c) return JSON.parse(JSON.stringify(DEFAULTS));
+ const m=Object.assign({},DEFAULTS,c);
+ m.quiet=Object.assign({},DEFAULTS.quiet,c.quiet||{});
+ m.smart=Object.assign({},DEFAULTS.smart,c.smart||{});
+ return m;
+}
+/* ساعات الهدوء كانت مفتوحة افتراضيًا في النسخ الأولى. نغلقها مرة واحدة فقط،
+   ولمن لم يغيّر نطاقها بنفسه، ثم نضع علامة حتى لا تتكرر مع اختياره لاحقًا. */
+(function migrateQuiet(){
+ try{
+  const c=RQ.LS('reminders2'); if(!c||c.qv) return;
+  if(c.quiet&&c.quiet.on&&c.quiet.from==='23:00'&&c.quiet.to==='04:00') c.quiet.on=false;
+  c.qv=2; RQ.LS('reminders2',c);
+ }catch(e){}
+})();
 function save(c){RQ.LS('reminders2',c);try{pushNative()}catch(e){}}
 let DLIST=null, Q=null, rot={dhikr:-1,voice:-1};
 let NATIVE=false;   /* true بعد أن يجدول التطبيق التذكيرات بمنبّهات نظام */
@@ -187,6 +254,7 @@ function pushNative(){
  const plan={dhikr:{on:!!(c.master&&c.dhikr.on),every:c.dhikr.every,pool:dhikrPool(c)},
              ayah:{on:!!(c.master&&c.ayah.on),every:c.ayah.every,pool:ayahPool(c,40)},
              memo:{on:!!m.on,every:m.every||1440,pool:[{t:'المذكرة',b:'افتح المذكرة'}]},
+             smart:smartPlan(c),
              quiet:c.quiet};
  try{P.reminders({plan:JSON.stringify(plan),alert:alertMode()}).then(()=>{NATIVE=true}).catch(()=>{NATIVE=false})}catch(e){}
 }

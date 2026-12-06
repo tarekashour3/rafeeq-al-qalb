@@ -282,7 +282,7 @@
     <div class="row">
       <span class="ic"><svg class="ei" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 019.5 4 8.5 8.5 0 1020 14.5z"/></svg></span>
       <div class="tx"><div class="t1">إشعار قيام الليل والتهجد</div>
-      <div class="t2">يومياً ٢:١٥ فجراً — وقت النزول الإلهي واستجابة الدعاء</div></div>
+      <div class="t2">كل ليلة عند دخول الثلث الأخير — محسوب من مغربك إلى فجرك</div></div>
       <label class="switch"><input type="checkbox" class="smartSw" data-k="qiyam" onchange="saveAll()"><span class="tr"></span></label>
     </div>
     <div class="row">
@@ -410,8 +410,15 @@ function collect(){
   c.salawatOn=document.getElementById('salawatSw').checked;
   c.afterAdhanOn=document.getElementById('afterAdhanSw').checked;
   c.afterPrayerOn=document.getElementById('afterPrayerSw').checked;
-  document.querySelectorAll('.smartSw').forEach(function(el){c.smart[el.getAttribute('data-k')]=el.checked});
+  document.querySelectorAll('.smartSw').forEach(function(el){var k=el.getAttribute('data-k');c.smart[k]=el.checked;saveSmart(k,el.checked)});
   return c;
+}
+/* محرّك التذكيرات في بقية التطبيق وفي أندرويد يقرأ من مخزن آخر،
+   فنكتب اختيار هذه المفاتيح فيه أيضًا حتى تنطلق فعلاً لا تبقى مفتاحًا بلا أثر. */
+function rqStore(){try{return JSON.parse(localStorage.getItem('rq_reminders2')||'null')||{}}catch(e){return{}}}
+function saveSmart(k,v){
+  var o=rqStore(); o.smart=o.smart||{}; o.smart[k]=!!v; o.v=2;
+  try{localStorage.setItem('rq_reminders2',JSON.stringify(o))}catch(e){}
 }
 function saveAll(){SakinaReminders.save(collect())}
 function paint(){
@@ -427,7 +434,9 @@ function paint(){
   document.getElementById('salawatSw').checked=c.salawatOn;
   document.getElementById('afterAdhanSw').checked=c.afterAdhanOn;
   document.getElementById('afterPrayerSw').checked=c.afterPrayerOn;
-  document.querySelectorAll('.smartSw').forEach(function(el){el.checked=!!c.smart[el.getAttribute('data-k')]});
+  var saved=(rqStore().smart)||{};
+  document.querySelectorAll('.smartSw').forEach(function(el){var k=el.getAttribute('data-k');
+    el.checked=(saved[k]!==undefined)?!!saved[k]:!!c.smart[k]});
   buildChips();buildDhikrList();
 }
 function testAyah(){

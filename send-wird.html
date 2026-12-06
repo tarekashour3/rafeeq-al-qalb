@@ -16,7 +16,7 @@ textarea.in{width:100%;min-height:90px;resize:vertical;font-family:inherit}
 .linkbox{direction:ltr;font-size:.72rem;word-break:break-all;color:var(--ink-faint);background:var(--card2);border-radius:10px;padding:8px;margin:8px 0}
 .wa{background:#25d366 !important;color:#06240f !important}
 .honest{font-size:.78rem;color:var(--ink-faint);line-height:1.8;margin:10px 4px}
-input[type=tel],textarea.in{width:100%;background:var(--card2);border:1px solid var(--gold-faint);border-radius:12px;padding:10px;color:var(--ink);font:inherit}
+textarea.in{width:100%;background:var(--card2);border:1px solid var(--gold-faint);border-radius:12px;padding:10px;color:var(--ink);font:inherit}
 .btn{margin-top:8px}
 </style>
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -43,15 +43,13 @@ input[type=tel],textarea.in{width:100%;background:var(--card2);border:1px solid 
   <div class="card">
     <label class="f">اسمك (يظهر لصاحبك، اختياري)</label>
     <input type="text" id="fromName" maxlength="30" placeholder="مثال: أبو آدم">
-    <label class="f">رقم واتساب الخاص بك (لتصلك رسالة «تم القراءة»)</label>
-    <input type="tel" id="myPhone" inputmode="tel" dir="ltr" style="text-align:left" placeholder="مثال: 201012345678">
-    <div class="faint" style="margin-top:4px">اكتب الرقم مع كود الدولة. إذا بدأ بصفر نضيف كود مصر ٢٠. يُحفظ على جهازك فقط ويوضع في الرابط ليصلك التأكيد.</div>
+    <div class="faint" style="margin-top:4px">لا نطلب رقم هاتف ولا حسابًا. الورد نفسه داخل الرابط، فالذي يفتحه يجده أمامه مباشرة.</div>
   </div>
-  <button class="btn wa" id="waBtn">أرسل عبر واتساب</button>
+  <button class="btn wa" id="waBtn">أرسل الرابط على واتساب</button>
   <button class="btn ghost" id="copyBtn">نسخ الرابط</button>
   <button class="btn ghost hidden" id="shareBtn">مشاركة بتطبيق آخر</button>
   <div class="linkbox hidden" id="linkBox"></div>
-  <div class="honest">كيف يعمل: يصل صاحبك رسالة فيها الورد ورابط. يفتح الرابط ويقرأ ويضغط «تم القراءة»، فيفتح واتساب برسالة جاهزة إليك ويرسلها بضغطة. التأكيد هنا بضغطة من صاحبك وليس تلقائيًا، لأن الموقع بلا خادم. تطبيق الأندرويد لاحقًا يجعله تلقائيًا.</div>
+  <div class="honest">كيف يعمل: الرابط يحمل الورد كاملًا. الذي يفتحه على واتساب يفتح التطبيق أو الصفحة ويجد الورد أمامه ويقرأه ويضغط «تم بحمد الله». لا رقم ولا حساب على أي من الطرفين.</div>
 </div>
 <script src="js/core.js"></script>
 <script src="js/reminders.js"></script>
@@ -77,25 +75,24 @@ function setKind(k){kind=k;pick=0;document.querySelectorAll('#kinds .chip').forE
 document.querySelectorAll('#kinds .chip').forEach(b=>b.onclick=()=>setKind(b.dataset.k));
 $('another').onclick=()=>{pick++;build()};
 $('ownText').oninput=build;
-function phone(){let p=$('myPhone').value.replace(/[^\d]/g,'');if(p.startsWith('00'))p=p.slice(2);if(p.startsWith('0'))p='20'+p.slice(1);return p}
 function link(){
   const u=new URL('wird.html',location.href);const q=u.searchParams;
   q.set('l',cur.l);q.set('t',cur.t);if(cur.s)q.set('s',cur.s);if(cur.c)q.set('c',cur.c);
-  const n=$('fromName').value.trim();if(n)q.set('f',n);const p=phone();if(p.length>=8&&p.length<=15)q.set('p',p);
+  const n=$('fromName').value.trim();if(n)q.set('f',n);
   return u.toString();
 }
 function msg(){const n=$('fromName').value.trim();
-  return 'السلام عليكم ورحمة الله،\n'+(n?'أرسل إليك '+n:'أرسل إليك صاحبك')+' '+cur.l+' من رَفِيقُ الْقَلْبِ.\nاقرأه من هنا ثم اضغط «تم القراءة»:\n'+link()}
+  return 'السلام عليكم ورحمة الله،\n'+(n?'أرسل إليك '+n:'أرسل إليك صاحبك')+' '+cur.l+' من رَفِيقُ الْقَلْبِ.\nاقرأه من هنا:\n'+link()}
 function ok(){if(!cur.t){toast('اكتب الورد أولًا');return false}
-  if(phone().length<8){toast('اكتب رقم واتساب الخاص بك ليصلك التأكيد');$('myPhone').focus();return false}
-  try{localStorage.setItem('rq_wird_me',JSON.stringify({n:$('fromName').value,p:$('myPhone').value}))}catch(e){}
+  try{localStorage.setItem('rq_wird_me',JSON.stringify({n:$('fromName').value}))}catch(e){}
   $('linkBox').textContent=link();$('linkBox').classList.remove('hidden');return true}
 function toast(m){let e=document.querySelector('.toast');if(!e){e=document.createElement('div');e.className='toast';document.body.appendChild(e)}
   e.textContent=m;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2200)}
+/* واتساب يفتح اختيار المحادثة: لا رقم مكتوب في أي مكان */
 $('waBtn').onclick=()=>{if(ok())window.open('https://wa.me/?text='+encodeURIComponent(msg()),'_blank')};
 $('copyBtn').onclick=async()=>{if(!ok())return;try{await navigator.clipboard.writeText(msg());toast('تم نسخ الرسالة والرابط')}catch(e){toast('انسخ الرابط من المربع')}};
 if(navigator.share){$('shareBtn').classList.remove('hidden');$('shareBtn').onclick=()=>{if(ok())navigator.share({text:msg()}).catch(()=>{})}}
-try{const m=JSON.parse(localStorage.getItem('rq_wird_me')||'null');if(m){$('fromName').value=m.n||'';$('myPhone').value=m.p||''}}catch(e){}
+try{const m=JSON.parse(localStorage.getItem('rq_wird_me')||'null');if(m&&m.n)$('fromName').value=m.n}catch(e){}
 Promise.all([fetch('data/quran.json').then(r=>r.json()),fetch('data/dhikr25.json').then(r=>r.json())]).then(([q,d])=>{Q=q;D=d;build()}).catch(()=>{$('pvTx').textContent='تعذّر تحميل البيانات. تأكد من الاتصال بالإنترنت.'});
 </script>
 </body>

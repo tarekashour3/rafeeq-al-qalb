@@ -80,8 +80,8 @@ select.mini{width:auto;max-width:46%;min-height:40px;padding:6px 8px;font-size:.
       <option value="vibrate">اهتزاز فقط</option>
       <option value="silent">صامت</option>
     </select>
-    <div class="row" style="margin-top:4px"><span class="main"><b>إشعارات النظام</b><span class="faint" id="permTxt">تظهر التذكيرات والصفحة مفتوحة فقط</span></span>
-      <button class="chip" id="permBtn">تفعيل</button></div>
+    <div class="row" style="margin-top:4px"><span class="main"><b>إشعارات النظام</b><span class="faint" id="permTxt">إذن الإشعارات في الهاتف — بدونه لا تصلك التذكيرات ولا الأذان</span></span>
+      <button class="chip" id="permBtn">جارٍ الفحص…</button></div>
     <div class="row" id="devNote" style="display:none;margin-top:4px"><span class="main"><b>إعداد الهاتف يخالف اختيارك</b><span class="faint" id="devTxt"></span></span>
       <button class="chip" id="devBtn">افتح الإعدادات</button></div>
   </div>
@@ -89,16 +89,29 @@ select.mini{width:auto;max-width:46%;min-height:40px;padding:6px 8px;font-size:.
   <div class="card">
     <div class="row"><span class="main"><b>ساعات الهدوء</b><span class="faint">تُلغى التذكيرات العامة فقط داخل هذا النطاق؛ لا تؤثر على الأذان وتنبيهاته أو الإقامة أو شريط المواقيت</span></span>
       <label class="sw"><input type="checkbox" id="quietSw"><i></i></label></div>
-    <div id="quietTimes" style="display:flex;gap:8px;align-items:center;margin-top:6px">
-      <span class="faint">من</span><input type="text" id="quietFrom" style="width:80px;text-align:center">
-      <span class="faint">إلى</span><input type="text" id="quietTo" style="width:80px;text-align:center">
-      <button class="chip" id="quietSave">حفظ</button>
+    <div id="quietTimes" style="margin-top:8px">
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
+        <span class="faint" style="min-width:24px">من</span>
+        <select id="qFromH" style="width:auto;padding:6px 10px"></select>
+        <span class="faint">:</span>
+        <select id="qFromM" style="width:auto;padding:6px 10px"></select>
+        <button class="chip" id="qFromP" data-p="am">صباحًا</button>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        <span class="faint" style="min-width:24px">إلى</span>
+        <select id="qToH" style="width:auto;padding:6px 10px"></select>
+        <span class="faint">:</span>
+        <select id="qToM" style="width:auto;padding:6px 10px"></select>
+        <button class="chip" id="qToP" data-p="am">صباحًا</button>
+      </div>
+      <div class="faint" id="qSummary" style="margin-top:8px"></div>
     </div>
   </div>
 
   <div class="card">
-    <div class="row"><span class="main"><b>شريط مواقيت الصلاة الدائم</b><span class="faint">يظهر الوقت المتبقي للصلاة القادمة في شريط الإشعارات — يتوفر مع نسخة أندرويد</span></span>
-      <span class="pill warn">أندرويد</span></div>
+    <div class="row"><span class="main"><b>شريط مواقيت الصلاة الدائم</b><span class="faint">الصلاة القادمة ومواقيت اليوم في شريط إشعارات الهاتف — يتوفر مع نسخة أندرويد</span></span>
+      <label class="sw"><input type="checkbox" id="barSw"><i></i></label></div>
+    <div class="faint" id="barState" style="margin-top:6px"></div>
   </div>
 
   <div class="section-kicker">الإشعارات القرآنية</div>
@@ -208,9 +221,7 @@ function draw(){
  RQ.setSw(document.getElementById('masterSw'),c.master);
  document.getElementById('patternSel').value=c.pattern;
  RQ.setSw(document.getElementById('quietSw'),c.quiet.on);
- document.getElementById('quietFrom').value=c.quiet.from;
- document.getElementById('quietTo').value=c.quiet.to;
- document.getElementById('quietTimes').style.opacity=c.quiet.on?1:.4;
+ if(window.qPaint)qPaint(c.quiet);
  RQ.setSw(document.getElementById('ayahSw'),c.ayah.on);
  document.getElementById('ayahMethod').value=c.ayah.method;
  document.getElementById('ayahOpts').style.opacity=c.ayah.on?1:.45;
@@ -248,12 +259,6 @@ function draw(){
 document.getElementById('masterSw').onchange=e=>{const c=REM.cfg();c.master=e.target.checked;REM.save(c);draw()};
 document.getElementById('patternSel').onchange=e=>{const c=REM.cfg();c.pattern=e.target.value;REM.save(c)};
 document.getElementById('quietSw').onchange=e=>{const c=REM.cfg();c.quiet.on=e.target.checked;REM.save(c);draw()};
-document.getElementById('quietSave').onclick=()=>{
- const c=REM.cfg();
- const f=document.getElementById('quietFrom').value, t=document.getElementById('quietTo').value;
- if(/^\d{1,2}:\d{2}$/.test(f)&&/^\d{1,2}:\d{2}$/.test(t)){c.quiet.from=f;c.quiet.to=t;REM.save(c);
-  document.getElementById('quietSave').textContent='تم ✓';setTimeout(()=>document.getElementById('quietSave').textContent='حفظ',1500)}
-};
 document.getElementById('ayahSw').onchange=e=>{const c=REM.cfg();c.ayah.on=e.target.checked;REM.save(c);draw()};
 document.getElementById('ayahMethod').onchange=e=>{const c=REM.cfg();c.ayah.method=e.target.value;REM.save(c)};
 document.getElementById('ayahTest').onclick=()=>REM.fireAyah();
@@ -268,12 +273,6 @@ document.getElementById('dhikrSw').onchange=e=>{const c=REM.cfg();c.dhikr.on=e.t
 document.getElementById('dhikrTest').onclick=()=>REM.fireDhikr();
 document.getElementById('allBtn').onclick=()=>{const c=REM.cfg();c.dhikr.adhkar=(REM.dlist||[]).map(x=>x.id);REM.save(c);draw()};
 document.getElementById('noneBtn').onclick=()=>{const c=REM.cfg();c.dhikr.adhkar=[];REM.save(c);draw()};
-document.getElementById('permBtn').onclick=async()=>{
- if(!('Notification' in window)){document.getElementById('permTxt').textContent='متصفحك لا يدعم الإشعارات';return}
- const p=await Notification.requestPermission();
- document.getElementById('permTxt').textContent=p==='granted'?'مفعّلة ✓':'لم تُمنح — ستظهر التذكيرات داخل الصفحة';
-};
-if('Notification' in window&&Notification.permission==='granted')document.getElementById('permTxt').textContent='مفعّلة ✓';
 // location & adhan
 function drawLoc(){const l=RQ.loc();
  document.getElementById('locName').textContent=l.city;
@@ -396,6 +395,115 @@ document.getElementById('resetBtn').onclick=()=>{
   if(sel){var prev=sel.onchange; sel.onchange=function(e){ if(prev) prev.call(this,e); setTimeout(check,900); };}
   setTimeout(check,1800);
   document.addEventListener('visibilitychange',function(){ if(!document.hidden) setTimeout(check,800); });
+})();
+</script>
+<script>
+/* ساعات الهدوء بصيغة ١٢ ساعة (صباحًا/مساءً)، وتُحفظ داخليًا بنظام ٢٤ ساعة */
+(function(){
+ const H=[1,2,3,4,5,6,7,8,9,10,11,12];
+ const MIN=[];for(let i=0;i<60;i++)MIN.push(i);
+ const el=id=>document.getElementById(id);
+ let built=false;
+ function build(){
+  if(built)return; built=true;
+  const ho=H.map(h=>`<option value="${h}">${RQ.AR(h)}</option>`).join('');
+  const mo=MIN.map(m=>`<option value="${m}">${RQ.AR(m<10?'0'+m:''+m)}</option>`).join('');
+  el('qFromH').innerHTML=ho; el('qToH').innerHTML=ho;
+  el('qFromM').innerHTML=mo; el('qToM').innerHTML=mo;
+ }
+ function setT(prefix,v){
+  const p=String(v||'00:00').split(':'); const h=+p[0], m=+p[1];
+  el(prefix+'H').value=String(((h+11)%12)+1);
+  el(prefix+'M').value=String(isNaN(m)?0:m);
+  const b=el(prefix+'P'), pm=h>=12;
+  b.dataset.p=pm?'pm':'am'; b.textContent=pm?'مساءً':'صباحًا';
+ }
+ function getT(prefix){
+  const h12=+el(prefix+'H').value, m=+el(prefix+'M').value, pm=el(prefix+'P').dataset.p==='pm';
+  let h=h12%12; if(pm)h+=12;
+  return (h<10?'0'+h:''+h)+':'+(m<10?'0'+m:''+m);
+ }
+ function label(v){
+  const p=String(v).split(':'); const h=+p[0], m=+p[1];
+  const pm=h>=12; const h12=((h+11)%12)+1;
+  return RQ.AR(h12)+':'+RQ.AR(m<10?'0'+m:''+m)+' '+(pm?'مساءً':'صباحًا');
+ }
+ function summary(){
+  const q=REM.cfg().quiet, s=el('qSummary');
+  s.textContent=q.on?('الهدوء من '+label(q.from)+' إلى '+label(q.to)):'الهدوء متوقف — فعّله ليعمل';
+  el('quietTimes').style.opacity=q.on?1:.5;
+ }
+ window.qPaint=function(q){ build(); setT('qFrom',q.from); setT('qTo',q.to); summary(); };
+ function commit(){
+  const c=REM.cfg();
+  c.quiet.from=getT('qFrom'); c.quiet.to=getT('qTo');
+  REM.save(c); summary();
+ }
+ ['qFromH','qFromM','qToH','qToM'].forEach(id=>{ const e=el(id); if(e)e.onchange=commit; });
+ ['qFromP','qToP'].forEach(id=>{ const e=el(id); if(e)e.onclick=()=>{ const pm=e.dataset.p==='pm'; e.dataset.p=pm?'am':'pm'; e.textContent=pm?'صباحًا':'مساءً'; commit(); }; });
+})();
+</script>
+<script>
+/* إذن الإشعارات الحقيقي كما يراه أندرويد، وشريط مواقيت الصلاة */
+(function(){
+ const el=id=>document.getElementById(id);
+ function paintPerm(st){
+  const t=el('permTxt'), b=el('permBtn'); if(!t||!b)return;
+  if(st){
+   const ok=st.allowed!==false;
+   t.textContent=ok?'إذن الإشعارات مفتوح ✓ — تصلك التذكيرات والأذان':'إذن الإشعارات مقفول — لن تصلك التذكيرات ولا الأذان';
+   b.textContent=ok?'الإعدادات':'فتح الإذن';
+   return;
+  }
+  const ok=('Notification' in window)&&Notification.permission==='granted';
+  t.textContent=ok?'الإشعارات مفعّلة ✓ — تصلك التذكيرات والصفحة مفتوحة':'إذن إشعارات المتصفح — تظهر التذكيرات داخل الصفحة فقط';
+  b.textContent=ok?'مفعّلة ✓':'تفعيل';
+ }
+ function loadPerm(){
+  if(window.rqNotifState)rqNotifState(paintPerm); else paintPerm(null);
+ }
+ const pb=el('permBtn');
+ if(pb)pb.onclick=function(){
+  if(window.rqRequestNotif){
+   const r=rqRequestNotif();
+   if(r&&r.then)r.then(()=>setTimeout(loadPerm,900)).catch(()=>{});
+   setTimeout(loadPerm,3000);
+   return;
+  }
+  if(!('Notification' in window)){paintPerm(null);return;}
+  Notification.requestPermission().then(loadPerm).catch(()=>{});
+ };
+ function paintBar(x,want){
+  const sw=el('barSw'), st=el('barState'); if(!sw)return;
+  const on=x&&x.on!==undefined?!!x.on:!!want;
+  RQ.setSw(sw,on);
+  let m;
+  if(!on) m='الشريط متوقف';
+  else if(x&&x.allowed===false) m='الشريط يحتاج إذن الإشعارات — افتحه من صف «إشعارات النظام» فوق';
+  else if(x&&x.posted===false) m='لم يظهر بعد: لا توجد مواقيت محفوظة في الهاتف حتى الآن';
+  else m='الشريط ظاهر الآن في شريط الإشعارات';
+  if(st)st.textContent=m;
+ }
+ const sw=el('barSw');
+ if(sw){
+  if(!window.rqTimesBar){
+   sw.disabled=true; const st=el('barState'); if(st)st.textContent='يتوفر داخل نسخة أندرويد فقط';
+  } else {
+   sw.onchange=function(){
+    const want=sw.checked;
+    try{
+     if(want&&window.rqPushAdhan) window.rqPushAdhan();
+     const r=window.rqTimesBar({on:want});
+     if(r&&r.then)r.then(x=>paintBar(x,want)).catch(()=>{paintBar(null,!want)});
+    }catch(e){paintBar(null,!want);}
+   };
+   const loadBar=function(){ try{ const r=window.rqTimesBar({}); if(r&&r.then)r.then(x=>{if(x)paintBar(x,sw.checked)}).catch(()=>{}); }catch(e){} };
+   setTimeout(loadBar,1500);
+   document.addEventListener('visibilitychange',function(){ if(!document.hidden)setTimeout(loadBar,700); });
+  }
+ }
+ setTimeout(loadPerm,1200);
+ document.addEventListener('visibilitychange',function(){ if(!document.hidden)setTimeout(loadPerm,700); });
 })();
 </script>
 </body>

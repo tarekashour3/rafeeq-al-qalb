@@ -141,6 +141,20 @@
     try { if (P.openNotifSettings) P.openNotifSettings(); } catch (e) {}
   };
 
+  /* إذن الإشعارات: يطلب الإذن من أندرويد إن كان ممكنًا، وإلا يفتح شاشة إشعارات التطبيق.
+     يعيد الحالة الحقيقية كما يراها النظام. */
+  window.rqRequestNotif = function () {
+    try { if (!P || !P.notifPerm) return null; return P.notifPerm(); } catch (e) { return null; }
+  };
+
+  /* شريط مواقيت الصلاة: {on:true|false} للتغيير، وبدون on لقراءة الحالة فقط. */
+  /* يدفع المواقيت والجدولة إلى الطرف الأصلي فورًا (يُستدعى قبل إظهار الشريط) */
+  window.rqPushAdhan = function () { try { push(); return true; } catch (e) { return false; } };
+
+  window.rqTimesBar = function (opts) {
+    try { if (!P || !P.timesBar) return null; return P.timesBar(opts || {}); } catch (e) { return null; }
+  };
+
   /* النطق داخل التطبيق: WebView لا يدعم speechSynthesis، فنمرّر النص إلى
      محرك النطق في أندرويد. يعيد false إن لم يكن الجسر موجودًا. */
   window.rqSpeak = function (text) {

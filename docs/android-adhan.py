@@ -108,6 +108,7 @@ import android.media.AudioAttributes;
 import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Build;
+import android.widget.RemoteViews;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -131,10 +132,43 @@ public class RqAdhan {{
     static final int NOTIF_ID = 7401;
     static final int REMIND_ID = 7402;
     static final int MAX_ALARMS = 12;
+    static final int C_GOLD = 0xFFC8A24A;
+    static final int C_GREEN = 0xFF5CC46F;
+    static final int C_SUN = 0xFFE8B04B;
+    static final int C_MOON = 0xFF8E9BE8;
+    static final int C_NIGHT = 0xFF9C8CE8;
     static final String APP = "رَفِيقُ الْقَلْبِ";
 
     static SharedPreferences prefs(Context c) {{
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }}
+
+    static int ic(Context c, String name) {{
+        return c.getResources().getIdentifier(name, "drawable", c.getPackageName());
+    }}
+
+    /* أيقونة ولون مستقلان لكل نوع تذكير: ورقة للذكر، كتاب للآية، شمس للصباح، قمر للمساء والقيام */
+    static int iconFor(Context c, String title) {{
+        String t = title == null ? "" : title;
+        if (t.indexOf("آية") >= 0) return ic(c, "ic_stat_ayah");
+        if (t.indexOf("الصباح") >= 0 || t.indexOf("الضحى") >= 0) return ic(c, "ic_stat_sabah");
+        if (t.indexOf("المساء") >= 0 || t.indexOf("النوم") >= 0) return ic(c, "ic_stat_masa");
+        if (t.indexOf("قيام") >= 0) return ic(c, "ic_stat_qiyam");
+        if (t.indexOf("الجمعة") >= 0) return ic(c, "ic_stat_jumua");
+        if (t.indexOf("صيام") >= 0) return ic(c, "ic_stat_siyam");
+        if (t.indexOf("ذكر") >= 0 || t.indexOf("ذِكر") >= 0) return ic(c, "ic_stat_dhikr");
+        return ic(c, "ic_stat_adhan");
+    }}
+
+    static int colorFor(String title) {{
+        String t = title == null ? "" : title;
+        if (t.indexOf("آية") >= 0) return C_GOLD;
+        if (t.indexOf("الصباح") >= 0 || t.indexOf("الضحى") >= 0) return C_SUN;
+        if (t.indexOf("المساء") >= 0 || t.indexOf("النوم") >= 0) return C_MOON;
+        if (t.indexOf("قيام") >= 0) return C_NIGHT;
+        if (t.indexOf("الجمعة") >= 0 || t.indexOf("صيام") >= 0) return C_GREEN;
+        if (t.indexOf("ذكر") >= 0 || t.indexOf("ذِكر") >= 0) return C_GREEN;
+        return C_GOLD;
     }}
 
     static boolean notificationsAllowed(Context c) {{
@@ -241,10 +275,14 @@ public class RqAdhan {{
     }}
 
     static Notification build(Context c, String title, String body, String channel, boolean ongoing) {{
-        return build(c, title, body, channel, ongoing, null);
+        return build(c, title, body, channel, ongoing, null, 0, 0);
     }}
 
     static Notification build(Context c, String title, String body, String channel, boolean ongoing, String group) {{
+        return build(c, title, body, channel, ongoing, group, 0, 0);
+    }}
+
+    static Notification build(Context c, String title, String body, String channel, boolean ongoing, String group, int iconRes, int color) {{
         ensureChannel(c);
         String chId = CH_TIMES.equals(channel) ? channel : chan(c, channel);
         Notification.Builder b;
@@ -256,8 +294,8 @@ public class RqAdhan {{
             b.setDefaults(Notification.DEFAULT_SOUND | Notification.DEFAULT_VIBRATE);
         }}
         /* ايقونة صغيرة فقط مثل اي اشعار عادي: الايقونة الكبيرة كانت تُرسم دائرة ضخمة تخرج من البطاقة */
-        b.setSmallIcon(c.getResources().getIdentifier("ic_stat_adhan", "drawable", c.getPackageName()));
-        b.setColor(0xFFC8A24A);
+        b.setSmallIcon(iconRes != 0 ? iconRes : ic(c, "ic_stat_adhan"));
+        b.setColor(color != 0 ? color : C_GOLD);
         /* اسم التطبيق يرسمه أندرويد في رأس الإشعار، فلا نكرّره في العنوان ولا في النص ولا في السطر الفرعي */
         b.setContentTitle(title == null || title.length() == 0 ? "تذكير" : title);
         String text = body == null ? "" : body;
@@ -307,16 +345,41 @@ public class RqAdhan {{
         }}
     }}
 
-    static int remindSeq = 0;
+    /* مقعد ثابت لكل نوع تذكير: الإشعار الجديد يحل محل القديم من نفس النوع
+       بدل أن تتراكم نسخة لكل مرة. */
+    static final int SLOT_DHIKR = REMIND_ID;
+    static final int SLOT_AYAH = REMIND_ID + 1;
+    static final int SLOT_MEMO = REMIND_ID + 2;
+    static final int SLOT_OTHER = REMIND_ID + 3;
+    static final int SLOT_SMART = REMIND_ID + 20;
+    static final String[] SMART_IDS = {{ "sabah", "duha", "masa", "noom", "qiyam", "jumua", "istijaba", "siyam" }};
+
+    static int smartSlot(String id) {{
+        for (int i = 0; i < SMART_IDS.length; i++) {{
+            if (SMART_IDS[i].equals(id)) return SLOT_SMART + i;
+        }}
+        return SLOT_OTHER;
+    }}
+
+    static int slotFor(String title) {{
+        String t = title == null ? "" : title;
+        if (t.indexOf("آية") >= 0) return SLOT_AYAH;
+        if (t.indexOf("مذكرة") >= 0) return SLOT_MEMO;
+        if (t.indexOf("ذِكر") >= 0 || t.indexOf("ذكر") >= 0) return SLOT_DHIKR;
+        return SLOT_OTHER;
+    }}
 
     static void notifyReminder(Context c, String title, String body) {{
+        notifyReminder(c, title, body, slotFor(title));
+    }}
+
+    static void notifyReminder(Context c, String title, String body, int id) {{
         ensureChannel(c);
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
-        /* معرّف جديد لكل تذكير: الإشعارات تتراكم بدل أن يمسح كل واحد سابقه */
-        int id = REMIND_ID + (int) ((System.currentTimeMillis() / 1000L) % 1000000L) * 10 + (remindSeq++ % 10);
         try {{
-            nm.notify(id, build(c, title, body, CH_REMIND, false, "rq_reminders"));
+            nm.notify(id, build(c, title, body, CH_REMIND, false, "rq_reminders",
+                iconFor(c, title), colorFor(title)));
         }} catch (Exception e) {{
         }}
     }}
@@ -347,12 +410,104 @@ public class RqAdhan {{
         }}
     }}
 
-    static void notifyTimes(Context c) {{
+    static boolean barOn(Context c) {{
+        return prefs(c).getBoolean("bar", true);
+    }}
+
+    static void setBar(Context c, boolean on) {{
+        prefs(c).edit().putBoolean("bar", on).apply();
+    }}
+
+    static void cancelBar(Context c) {{
+        try {{
+            NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) nm.cancel(TIMES_ID);
+        }} catch (Exception e) {{
+        }}
+    }}
+
+    /* الصلاة القادمة بصيغتها النهائية: الاسم ووقته، لا عدّاد يتأخر */
+    static String nextText(Context c) {{
+        try {{
+            JSONArray a = times(c);
+            long now = System.currentTimeMillis();
+            SimpleDateFormat f = new SimpleDateFormat("h:mm a", new Locale("ar", "EG"));
+            for (int i = 0; i < a.length(); i++) {{
+                JSONObject o = a.optJSONObject(i);
+                if (o == null) continue;
+                long t = o.optLong("t");
+                if (t <= now) continue;
+                return o.optString("n", "") + " — " + f.format(new Date(t));
+            }}
+        }} catch (Exception e) {{
+        }}
+        return null;
+    }}
+
+    /* بطاقة المواقيت: الصلاة القادمة ووقتها، عدّاد تنازلي، شريط تقدّم بين الصلاتين،
+       ومضى على الصلاة السابقة. العدّادان يديرهما النظام فلا يتجمدان. */
+    static RemoteViews card(Context c) {{
+        try {{
+            JSONArray a = times(c);
+            long now = System.currentTimeMillis();
+            SimpleDateFormat f = new SimpleDateFormat("h:mm a", new Locale("ar", "EG"));
+            long prevT = 0, nextT = 0;
+            String prevN = "", nextN = "";
+            for (int i = 0; i < a.length(); i++) {{
+                JSONObject o = a.optJSONObject(i);
+                if (o == null) continue;
+                long t = o.optLong("t");
+                if (t <= 0) continue;
+                if (t <= now) {{
+                    if (t > prevT) {{
+                        prevT = t;
+                        prevN = o.optString("n", "");
+                    }}
+                }} else if (nextT == 0) {{
+                    nextT = t;
+                    nextN = o.optString("n", "");
+                }}
+            }}
+            if (nextT == 0) return null;
+            RemoteViews rv = new RemoteViews(c.getPackageName(), R.layout.rq_times);
+            rv.setTextViewText(R.id.rq_title, "صلاة " + nextN + " · " + f.format(new Date(nextT)));
+            rv.setTextViewText(R.id.rq_left, "باقي على الصلاة");
+            rv.setChronometerCountDown(R.id.rq_count, true);
+            rv.setChronometer(R.id.rq_count, nextT, "%s", true);
+            if (prevT > 0) {{
+                rv.setTextViewText(R.id.rq_prev, "مضى على " + prevN);
+                rv.setChronometer(R.id.rq_prev_val, prevT, "%s", true);
+                int prog = 0;
+                if (nextT > prevT) {{
+                    prog = (int) ((now - prevT) * 1000L / (nextT - prevT));
+                    if (prog < 0) prog = 0;
+                    if (prog > 1000) prog = 1000;
+                }}
+                rv.setProgressBar(R.id.rq_bar, 1000, prog, false);
+            }} else {{
+                rv.setTextViewText(R.id.rq_prev, "مواقيت اليوم");
+                rv.setViewVisibility(R.id.rq_prev_val, android.view.View.GONE);
+                rv.setProgressBar(R.id.rq_bar, 1000, 0, false);
+            }}
+            rv.setTextViewText(R.id.rq_app, APP);
+            return rv;
+        }} catch (Exception e) {{
+            return null;
+        }}
+    }}
+
+    static boolean notifyTimes(Context c) {{
         ensureChannel(c);
+        if (!barOn(c)) {{
+            cancelBar(c);
+            return false;
+        }}
         String lines = timesText(c);
-        if (lines == null) return;
+        if (lines == null) return false;
+        String next = nextText(c);
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (nm == null) return;
+        if (nm == null) return false;
+        boolean posted = false;
         try {{
             Notification.Builder b;
             if (Build.VERSION.SDK_INT >= 26) {{
@@ -361,11 +516,25 @@ public class RqAdhan {{
                 b = new Notification.Builder(c);
                 b.setPriority(Notification.PRIORITY_LOW);
             }}
-            b.setSmallIcon(c.getResources().getIdentifier("ic_stat_adhan", "drawable", c.getPackageName()));
-            b.setColor(0xFFC8A24A);
-            b.setContentTitle("مواعيد الصلاة اليوم");
-            b.setContentText(lines.split("\\n")[0]);
-            b.setStyle(new Notification.BigTextStyle().bigText(lines));
+            b.setSmallIcon(ic(c, "ic_stat_adhan"));
+            b.setColor(C_GOLD);
+            b.setContentTitle(next == null ? "مواعيد الصلاة اليوم" : "الصلاة القادمة");
+            b.setContentText(next == null ? lines.split("\\n")[0] : next);
+            if (Build.VERSION.SDK_INT >= 24 && next != null) {{
+                try {{
+                    RemoteViews rv = card(c);
+                    if (rv != null) {{
+                        b.setCustomContentView(rv);
+                        b.setStyle(new Notification.DecoratedCustomViewStyle());
+                    }} else {{
+                        b.setStyle(new Notification.BigTextStyle().bigText(lines));
+                    }}
+                }} catch (Exception e) {{
+                    b.setStyle(new Notification.BigTextStyle().bigText(lines));
+                }}
+            }} else {{
+                b.setStyle(new Notification.BigTextStyle().bigText(next == null ? lines : next + "\\n" + lines));
+            }}
             b.setOngoing(true);
             b.setOnlyAlertOnce(true);
             b.setShowWhen(false);
@@ -374,8 +543,10 @@ public class RqAdhan {{
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             b.setContentIntent(open);
             nm.notify(TIMES_ID, b.build());
+            posted = true;
         }} catch (Exception e) {{
         }}
+        return posted;
     }}
 
     static void scheduleRollover(Context c) {{
@@ -978,6 +1149,49 @@ public class RqAdhanPlugin extends Plugin {{
     }}
 
     @PluginMethod
+    public void notifPerm(PluginCall call) {{
+        Context c = getContext();
+        JSObject ret = new JSObject();
+        boolean allowed = RqAdhan.notificationsAllowed(c);
+        if (!allowed && Build.VERSION.SDK_INT >= 33 && getActivity() != null) {{
+            try {{
+                getActivity().requestPermissions(new String[] {{ android.Manifest.permission.POST_NOTIFICATIONS }}, 7411);
+                ret.put("allowed", allowed);
+                ret.put("requested", true);
+                call.resolve(ret);
+                return;
+            }} catch (Exception e) {{
+            }}
+        }}
+        try {{
+            Intent i = new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+            i.putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, c.getPackageName());
+            i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            c.startActivity(i);
+        }} catch (Exception e) {{
+        }}
+        ret.put("allowed", allowed);
+        ret.put("requested", false);
+        call.resolve(ret);
+    }}
+
+    @PluginMethod
+    public void timesBar(PluginCall call) {{
+        Context c = getContext();
+        Boolean on = call.getBoolean("on", null);
+        if (on != null) RqAdhan.setBar(c, on.booleanValue());
+        boolean state = RqAdhan.barOn(c);
+        boolean posted = false;
+        if (state) posted = RqAdhan.notifyTimes(c);
+        else RqAdhan.cancelBar(c);
+        JSObject ret = new JSObject();
+        ret.put("on", state);
+        ret.put("posted", posted);
+        ret.put("allowed", RqAdhan.notificationsAllowed(c));
+        call.resolve(ret);
+    }}
+
+    @PluginMethod
     public void tally(PluginCall call) {{
         Context c = getContext();
         JSObject ret = new JSObject();
@@ -1206,6 +1420,83 @@ public class RqReminders {{
         prefs(c).edit().putLong("next_" + kind, at).apply();
     }}
 
+    static final int MAX_SMART = 80;
+
+    static int piFlags() {{
+        int f = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= 23) f |= PendingIntent.FLAG_IMMUTABLE;
+        return f;
+    }}
+
+    /* تذكيرات الأوقات الثابتة (الصباح والمساء والضحى والنوم والقيام والجمعة والصيام):
+       الصفحة تحسب أوقاتها القادمة من مواقيت المستخدم وترسلها، فنضع لكل وقت منبّهًا.
+       كل نوع له مقعد إشعار ثابت، فالجديد يبدّل القديم ولا يتكدس. */
+    static void armSmart(Context c) {{
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        try {{
+            JSONArray prev = new JSONArray(prefs(c).getString("smartPrev", "[]"));
+            for (int i = 0; i < prev.length(); i++) {{
+                int code = prev.optInt(i, 0);
+                if (code == 0) continue;
+                Intent oi = new Intent(c, ReminderAlarmReceiver.class);
+                oi.setAction("com.rafeeqalqalb.SMART");
+                am.cancel(PendingIntent.getBroadcast(c, code, oi, piFlags()));
+            }}
+        }} catch (Exception e) {{
+        }}
+        JSONArray codes = new JSONArray();
+        JSONArray list = plan(c).optJSONArray("smart");
+        long now = System.currentTimeMillis();
+        int n = 0;
+        if (list != null) {{
+            for (int i = 0; i < list.length() && n < MAX_SMART; i++) {{
+                JSONObject o = list.optJSONObject(i);
+                if (o == null) continue;
+                long t = o.optLong("t");
+                if (t <= now + 5000L) continue;
+                int code = (int) ((t / 1000L) % 2000000000L);
+                Intent ii = new Intent(c, ReminderAlarmReceiver.class);
+                ii.setAction("com.rafeeqalqalb.SMART");
+                ii.putExtra("smart", o.optString("id", ""));
+                ii.putExtra("t", t);
+                PendingIntent pi = PendingIntent.getBroadcast(c, code, ii, piFlags());
+                try {{
+                    boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
+                    if (exact) {{
+                        am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi);
+                    }} else {{
+                        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi);
+                    }}
+                }} catch (Exception e) {{
+                    try {{
+                        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi);
+                    }} catch (Exception e2) {{
+                    }}
+                }}
+                codes.put(code);
+                n++;
+            }}
+        }}
+        prefs(c).edit().putString("smartPrev", codes.toString()).apply();
+    }}
+
+    static void fireSmart(Context c, String id, long t) {{
+        JSONArray list = plan(c).optJSONArray("smart");
+        if (list == null) return;
+        for (int i = 0; i < list.length(); i++) {{
+            JSONObject o = list.optJSONObject(i);
+            if (o == null) continue;
+            if (!id.equals(o.optString("id", ""))) continue;
+            if (t > 0 && o.optLong("t") != t) continue;
+            if (inQuiet(c)) return;
+            RqAdhan.ensureChannel(c);
+            RqAdhan.notifyReminder(c, o.optString("title", "تذكير"), o.optString("body", ""),
+                RqAdhan.smartSlot(id));
+            return;
+        }}
+    }}
+
     static int armAll(Context c) {{
         int n = 0;
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
@@ -1221,6 +1512,7 @@ public class RqReminders {{
                 n++;
             }}
         }}
+        armSmart(c);
         return n;
     }}
 
@@ -1233,7 +1525,11 @@ public class RqReminders {{
                 RqAdhan.ensureChannel(c);
                 String body = item.optString("b", "");
                 if (body.indexOf("{{c}}") >= 0) body = body.replace("{{c}}", arNum(bumpTally(c, kind)));
-                RqAdhan.notifyReminder(c, item.optString("t", "تذكير"), body);
+                int slot = RqAdhan.REMIND_ID;
+                if ("ayah".equals(kind)) slot = RqAdhan.SLOT_AYAH;
+                else if ("memo".equals(kind)) slot = RqAdhan.SLOT_MEMO;
+                else slot = RqAdhan.SLOT_DHIKR;
+                RqAdhan.notifyReminder(c, item.optString("t", "تذكير"), body, slot);
             }}
             prefs(c).edit().putInt("idx_" + kind, (idx + 1) % pool.length()).apply();
         }}
@@ -1251,6 +1547,13 @@ import android.content.Intent;
 public class ReminderAlarmReceiver extends BroadcastReceiver {{
     @Override
     public void onReceive(Context context, Intent intent) {{
+        if (intent != null && "com.rafeeqalqalb.SMART".equals(intent.getAction())) {{
+            String sid = intent.getStringExtra("smart");
+            if (sid != null && sid.length() > 0) {{
+                RqReminders.fireSmart(context, sid, intent.getLongExtra("t", 0L));
+                return;
+            }}
+        }}
         String kind = intent == null ? null : intent.getStringExtra("kind");
         if (kind == null || kind.length() == 0) kind = "dhikr";
         RqReminders.fire(context, kind);
@@ -1258,6 +1561,111 @@ public class ReminderAlarmReceiver extends BroadcastReceiver {{
 }}
 """
 
+
+ICON_TPL = """<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:pathData="%s" />
+</vector>
+"""
+
+# أيقونة مستقلة لكل نوع تذكير، كلها أحادية اللون كما يشترط أندرويد للأيقونة الصغيرة
+ICONS = {
+    "ic_stat_dhikr": "M12,2.4C7.6,6.1 4.6,9.9 4.6,13.8a7.4,7.4 0 0,0 14.8,0C19.4,9.9 16.4,6.1 12,2.4zM12,5.6c2.8,2.6 4.6,5.3 4.6,8.2a4.6,4.6 0 0,1 -9.2,0C7.4,10.9 9.2,8.2 12,5.6z",
+    "ic_stat_ayah": "M4,3h6.2a2,2 0 0,1 1.8,1.1v15.2a3.4,3.4 0 0,0 -2.1,-0.8H4zM20,3h-6.2a2,2 0 0,0 -1.8,1.1v15.2a3.4,3.4 0 0,1 2.1,-0.8H20z",
+    "ic_stat_sabah": "M11,1h2v3.2h-2zM11,19.8h2V23h-2zM1,11h3.2v2H1zM19.8,11H23v2h-3.2zM4.2,5.6l1.4,-1.4 2.3,2.3 -1.4,1.4zM16.1,17.5l1.4,-1.4 2.3,2.3 -1.4,1.4zM4.2,18.4l2.3,-2.3 1.4,1.4 -2.3,2.3zM16.1,6.5l2.3,-2.3 1.4,1.4 -2.3,2.3zM12,6.6a5.4,5.4 0 1,1 0,10.8a5.4,5.4 0 0,1 0,-10.8zM12,8.6a3.4,3.4 0 1,0 0,6.8a3.4,3.4 0 0,0 0,-6.8z",
+    "ic_stat_masa": "M20.4,14.6A8.8,8.8 0 0,1 9.4,3.6A9.2,9.2 0 1,0 20.4,14.6z",
+    "ic_stat_qiyam": "M13.6,13.2A7.4,7.4 0 0,1 6.2,3.4A8.6,8.6 0 1,0 13.6,13.2zM17.4,3.2l1,2.1 2.2,0.9 -2.2,0.9 -1,2.1 -1,-2.1 -2.2,-0.9 2.2,-0.9z",
+    "ic_stat_jumua": "M11,2.6a1.4,1.4 0 1,1 2,1.3v1.3l4.4,2.6a2,2 0 0,1 1,1.7V13h-2.2V21H6.8v-8H4.6V9.5a2,2 0 0,1 1,-1.7L10,5.2V3.9a1.4,1.4 0 0,1 1,-1.3zM10.6,15v6h2.8v-6z",
+    "ic_stat_siyam": "M12,2.2a1.6,1.6 0 0,1 1.6,1.6v1.4a8.2,8.2 0 0,1 3.2,1.6l1.2,-0.9a1.6,1.6 0 1,1 1.6,2.4l-1,0.7a8.4,8.4 0 0,1 0,3.6l1,0.7a1.6,1.6 0 1,1 -1.6,2.4l-1.2,-0.9a8.2,8.2 0 0,1 -3.2,1.6v1.4a1.6,1.6 0 0,1 -3.2,0v-1.4a8.2,8.2 0 0,1 -3.2,-1.6l-1.2,0.9a1.6,1.6 0 1,1 -1.6,-2.4l1,-0.7a8.4,8.4 0 0,1 0,-3.6l-1,-0.7A1.6,1.6 0 1,1 5.4,5.9l1.2,0.9a8.2,8.2 0 0,1 3.2,-1.6V3.8A1.6,1.6 0 0,1 12,2.2zM12,7.4a4.6,4.6 0 1,0 0,9.2a4.6,4.6 0 0,0 0,-9.2z",
+}
+
+# بطاقة شريط المواقيت: عنوان الصلاة القادمة ووقتها، عدّاد تنازلي، شريط تقدّم، ومضى على السابقة
+LAYOUT_TIMES = """<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingTop="6dp"
+    android:paddingBottom="2dp">
+
+    <TextView
+        android:id="@+id/rq_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        android:textColor="#FFFFFFFF"
+        android:maxLines="1" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingTop="3dp">
+
+        <TextView
+            android:id="@+id/rq_left"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="13sp"
+            android:textColor="#FFC8A24A" />
+
+        <Chronometer
+            android:id="@+id/rq_count"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:textColor="#FFFFFFFF" />
+    </LinearLayout>
+
+    <ProgressBar
+        android:id="@+id/rq_bar"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="4dp"
+        android:layout_marginTop="6dp"
+        android:max="1000"
+        android:progress="0"
+        android:progressTint="#FFC8A24A" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingTop="5dp">
+
+        <TextView
+            android:id="@+id/rq_prev"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="11sp"
+            android:textColor="#B3FFFFFF" />
+
+        <Chronometer
+            android:id="@+id/rq_prev_val"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="5dp"
+            android:textSize="11sp"
+            android:textColor="#B3FFFFFF" />
+
+        <TextView
+            android:id="@+id/rq_app"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:textSize="11sp"
+            android:gravity="end"
+            android:textColor="#80FFFFFF" />
+    </LinearLayout>
+</LinearLayout>
+"""
 
 GRADLE = os.path.join(ROOT, "android", "app", "build.gradle")
 
@@ -1361,6 +1769,14 @@ def main():
     os.makedirs(drawable, exist_ok=True)
     with open(os.path.join(drawable, "ic_stat_adhan.xml"), "w", encoding="utf-8") as fh:
         fh.write(ICON_XML)
+    for icon_name, path_data in ICONS.items():
+        with open(os.path.join(drawable, icon_name + ".xml"), "w", encoding="utf-8") as fh:
+            fh.write(ICON_TPL % path_data)
+    layout_dir = os.path.join(MAIN, "res", "layout")
+    os.makedirs(layout_dir, exist_ok=True)
+    with open(os.path.join(layout_dir, "rq_times.xml"), "w", encoding="utf-8") as fh:
+        fh.write(LAYOUT_TIMES)
+    print("android-adhan: wrote " + str(len(ICONS)) + " notification icons and the times card layout")
 
     files = {
         "RqAdhan.java": RQ_ADHAN,
