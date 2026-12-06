@@ -3,15 +3,42 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>رَفِيقُ الْقَلْبِ — الطفل المسلم</title>
+<title>رَفِيقُ الْقَلْبِ — ركن الطفل</title>
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/mockup.css">
 <style>
-  .kid-box{background:var(--card2);border:1px solid var(--gold-faint);border-radius:14px;padding:12px;margin-bottom:10px}
-  .kid-box .kt{font-size:.92rem;font-weight:800;color:var(--gold-light);margin-bottom:6px;display:flex;align-items:center;gap:6px}
-  .kid-box .kb{font-size:.85rem;color:var(--text-cream);line-height:1.9}
-  .stars{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
-  .stars span{font-size:1.15rem;line-height:1}
+
+.kstep{background:var(--card2);border:1px solid var(--gold-faint);border-radius:16px;padding:12px 14px;margin:10px 0}
+.kstep .kn{display:inline-flex;width:28px;height:28px;border-radius:9px;background:var(--gold-faint);color:var(--gold);align-items:center;justify-content:center;font-weight:800;font-size:.85rem;margin-inline-end:8px}
+.kstep .kt{font-size:.98rem;font-weight:700;line-height:1.9}
+.kstep .kwhy{display:none;margin-top:8px;font-size:.8rem;color:var(--ink-faint);line-height:1.8;border-top:1px dashed var(--gold-faint);padding-top:8px}
+.kstep.open .kwhy{display:block}
+.kwhy-btn{background:none;border:none;color:var(--gold);font-family:inherit;font-size:.78rem;font-weight:700;padding:8px 0;cursor:pointer;min-height:44px}
+.krow{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.krow .btn{flex:1;min-width:130px}
+.kbadges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.kb{border:1px solid var(--gold-faint);border-radius:14px;padding:10px 6px;text-align:center;background:var(--card2);opacity:.45}
+.kb.on{opacity:1;border-color:var(--gold-line);background:var(--gold-faint)}
+.kb .kbi{font-size:1.25rem;line-height:1.4}
+.kb .kbn{font-size:.68rem;color:var(--ink-faint);margin-top:4px;line-height:1.5}
+.kb.on .kbn{color:var(--ink)}
+.ktable{width:100%;border-collapse:collapse;font-size:.76rem}
+.ktable th,.ktable td{border-bottom:1px solid var(--gold-faint);padding:7px 5px;text-align:right;line-height:1.7}
+.ktable th{color:var(--gold);font-weight:700}
+.kpick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.kpick button{border:1px solid var(--gold-faint);background:var(--card2);color:var(--ink);border-radius:12px;padding:10px 8px;font-family:inherit;font-size:.82rem;line-height:1.6;text-align:right;min-height:56px}
+.kpick button.done{border-color:var(--gold);background:var(--gold-faint);color:var(--gold);font-weight:800}
+.kpray{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.kpray .kp{border:1px solid var(--gold-faint);border-radius:16px;padding:12px;background:var(--card2);text-align:center}
+.kpray .kp .kpn{font-weight:800;font-size:.9rem}
+.kpray .kp .kpt{font-size:.8rem;color:var(--gold);margin-top:4px}
+.kpray .kp .kps{font-size:.72rem;color:var(--ink-faint);margin-top:4px}
+.kpray .kp.ready{border-color:var(--gold-line)}
+.kpray .kp.done{border-color:var(--gold);background:var(--gold-faint)}
+.kpray .kp button{margin-top:8px;width:100%}
+.kstarline{display:flex;align-items:center;gap:10px;margin-top:8px}
+.kstarline .big{font-size:1.6rem;font-weight:800;color:var(--gold)}
+
 </style>
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
@@ -24,56 +51,51 @@
   <div id="app"></div>
 </div>
 <script src="js/core.js"></script>
-<script src="js/reminders.js"></script>
+<script src="js/kids.js"></script>
 <script>
-RQ.chrome('sections.html','الطفل المسلم','وضوء وصلاة ونجوم تشجيع');
-const KEY='sakina_kid_stars';
-let stars=Number(localStorage.getItem(KEY)||'0');
-function saveStars(){localStorage.setItem(KEY,String(stars))}
-function starRow(){
-  const n=Math.min(stars,21);
-  return '<div class="stars">'+Array.from({length:n}).map(()=>'<span>⭐</span>').join('')+(stars>21?'<span class="faint" style="font-size:.8rem">+'+RQ.AR(stars-21)+'</span>':'')+'</div>';
+
+RQ.chrome('sections.html','ركن الطفل','وضوء وصلاة ونجوم تشجيع');
+const IC={
+ wudu:'<path d="M12 3c3 3.5 5 6 5 8.5a5 5 0 11-10 0C7 9 9 6.5 12 3z"/>',
+ salah:'<path d="M12 3c2.5 2 4 3.5 4 6H8c0-2.5 1.5-4 4-6z"/><path d="M4 21v-9h16v9"/><path d="M2 21h20"/><path d="M9 21v-5h6v5"/>',
+ star:'<path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/>',
+ parents:'<path d="M16 11a4 4 0 10-8 0"/><path d="M4 21v-2a6 6 0 0112 0v2"/><circle cx="12" cy="7" r="3.2"/>',
+ friends:'<circle cx="9" cy="8" r="3"/><path d="M3 21v-2a6 6 0 0112 0v2"/><path d="M17 11a3 3 0 100-6"/><path d="M21 21v-2a5 5 0 00-3-4.6"/>'
+};
+const TILES=[
+ ['kids-wudu.html','أتوضأ مثل النبي ﷺ','عشر خطوات بالدليل','wudu','#34a853'],
+ ['kids-salah.html','أصلّي','خطوات الصلاة وصلواتي اليوم','salah','#4a8fe7'],
+ ['#stars','نجومي وشاراتي','نجوم وأيام متتابعة','star','#e0be52'],
+ ['kids-parents.html','لأولياء الأمور','خلاصة عملية وأدلة','parents','#a855f7'],
+ ['kids-companions.html','الصحبة الصالحة','أصحاب النبي ﷺ','friends','#f472b6']
+];
+function tile([h,t,s,ic,c]){
+ return `<a class="g3" href="${h}"><span class="gic" style="background:${RQ.hexA(c,.14)};border-color:${RQ.hexA(c,.45)};color:${c}"><svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round">${IC[ic]}</svg></span><b>${t}</b></a>`;
+}
+function toast(m){const t=document.getElementById('ktoast');t.textContent=m;t.style.display='block';clearTimeout(t._x);t._x=setTimeout(()=>t.style.display='none',2200)}
+function drawBadges(){
+ const defs=window.KDEFS||[],have=RQKids.earned();
+ return defs.map(b=>`<div class="kb${have.indexOf(b.id)>=0?' on':''}"><div class="kbi">${have.indexOf(b.id)>=0?'★':'☆'}</div><div class="kbn">${b.t}</div></div>`).join('');
 }
 function render(){
-  document.getElementById('app').innerHTML=`
-  <div class="card gold"><h3><span class="n">☺</span> ركن الطفل المسلم</h3>
-    <div class="muted" style="line-height:1.9">خطوات مبسطة لتعليم الوضوء والصلاة، ونجوم تشجيع يومية تُحفظ على جهازك.</div></div>
-
-  <div class="card">
-    <div class="kid-box">
-      <div class="kt"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8"><path d="M12 3l7 8a7 7 0 11-14 0z"/></svg> خطوات الوضوء</div>
-      <div class="kb">١. النية والبسملة · ٢. غسل الكفين والوجه · ٣. غسل اليدين للمرفقين · ٤. مسح الرأس والأذنين · ٥. غسل الرجلين للكعبين.</div>
-    </div>
-    <div class="kid-box">
-      <div class="kt"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8"><path d="M12 3c2.5 2 4 3.5 4 6H8c0-2.5 1.5-4 4-6z"/><path d="M4 21v-9h16v9"/><path d="M2 21h20"/><path d="M9 21v-5h6v5"/></svg> الصلوات الخمس</div>
-      <div class="kb">الفجر (ركعتان) · الظهر (٤) · العصر (٤) · المغرب (٣) · العشاء (٤).</div>
-    </div>
-    <div class="kid-box">
-      <div class="kt"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8"><path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/></svg> أركان الإسلام</div>
-      <div class="kb">الشهادتان · الصلاة · الزكاة · صوم رمضان · حج البيت لمن استطاع.</div>
-    </div>
-    <div class="kid-box" style="margin-bottom:0">
-      <div class="kt"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8"><path d="M4 12h16M12 4v16"/></svg> أذكار صغيرة</div>
-      <div class="kb">قبل الأكل: «بسم الله». بعده: «الحمد لله». قبل النوم: «باسمك اللهم أموت وأحيا». وعند الخروج: «بسم الله، توكلت على الله».</div>
-    </div>
-  </div>
-
-  <div class="card gold">
-    <h3><span class="n">★</span> نجوم اليوم</h3>
-    <div class="muted">كل صلاة أو ذكر أو خُلق حسن يُضاف له نجم، والتشجيع يكون بالكلمة قبل النجمة.</div>
-    <div style="font-size:1.05rem;font-weight:800;color:var(--gold);margin-top:8px">${RQ.AR(stars)} نجمة</div>
-    ${starRow()}
-    <button class="btn" id="addStar" style="margin-top:10px">+ إضافة نجمة</button>
-    <button class="btn ghost" id="resetStars" style="margin-top:8px">تصفير نجوم اليوم</button>
-  </div>
-
-  <div class="card"><h3><span class="n">‹</span> لأولياء الأمور</h3>
-    <div class="muted" style="line-height:1.9;font-size:.85rem">هذه الصفحة للتذكير والتعليم المبسط، وليست بديلًا عن تعليم الأهل. النجوم تُحفظ على هذا الجهاز فقط.</div>
-    <a class="btn ghost" href="kids-companions.html" style="margin-top:10px">الصحبة الصالحة ‹</a></div>`;
-  document.getElementById('addStar').onclick=()=>{stars++;saveStars();render()};
-  document.getElementById('resetStars').onclick=()=>{stars=0;saveStars();render()};
+ const st=RQKids.streak(), n=RQKids.total();
+ document.getElementById('app').innerHTML=`
+ <div class="card gold"><h3><span class="n">☺</span> ركن الطفل</h3>
+   <div class="muted" style="line-height:1.9">خطوات مبسطة للوضوء والصلاة، ونجوم على الفعل — والكلمة الطيبة قبل النجمة.</div></div>
+ <div class="grid3">${TILES.map(tile).join('')}</div>
+ <div class="card" id="stars"><h3><span class="n">★</span> نجومي وشاراتي</h3>
+   <div class="kstarline"><span class="big">${RQ.AR(n)}</span><span class="faint">نجمة في المجموع · اليوم ${RQ.AR(RQKids.todayStars())} من ${RQ.AR(10)}</span></div>
+   <div class="faint" style="margin-top:8px">أيام متتابعة: ${RQ.AR(st.cur||0)} · أفضل سلسلة: ${RQ.AR(st.best||0)}</div>
+   <div class="muted" style="margin-top:6px;font-size:.8rem">${st.cur>0?'ما شاء الله، واصل غدًا.':'غدًا نبدأ من جديد.'}</div>
+   <div class="kbadges">${drawBadges()}</div>
+ </div>
+ <div class="card"><h3><span class="n">‹</span> لكل شيء وقته</h3>
+   <div class="muted" style="line-height:1.9;font-size:.85rem">النجوم تُحفظ على هذا الجهاز فقط، ولا تُخصم أبدًا. الشارات تُفتح عند تحقق شرطها ولا تُسحب.</div>
+ </div>
+ <div id="ktoast" style="display:none;position:fixed;bottom:96px;inset-inline:16px;background:var(--card);border:1px solid var(--gold-line);color:var(--gold);border-radius:14px;padding:10px 14px;text-align:center;font-weight:700;z-index:60"></div>`;
 }
-render();
+fetch('data/kids.json').then(r=>r.json()).then(d=>{window.KDEFS=d.badges||[];RQKids.setDefs(window.KDEFS);render()}).catch(()=>{window.KDEFS=[];render()});
+
 </script>
 </body>
 </html>

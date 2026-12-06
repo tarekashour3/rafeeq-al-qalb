@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>رَفِيقُ الْقَلْبِ — لأولياء الأمور</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/mockup.css">
+<style>
+
+.kstep{background:var(--card2);border:1px solid var(--gold-faint);border-radius:16px;padding:12px 14px;margin:10px 0}
+.kstep .kn{display:inline-flex;width:28px;height:28px;border-radius:9px;background:var(--gold-faint);color:var(--gold);align-items:center;justify-content:center;font-weight:800;font-size:.85rem;margin-inline-end:8px}
+.kstep .kt{font-size:.98rem;font-weight:700;line-height:1.9}
+.kstep .kwhy{display:none;margin-top:8px;font-size:.8rem;color:var(--ink-faint);line-height:1.8;border-top:1px dashed var(--gold-faint);padding-top:8px}
+.kstep.open .kwhy{display:block}
+.kwhy-btn{background:none;border:none;color:var(--gold);font-family:inherit;font-size:.78rem;font-weight:700;padding:8px 0;cursor:pointer;min-height:44px}
+.krow{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.krow .btn{flex:1;min-width:130px}
+.kbadges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.kb{border:1px solid var(--gold-faint);border-radius:14px;padding:10px 6px;text-align:center;background:var(--card2);opacity:.45}
+.kb.on{opacity:1;border-color:var(--gold-line);background:var(--gold-faint)}
+.kb .kbi{font-size:1.25rem;line-height:1.4}
+.kb .kbn{font-size:.68rem;color:var(--ink-faint);margin-top:4px;line-height:1.5}
+.kb.on .kbn{color:var(--ink)}
+.ktable{width:100%;border-collapse:collapse;font-size:.76rem}
+.ktable th,.ktable td{border-bottom:1px solid var(--gold-faint);padding:7px 5px;text-align:right;line-height:1.7}
+.ktable th{color:var(--gold);font-weight:700}
+.kpick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.kpick button{border:1px solid var(--gold-faint);background:var(--card2);color:var(--ink);border-radius:12px;padding:10px 8px;font-family:inherit;font-size:.82rem;line-height:1.6;text-align:right;min-height:56px}
+.kpick button.done{border-color:var(--gold);background:var(--gold-faint);color:var(--gold);font-weight:800}
+.kpray{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.kpray .kp{border:1px solid var(--gold-faint);border-radius:16px;padding:12px;background:var(--card2);text-align:center}
+.kpray .kp .kpn{font-weight:800;font-size:.9rem}
+.kpray .kp .kpt{font-size:.8rem;color:var(--gold);margin-top:4px}
+.kpray .kp .kps{font-size:.72rem;color:var(--ink-faint);margin-top:4px}
+.kpray .kp.ready{border-color:var(--gold-line)}
+.kpray .kp.done{border-color:var(--gold);background:var(--gold-faint)}
+.kpray .kp button{margin-top:8px;width:100%}
+.kstarline{display:flex;align-items:center;gap:10px;margin-top:8px}
+.kstarline .big{font-size:1.6rem;font-weight:800;color:var(--gold)}
+
+</style>
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png">
+<link rel="stylesheet" href="css/audit-fixes.css">
+</head>
+<body>
+<div class="page">
+  <header class="topbar"></header>
+  <div id="app"></div>
+</div>
+<script src="js/core.js"></script>
+<script src="js/kids.js"></script>
+<script>
+
+RQ.chrome('kids.html','لأولياء الأمور','خلاصة عملية وأدلة');
+let D=null;
+function toast(m){const t=document.getElementById('ktoast');t.textContent=m;t.style.display='block';clearTimeout(t._x);t._x=setTimeout(()=>t.style.display='none',2200)}
+function render(){
+ const P=D.parents, st=RQKids.streak();
+ document.getElementById('app').innerHTML=`
+ <div class="card gold"><h3><span class="n">☺</span> لأولياء الأمور</h3>
+   <div class="muted" style="line-height:1.9">هذه الصفحة للتذكير والتعليم المبسط، وليست بديلًا عن تعليم الأهل.</div></div>
+ <div class="card"><h3><span class="n">١</span> خلاصة عملية</h3>
+   ${P.summary.map(s=>`<div class="muted" style="line-height:2;margin-top:6px">• ${s}</div>`).join('')}</div>
+ <div class="card"><h3><span class="n">٢</span> حال الطفل الآن</h3>
+   <div class="muted" style="line-height:2">النجوم: ${RQ.AR(RQKids.total())} · أيام متتابعة: ${RQ.AR(st.cur||0)} · أفضل سلسلة: ${RQ.AR(st.best||0)} · الشارات: ${RQ.AR(RQKids.earned().length)}</div>
+   <div class="krow" style="margin-top:10px">
+     <button class="btn ghost" id="star">+ نجمة (يدويًا)</button>
+     <button class="btn ghost" id="share">مشاركة التقرير</button>
+   </div>
+   <div class="faint" style="margin-top:8px;font-size:.76rem">النجمة اليدوية هنا فقط، لا في صفحة الطفل. النجوم لا تُخصم أبدًا.</div>
+ </div>
+ <div class="card"><h3><span class="n">٣</span> الأدلة</h3>
+   <table class="ktable"><thead><tr><th>المسألة</th><th>الدليل</th><th>الحكم</th></tr></thead>
+   <tbody>${P.evidence.map(e=>`<tr><td>${e.step}</td><td>${e.src}</td><td>${e.grade}</td></tr>`).join('')}</tbody></table>
+ </div>
+ <div class="card"><h3><span class="n">٤</span> ما لا يدخل التطبيق</h3>
+   ${P.notIncluded.map(s=>`<div class="muted" style="line-height:1.9;margin-top:6px;font-size:.82rem">• ${s}</div>`).join('')}
+   <div class="faint" style="margin-top:8px;font-size:.78rem">وقاعدة عامة: قصص الأنبياء تُروى كما في القرآن، بلا تفاصيل مضافة من كتب القصص الشعبية.</div>
+ </div>
+ <div class="card"><h3><span class="n">🔒</span> الخصوصية</h3>
+   <div class="muted" style="line-height:1.9">${P.privacy}</div>
+   <div class="faint" style="margin-top:8px;font-size:.76rem">لا حساب، لا إعلانات، لا تتبّع، ولا مقارنة بين الأطفال.</div>
+ </div>
+ <div class="card"><button class="btn ghost" id="reset">تصفير تقدّم الطفل على هذا الجهاز</button></div>
+ <div id="ktoast" style="display:none;position:fixed;bottom:96px;inset-inline:16px;background:var(--card);border:1px solid var(--gold-line);color:var(--gold);border-radius:14px;padding:10px 14px;text-align:center;font-weight:700;z-index:60"></div>`;
+ document.getElementById('star').onclick=()=>{const r=RQKids.award('akhlaq','موقف خلق');toast(r.ok?'نجمة أُضيفت':'بلغت نجوم اليوم');render()};
+ document.getElementById('share').onclick=async()=>{const r=await RQ.shareText(RQKids.report());toast(r==='copied'?'تم نسخ التقرير':r?'تمت المشاركة':'تعذّرت المشاركة')};
+ document.getElementById('reset').onclick=()=>{if(confirm('تصفير كل تقدّم الطفل على هذا الجهاز؟')){RQKids.reset();toast('تم التصفير');render()}};
+}
+fetch('data/kids.json').then(r=>r.json()).then(d=>{D=d;RQKids.setDefs(d.badges||[]);render()}).catch(()=>{document.getElementById('app').innerHTML='<div class="card">تعذّر تحميل المحتوى.</div>'});
+
+</script>
+</body>
+</html>

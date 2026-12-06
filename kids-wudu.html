@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>رَفِيقُ الْقَلْبِ — أتوضأ مثل النبي ﷺ</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/mockup.css">
+<style>
+
+.kstep{background:var(--card2);border:1px solid var(--gold-faint);border-radius:16px;padding:12px 14px;margin:10px 0}
+.kstep .kn{display:inline-flex;width:28px;height:28px;border-radius:9px;background:var(--gold-faint);color:var(--gold);align-items:center;justify-content:center;font-weight:800;font-size:.85rem;margin-inline-end:8px}
+.kstep .kt{font-size:.98rem;font-weight:700;line-height:1.9}
+.kstep .kwhy{display:none;margin-top:8px;font-size:.8rem;color:var(--ink-faint);line-height:1.8;border-top:1px dashed var(--gold-faint);padding-top:8px}
+.kstep.open .kwhy{display:block}
+.kwhy-btn{background:none;border:none;color:var(--gold);font-family:inherit;font-size:.78rem;font-weight:700;padding:8px 0;cursor:pointer;min-height:44px}
+.krow{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.krow .btn{flex:1;min-width:130px}
+.kbadges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.kb{border:1px solid var(--gold-faint);border-radius:14px;padding:10px 6px;text-align:center;background:var(--card2);opacity:.45}
+.kb.on{opacity:1;border-color:var(--gold-line);background:var(--gold-faint)}
+.kb .kbi{font-size:1.25rem;line-height:1.4}
+.kb .kbn{font-size:.68rem;color:var(--ink-faint);margin-top:4px;line-height:1.5}
+.kb.on .kbn{color:var(--ink)}
+.ktable{width:100%;border-collapse:collapse;font-size:.76rem}
+.ktable th,.ktable td{border-bottom:1px solid var(--gold-faint);padding:7px 5px;text-align:right;line-height:1.7}
+.ktable th{color:var(--gold);font-weight:700}
+.kpick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.kpick button{border:1px solid var(--gold-faint);background:var(--card2);color:var(--ink);border-radius:12px;padding:10px 8px;font-family:inherit;font-size:.82rem;line-height:1.6;text-align:right;min-height:56px}
+.kpick button.done{border-color:var(--gold);background:var(--gold-faint);color:var(--gold);font-weight:800}
+.kpray{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.kpray .kp{border:1px solid var(--gold-faint);border-radius:16px;padding:12px;background:var(--card2);text-align:center}
+.kpray .kp .kpn{font-weight:800;font-size:.9rem}
+.kpray .kp .kpt{font-size:.8rem;color:var(--gold);margin-top:4px}
+.kpray .kp .kps{font-size:.72rem;color:var(--ink-faint);margin-top:4px}
+.kpray .kp.ready{border-color:var(--gold-line)}
+.kpray .kp.done{border-color:var(--gold);background:var(--gold-faint)}
+.kpray .kp button{margin-top:8px;width:100%}
+.kstarline{display:flex;align-items:center;gap:10px;margin-top:8px}
+.kstarline .big{font-size:1.6rem;font-weight:800;color:var(--gold)}
+
+</style>
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png">
+<link rel="stylesheet" href="css/audit-fixes.css">
+</head>
+<body>
+<div class="page">
+  <header class="topbar"></header>
+  <div id="app"></div>
+</div>
+<script src="js/core.js"></script>
+<script src="js/kids.js"></script>
+<script>
+
+RQ.chrome('kids.html','أتوضأ مثل النبي ﷺ','عشر خطوات بالدليل');
+let D=null;
+function toast(m){const t=document.getElementById('ktoast');t.textContent=m;t.style.display='block';clearTimeout(t._x);t._x=setTimeout(()=>t.style.display='none',2200)}
+function speak(txt){
+  try{
+    if(!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(txt); u.lang='ar-SA'; u.rate=.9; speechSynthesis.speak(u);
+  }catch(e){}
+}
+function stepsHtml(){
+ return D.steps.map(s=>`<div class="kstep" data-i="${s.n}">
+   <div><span class="kn">${RQ.AR(s.n)}</span><span class="kt">${s.t}</span></div>
+   <button class="kwhy-btn" data-why="${s.n}">لماذا؟</button>
+   <div class="kwhy">${s.why}</div>
+ </div>`).join('');
+}
+function render(){
+ const ev=D.evidence;
+ document.getElementById('app').innerHTML=`
+ <div class="card gold"><h3><span class="n">☺</span> ${D.title}</h3>
+   <div class="muted" style="line-height:1.9">${D.note}</div></div>
+ <div class="card" id="list">${stepsHtml()}</div>
+ <div class="krow">
+   <button class="btn" id="teach">علّمني</button>
+   <button class="btn ghost" id="quiz">اختبرني</button>
+ </div>
+ <div class="card" id="quizBox" style="display:none"></div>
+ <div class="card"><h3><span class="n">✓</span> أتممت وضوئي</h3>
+   <div class="muted" style="font-size:.85rem">اضغط عندما تُتمّ الخطوات كاملة، لتُحسب لك نجمة اليوم.</div>
+   <button class="btn" id="done" style="margin-top:10px">أتممت الوضوء</button></div>
+ <div class="card"><details><summary style="cursor:pointer;color:var(--gold);font-weight:700">الدليل — لمن يريد أن يتأكد</summary>
+   <table class="ktable" style="margin-top:10px"><thead><tr><th>الخطوة</th><th>الدليل</th><th>الحكم</th></tr></thead>
+   <tbody>${ev.map(e=>`<tr><td>${e.step}</td><td>${e.src}</td><td>${e.grade}</td></tr>`).join('')}</tbody></table>
+   <div class="faint" style="margin-top:8px;font-size:.76rem">تنبيه لولي الأمر: المضمضة والاستنشاق واجبتان عند الحنابلة وسنة عند الجمهور، وكلاهما ثابت في صفة وضوء النبي ﷺ؛ والاختلاف في الحكم لا في الثبوت.</div>
+ </details></div>
+ <div id="ktoast" style="display:none;position:fixed;bottom:96px;inset-inline:16px;background:var(--card);border:1px solid var(--gold-line);color:var(--gold);border-radius:14px;padding:10px 14px;text-align:center;font-weight:700;z-index:60"></div>`;
+ document.querySelectorAll('[data-why]').forEach(b=>b.onclick=()=>{b.parentElement.classList.toggle('open')});
+ document.getElementById('teach').onclick=()=>{speak(D.steps.map(s=>s.n+'. '+s.t).join(' '));toast('أقرأ لك الخطوات بالترتيب')};
+ document.getElementById('quiz').onclick=startQuiz;
+ document.getElementById('done').onclick=()=>{
+   const r=RQKids.wuduDone();
+   if(r.ok){toast('ما شاء الله! نجمة لك');render();}
+   else toast(r.reason==='limit'?'بلغت نجوم اليوم — نكمل غدًا':'سُجّل وضوء اليوم من قبل');
+ };
+}
+function startQuiz(){
+ const box=document.getElementById('quizBox');
+ box.style.display='block';
+ const order=D.steps.map(s=>s.n);
+ let shuffled=order.slice().sort(()=>Math.random()-.5);
+ let next=1;
+ const draw=()=>{
+   box.innerHTML=`<h3><span class="n">؟</span> رتّب الخطوات</h3>
+     <div class="muted" style="font-size:.85rem">اختر الخطوة رقم ${RQ.AR(next)} بالترتيب.</div>
+     <div class="kpick">${shuffled.map(n=>{const s=D.steps[n-1];return `<button data-n="${n}" ${n<next?'class="done"':''}>${s.t}</button>`}).join('')}</div>
+     <div class="faint" id="qmsg" style="margin-top:8px"></div>`;
+   box.querySelectorAll('button[data-n]').forEach(b=>b.onclick=()=>{
+     const n=+b.dataset.n;
+     if(n===next){next++;if(next>10){box.querySelector('#qmsg').textContent='أحسنت! رتّبتها كلها ✓';toast('أحسنت! ترتيب صحيح');setTimeout(()=>{box.style.display='none'},900);return}draw()}
+     else{box.querySelector('#qmsg').textContent='ليست هذه الخطوة رقم '+RQ.AR(next)+' — جرّب مرة أخرى، لا بأس.'}
+   });
+ };
+ draw();
+}
+fetch('data/kids.json').then(r=>r.json()).then(d=>{D=d.wudu;render()}).catch(()=>{document.getElementById('app').innerHTML='<div class="card">تعذّر تحميل المحتوى.</div>'});
+
+</script>
+</body>
+</html>
