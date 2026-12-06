@@ -338,16 +338,23 @@
   var $ = function (id) { return document.getElementById(id); };
   var BASE = "https://cdn.aladhan.com/audio/adhans/";
 
-  // Verified sources only (AlAdhan.com / Islamic Network). stop = approx. end of the opening takbeers (seconds).
+  // Verified sources only: AlAdhan.com (Islamic Network) and islamweb.net audio. stop = approx. end of the opening takbeers (seconds).
   var MUEZZINS = [
     { id: "alafasy1", name: "مشاري راشد العفاسي (١)", file: "a7.mp3", stop: 21 },
     { id: "alafasy2", name: "مشاري راشد العفاسي (٢)", file: "a9.mp3", stop: 19.6 },
     { id: "alafasy3", name: "مشاري راشد العفاسي (دبي)", file: "a4.mp3", stop: 22.5 },
     { id: "zahrani", name: "منصور الزهراني", file: "a11-mansour-al-zahrani.mp3", stop: 20 },
     { id: "nafees", name: "أحمد النفيس", file: "a1.mp3", stop: 26 },
-    { id: "ozcan", name: "الحافظ مصطفى أوزجان (تركيا)", file: "a2.mp3", stop: 20.4 }
+    { id: "ozcan", name: "الحافظ مصطفى أوزجان (تركيا)", file: "a2.mp3", stop: 20.4 },
+    { id: "abdulbasit", name: "أذان القاهرة — عبد الباسط عبد الصمد", file: "https://dl2.islamweb.net/Audio3/Adan/1026.mp3?download=1", stop: 10.3 },
+    { id: "makkah", name: "أذان الحرم المكي — علي بن أحمد ملا", file: "https://dl2.islamweb.net/Audio3/Adan/4003.mp3?download=1", stop: 11.6 },
+    { id: "madinah", name: "أذان المسجد النبوي — عصام البخاري", file: "https://dl2.islamweb.net/Audio3/Adan/4005.mp3?download=1", stop: 15 },
+    { id: "toobar", name: "أذان القاهرة — نصر الدين طوبار", file: "https://dl2.meshkatsound.com/Azan-Mesri/Azan-Nasredin_Toobar.mp3", stop: 21.3 },
+    { id: "shuaisha", name: "أذان القاهرة — أبو العينين شعيشع", file: "https://dl2.islamweb.net/Audio3/Adan/1024.mp3?download=1", stop: 20.4 },
+    { id: "refaat", name: "أذان القاهرة — محمد رفعت", file: "https://dl2.islamweb.net/Audio3/Adan/1027.mp3?download=1", stop: 9.6 },
+    { id: "husary", name: "أذان القاهرة — محمود خليل الحصري", file: "https://dl2.islamweb.net/Audio3/Adan/1030.mp3?download=1", stop: 12.1 },
+    { id: "ismail", name: "أذان مصر — مصطفى إسماعيل", file: "https://dl2.islamweb.net/Audio3/Adan/4035.mp3?download=1", stop: 20 }
   ];
-  var WISH_MISSING = "عبد الباسط عبد الصمد، الحرم المكي، الحرم المدني، نصر الدين طوبار، أبو العينين شعيشع، محمد رفعت، الحصري، مصطفى إسماعيل";
 
   var PR = ["fajr", "dhuhr", "asr", "maghrib", "isha"];
   var NAMES = { fajr: "الفجر", sunrise: "الشروق", dhuhr: "الظهر", asr: "العصر", maghrib: "المغرب", isha: "العشاء" };
@@ -451,7 +458,7 @@
   function playMuezzin(id, style, label) {
     var mz = mzById(id);
     if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
-    audio.src = BASE + mz.file;
+    audio.src = /^https?:/i.test(mz.file) ? mz.file : BASE + mz.file;
     audio.volume = S.volume / 100;
     stopAt = style === "takbeer" ? mz.stop : 0;
     var p = audio.play();
@@ -599,7 +606,7 @@
         '<div class="radio"></div><div class="mz-info"><div class="mz-name">' + m.name + '</div><div class="mz-sub">AlAdhan.com</div></div>' +
         '<button class="mini-btn" type="button" data-prev="' + m.id + '">' + (isPlay ? "■ إيقاف" : "▶ تجربة") + "</button></div>";
     }).join("");
-    $("mzNote").innerText = "غير متوفر حاليًا (لا يوجد مصدر مرخص واضح): " + WISH_MISSING + ".";
+    $("mzNote").innerText = "كل الأصوات تُبث من مصادرها: AlAdhan.com وislamweb.net وmeshkatsound. اضغط أي مؤذن للاستماع.";
   }
 
   function lblStyle(v) { return v === "takbeer" ? "تكبيرات" : "كامل"; }
@@ -657,7 +664,7 @@
     S.enabled = !S.enabled; save();
     if (S.enabled) {
       // this tap unlocks audio for the automatic playback later
-      audio.src = BASE + mzById(S.muezzin).file; audio.muted = true;
+      var _mz = mzById(S.muezzin); audio.src = /^https?:/i.test(_mz.file) ? _mz.file : BASE + _mz.file; audio.muted = true;
       var p = audio.play();
       if (p && p.then) p.then(function () { audio.pause(); audio.muted = false; unlocked = true; }).catch(function () { audio.muted = false; });
       try { if ("speechSynthesis" in window) { var u = new SpeechSynthesisUtterance(" "); u.volume = 0; window.speechSynthesis.speak(u); } } catch (e) {}
@@ -757,5 +764,6 @@
 })();
 </script>
 <script src="reminders.js"></script>
+<script src="js/native-adhan.js"></script>
 </body>
 </html>
