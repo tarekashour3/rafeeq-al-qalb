@@ -45,7 +45,10 @@ button,.act,.go,.lp,.tab,.chip,.mini,.mini-btn,.stbtn,.calnav,select,.rqtop a{mi
 .rq-flash{animation:rqflash 2.6s ease-out 1;border-radius:16px}
 @keyframes rqflash{0%,55%{box-shadow:0 0 0 3px var(--gold),0 0 26px 6px rgba(217,180,74,.35)}100%{box-shadow:0 0 0 0 transparent}}
 
-/* ---- شريط أوقات الصلاة في الرئيسية: الوقت الكامل للصلاة الحالية دون قصّ (٣٦٠ و٣٩٠) ---- */
+/* ---- شريط أوقات الصلاة في الرئيسية: وقت كامل وواضح لكل الصلوات (٣٦٠ و٣٩٠) ---- */
 .hero2 .pc{min-width:0;padding-left:1px;padding-right:1px;overflow:visible}
-.hero2 .pc .pt,.hero2 .pc.now .pt{white-space:nowrap;letter-spacing:0;font-variant-numeric:tabular-nums}
+.hero2 .pc .pt,.hero2 .pc.now .pt{white-space:nowrap;letter-spacing:0;font-variant-numeric:tabular-nums;
+  font-size:clamp(11.5px,3.15vw,12.8px);line-height:1.2}
 .hero2 #prow{overflow:visible}
+/* سطر «القادمة»: كان ١٢٫٥px فسُوء القراءة على خلفية داكنة */
+.hero2 .nextlbl{font-size:.84rem;letter-spacing:0}
