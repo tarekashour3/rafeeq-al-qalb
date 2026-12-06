@@ -553,7 +553,7 @@ public class BootReceiver extends BroadcastReceiver {{
 }}
 """
 
-RQ_SILENCE = """package {{package}};
+RQ_SILENCE = """package {package};
 
 import android.app.AlarmManager;
 import android.app.NotificationManager;
@@ -595,6 +595,7 @@ public class RqSilence {{
 
     /* إذن الوصول لعدم الإزعاج: أندرويد لا يسمح بتغيير وضع الرنين بدونه */
     static boolean granted(Context c) {{
+        if (Build.VERSION.SDK_INT < 23) return false;
         try {{
             NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
             return nm != null && nm.isNotificationPolicyAccessGranted();
@@ -676,7 +677,7 @@ public class RqSilence {{
     }}
 }}"""
 
-SILENCE_RECEIVER = """package {{package}};
+SILENCE_RECEIVER = """package {package};
 
 import android.content.BroadcastReceiver;
 import android.content.Context;
