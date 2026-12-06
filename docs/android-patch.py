@@ -18,6 +18,23 @@ import sys
 ROOT = os.getcwd()
 MANIFEST = os.path.join(ROOT, "android", "app", "src", "main", "AndroidManifest.xml")
 CONFIG = os.path.join(ROOT, "capacitor.config.json")
+RES = os.path.join(ROOT, "android", "app", "src", "main", "res")
+ICON_SRC = os.path.join(ROOT, "docs", "android-icons")
+ADAPTIVE_BG = "#09110E"
+DENSITIES = ["mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"]
+
+ADAPTIVE_XML = """<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_background" />
+    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+</adaptive-icon>
+"""
+
+BG_XML = """<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">%s</color>
+</resources>
+""" % ADAPTIVE_BG
 
 PERMS = [
     "android.permission.ACCESS_COARSE_LOCATION",
@@ -56,6 +73,65 @@ public class MainActivity extends BridgeActivity {{
 def fail(msg):
     print("android-patch: ERROR " + msg)
     sys.exit(1)
+
+
+def install_icons():
+    """Replace Capacitor's template launcher icon with the app icon (the dome).
+
+    Two things had to be fixed for this to land:
+      * Capacitor 6 generates an adaptive icon (res/mipmap-anydpi-v26/ic_launcher.xml
+        plus ic_launcher_foreground.png per density). On Android 8+ the adaptive
+        XML wins over the plain mipmap PNGs, so replacing only the PNGs changes
+        nothing visible.
+      * The old build step resized the icon with ImageMagick behind
+        `if command -v convert`, which silently did nothing on a runner without it.
+    The PNGs are committed under docs/android-icons (rendered from icons/icon-512.png,
+    the dome mark), so the build needs no image tools at all.
+    """
+    if not os.path.isdir(ICON_SRC):
+        fail("icon sources not found at " + ICON_SRC)
+
+    written = 0
+    for d in DENSITIES:
+        src_dir = os.path.join(ICON_SRC, "mipmap-" + d)
+        dst_dir = os.path.join(RES, "mipmap-" + d)
+        os.makedirs(dst_dir, exist_ok=True)
+        for name in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
+            src = os.path.join(src_dir, name)
+            if not os.path.isfile(src):
+                fail("missing icon source " + src)
+            with open(src, "rb") as fh:
+                blob = fh.read()
+            dst = os.path.join(dst_dir, name)
+            with open(dst, "wb") as fh:
+                fh.write(blob)
+            with open(dst, "rb") as fh:
+                if fh.read() != blob:
+                    fail("icon copy did not verify: " + dst)
+            written += 1
+
+    anydpi = os.path.join(RES, "mipmap-anydpi-v26")
+    os.makedirs(anydpi, exist_ok=True)
+    for name in ("ic_launcher.xml", "ic_launcher_round.xml"):
+        with open(os.path.join(anydpi, name), "w", encoding="utf-8") as fh:
+            fh.write(ADAPTIVE_XML)
+
+    values = os.path.join(RES, "values")
+    os.makedirs(values, exist_ok=True)
+    with open(os.path.join(values, "ic_launcher_background.xml"), "w", encoding="utf-8") as fh:
+        fh.write(BG_XML)
+
+    # Capacitor's default foreground/background drawables would shadow ours on some
+    # API levels; the adaptive XML above points at @mipmap and @color instead.
+    for stale in (
+        os.path.join(RES, "drawable", "ic_launcher_background.xml"),
+        os.path.join(RES, "drawable-anydpi-v24", "ic_launcher_foreground.xml"),
+    ):
+        if os.path.isfile(stale):
+            os.remove(stale)
+            print("android-patch: removed Capacitor default " + os.path.relpath(stale, ROOT))
+
+    print("android-patch: installed %d launcher PNGs + adaptive icon (background %s)" % (written, ADAPTIVE_BG))
 
 
 def main():
@@ -101,6 +177,8 @@ def main():
         if perm not in check:
             fail("verification failed, missing " + perm)
     print("android-patch: verified both location permissions are declared")
+
+    install_icons()
 
     # optional second stage: background adhan (docs/android-adhan.py)
     second = os.path.join(ROOT, "docs", "android-adhan.py")
