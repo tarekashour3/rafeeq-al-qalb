@@ -1153,7 +1153,7 @@ public class RqAdhanPlugin extends Plugin {{
         Context c = getContext();
         JSObject ret = new JSObject();
         boolean allowed = RqAdhan.notificationsAllowed(c);
-        if (!allowed && Build.VERSION.SDK_INT >= 33 && getActivity() != null) {{
+        if (!allowed && android.os.Build.VERSION.SDK_INT >= 33 && getActivity() != null) {{
             try {{
                 getActivity().requestPermissions(new String[] {{ android.Manifest.permission.POST_NOTIFICATIONS }}, 7411);
                 ret.put("allowed", allowed);
