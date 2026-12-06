@@ -21,7 +21,7 @@
 <script>
 RQ.chrome('sections.html','باب التوبة','الرجوع إلى الله خطوة بخطوة');
 
-const ICO={ayat:'book',ahadith:'scroll',istighfar:'beads',steps:'heart'};
+const ICO={ayat:'book',ahadith:'scroll',istighfar:'beads',steps:'heart',mistakes:'shield'};
 function head(s){
   const ic=ICO[s.id]||'star';
   return `<div class="sechead" id="${s.id}"><svg viewBox="0 0 24 24">${RQ.I[ic]||RQ.I.star}</svg>${s.title}</div>`;
@@ -65,6 +65,10 @@ function section(s){
     }
     return h;
   }
+  if(s.kind==='mistakes'){
+    return head(s)+s.items.map(it=>`<div class="card"><h3><span class="n">${it.n}</span>${it.head}</h3>
+      <div style="line-height:2;font-size:.93rem">${it.body}</div></div>`).join('');
+  }
   if(s.kind==='steps'){
     let h=head(s);
     if(s.note) h+=`<div class="card"><div class="muted" style="line-height:1.9">${s.note}</div></div>`;
@@ -73,7 +77,7 @@ function section(s){
         ?`<ul style="padding-inline-start:20px;line-height:2;margin:6px 0">${b.items.map(i=>`<li>${i}</li>`).join('')}</ul>`
         :`<div style="line-height:2;margin:6px 0">${b.html}</div>`).join('');
       const m=/^([٠-٩0-9]+)\.\s*(.+)$/.exec(sub.title);
-      const badge=m?m[1]:'✦', ttl=m?m[2]:sub.title;
+      let badge=m?m[1]:(sub.title.indexOf('الشرط الرابع')===0?'٤':'✦'), ttl=m?m[2]:sub.title;
       return `<div class="card"><h3><span class="n">${badge}</span>${ttl}</h3>${body}</div>`;
     }).join('');
     return h;

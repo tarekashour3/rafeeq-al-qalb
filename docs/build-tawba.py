@@ -175,6 +175,20 @@ for sec in sections:
                     cur['blocks'].append({'type': 'p', 'html': inline(s)})
         out['sections'].append({'id': 'steps', 'kind': 'steps', 'title': t, 'note': note, 'subs': subs})
         continue
+    if 'أخطاء' in t:
+        items, cur = [], None
+        for ln in L:
+            s = ln.strip()
+            if not s or s == '---':
+                continue
+            m = re.match(r'^\*\*([٠-٩0-9]+)\.\s*(.+?)\*\*\s*(.*)$', s)
+            if m:
+                cur = {'n': m.group(1), 'head': m.group(2), 'body': inline(m.group(3)) if m.group(3) else ''}
+                items.append(cur)
+            elif cur is not None:
+                cur['body'] = (cur['body'] + ' ' + inline(s)).strip()
+        out['sections'].append({'id': 'mistakes', 'kind': 'mistakes', 'title': t, 'items': items})
+        continue
     raise SystemExit('unhandled section: ' + t)
 
 json.dump(out, open('data/tawba.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
