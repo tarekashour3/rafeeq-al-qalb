@@ -124,6 +124,21 @@
   </div>
   <div class="limit-note"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/></svg> ملاحظة مهمة: كل الإشعارات تعمل ما دام الموقع مفتوحاً أو مثبتاً على الشاشة الرئيسية. عند قفل الهاتف أو إغلاق الصفحة تتوقف التنبيهات — والحل النهائي هو تطبيق أندرويد قادم بإذن الله.</div>
 
+  
+  <div class="group-title" id="nlookTitle">شكل الإشعار على الهاتف</div>
+  <div class="group" style="padding:12px">
+    <div class="rqnprev">
+      <span class="rqnpi"><svg viewBox="0 0 24 24"><path d="M12 3c2.5 2 4 3.5 4 6H8c0-2.5 1.5-4 4-6z"/><path d="M4 21v-9h16v9"/><path d="M10 21v-5h4v5"/></svg></span>
+      <div class="rqnptx">
+        <div class="rqnph"><span>رَفِيقُ الْقَلْبِ</span><span>الآن</span></div>
+        <b class="rqnpt">ذِكر</b>
+        <div class="rqnpb">لا إله إلا الله — ورد ١٠٠ · اليوم ٥</div>
+        <span class="rqnpact">افتح</span>
+      </div>
+    </div>
+    <div class="rqnpnote">هكذا يظهر التذكير في شريط الإشعارات: أيقونة صغيرة عادية، ثم اسم التطبيق، ثم العنوان والنص.</div>
+  </div>
+
   <div class="group-title">التذكيرات العامة <svg class="ei" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0112 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2.2 2.2 0 004 0"/></svg></div>
   <div class="group">
     <div class="row">
@@ -456,7 +471,8 @@ paint();
       st.innerHTML='يحتاج إذن «الوصول لعدم الإزعاج» من إعدادات الهاتف، مرة واحدة فقط.';
       grant.style.display='';
     } else {
-      st.innerHTML=s.active?'مفعّل — الهاتف صامت الآن، ويعود تلقائيًا كما كان.':'مفعّل — يُسكت الهاتف من الأذان '+(s.minutes||15)+' دقيقة ثم يعود كما كان.';
+      var mm=String(s.minutes||15).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]});
+      st.innerHTML=s.active?'مفعّل — الهاتف صامت الآن، ويعود تلقائيًا كما كان.':'مفعّل — يُسكت الهاتف من الأذان '+mm+' دقيقة ثم يعود كما كان.';
       grant.style.display='none';
     }
   }
