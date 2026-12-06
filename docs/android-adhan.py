@@ -127,6 +127,28 @@ public class RqAdhan {{
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }}
 
+    static boolean notificationsAllowed(Context c) {{
+        try {{
+            NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) return false;
+            if (Build.VERSION.SDK_INT >= 24) return nm.areNotificationsEnabled();
+            return true;
+        }} catch (Exception e) {{
+            return false;
+        }}
+    }}
+
+    static boolean canExact(Context c) {{
+        try {{
+            AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+            if (am == null) return false;
+            if (Build.VERSION.SDK_INT < 31) return true;
+            return am.canScheduleExactAlarms();
+        }} catch (Exception e) {{
+            return false;
+        }}
+    }}
+
     static File audioFile(Context c) {{
         return new File(c.getFilesDir(), "adhan.mp3");
     }}
@@ -470,6 +492,8 @@ ICON_XML = """<?xml version="1.0" encoding="utf-8"?>
 
 PLUGIN = """package {package};
 
+import android.content.Context;
+
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -512,8 +536,50 @@ public class RqAdhanPlugin extends Plugin {{
 
     @PluginMethod
     public void test(PluginCall call) {{
-        RqAdhan.notifyPrayer(getContext(), "تجربة");
+        final Context c = getContext();
+        boolean have = RqAdhan.audioFile(c).exists() && RqAdhan.audioFile(c).length() > 100000L;
+        RqAdhan.notifyPrayer(c, "تجربة");
+        if (!have) {{
+            RqAdhan.prefetch(c, RqAdhan.prefs(c).getString("audioUrl", ""));
+            /* الملف ينزل في الخلفية: ننتظره ثم نشغّل الصوت بدل أن نبقى صامتين */
+            new Thread(new Runnable() {{
+                public void run() {{
+                    for (int i = 0; i < 40; i++) {{
+                        try {{
+                            Thread.sleep(1000);
+                        }} catch (Exception e) {{
+                            break;
+                        }}
+                        if (RqAdhan.audioFile(c).exists() && RqAdhan.audioFile(c).length() > 100000L) {{
+                            RqAdhan.notifyPrayer(c, "تجربة");
+                            break;
+                        }}
+                    }}
+                }}
+            }}).start();
+        }}
+        JSObject ret = new JSObject();
+        ret.put("audio", have);
+        ret.put("notifications", RqAdhan.notificationsAllowed(c));
+        call.resolve(ret);
+    }}
+
+    @PluginMethod
+    public void speak(PluginCall call) {{
+        RqTts.speak(getContext(), call.getString("text", ""));
         call.resolve();
+    }}
+
+    @PluginMethod
+    public void diag(PluginCall call) {{
+        Context c = getContext();
+        JSObject ret = new JSObject();
+        ret.put("notifications", RqAdhan.notificationsAllowed(c));
+        ret.put("exact", RqAdhan.canExact(c));
+        ret.put("audioBytes", RqAdhan.audioFile(c).exists() ? RqAdhan.audioFile(c).length() : 0);
+        ret.put("scheduled", RqAdhan.prefs(c).getInt("scheduled", 0));
+        ret.put("enabled", RqAdhan.prefs(c).getBoolean("enabled", false));
+        call.resolve(ret);
     }}
 
     @PluginMethod
@@ -524,6 +590,53 @@ public class RqAdhanPlugin extends Plugin {{
         JSObject ret = new JSObject();
         ret.put("armed", armed);
         call.resolve(ret);
+    }}
+}}
+"""
+
+TTS = """package {package};
+
+import android.content.Context;
+import android.speech.tts.TextToSpeech;
+
+import java.util.Locale;
+
+/** نطق التذكير الصوتي بذكر الله داخل التطبيق.
+ *  WebView لا يدعم speechSynthesis، فنستخدم محرك النطق في أندرويد نفسه. */
+public class RqTts {{
+    private static TextToSpeech tts = null;
+    private static boolean ready = false;
+
+    static void speak(Context c, final String text) {{
+        if (text == null || text.length() == 0) return;
+        try {{
+            if (tts == null) {{
+                tts = new TextToSpeech(c.getApplicationContext(), new TextToSpeech.OnInitListener() {{
+                    public void onInit(int status) {{
+                        ready = status == TextToSpeech.SUCCESS;
+                        if (ready && tts != null) {{
+                            try {{
+                                tts.setLanguage(new Locale("ar", "EG"));
+                            }} catch (Exception e) {{
+                            }}
+                        }}
+                    }}
+                }});
+            }}
+            if (ready && tts != null) {{
+                tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "rq");
+            }} else {{
+                new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {{
+                    public void run() {{
+                        try {{
+                            if (ready && tts != null) tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "rq");
+                        }} catch (Exception e) {{
+                        }}
+                    }}
+                }}, 1500);
+            }}
+        }} catch (Exception e) {{
+        }}
     }}
 }}
 """
@@ -783,6 +896,14 @@ def main():
         manifest = manifest.replace("</manifest>", '    <uses-permission android:name="%s" />\n</manifest>' % perm)
         added.append(perm)
 
+    if "android.intent.action.TTS_SERVICE" not in manifest:
+        queries = ('    <queries>\n'
+                   '        <intent>\n'
+                   '            <action android:name="android.intent.action.TTS_SERVICE" />\n'
+                   '        </intent>\n'
+                   '    </queries>\n')
+        manifest = manifest.replace("</manifest>", queries + "</manifest>")
+
     if "AdhanAlarmReceiver" not in manifest:
         if "</application>" not in manifest:
             fail("no </application> in manifest")
@@ -808,6 +929,7 @@ def main():
         "BootReceiver.java": BOOT_RECEIVER,
         "AdhanService.java": SERVICE,
         "RqReminders.java": REMINDERS,
+        "RqTts.java": TTS,
         "ReminderAlarmReceiver.java": REMINDER_RECEIVER,
         "MainActivity.java": MAIN_ACTIVITY,
     }

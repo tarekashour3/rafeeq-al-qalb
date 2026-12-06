@@ -93,8 +93,11 @@ function fireVoice(){
  speak(pool[rot.voice].t);
 }
 function speak(txt){
+ const plain=txt.replace(/<[^>]+>/g,'');
+ /* WebView لا يدعم speechSynthesis — نستخدم محرك النطق في أندرويد */
+ try{const P=nativePlugin();if(P&&P.speak){P.speak({text:plain});return}}catch(e){}
  try{
-  const u=new SpeechSynthesisUtterance(txt.replace(/<[^>]+>/g,''));
+  const u=new SpeechSynthesisUtterance(plain);
   u.lang='ar-EG'; u.rate=.9;
   const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('ar'));
   if(v)u.voice=v;

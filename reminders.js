@@ -149,6 +149,11 @@
   function notify(title, body) {
     var c = load();
     alertStyle(c);
+    // داخل تطبيق أندرويد: إشعار نظام حقيقي عبر الجسر الأصلي (WebView لا يدعم Notification)
+    try {
+      var P = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.RqAdhan) || null;
+      if (P && P.notify) { P.notify({ title: String(title || ""), body: String(body || "") }); return; }
+    } catch (e) {}
     if (window.Notification && Notification.permission === "granted") {
       try { new Notification(title, { body: body }); return; } catch (e) {}
     }

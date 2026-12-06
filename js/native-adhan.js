@@ -61,14 +61,21 @@
 
   function refreshStatus() {
     var el = document.getElementById("rqNativeStatus");
-    if (!el || !P.status) return;
+    if (!el || !P) return;
+    function paint(s) {
+      if (!s) return;
+      var parts = [];
+      if (s.notifications === false) parts.push("الإشعارات غير مسموحة من إعدادات الهاتف");
+      if (s.enabled) parts.push((s.scheduled || 0) + " صلاة مجدولة");
+      else parts.push("الأذان متوقف");
+      parts.push(s.audioBytes > 100000 ? "الصوت محفوظ على الجهاز" : "جارٍ تنزيل الصوت");
+      if (s.exact === false) parts.push("المنبّهات الدقيقة غير مسموحة");
+      el.textContent = parts.join(" · ");
+    }
     try {
-      P.status().then(function (s) {
-        var parts = [];
-        parts.push(s && s.enabled ? "مفعّل" : "متوقف");
-        if (s && s.scheduled) parts.push(s.scheduled + " صلاة مجدولة");
-        parts.push(s && s.audioCached ? "الصوت محفوظ على الجهاز" : "جارٍ تنزيل الصوت");
-        el.textContent = parts.join(" · ");
+      if (P.diag) P.diag().then(paint).catch(function () {});
+      else if (P.status) P.status().then(function (s) {
+        paint({ enabled: s && s.enabled, scheduled: s && s.scheduled, audioBytes: s && s.audioCached ? 200000 : 0 });
       }).catch(function () {});
     } catch (e) {}
   }
@@ -85,7 +92,19 @@
       '<div class="sub" id="rqNativeStatus">جارٍ التهيئة…</div>' +
       '<div class="faint">يعمل والتطبيق مغلق والشاشة مقفولة. اضغط هنا لتجربة الصوت الآن.</div></div></div>';
     el.addEventListener("click", function () {
-      try { P.test(); } catch (e) {}
+      var line = document.getElementById("rqNativeStatus");
+      try {
+        var r = P.test();
+        if (r && r.then) r.then(function (res) {
+          if (line) {
+            var msg = [];
+            if (res && res.notifications === false) msg.push("الإشعارات غير مسموحة — اسمح بها للتطبيق من إعدادات الهاتف");
+            msg.push(res && res.audio ? "يُشغّل الصوت الآن" : "الصوت لم يُنزَّل بعد — سيعمل تلقائيًا بعد اكتمال التنزيل");
+            line.textContent = msg.join(" · ");
+          }
+          setTimeout(refreshStatus, 4000);
+        }).catch(function () {});
+      } catch (e) {}
       setTimeout(refreshStatus, 1200);
     });
     page.appendChild(el);
@@ -95,7 +114,7 @@
 
   // في التطبيق: التذكيرات تظهر كإشعار نظام بنفس هوية التطبيق (أيقونة، اسم، لون، نص كامل)
   try {
-    if (window.Notification && P.notify) {
+    if (P.notify) {
       var NativeNotification = function (title, opts) {
         try { P.notify({ title: String(title || ""), body: String((opts && opts.body) || "") }); } catch (e) {}
         this.close = function () {};
