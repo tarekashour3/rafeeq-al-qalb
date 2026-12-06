@@ -174,7 +174,10 @@ public class RqAdhan {{
     /* قناة الإشعار تحدد الصوت والاهتزاز عند إنشائها ولا يمكن تغييرها بعد ذلك،
        فلكل نمط قناة مستقلة: صوت فقط، اهتزاز فقط، الاثنان معًا. */
     static String chan(Context c, String base) {{
-        return base + "_" + mode(c);
+        String m = mode(c);
+        if (CH_ADHAN.equals(base)) return base + "_" + m;
+        if (base != null && base.startsWith(CH_ADHAN) && base.endsWith("_t")) return CH_ADHAN + "_" + m + "_t";
+        return base + "_" + m;
     }}
 
     static void ensureChannel(Context c) {{
@@ -183,37 +186,13 @@ public class RqAdhan {{
         if (nm == null) return;
         Uri sound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
         AudioAttributes attrs = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build();
-        String[][] groups = new String[][] {{
-            {{ CH_ADHAN, "الأذان" }},
-            {{ CH_REMIND, "التذكيرات" }}
-        }};
         String[] modes = new String[] {{ "both", "sound", "vibrate", "silent" }};
-        for (String[] g : groups) {{
-            for (String m : modes) {{
-                String id = g[0] + "_" + m;
-                if (nm.getNotificationChannel(id) != null) continue;
-                String label = g[1] + ("sound".equals(m) ? " — صوت" : ("vibrate".equals(m) ? " — اهتزاز" : ("silent".equals(m) ? " — صامت" : " — صوت واهتزاز")));
-                NotificationChannel ch = new NotificationChannel(id, label, NotificationManager.IMPORTANCE_HIGH);
-                ch.setDescription("تنبيه وقت الصلاة والتذكيرات");
-                if ("silent".equals(m)) {{
-                    ch.setSound(null, null);
-                    ch.enableVibration(false);
-                }} else if ("vibrate".equals(m)) {{
-                    ch.setSound(null, null);
-                    ch.enableVibration(true);
-                    ch.setVibrationPattern(new long[] {{ 0, 400, 250, 400, 250, 600 }});
-                }} else if ("sound".equals(m)) {{
-                    ch.setSound(sound, attrs);
-                    ch.enableVibration(false);
-                }} else {{
-                    ch.setSound(sound, attrs);
-                    ch.enableVibration(true);
-                    ch.setVibrationPattern(new long[] {{ 0, 400, 250, 400, 250, 600 }});
-                }}
-                ch.enableLights(true);
-                ch.setLightColor(0xFFC8A24A);
-                nm.createNotificationChannel(ch);
-            }}
+        String[] labels = new String[] {{ "صوت واهتزاز", "صوت فقط", "اهتزاز فقط", "صامت" }};
+        for (int mi = 0; mi < modes.length; mi++) {{
+            String m = modes[mi];
+            mk(nm, CH_REMIND + "_" + m, "التذكيرات — " + labels[mi], m, true, sound, attrs);
+            mk(nm, CH_ADHAN + "_" + m, "الأذان — " + labels[mi], m, false, sound, attrs);
+            mk(nm, CH_ADHAN + "_" + m + "_t", "الأذان — " + labels[mi] + " (نغمة)", m, true, sound, attrs);
         }}
         if (nm.getNotificationChannel(CH_TIMES) == null) {{
             NotificationChannel ch = new NotificationChannel(CH_TIMES, "مواعيد الصلاة", NotificationManager.IMPORTANCE_LOW);
@@ -223,6 +202,32 @@ public class RqAdhan {{
             ch.enableVibration(false);
             nm.createNotificationChannel(ch);
         }}
+    }}
+
+    static void mk(NotificationManager nm, String id, String label, String m, boolean tone, Uri sound, AudioAttributes attrs) {{
+        if (nm.getNotificationChannel(id) != null) return;
+        NotificationChannel ch = new NotificationChannel(id, label, NotificationManager.IMPORTANCE_HIGH);
+        ch.setDescription("تنبيه وقت الصلاة والتذكيرات");
+        ch.setSound(tone ? sound : null, tone ? attrs : null);
+        if ("silent".equals(m)) {{
+            ch.enableVibration(false);
+        }} else if ("vibrate".equals(m)) {{
+            ch.enableVibration(true);
+            ch.setVibrationPattern(new long[] {{ 0, 400, 250, 400, 250, 600 }});
+        }} else if ("sound".equals(m)) {{
+            ch.enableVibration(false);
+        }} else {{
+            ch.enableVibration(true);
+            ch.setVibrationPattern(new long[] {{ 0, 400, 250, 400, 250, 600 }});
+        }}
+        ch.enableLights(true);
+        ch.setLightColor(0xFFC8A24A);
+        nm.createNotificationChannel(ch);
+    }}
+
+    static boolean wantsSound(Context c) {{
+        String m = mode(c);
+        return "sound".equals(m) || "both".equals(m);
     }}
 
     static Intent openApp(Context c) {{
@@ -282,14 +287,15 @@ public class RqAdhan {{
     static void notifyPrayer(Context c, String name) {{
         ensureChannel(c);
         String body = name == null || name.length() == 0 ? "حان الآن وقت الصلاة" : "حان الآن وقت صلاة " + name;
+        boolean haveAudio = audioFile(c).exists() && audioFile(c).length() > 100000L;
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm != null) {{
             try {{
-                nm.notify(NOTIF_ID, build(c, "الأذان", body, CH_ADHAN, false));
+                nm.notify(NOTIF_ID, build(c, "الأذان", body, haveAudio ? CH_ADHAN : CH_ADHAN + "_t", false));
             }} catch (Exception e) {{
             }}
         }}
-        if (!audioFile(c).exists()) return;
+        if (!haveAudio || !wantsSound(c)) return;
         try {{
             Intent svc = new Intent(c, AdhanService.class);
             svc.putExtra("n", name);
@@ -636,6 +642,7 @@ ICON_XML = """<?xml version="1.0" encoding="utf-8"?>
 PLUGIN = """package {package};
 
 import android.content.Context;
+import android.content.Intent;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -725,6 +732,57 @@ public class RqAdhanPlugin extends Plugin {{
         ret.put("scheduled", RqAdhan.prefs(c).getInt("scheduled", 0));
         ret.put("enabled", RqAdhan.prefs(c).getBoolean("enabled", false));
         call.resolve(ret);
+    }}
+
+    @PluginMethod
+    public void notifState(PluginCall call) {{
+        Context c = getContext();
+        JSObject ret = new JSObject();
+        ret.put("allowed", RqAdhan.notificationsAllowed(c));
+        ret.put("mode", RqAdhan.mode(c));
+        String chId = RqAdhan.chan(c, RqAdhan.CH_REMIND);
+        ret.put("channel", chId);
+        try {{
+            if (android.os.Build.VERSION.SDK_INT >= 26) {{
+                android.app.NotificationManager nm = (android.app.NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+                android.app.NotificationChannel nc = nm == null ? null : nm.getNotificationChannel(chId);
+                if (nc != null) {{
+                    ret.put("sound", nc.getSound() != null);
+                    ret.put("vibrate", nc.shouldVibrate());
+                    ret.put("importance", nc.getImportance());
+                    ret.put("blocked", nc.getImportance() == android.app.NotificationManager.IMPORTANCE_NONE);
+                }}
+            }}
+        }} catch (Exception e) {{
+        }}
+        call.resolve(ret);
+    }}
+
+    @PluginMethod
+    public void openNotifSettings(PluginCall call) {{
+        Context c = getContext();
+        try {{
+            Intent i;
+            if (android.os.Build.VERSION.SDK_INT >= 26) {{
+                i = new Intent(android.provider.Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS);
+                i.putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, c.getPackageName());
+                i.putExtra(android.provider.Settings.EXTRA_CHANNEL_ID, RqAdhan.chan(c, RqAdhan.CH_REMIND));
+            }} else {{
+                i = new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+                i.putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, c.getPackageName());
+            }}
+            i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            c.startActivity(i);
+        }} catch (Exception e) {{
+            try {{
+                Intent j = new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+                j.putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, c.getPackageName());
+                j.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                c.startActivity(j);
+            }} catch (Exception e2) {{
+            }}
+        }}
+        call.resolve();
     }}
 
     @PluginMethod

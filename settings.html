@@ -73,6 +73,8 @@ select.mini{width:auto;max-width:46%;min-height:40px;padding:6px 8px;font-size:.
     </select>
     <div class="row" style="margin-top:4px"><span class="main"><b>إشعارات النظام</b><span class="faint" id="permTxt">تظهر التذكيرات والصفحة مفتوحة فقط</span></span>
       <button class="chip" id="permBtn">تفعيل</button></div>
+    <div class="row" id="devNote" style="display:none;margin-top:4px"><span class="main"><b>إعداد الهاتف يخالف اختيارك</b><span class="faint" id="devTxt"></span></span>
+      <button class="chip" id="devBtn">افتح الإعدادات</button></div>
   </div>
 
   <div class="card">
@@ -358,5 +360,34 @@ document.getElementById('resetBtn').onclick=()=>{
 };
 </script>
 <script src="js/native-adhan.js"></script>
+<script>
+/* قناة الإشعار في أندرويد تُثبَّت عند إنشائها، وقد يغيّرها المستخدم من إعدادات الهاتف.
+   إن خالفت اختياره هنا، نقولها له صراحة ونفتح له الإعدادات مباشرة. */
+(function(){
+  function want(){var p=(REM.cfg().pattern)||'sound_vibrate';
+    return {s:(p==='sound'||p==='sound_vibrate'),v:(p==='vibrate'||p==='sound_vibrate')};}
+  function check(){
+    var note=document.getElementById('devNote'),txt=document.getElementById('devTxt');
+    if(!note||!window.rqNotifState) return;
+    rqNotifState(function(st){
+      if(!st){note.style.display='none';return;}
+      var w=want(),m=[];
+      if(st.allowed===false){m.push('الإشعارات ممنوعة للتطبيق من إعدادات الهاتف');}
+      else{
+        if(typeof st.sound==='boolean'&&st.sound!==w.s) m.push(w.s?'الهاتف يمنع صوت الإشعار':'الهاتف يُصدر صوتًا رغم اختيارك');
+        if(typeof st.vibrate==='boolean'&&st.vibrate!==w.v) m.push(w.v?'الهاتف يمنع الاهتزاز':'الهاتف يهتز رغم اختيارك');
+      }
+      if(txt) txt.textContent=m.join(' · ');
+      note.style.display=m.length?'':'none';
+    });
+  }
+  var b=document.getElementById('devBtn');
+  if(b) b.onclick=function(){ if(window.rqOpenNotifSettings) rqOpenNotifSettings(); };
+  var sel=document.getElementById('patternSel');
+  if(sel){var prev=sel.onchange; sel.onchange=function(e){ if(prev) prev.call(this,e); setTimeout(check,900); };}
+  setTimeout(check,1800);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) setTimeout(check,800); });
+})();
+</script>
 </body>
 </html>

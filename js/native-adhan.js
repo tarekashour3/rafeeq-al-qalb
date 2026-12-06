@@ -127,6 +127,18 @@
     }
   } catch (e) {}
 
+  /* حالة قناة الإشعار الفعلية كما يراها أندرويد: قد يخالف اختيار المستخدم
+     إن غيّرها من إعدادات الهاتف، فالقناة لا تتغير بعد إنشائها. */
+  window.rqNotifState = function (cb) {
+    try {
+      if (!P.notifState) { cb(null); return; }
+      P.notifState().then(cb).catch(function () { cb(null); });
+    } catch (e) { cb(null); }
+  };
+  window.rqOpenNotifSettings = function () {
+    try { if (P.openNotifSettings) P.openNotifSettings(); } catch (e) {}
+  };
+
   push();
   window.addEventListener("load", push);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) push(); });
