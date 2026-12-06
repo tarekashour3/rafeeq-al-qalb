@@ -395,7 +395,7 @@ public class AdhanService extends Service {{
         String name = intent == null ? "" : intent.getStringExtra("n");
         int volume = intent == null ? 100 : intent.getIntExtra("volume", 100);
         try {{
-            startForeground(RqAdhan.NOTIF_ID, RqAdhan.build(this, name, true));
+            startForeground(RqAdhan.NOTIF_ID, RqAdhan.build(this, "الأذان", (name == null || name.length() == 0) ? "حان الآن وقت الصلاة" : "حان الآن وقت صلاة " + name, RqAdhan.CH_ADHAN, true));
         }} catch (Exception e) {{
             stopSelf();
             return START_NOT_STICKY;
