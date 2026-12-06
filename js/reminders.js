@@ -12,8 +12,9 @@ const DEFAULTS={
  adhanx:{post:true,after:true}
 };
 function cfg(){const c=RQ.LS('reminders2');return c?Object.assign({},DEFAULTS,c):{...DEFAULTS}}
-function save(c){RQ.LS('reminders2',c)}
+function save(c){RQ.LS('reminders2',c);try{pushNative()}catch(e){}}
 let DLIST=null, Q=null, rot={dhikr:-1,voice:-1};
+let NATIVE=false;   /* true بعد أن يجدول التطبيق التذكيرات بمنبّهات نظام */
 
 function inQuiet(){
  const q=cfg().quiet; if(!q.on) return false;
@@ -141,12 +142,53 @@ function due(key,minutes){
  if(now-last>=minutes*60000){RQ.LS('rem_'+key,now);return true}
  return false;
 }
+/* --- الجدولة الأصلية داخل التطبيق: الأذكار و«اقرأ» تعمل والتطبيق مغلق ---
+   نفس المحتوى ونفس الفواصل، لكن المنبّه يضربه نظام أندرويد (AlarmManager)
+   بدل مؤقّت الصفحة، ويُعاد جدولته بعد إعادة تشغيل الجهاز. */
+function nativePlugin(){
+ try{return (window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.RqAdhan)||null}catch(e){return null}
+}
+function dhikrPool(c){
+ if(!DLIST) return [];
+ const ids=c.dhikr.adhkar||DLIST.map(x=>x.id);
+ return DLIST.filter(x=>ids.includes(x.id)).map(d=>({
+  t:'رَفِيقُ الْقَلْبِ · ذِكر',
+  b:d.t.replace(/<[^>]+>/g,'')+' — ورد '+RQ.AR(d.n)+' · اليوم '+RQ.AR(RQ.taaatCounter('dhikr_reminders'))
+ }));
+}
+function ayahItem(p){
+ const ref=RQ.plainName(p.name)+' · آية '+RQ.AR(p.a);
+ return {t:'رَفِيقُ الْقَلْبِ · اقرأ ولو آية', b:'﴿'+p.t+'﴾ — '+ref};
+}
+function ayahPool(c,n){
+ if(!Q) return [];
+ const pool=shortAyahs(); if(!pool.length) return [];
+ const out=[], N=Math.min(n,pool.length);
+ if(c.ayah.method==='wird'){
+  const k=RQ.LS('khatma'); const page=k?(k.read||[]).length+1:1;
+  const one=pool.find(x=>x.p===page)||pool[0];
+  for(let i=0;i<N;i++) out.push(ayahItem(one));
+ } else {
+  for(let i=0;i<N;i++) out.push(ayahItem(pool[Math.floor(Math.random()*pool.length)]));
+ }
+ return out;
+}
+function pushNative(){
+ const P=nativePlugin(); if(!P||!P.reminders) return;
+ const c=cfg();
+ const plan={dhikr:{on:!!(c.master&&c.dhikr.on),every:c.dhikr.every,pool:dhikrPool(c)},
+             ayah:{on:!!(c.master&&c.ayah.on),every:c.ayah.every,pool:ayahPool(c,40)},
+             quiet:c.quiet};
+ try{P.reminders({plan:JSON.stringify(plan)}).then(()=>{NATIVE=true}).catch(()=>{NATIVE=false})}catch(e){}
+}
 function tick(){
  const c=cfg();
  checkAdhan(); checkPostAdhan();
  if(!c.master||inQuiet()) return;
- if(c.dhikr.on&&due('dhikr',c.dhikr.every)) fireDhikr();
- if(c.ayah.on&&due('ayah',c.ayah.every)) fireAyah();
+ if(!NATIVE){   /* في التطبيق يتولّاها منبّه النظام، فلا نكرّرها من الصفحة */
+  if(c.dhikr.on&&due('dhikr',c.dhikr.every)) fireDhikr();
+  if(c.ayah.on&&due('ayah',c.ayah.every)) fireAyah();
+ }
  if(c.voice.on&&due('voice',c.voice.every)) fireVoice();
 }
 async function boot(){
@@ -158,9 +200,11 @@ async function boot(){
  if(!ok)DLIST=[];
  try{Q=await (await fetch('data/quran.json')).json()}catch(e){Q=null}
  window.dispatchEvent(new CustomEvent('rem:ready'));
+ try{pushNative()}catch(e){}
  setInterval(tick,20000);
 }
 window.REM={cfg,save,beep,speak,inQuiet,fireDhikr,fireAyah,fireVoice,firePostAdhan,fireAfterPrayer,
  get dlist(){return DLIST}, get q(){return Q}};
 document.addEventListener('DOMContentLoaded',boot);
+document.addEventListener('visibilitychange',function(){if(!document.hidden){try{pushNative()}catch(e){}}});
 })();

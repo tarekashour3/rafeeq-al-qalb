@@ -31,6 +31,8 @@ PERMS = [
 APP_CHILDREN = """
         <receiver android:name=".AdhanAlarmReceiver" android:exported="false" />
 
+        <receiver android:name=".ReminderAlarmReceiver" android:exported="false" />
+
         <receiver android:name=".BootReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
@@ -375,6 +377,7 @@ public class BootReceiver extends BroadcastReceiver {{
     public void onReceive(Context context, Intent intent) {{
         RqAdhan.ensureChannel(context);
         RqAdhan.scheduleAll(context);
+        RqReminders.armAll(context);
     }}
 }}
 """
@@ -512,9 +515,195 @@ public class RqAdhanPlugin extends Plugin {{
         RqAdhan.notifyPrayer(getContext(), "تجربة");
         call.resolve();
     }}
+
+    @PluginMethod
+    public void reminders(PluginCall call) {{
+        String plan = call.getString("plan", "{{}}");
+        RqReminders.save(getContext(), plan);
+        int armed = RqReminders.armAll(getContext());
+        JSObject ret = new JSObject();
+        ret.put("armed", armed);
+        call.resolve(ret);
+    }}
 }}
 """
 
+
+REMINDERS = """package {package};
+
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.os.Build;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.Calendar;
+
+/** جدولة تذكيرات الأذكار و«اقرأ ولو آية» بمنبّهات نظام دقيقة،
+ *  فتعمل والتطبيق مغلق وبعد إعادة التشغيل، مثل الأذان تمامًا.
+ *  الخطة تصل من الصفحة (js/reminders.js) كـ JSON: لكل نوع {on, every, pool[]},
+ *  مع نافذة ساعات الهدوء. كل منبّه يحمل عنصرًا واحدًا من النص، وعند انطلاقه
+ *  يُظهر الإشعار ثم يجدول المنبّه التالي — سلسلة واحدة لكل نوع. */
+public class RqReminders {{
+    static final String PREFS = "rq_reminders";
+    static final int ID_DHIKR = 1;
+    static final int ID_AYAH = 2;
+
+    static SharedPreferences prefs(Context c) {{
+        return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }}
+
+    static String[] kinds() {{
+        return new String[] {{ "dhikr", "ayah" }};
+    }}
+
+    static int kindId(String k) {{
+        return "ayah".equals(k) ? ID_AYAH : ID_DHIKR;
+    }}
+
+    static void save(Context c, String plan) {{
+        try {{
+            new JSONObject(plan);
+        }} catch (Exception e) {{
+            return;
+        }}
+        prefs(c).edit().putString("plan", plan).apply();
+    }}
+
+    static JSONObject plan(Context c) {{
+        try {{
+            return new JSONObject(prefs(c).getString("plan", "{{}}"));
+        }} catch (Exception e) {{
+            return new JSONObject();
+        }}
+    }}
+
+    static JSONObject part(Context c, String kind) {{
+        JSONObject p = plan(c).optJSONObject(kind);
+        return p == null ? new JSONObject() : p;
+    }}
+
+    static int every(Context c, String kind) {{
+        int m = part(c, kind).optInt("every", 0);
+        return m < 1 ? 0 : m;
+    }}
+
+    static boolean on(Context c, String kind) {{
+        return part(c, kind).optBoolean("on", false) && every(c, kind) > 0;
+    }}
+
+    static JSONArray pool(Context c, String kind) {{
+        JSONArray a = part(c, kind).optJSONArray("pool");
+        return a == null ? new JSONArray() : a;
+    }}
+
+    static int mins(String s) {{
+        try {{
+            String[] a = s.split(":");
+            return Integer.parseInt(a[0].trim()) * 60 + Integer.parseInt(a[1].trim());
+        }} catch (Exception e) {{
+            return 0;
+        }}
+    }}
+
+    static boolean inQuiet(Context c) {{
+        try {{
+            JSONObject q = plan(c).optJSONObject("quiet");
+            if (q == null || !q.optBoolean("on", false)) return false;
+            Calendar cal = Calendar.getInstance();
+            int cur = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE);
+            int f = mins(q.optString("from", "23:00"));
+            int t = mins(q.optString("to", "04:00"));
+            return f <= t ? (cur >= f && cur < t) : (cur >= f || cur < t);
+        }} catch (Exception e) {{
+            return false;
+        }}
+    }}
+
+    static PendingIntent pi(Context c, String kind) {{
+        Intent i = new Intent(c, ReminderAlarmReceiver.class);
+        i.setAction("com.rafeeqalqalb.REMINDER");
+        i.putExtra("kind", kind);
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= 23) flags |= PendingIntent.FLAG_IMMUTABLE;
+        return PendingIntent.getBroadcast(c, 8100 + kindId(kind), i, flags);
+    }}
+
+    static void arm(Context c, String kind) {{
+        if (!on(c, kind)) return;
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        long at = System.currentTimeMillis() + every(c, kind) * 60000L;
+        PendingIntent p = pi(c, kind);
+        try {{
+            boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
+            if (exact) {{
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, p);
+            }} else {{
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, p);
+            }}
+        }} catch (Exception e) {{
+            try {{
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, p);
+            }} catch (Exception e2) {{
+            }}
+        }}
+        prefs(c).edit().putLong("next_" + kind, at).apply();
+    }}
+
+    static int armAll(Context c) {{
+        int n = 0;
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        for (String k : kinds()) {{
+            if (am != null) {{
+                try {{
+                    am.cancel(pi(c, k));
+                }} catch (Exception e) {{
+                }}
+            }}
+            if (on(c, k)) {{
+                arm(c, k);
+                n++;
+            }}
+        }}
+        return n;
+    }}
+
+    static void fire(Context c, String kind) {{
+        JSONArray pool = pool(c, kind);
+        if (pool.length() > 0 && !inQuiet(c)) {{
+            int idx = prefs(c).getInt("idx_" + kind, 0) % pool.length();
+            JSONObject item = pool.optJSONObject(idx);
+            if (item != null) {{
+                RqAdhan.ensureChannel(c);
+                RqAdhan.notifyReminder(c, item.optString("t", "رَفِيقُ الْقَلْبِ"), item.optString("b", ""));
+            }}
+            prefs(c).edit().putInt("idx_" + kind, (idx + 1) % pool.length()).apply();
+        }}
+        arm(c, kind);
+    }}
+}}
+"""
+
+REMINDER_RECEIVER = """package {package};
+
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+
+public class ReminderAlarmReceiver extends BroadcastReceiver {{
+    @Override
+    public void onReceive(Context context, Intent intent) {{
+        String kind = intent == null ? null : intent.getStringExtra("kind");
+        if (kind == null || kind.length() == 0) kind = "dhikr";
+        RqReminders.fire(context, kind);
+    }}
+}}
+"""
 
 
 GRADLE = os.path.join(ROOT, "android", "app", "build.gradle")
@@ -618,6 +807,8 @@ def main():
         "AdhanAlarmReceiver.java": ALARM_RECEIVER,
         "BootReceiver.java": BOOT_RECEIVER,
         "AdhanService.java": SERVICE,
+        "RqReminders.java": REMINDERS,
+        "ReminderAlarmReceiver.java": REMINDER_RECEIVER,
         "MainActivity.java": MAIN_ACTIVITY,
     }
     for name, tpl in files.items():
