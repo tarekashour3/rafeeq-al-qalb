@@ -3,7 +3,8 @@
   "appName": "رفيق القلب",
   "webDir": "www",
   "android": {
-    "allowMixedContent": false
+    "allowMixedContent": false,
+    "backgroundColor": "#09110e"
   },
   "server": {
     "androidScheme": "https"
