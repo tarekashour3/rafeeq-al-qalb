@@ -102,6 +102,13 @@ def main():
             fail("verification failed, missing " + perm)
     print("android-patch: verified both location permissions are declared")
 
+    # optional second stage: background adhan (docs/android-adhan.py)
+    second = os.path.join(ROOT, "docs", "android-adhan.py")
+    if os.path.isfile(second):
+        import subprocess
+        print("android-patch: running docs/android-adhan.py")
+        subprocess.check_call([sys.executable, second])
+
 
 if __name__ == "__main__":
     main()
