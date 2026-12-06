@@ -50,5 +50,7 @@ button,.act,.go,.lp,.tab,.chip,.mini,.mini-btn,.stbtn,.calnav,select,.rqtop a{mi
 .hero2 .pc .pt,.hero2 .pc.now .pt{white-space:nowrap;letter-spacing:0;font-variant-numeric:tabular-nums;
   font-size:clamp(12.5px,3.6vw,14px);line-height:1.15}
 .hero2 #prow{overflow:visible}
+/* أوقات الصلاة بخط التطبيق نفسه (Amiri) حتى لا يبتلع خط الجهاز النقطة في «٥:٠٥» */
+.hero2 .pc .pt,.hero2 .pc.now .pt{font-family:'Amiri',serif}
 /* سطر «القادمة»: كان ١٢٫٥px فسُوء القراءة على خلفية داكنة */
 .hero2 .nextlbl{font-size:.84rem;letter-spacing:0}
