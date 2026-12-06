@@ -63,7 +63,7 @@ function fireDhikr(){
  if(d.id===8){RQ.taaatBump('salawat'); if(RQ.taaatCounter('salawat')>=100)RQ.taaatSet('salawat',1)}
  const sub='ورد '+RQ.AR(d.n)+' · اليوم '+RQ.AR(RQ.taaatCounter('dhikr_reminders'));
  toast('<b style="color:var(--gold)">رَفِيقُ الْقَلْبِ · ذِكر</b><br><span class="quran-text" style="font-size:1.05em">'+txt+'</span><br><span class="faint">'+sub+'</span>','adhkar.html#tasbeeh');
- notify('رَفِيقُ الْقَلْبِ · ذِكر',txt+' — '+sub);
+ notify('ذِكر',txt+' — '+sub);
  feedback();
 }
 /* --- اقرأ ولو آية --- */
@@ -86,7 +86,7 @@ function fireAyah(){
  } else { pick=pool[Math.floor(Math.random()*pool.length)]; }
  const ref=RQ.plainName(pick.name)+' · آية '+RQ.AR(pick.a);
  toast('<b style="color:var(--gold)">رَفِيقُ الْقَلْبِ · اقرأ ولو آية</b><br><span class="quran-text" style="font-size:1.1em">﴿'+pick.t+'﴾</span><br><span class="faint">'+ref+'</span>','mushaf.html#p'+pick.p);
- notify('رَفِيقُ الْقَلْبِ · اقرأ ولو آية','﴿'+pick.t+'﴾ — '+ref);
+ notify('اقرأ ولو آية','﴿'+pick.t+'﴾ — '+ref);
  feedback();
 }
 /* --- تذكير صوتي (TTS) --- */
@@ -119,7 +119,7 @@ function checkAdhan(){
   if(Math.abs(t[k]-cur)<0.008&&lastAdhan!==k+RQ.dayKey()){
    lastAdhan=k+RQ.dayKey();
    toast('<b style="color:var(--gold)">حان الآن وقت صلاة '+n+'</b>','taaat.html');
-   notify('رَفِيقُ الْقَلْبِ · الأذان','حان الآن وقت صلاة '+n);
+   notify('الأذان','حان الآن وقت صلاة '+n);
    feedback();
    RQ.LS('postadhan',{p:k,at:Date.now(),sent:0});
   }
@@ -129,12 +129,12 @@ function checkAdhan(){
 const POST_ADHAN_DUA='«اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلَاةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ» — رواه البخاري ٦١٤';
 function firePostAdhan(){
  toast('<b style="color:var(--gold)">رَفِيقُ الْقَلْبِ · بعد الأذان</b><br>'+POST_ADHAN_DUA,'dua.html');
- notify('رَفِيقُ الْقَلْبِ · بعد الأذان',POST_ADHAN_DUA);
+ notify('بعد الأذان',POST_ADHAN_DUA);
  feedback();
 }
 function fireAfterPrayer(){
  toast('<b style="color:var(--gold)">رَفِيقُ الْقَلْبِ · ذكر بعد الصلاة</b><br>أذكار ما بعد الصلاة بانتظارك','adhkar.html#after_prayer');
- notify('رَفِيقُ الْقَلْبِ · ذكر بعد الصلاة','أذكار ما بعد الصلاة بانتظارك');
+ notify('ذكر بعد الصلاة','أذكار ما بعد الصلاة بانتظارك');
  feedback();
 }
 function checkPostAdhan(){
@@ -159,13 +159,13 @@ function dhikrPool(c){
  if(!DLIST) return [];
  const ids=c.dhikr.adhkar||DLIST.map(x=>x.id);
  return DLIST.filter(x=>ids.includes(x.id)).map(d=>({
-  t:'رَفِيقُ الْقَلْبِ · ذِكر',
+  t:'ذِكر',
   b:d.t.replace(/<[^>]+>/g,'')+' — ورد '+RQ.AR(d.n)+' · اليوم '+RQ.AR(RQ.taaatCounter('dhikr_reminders'))
  }));
 }
 function ayahItem(p){
  const ref=RQ.plainName(p.name)+' · آية '+RQ.AR(p.a);
- return {t:'رَفِيقُ الْقَلْبِ · اقرأ ولو آية', b:'﴿'+p.t+'﴾ — '+ref};
+ return {t:'اقرأ ولو آية', b:'﴿'+p.t+'﴾ — '+ref};
 }
 function ayahPool(c,n){
  if(!Q) return [];

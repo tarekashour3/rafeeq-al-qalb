@@ -258,11 +258,11 @@ public class RqAdhan {{
         }} catch (Exception e) {{
         }}
         b.setColor(0xFFC8A24A);
-        b.setSubText(APP);
-        b.setContentTitle(title == null || title.length() == 0 ? APP : title);
+        /* اسم التطبيق يرسمه أندرويد في رأس الإشعار، فلا نكرّره في العنوان ولا في النص ولا في السطر الفرعي */
+        b.setContentTitle(title == null || title.length() == 0 ? "تذكير" : title);
         String text = body == null ? "" : body;
         b.setContentText(text);
-        b.setStyle(new Notification.BigTextStyle().bigText(text).setSummaryText(APP));
+        b.setStyle(new Notification.BigTextStyle().bigText(text));
         b.setAutoCancel(!ongoing);
         b.setOngoing(ongoing);
         b.setShowWhen(true);
@@ -998,7 +998,7 @@ public class RqReminders {{
             JSONObject item = pool.optJSONObject(idx);
             if (item != null) {{
                 RqAdhan.ensureChannel(c);
-                RqAdhan.notifyReminder(c, item.optString("t", "رَفِيقُ الْقَلْبِ"), item.optString("b", ""));
+                RqAdhan.notifyReminder(c, item.optString("t", "تذكير"), item.optString("b", ""));
             }}
             prefs(c).edit().putInt("idx_" + kind, (idx + 1) % pool.length()).apply();
         }}
