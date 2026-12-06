@@ -786,6 +786,16 @@ public class RqAdhanPlugin extends Plugin {{
     }}
 
     @PluginMethod
+    public void tally(PluginCall call) {{
+        Context c = getContext();
+        JSObject ret = new JSObject();
+        ret.put("day", RqReminders.dayStamp());
+        ret.put("dhikr", RqReminders.tally(c, "dhikr"));
+        ret.put("ayah", RqReminders.tally(c, "ayah"));
+        call.resolve(ret);
+    }}
+
+    @PluginMethod
     public void reminders(PluginCall call) {{
         String plan = call.getString("plan", "{{}}");
         String alert = call.getString("alert", null);
@@ -870,17 +880,48 @@ public class RqReminders {{
     static final String PREFS = "rq_reminders";
     static final int ID_DHIKR = 1;
     static final int ID_AYAH = 2;
+    static final int ID_MEMO = 3;
 
     static SharedPreferences prefs(Context c) {{
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }}
 
     static String[] kinds() {{
-        return new String[] {{ "dhikr", "ayah" }};
+        return new String[] {{ "dhikr", "ayah", "memo" }};
     }}
 
     static int kindId(String k) {{
-        return "ayah".equals(k) ? ID_AYAH : ID_DHIKR;
+        return "ayah".equals(k) ? ID_AYAH : ("memo".equals(k) ? ID_MEMO : ID_DHIKR);
+    }}
+
+    /* عدّاد اليوم يُكتب من الجهاز نفسه لحظة الإشعار، لا من الصفحة،
+       فتراه الصفحة صحيحًا في المرة القادمة التي تُفتح فيها. */
+    static int dayStamp() {{
+        Calendar c = Calendar.getInstance();
+        return c.get(Calendar.YEAR) * 1000 + c.get(Calendar.DAY_OF_YEAR);
+    }}
+
+    static int tally(Context c, String kind) {{
+        if (prefs(c).getInt("tday_" + kind, 0) != dayStamp()) return 0;
+        return prefs(c).getInt("tally_" + kind, 0);
+    }}
+
+    static int bumpTally(Context c, String kind) {{
+        int d = dayStamp();
+        int n = prefs(c).getInt("tday_" + kind, 0) == d ? prefs(c).getInt("tally_" + kind, 0) : 0;
+        n++;
+        prefs(c).edit().putInt("tday_" + kind, d).putInt("tally_" + kind, n).apply();
+        return n;
+    }}
+
+    static String arNum(int n) {{
+        String v = String.valueOf(n);
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < v.length(); i++) {{
+            char ch = v.charAt(i);
+            b.append(ch >= '0' && ch <= '9' ? (char) ('٠' + (ch - '0')) : ch);
+        }}
+        return b.toString();
     }}
 
     static void save(Context c, String plan) {{
@@ -998,7 +1039,9 @@ public class RqReminders {{
             JSONObject item = pool.optJSONObject(idx);
             if (item != null) {{
                 RqAdhan.ensureChannel(c);
-                RqAdhan.notifyReminder(c, item.optString("t", "تذكير"), item.optString("b", ""));
+                String body = item.optString("b", "");
+                if (body.indexOf("{{c}}") >= 0) body = body.replace("{{c}}", arNum(bumpTally(c, kind)));
+                RqAdhan.notifyReminder(c, item.optString("t", "تذكير"), body);
             }}
             prefs(c).edit().putInt("idx_" + kind, (idx + 1) % pool.length()).apply();
         }}

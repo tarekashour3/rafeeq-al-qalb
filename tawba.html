@@ -90,7 +90,11 @@ function section(s){
   const chips=d.sections.filter(s=>s.id!=='intro').map(s=>`<a class="chip" href="#${s.id}">${s.title.replace(/^[٠-٩0-9]+\.\s*/,'')}</a>`).join('');
   const parts=d.sections.map(section);
   const toc=`<div class="chips" style="margin:12px 0 2px">${chips}</div>`;
-  app.innerHTML=parts[0]+toc+parts.slice(1).join('')+
+  const memo=`<a class="card" href="mizkira.html" style="display:flex;align-items:center;gap:12px">
+    <span class="ic" style="width:44px;height:44px;flex:none"><svg viewBox="0 0 24 24">${RQ.I.note||''}</svg></span>
+    <span style="flex:1"><b>مذكرة خاصة</b><div class="faint">سطر تكتبه بينك وبين ربك — محفوظ على جهازك وحده</div></span>
+    <span class="pill">افتح</span></a>`;
+  app.innerHTML=parts[0]+toc+memo+parts.slice(1).join('')+
     `<div class="faint center" style="padding:6px 0 20px">كل آية وكل حديث في هذه الصفحة بنصّه ومرجعه</div>`;
 })();
 </script>

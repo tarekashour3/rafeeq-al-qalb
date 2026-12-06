@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>رَفِيقُ الْقَلْبِ — المذكرة الخاصة</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/mockup.css">
+<link rel="stylesheet" href="css/audit-fixes.css">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png">
+</head>
+<body>
+<div class="page">
+  <header class="topbar"></header>
+  <a class="faint" href="tawba.html" style="display:block;margin:0 0 10px">‹ باب التوبة</a>
+
+  <div class="card gold">
+    <h3><span class="n">✦</span>المذكرة الخاصة</h3>
+    <div class="muted" style="line-height:1.9">اكتب هنا ما تريد أن تتركه بينك وبين ربك: ما عزمت عليه، وما استغفرت منه، وما لا تريد أن ينساه قلبك.</div>
+  </div>
+
+  <div class="card">
+    <div class="faint" style="line-height:1.9;margin-bottom:8px">
+      <b style="color:var(--gold-soft)">محفوظة على هذا الجهاز فقط.</b>
+      لا تُرسل إلى أي خادم، ولا تُزامَن، ولا تظهر في أي إشعار أو معاينة، ولا تُقرأ إلا من هذه الصفحة. وحذف التطبيق أو مسح بياناته يمحوها.
+    </div>
+  </div>
+
+  <div class="card">
+    <textarea id="txt" rows="6" placeholder="اكتب هنا…" style="width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--gold-line);border-radius:14px;padding:12px;font-family:inherit;font-size:.95rem;line-height:2;resize:vertical"></textarea>
+    <div class="row" style="margin-top:8px">
+      <span class="faint" id="hint">لا شيء يُحفظ حتى تضغط «حفظ»</span>
+      <span style="display:flex;gap:6px">
+        <button class="chip" id="cancel" style="display:none">إلغاء</button>
+        <button class="chip on" id="save">حفظ</button>
+      </span>
+    </div>
+  </div>
+
+  <div class="sechead"><svg viewBox="0 0 24 24"><path d="M6 4h12v16H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>ما كتبته <span class="cnt" id="cnt">٠</span></div>
+  <div id="list"></div>
+
+  <div class="sechead"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.5 21a2 2 0 0 0 3 0"/></svg>تذكير هادئ</div>
+  <div class="card">
+    <div class="row"><span class="main"><b>ذكّرني بفتح المذكرة</b><span class="faint">إشعار عام لا يذكر شيئًا مما كتبت</span></span>
+      <label class="sw"><input type="checkbox" id="remOn"><i></i></label></div>
+    <label class="f" style="margin-top:8px;display:block">كل كم؟</label>
+    <select id="remEvery" style="width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--gold-line);border-radius:12px;padding:10px;font-family:inherit">
+      <option value="1440">كل يوم</option>
+      <option value="4320">كل ثلاثة أيام</option>
+      <option value="10080">كل أسبوع</option>
+    </select>
+    <div class="faint" id="remState" style="margin-top:8px"></div>
+  </div>
+</div>
+<script src="js/core.js"></script>
+<script src="js/reminders.js"></script>
+<script>
+RQ.chrome('sections.html','المذكرة الخاصة','محفوظة على جهازك وحده');
+const AR=RQ.AR, KEY='mizkira';
+let editing=null;
+function items(){const a=RQ.LS(KEY);return Array.isArray(a)?a:[]}
+function store(a){RQ.LS(KEY,a)}
+function fmt(ts){
+  const d=new Date(ts);
+  const date=d.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});
+  const time=d.toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'});
+  return date+' · '+time;
+}
+function render(){
+  const a=items();
+  document.getElementById('cnt').textContent=AR(a.length);
+  const box=document.getElementById('list');
+  if(!a.length){
+    box.innerHTML='<div class="card"><div class="faint" style="text-align:center;padding:8px">لا شيء بعد. أول سطر تكتبه يظهر هنا.</div></div>';
+    return;
+  }
+  box.innerHTML=a.slice().sort((x,y)=>y.ts-x.ts).map(e=>`
+    <div class="card">
+      <div class="faint" style="margin-bottom:6px">${fmt(e.ts)}</div>
+      <div style="line-height:2;white-space:pre-wrap;font-size:.95rem">${e.t.replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))}</div>
+      <div class="row" style="margin-top:8px"><span></span>
+        <span style="display:flex;gap:6px"><button class="chip" data-edit="${e.id}">تعديل</button>
+        <button class="chip" data-del="${e.id}">حذف</button></span></div>
+    </div>`).join('');
+  box.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{
+    const e=items().find(x=>x.id===b.dataset.edit); if(!e) return;
+    editing=e.id; document.getElementById('txt').value=e.t;
+    document.getElementById('cancel').style.display='';
+    document.getElementById('hint').textContent='تعديل سطر محفوظ';
+    document.getElementById('txt').scrollIntoView({block:'center'});
+  });
+  box.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+    if(!confirm('تُحذف هذه السطور نهائيًا من هذا الجهاز؟')) return;
+    store(items().filter(x=>x.id!==b.dataset.del));
+    if(editing===b.dataset.del) reset();
+    render();
+  });
+}
+function reset(){
+  editing=null;
+  document.getElementById('txt').value='';
+  document.getElementById('cancel').style.display='none';
+  document.getElementById('hint').textContent='لا شيء يُحفظ حتى تضغط «حفظ»';
+}
+document.getElementById('cancel').onclick=reset;
+document.getElementById('save').onclick=()=>{
+  const t=document.getElementById('txt').value.trim();
+  if(!t){document.getElementById('hint').textContent='اكتب شيئًا أولًا';return}
+  const a=items();
+  if(editing){
+    const e=a.find(x=>x.id===editing); if(e){e.t=t;e.ts=Date.now()}
+  } else {
+    a.push({id:'m'+Date.now(),ts:Date.now(),t:t});
+  }
+  store(a); reset(); render();
+  document.getElementById('hint').textContent='حُفظ على هذا الجهاز';
+};
+
+/* التذكير: عام دائمًا، ولا يحمل شيئًا من النص */
+function remUI(){
+  const c=(REM.cfg().memo)||{on:false,every:1440};
+  document.getElementById('remOn').checked=!!c.on;
+  document.getElementById('remEvery').value=String(c.every||1440);
+  const st=document.getElementById('remState');
+  st.textContent=c.on?'التذكير مفعّل — إشعار «افتح المذكرة» فقط':'التذكير متوقف';
+}
+function remSave(){
+  const c=REM.cfg();
+  c.memo={on:document.getElementById('remOn').checked,every:+document.getElementById('remEvery').value};
+  REM.save(c);
+  try{REM.push()}catch(e){}
+  remUI();
+}
+document.getElementById('remOn').onchange=remSave;
+document.getElementById('remEvery').onchange=remSave;
+render(); remUI();
+</script>
+</body>
+</html>

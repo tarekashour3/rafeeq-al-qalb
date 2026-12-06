@@ -160,7 +160,7 @@ function dhikrPool(c){
  const ids=c.dhikr.adhkar||DLIST.map(x=>x.id);
  return DLIST.filter(x=>ids.includes(x.id)).map(d=>({
   t:'ذِكر',
-  b:d.t.replace(/<[^>]+>/g,'')+' — ورد '+RQ.AR(d.n)+' · اليوم '+RQ.AR(RQ.taaatCounter('dhikr_reminders'))
+  b:d.t.replace(/<[^>]+>/g,'')+' — ورد '+RQ.AR(d.n)+' · اليوم {c}'
  }));
 }
 function ayahItem(p){
@@ -183,10 +183,23 @@ function ayahPool(c,n){
 function pushNative(){
  const P=nativePlugin(); if(!P||!P.reminders) return;
  const c=cfg();
+ const m=c.memo||{};
  const plan={dhikr:{on:!!(c.master&&c.dhikr.on),every:c.dhikr.every,pool:dhikrPool(c)},
              ayah:{on:!!(c.master&&c.ayah.on),every:c.ayah.every,pool:ayahPool(c,40)},
+             memo:{on:!!m.on,every:m.every||1440,pool:[{t:'المذكرة',b:'افتح المذكرة'}]},
              quiet:c.quiet};
  try{P.reminders({plan:JSON.stringify(plan),alert:alertMode()}).then(()=>{NATIVE=true}).catch(()=>{NATIVE=false})}catch(e){}
+}
+/* عدّاد اليوم يُكتب في التطبيق من الجهاز لحظة الإشعار، فنقرأه هنا عند الفتح
+   حتى لا يبقى الرقم واقفًا عند آخر مرة كانت الصفحة مفتوحة. */
+function syncTally(){
+ const P=nativePlugin(); if(!P||!P.tally) return;
+ try{P.tally().then(function(t){
+   if(!t) return;
+   const s=RQ.taaatState(); let ch=false;
+   if((t.dhikr||0)>(s.counters.dhikr_reminders||0)){s.counters.dhikr_reminders=t.dhikr;ch=true}
+   if(ch) RQ.taaatSave(s);
+ }).catch(function(){})}catch(e){}
 }
 function tick(){
  const c=cfg();
@@ -207,10 +220,11 @@ async function boot(){
  if(!ok)DLIST=[];
  try{Q=await (await fetch('data/quran.json')).json()}catch(e){Q=null}
  window.dispatchEvent(new CustomEvent('rem:ready'));
+ try{syncTally()}catch(e){}
  try{pushNative()}catch(e){}
  setInterval(tick,20000);
 }
-window.REM={cfg,save,beep,speak,inQuiet,fireDhikr,fireAyah,fireVoice,firePostAdhan,fireAfterPrayer,
+window.REM={cfg,save,beep,speak,inQuiet,fireDhikr,fireAyah,fireVoice,firePostAdhan,fireAfterPrayer,push:pushNative,
  get dlist(){return DLIST}, get q(){return Q}};
 document.addEventListener('DOMContentLoaded',boot);
 document.addEventListener('visibilitychange',function(){if(!document.hidden){try{pushNative()}catch(e){}}});
