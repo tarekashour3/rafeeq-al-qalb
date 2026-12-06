@@ -340,7 +340,7 @@
 
   // Verified sources only: AlAdhan.com (Islamic Network) and islamweb.net audio. stop = approx. end of the opening takbeers (seconds).
   var MUEZZINS = [
-    { id: "alafasy1", name: "مشاري راشد العفاسي (١)", file: "a7.mp3", stop: 21 },
+    { id: "alafasy1", name: "مشاري راشد العفاسي (١)", file: "a7.mp3", stop: 21, lead: 5.0 },
     { id: "alafasy2", name: "مشاري راشد العفاسي (٢)", file: "a9.mp3", stop: 19.6 },
     { id: "alafasy3", name: "مشاري راشد العفاسي (دبي)", file: "a4.mp3", stop: 22.5 },
     { id: "zahrani", name: "منصور الزهراني", file: "a11-mansour-al-zahrani.mp3", stop: 20 },
@@ -460,7 +460,13 @@
     if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
     audio.src = /^https?:/i.test(mz.file) ? mz.file : BASE + mz.file;
     audio.volume = S.volume / 100;
-    stopAt = style === "takbeer" ? mz.stop : 0;
+    /* بعض الملفات تبدأ بثوانٍ صامتة (العفاسي: ٥ ثوانٍ). نقفز إلى أول صوت حقيقي
+       حتى يبدأ الأذان على التكبيرة مباشرة. */
+    var lead = mz.lead || 0;
+    audio.onloadedmetadata = function () {
+      if (lead && audio.currentTime < lead) audio.currentTime = lead;
+    };
+    stopAt = style === "takbeer" ? mz.stop + lead : 0;
     var p = audio.play();
     playing = true; playingId = id;
     renderMuezzins();
@@ -491,6 +497,8 @@
 
   // ---------- spoken alerts ----------
   function speak(text) {
+    /* داخل التطبيق: محرك النطق في أندرويد (WebView لا يدعم speechSynthesis) */
+    if (window.rqSpeak && window.rqSpeak(text)) return true;
     if (!("speechSynthesis" in window)) return false;
     try {
       window.speechSynthesis.cancel();
@@ -734,7 +742,9 @@
     }
   });
   $("btnTestSpeak").addEventListener("click", function () {
-    if (!speak("اقترب موعد صلاة العصر بعد " + S.preMin + " دقيقة")) setStatus("هذا المتصفح لا يدعم النطق الصوتي.");
+    var ok = speak("اقترب موعد صلاة العصر بعد " + S.preMin + " دقيقة");
+    setStatus(ok ? "تم تشغيل التجربة — إن لم تسمع صوتًا فارفع صوت الوسائط في الهاتف."
+                 : "هذا المتصفح لا يدعم النطق الصوتي.");
   });
   $("btnReset").addEventListener("click", function () {
     if (!confirm("إعادة كل إعدادات الأذان للوضع الافتراضي؟")) return;

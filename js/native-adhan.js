@@ -25,6 +25,8 @@
     husary: ISLAMWEB + "1030.mp3?download=1",
     ismail: ISLAMWEB + "4035.mp3?download=1"
   };
+  /* ثواني صامتة في أول الملف تُتخطّى قبل التشغيل */
+  var LEAD = { alafasy1: 5.0 };
   var METHODS = { egypt: { f: 19.5, i: 17.5 }, mwl: { f: 18, i: 17 }, umm: { f: 18.5, i: 17.5 }, karachi: { f: 18, i: 18 }, isna: { f: 15, i: 15 } };
   var NAMES = { fajr: "الفجر", dhuhr: "الظهر", asr: "العصر", maghrib: "المغرب", isha: "العشاء" };
   var DAYS = 35;
@@ -56,7 +58,7 @@
     try {
       var p = c.pattern || "sound_vibrate";
       var alert = p === "sound" ? "sound" : (p === "vibrate" ? "vibrate" : (p === "silent" ? "silent" : "both"));
-      P.schedule({ times: JSON.stringify(times()), enabled: !!enabled, audioUrl: url, volume: c.volume || 100, alert: alert });
+      P.schedule({ times: JSON.stringify(times()), enabled: !!enabled, audioUrl: url, volume: c.volume || 100, alert: alert, lead: LEAD[c.muezzin] || 0 });
     } catch (e) {}
     setTimeout(refreshStatus, 1500);
   }
@@ -137,6 +139,16 @@
   };
   window.rqOpenNotifSettings = function () {
     try { if (P.openNotifSettings) P.openNotifSettings(); } catch (e) {}
+  };
+
+  /* النطق داخل التطبيق: WebView لا يدعم speechSynthesis، فنمرّر النص إلى
+     محرك النطق في أندرويد. يعيد false إن لم يكن الجسر موجودًا. */
+  window.rqSpeak = function (text) {
+    try {
+      if (!P || !P.speak) return false;
+      P.speak({ text: String(text || "") });
+      return true;
+    } catch (e) { return false; }
   };
 
   push();

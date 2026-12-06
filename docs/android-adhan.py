@@ -300,6 +300,7 @@ public class RqAdhan {{
             Intent svc = new Intent(c, AdhanService.class);
             svc.putExtra("n", name);
             svc.putExtra("volume", prefs(c).getInt("volume", 100));
+            svc.putExtra("lead", prefs(c).getInt("lead", 0));
             if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(svc);
             else c.startService(svc);
         }} catch (Exception e) {{
@@ -408,11 +409,16 @@ public class RqAdhan {{
     }}
 
     static void save(Context c, String timesJson, boolean enabled, String audioUrl, int volume) {{
+        save(c, timesJson, enabled, audioUrl, volume, 0);
+    }}
+
+    static void save(Context c, String timesJson, boolean enabled, String audioUrl, int volume, int leadMs) {{
         prefs(c).edit()
             .putString("times", timesJson == null ? "[]" : timesJson)
             .putBoolean("enabled", enabled)
             .putString("audioUrl", audioUrl == null ? "" : audioUrl)
             .putInt("volume", volume)
+            .putInt("lead", leadMs < 0 ? 0 : leadMs)
             .apply();
     }}
 
@@ -701,11 +707,13 @@ import android.os.IBinder;
 
 public class AdhanService extends Service {{
     private MediaPlayer player;
+    private int intent_lead = 0;
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {{
         String name = intent == null ? "" : intent.getStringExtra("n");
         int volume = intent == null ? 100 : intent.getIntExtra("volume", 100);
+        intent_lead = intent == null ? 0 : intent.getIntExtra("lead", 0);
         try {{
             startForeground(RqAdhan.NOTIF_ID, RqAdhan.build(this, "الأذان", (name == null || name.length() == 0) ? "حان الآن وقت الصلاة" : "حان الآن وقت صلاة " + name, RqAdhan.CH_ADHAN, true));
         }} catch (Exception e) {{
@@ -737,6 +745,9 @@ public class AdhanService extends Service {{
                 }}
             }});
             player.prepare();
+            /* تخطّي الثواني الصامتة في أول الملف حتى يبدأ الأذان على التكبيرة */
+            int lead = intent_lead;
+            if (lead > 0) player.seekTo(lead);
             player.start();
         }} catch (Exception e) {{
             stopSelf();
@@ -803,7 +814,9 @@ public class RqAdhanPlugin extends Plugin {{
         Integer volume = call.getInt("volume", 100);
         String alert = call.getString("alert", null);
         if (alert != null) RqAdhan.setMode(getContext(), alert);
-        RqAdhan.save(getContext(), times, enabled != null && enabled, audioUrl, volume == null ? 100 : volume);
+        Integer lead = call.getInt("lead", 0);
+        RqAdhan.save(getContext(), times, enabled != null && enabled, audioUrl, volume == null ? 100 : volume,
+            lead == null ? 0 : (int) (lead * 1000));
         int scheduled = RqAdhan.scheduleAll(getContext());
         RqAdhan.prefetch(getContext(), audioUrl);
         JSObject ret = new JSObject();
