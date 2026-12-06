@@ -343,6 +343,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .recrow .rk{color:var(--gold);opacity:0}
 .recrow.on{color:var(--gold);font-weight:700}
 .recrow.on .rk{opacity:1}
+/* سبعة أزرار في شريط نافذة الآية — القارئ صار في الشريط ليكون الاختيار متاحًا أثناء الاستماع */
+.sheet .bar{gap:2px}
+.sheet .bar button{flex:1 1 0;min-width:0;padding:6px 1px;font-size:.6rem;line-height:1.25;text-align:center;overflow-wrap:anywhere}
+.sheet .bar button svg{width:20px;height:20px}
 
 /* ===== شريط «تابعنا على فيسبوك» — بألوان التطبيق (ذهب وأخضر)، بلا أزرق فيسبوك ===== */
 .fbcard{display:flex;align-items:center;gap:12px;padding:11px 14px;margin:10px 0;border-radius:16px;

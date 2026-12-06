@@ -23,6 +23,7 @@ function build(){
  <div id="shNoteBox" class="hidden" style="margin-top:8px"><input type="text" id="shNote" placeholder="اكتب ملاحظتك على الآية"><button class="btn" id="shNoteSave" style="margin:6px 0 0">حفظ الملاحظة</button></div>
  <div class="bar">
   <button id="bListen">${ic('playtri')}استماع</button>
+  <button id="bRec" aria-haspopup="dialog">${ic('users')}القارئ</button>
   <button id="bSave">${ic('bookmark')}حفظ</button>
   <button id="bCopy">${ic('copy')}نسخ الآية</button>
   <button id="bColor">${ic('drop')}تلوين</button>
@@ -40,7 +41,7 @@ function build(){
   $('shBack').onclick=close;
   document.querySelectorAll('#shTabs button').forEach(b=>b.onclick=()=>{ed=b.dataset.ed;LS('tafsir_ed',ed);paintTabs();load()});
   $('shRec').onclick=openRec; $('recBack').onclick=closeRec;
-  $('bListen').onclick=listen; $('bSave').onclick=save; $('bCopy').onclick=copy; $('bColor').onclick=color; $('bNote').onclick=()=>{$('shNoteBox').classList.toggle('hidden')}; $('bShare').onclick=share;
+  $('bListen').onclick=listen; $('bRec').onclick=openRec; $('bSave').onclick=save; $('bCopy').onclick=copy; $('bColor').onclick=color; $('bNote').onclick=()=>{$('shNoteBox').classList.toggle('hidden')}; $('bShare').onclick=share;
   $('shNoteSave').onclick=()=>{const n=LS('notes')||{};n[cur.s+':'+cur.a]=$('shNote').value;LS('notes',n);toast('تم حفظ الملاحظة');$('shNoteBox').classList.add('hidden')};
 }
 function toast(m){let el=document.querySelector('.toast');if(!el){el=document.createElement('div');el.className='toast';document.body.appendChild(el)}
