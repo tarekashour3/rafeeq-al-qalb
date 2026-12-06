@@ -363,7 +363,7 @@
   function defaults() {
     var per = {};
     PR.forEach(function (k) { per[k] = { on: true, style: "", muezzin: "", pre: "", iqama: "", adj: 0 }; });
-    return { enabled: false, muezzin: "alafasy1", style: "full", volume: 100, pre: false, preMin: 10,
+    return { enabled: true, muezzin: "alafasy1", style: "full", volume: 100, pre: false, preMin: 10,
              iqama: false, iqamaMin: 10, method: "egypt", asr: "standard", dst: "auto", hijriAdj: 0, per: per };
   }
   var S = defaults();

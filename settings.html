@@ -276,7 +276,7 @@ document.getElementById('gpsBtn').onclick=()=>{
    drawLoc(); document.getElementById('gpsBtn').textContent='تم ✓';
  },()=>{document.getElementById('gpsBtn').textContent='تعذّر التحديد'});
 };
-RQ.setSw(document.getElementById('adhanSw'),!!RQ.LS('adhan_alerts'));
+(()=>{const _a=RQ.LS('adhan_alerts');RQ.setSw(document.getElementById('adhanSw'),_a===null?true:!!_a);})();
 document.getElementById('adhanSw').onchange=e=>RQ.LS('adhan_alerts',e.target.checked);
 document.getElementById('postAdhanSw').onchange=e=>{const c=REM.cfg();c.adhanx=Object.assign({post:true,after:true},c.adhanx);c.adhanx.post=e.target.checked;REM.save(c)};
 document.getElementById('afterPrayerSw').onchange=e=>{const c=REM.cfg();c.adhanx=Object.assign({post:true,after:true},c.adhanx);c.adhanx.after=e.target.checked;REM.save(c)};
