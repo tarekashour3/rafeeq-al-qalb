@@ -329,7 +329,7 @@ public class RqAdhan {{
                 cal.setTimeInMillis(t);
                 if (cal.get(Calendar.YEAR) != today.get(Calendar.YEAR)
                         || cal.get(Calendar.DAY_OF_YEAR) != today.get(Calendar.DAY_OF_YEAR)) continue;
-                if (n > 0) sb.append("\n");
+                if (n > 0) sb.append("\\n");
                 sb.append(o.optString("n", "")).append("   ").append(f.format(new Date(t)));
                 n++;
                 if (n >= 6) break;
@@ -357,7 +357,7 @@ public class RqAdhan {{
             b.setSmallIcon(c.getResources().getIdentifier("ic_stat_adhan", "drawable", c.getPackageName()));
             b.setColor(0xFFC8A24A);
             b.setContentTitle("مواعيد الصلاة اليوم");
-            b.setContentText(lines.split("\n")[0]);
+            b.setContentText(lines.split("\\n")[0]);
             b.setStyle(new Notification.BigTextStyle().bigText(lines));
             b.setOngoing(true);
             b.setOnlyAlertOnce(true);
