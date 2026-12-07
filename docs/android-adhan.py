@@ -1030,6 +1030,8 @@ import android.os.IBinder;
 import android.os.PowerManager;
 
 import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
 
 /* تشغيل الأذان على مسار المنبّه لا على مسار الوسائط:
    فلا يكتمه وضع الصامت، ولا نافذة سكوت الصلاة، ولا درجة صوت الوسائط.
@@ -1131,7 +1133,7 @@ public class AdhanService extends Service {{
         File f = RqAdhan.audioFile(c);
         boolean have = f.exists() && f.length() > 100000L;
         if (!have) {{
-            File b = RqAdhan.bundledAdhan(c);
+            File b = AdhanService.bundledAdhan(c);
             if (b != null && b.exists() && b.length() > 100000L) {{
                 f = b;
                 have = true;
@@ -1512,7 +1514,7 @@ public class RqAdhanPlugin extends Plugin {{
             rqCtx = ctx;
             rqUrl = "asset:public/audio/adhan-default.mp3";
             rqState = "preparing";
-            File f = RqAdhan.bundledAdhan(ctx);
+            File f = AdhanService.bundledAdhan(ctx);
             if (f == null || !f.exists() || f.length() < 100000L) {{
                 rqState = "error";
                 rqErr = "asset-missing";
@@ -1637,7 +1639,7 @@ public class RqAdhanPlugin extends Plugin {{
                     RqAdhan.note(fctx, "preview", "timeout-fallback");
                     try {{
                         stopRqPlayer();
-                        File bf = RqAdhan.bundledAdhan(fctx);
+                        File bf = AdhanService.bundledAdhan(fctx);
                         if (bf != null && bf.exists()) {{
                             MediaPlayer mp2 = new MediaPlayer();
                             try {{ mp2.setAudioStreamType(AudioManager.STREAM_MUSIC); }} catch (Exception e) {{ }}
