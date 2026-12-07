@@ -14,7 +14,6 @@
     ['radios.html', 'إذاعات القرآن', 'radio', '#3b82f6'],
     ['dua.html', 'الدعاء', 'hands', '#a855f7'],
     ['seerah.html', 'السيرة', 'flag', '#e5484d'],
-    ['kids-companions.html', 'الصحبة الصالحة', 'users', '#f472b6'],
     ['taaat.html', 'الإنجاز اليومي', 'cal', '#22d3ee']
   ];
   function html() {

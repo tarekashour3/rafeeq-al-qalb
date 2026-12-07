@@ -388,6 +388,8 @@ public class RqAdhan {{
     static final int SLOT_AYAH = REMIND_ID + 1;
     static final int SLOT_MEMO = REMIND_ID + 2;
     static final int SLOT_OTHER = REMIND_ID + 3;
+    static final int SLOT_POST = REMIND_ID + 4;
+    static final int SLOT_AFTER = REMIND_ID + 5;
     static final int SLOT_SMART = REMIND_ID + 20;
     static final String[] SMART_IDS = {{ "sabah", "duha", "masa", "noom", "qiyam", "jumua", "istijaba", "siyam" }};
 
@@ -1578,6 +1580,13 @@ public class RqReminders {{
     static final int ID_AYAH = 2;
     static final int ID_MEMO = 3;
 
+    /* رسالة ما بعد الأذان وذكر ما بعد الصلاة: نفس النص الذي في الصفحة */
+    static final String POST_DUA = "«اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلَاةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ» — رواه البخاري ٦١٤";
+    static final String AFTER_BODY = "أذكار ما بعد الصلاة بانتظارك";
+    static final int EXTRA_REQ = 8200;
+    static final String ACT_EXTRA = "com.rafeeqalqalb.EXTRA";
+    static final int EXTRA_SPAN = 8;
+
     static SharedPreferences prefs(Context c) {{
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }}
@@ -1779,12 +1788,85 @@ public class RqReminders {{
             if (o == null) continue;
             if (!id.equals(o.optString("id", ""))) continue;
             if (t > 0 && o.optLong("t") != t) continue;
-            if (inQuiet(c)) return;
+            /* ساعات الهدوء تُلغي التذكيرات المتكررة فقط.
+               التذكيرات المجدولة — ومنها قيام الليل — تصل دائمًا. */
             RqAdhan.ensureChannel(c);
             RqAdhan.notifyReminder(c, o.optString("title", "تذكير"), o.optString("body", ""),
                 RqAdhan.smartSlot(id));
             return;
         }}
+    }}
+
+    static boolean extraOn(Context c, String kind) {{
+        JSONObject e = plan(c).optJSONObject("extra");
+        return e != null && e.optBoolean(kind, false);
+    }}
+
+    static PendingIntent extraPi(Context c, int kind, int slot) {{
+        Intent i = new Intent(c, ReminderAlarmReceiver.class);
+        i.setAction(ACT_EXTRA);
+        return PendingIntent.getBroadcast(c, EXTRA_REQ + kind * 10 + slot, i, piFlags());
+    }}
+
+    /* سلسلة ما بعد الأذان (بعد دقيقتين) وذكر ما بعد الصلاة (بعد عشرين):
+       تُحسب من مواقيت الهاتف نفسها وتُسلَّح ثماني مرات لكل نوع، وتُعاد
+       بعد كل إشعار، فتعمل والتطبيق مغلق ولو لم يُفتح أيامًا. */
+    static void armPrayerExtra(Context c) {{
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        long now = System.currentTimeMillis();
+        JSONArray times = RqAdhan.times(c);
+        int[] offs = new int[] {{ 2, 20 }};
+        String[] kinds = new String[] {{ "post", "after" }};
+        for (int k = 0; k < kinds.length; k++) {{
+            for (int i = 0; i < EXTRA_SPAN; i++) {{
+                try {{
+                    am.cancel(extraPi(c, k, i));
+                }} catch (Exception e) {{
+                }}
+            }}
+            if (!extraOn(c, kinds[k])) continue;
+            int n = 0;
+            for (int i = 0; i < times.length() && n < EXTRA_SPAN; i++) {{
+                JSONObject o = times.optJSONObject(i);
+                if (o == null) continue;
+                long base = o.optLong("t");
+                if (base <= 0) continue;
+                long t = base + offs[k] * 60000L;
+                if (t <= now + 5000L) continue;
+                Intent in = new Intent(c, ReminderAlarmReceiver.class);
+                in.setAction(ACT_EXTRA);
+                in.putExtra("xkind", kinds[k]);
+                in.putExtra("xn", o.optString("n", ""));
+                in.putExtra("t", t);
+                PendingIntent pi = PendingIntent.getBroadcast(c, EXTRA_REQ + k * 10 + n, in, piFlags());
+                try {{
+                    boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
+                    if (exact) {{
+                        am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi);
+                    }} else {{
+                        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi);
+                    }}
+                }} catch (Exception e) {{
+                    try {{
+                        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi);
+                    }} catch (Exception e2) {{
+                    }}
+                }}
+                n++;
+            }}
+        }}
+    }}
+
+    /* لا يخضع لساعات الهدوء: هو تابع للصلاة نفسها لا تذكيرًا متكررًا */
+    static void fireExtra(Context c, String kind) {{
+        RqAdhan.ensureChannel(c);
+        if ("post".equals(kind)) {{
+            RqAdhan.notifyReminder(c, "بعد الأذان", POST_DUA, RqAdhan.SLOT_POST);
+        }} else {{
+            RqAdhan.notifyReminder(c, "ذكر بعد الصلاة", AFTER_BODY, RqAdhan.SLOT_AFTER);
+        }}
+        armPrayerExtra(c);
     }}
 
     static int armAll(Context c) {{
@@ -1803,6 +1885,7 @@ public class RqReminders {{
             }}
         }}
         armSmart(c);
+        armPrayerExtra(c);
         return n;
     }}
 
@@ -1837,6 +1920,10 @@ import android.content.Intent;
 public class ReminderAlarmReceiver extends BroadcastReceiver {{
     @Override
     public void onReceive(Context context, Intent intent) {{
+        if (intent != null && "com.rafeeqalqalb.EXTRA".equals(intent.getAction())) {{
+            RqReminders.fireExtra(context, intent.getStringExtra("xkind"));
+            return;
+        }}
         if (intent != null && "com.rafeeqalqalb.SMART".equals(intent.getAction())) {{
             String sid = intent.getStringExtra("smart");
             if (sid != null && sid.length() > 0) {{

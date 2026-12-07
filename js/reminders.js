@@ -209,6 +209,9 @@ function fireAfterPrayer(){
  feedback();
 }
 function checkPostAdhan(){
+ /* في التطبيق سلسلة ما بعد الأذان وما بعد الصلاة تعمل من منبّهات النظام،
+    فلا نكرّرها من الصفحة */
+ try{ const P=nativePlugin(); if(P&&P.reminders) return; }catch(e){}
  const m=RQ.LS('postadhan'); if(!m||!m.at) return;
  const age=Date.now()-m.at; const x=cfg().adhanx||{post:true,after:true};
  if(!(m.sent&1)&&age>=2*60000&&x.post){m.sent|=1;RQ.LS('postadhan',m);firePostAdhan()}
@@ -255,7 +258,9 @@ function pushNative(){
  const P=nativePlugin(); if(!P||!P.reminders) return;
  const c=cfg();
  const m=c.memo||{};
- const plan={dhikr:{on:!!(c.master&&c.dhikr.on),every:c.dhikr.every,pool:dhikrPool(c)},
+ const x=c.adhanx||{post:true,after:true};
+ const plan={extra:{post:x.post!==false,after:x.after!==false},
+             dhikr:{on:!!(c.master&&c.dhikr.on),every:c.dhikr.every,pool:dhikrPool(c)},
              ayah:{on:!!(c.master&&c.ayah.on),every:c.ayah.every,pool:ayahPool(c,40)},
              memo:{on:!!m.on,every:m.every||1440,pool:[{t:'المذكرة',b:'افتح المذكرة'}]},
              smart:smartPlan(c),

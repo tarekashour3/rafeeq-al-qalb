@@ -315,7 +315,6 @@ const SECTIONS=[
   ['asma.html','أسماء الله الحسنى','star','#facc15'],
   ['hifz.html','تحفيظ القرآن','mic','#d4af37'],
   ['tasbeeh-zakat.html','المسبحة','beads','#34d399'],
-  ['kids-companions.html','الصحبة الصالحة','users','#f472b6'],
   ['azkar.html','الأذكار الشاملة','shield','#a3e635'],
   ['qibla.html','القبلة','compass','#f59e0b']
 ];
