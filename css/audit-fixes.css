@@ -54,3 +54,11 @@ button,.act,.go,.lp,.tab,.chip,.mini,.mini-btn,.stbtn,.calnav,select,.rqtop a{mi
 .hero2 .pc .pt,.hero2 .pc.now .pt{font-family:'Amiri',serif}
 /* سطر «القادمة»: كان ١٢٫٥px فسُوء القراءة على خلفية داكنة */
 .hero2 .nextlbl{font-size:.84rem;letter-spacing:0}
+
+/* --- الشريط العلوي: كان شفافًا (mockup.css) فيظهر المحتوى من تحته عند التمرير،
+   فتتقاطع روابط ونصوص البطاقات مع عنوان الصفحة وعنوانها الفرعي. نجعله معتمًا
+   بلون خلفية الصفحة نفسها، فيبقى لاصقًا فوق المحتوى دون أن يظهر شيء من تحته. --- */
+.topbar{background:var(--bg) !important;}
+
+/* القفز إلى قسم من قائمة الأقسام: لا يختفي عنوان القسم تحت الشريط اللاصق */
+[id]{scroll-margin-top:84px}
