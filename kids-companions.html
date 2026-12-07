@@ -321,7 +321,7 @@
           تسجيل الدخول إلى حائط الصحبة
         </div>
         <div style="font-size:12px; color:var(--text-muted); margin-bottom:10px; line-height:1.5;">
-          اكتب اسمك أو كنيتك واختر شارتك لتنزل أدعية وتذكيرات وتشارك في التعليقات مع الصحبة.
+          اكتب اسمك أو كنيتك واختر شارتك لتنزل أدعية وتذكيرات وتكتب تعليقاتك على المنشورات — كل ما تكتبه يبقى على جهازك ولا يُرسل لأحد.
         </div>
 
         <input type="text" class="input-field" id="loginNameInput" placeholder="اكتب اسمك أو كنيتك (مثال: أبو آدم، سمير...)" maxlength="30" />
@@ -344,7 +344,7 @@
             <span id="currentUserBadge" style="font-size:18px;"><svg class="ei" viewBox="0 0 24 24"><path d="M12 3c2.5 2 4 3.5 4 6H8c0-2.5 1.5-4 4-6z"/><path d="M4 21v-9h16v9"/><path d="M2 21h20"/><path d="M9 21v-5h6v5"/></svg></span>
             <div>
               <div style="font-size:13px; font-weight:800; color:var(--gold-light);" id="currentUserName">مستخدم</div>
-              <div style="font-size:10.5px; color:var(--text-muted);">متصل بحائط الصحبة</div>
+              <div style="font-size:10.5px; color:var(--text-muted);">حائطك على جهازك</div>
             </div>
           </div>
           <button class="btn-ghost" type="button" onclick="logoutUser()">تبديل / خروج</button>
@@ -466,7 +466,7 @@
     savePosts();
     document.getElementById("newPostText").value = "";
     renderPosts();
-    showToast("تم نشر البوست في حائط الصحبة ✓");
+    showToast("نُشر في حائطك على جهازك ✓");
   }
 
   function toggleLike(postId) {
@@ -505,7 +505,7 @@
     openCommentsMap[postId] = true;
     savePosts();
     renderPosts();
-    showToast("تمت إضافة التعليق");
+    showToast("حُفظ تعليقك على جهازك");
   }
 
   function sharePost(postId) {

@@ -185,10 +185,14 @@ function checkAdhan(){
   if(k==='sunrise')continue;
   if(Math.abs(t[k]-cur)<0.008&&lastAdhan!==k+RQ.dayKey()){
    lastAdhan=k+RQ.dayKey();
+   RQ.LS('postadhan',{p:k,at:Date.now(),sent:0});
+   /* في التطبيق منبّه النظام هو الذي يعلن الأذان ويشغّل صوته،
+      فلا نضيف إشعارًا ثانيًا صامتًا فوقه */
+   let nat=false; try{ nat=!!(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.RqAdhan); }catch(e){}
+   if(nat) continue;
    toast('<b style="color:var(--gold)">حان الآن وقت صلاة '+n+'</b>','taaat.html');
    notify('الأذان','حان الآن وقت صلاة '+n);
    feedback();
-   RQ.LS('postadhan',{p:k,at:Date.now(),sent:0});
   }
  }
 }

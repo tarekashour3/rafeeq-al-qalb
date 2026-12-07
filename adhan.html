@@ -385,7 +385,10 @@
       }
     } catch (e) {}
   }
-  function save() { try { localStorage.setItem("sakinaAdhanV2", JSON.stringify(S)); } catch (e) {} }
+  function save() { try { localStorage.setItem("sakinaAdhanV2", JSON.stringify(S)); } catch (e) {}
+    /* ندفع التغيير إلى الهاتف فورًا: إطفاء الأذان أو تغيير المؤذن أو الصوت
+       كان لا يصل إلى المنبّهات إلا بعد إعادة فتح الصفحة */
+    try { if (window.rqPushAdhan) window.rqPushAdhan(); } catch (e) {} }
   load();
 
   // ---------- location ----------
@@ -661,7 +664,8 @@
     seg("segStyle", S.style); seg("segAsr", S.asr); seg("segDst", S.dst);
     $("vol").value = S.volume; $("volLabel").innerText = S.volume + "%";
     $("selMethod").value = S.method;
-    $("statusLine").innerText = S.enabled ? "الأذان مفعّل. اترك الصفحة مفتوحة والجهاز غير مقفول." : "الأذان متوقف.";
+    var _nat = false; try { _nat = !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.RqAdhan); } catch (e) {}
+    $("statusLine").innerText = S.enabled ? (_nat ? "الأذان مفعّل — يعمل والتطبيق مغلق والشاشة مقفولة." : "الأذان مفعّل. اترك الصفحة مفتوحة والجهاز غير مقفول.") : "الأذان متوقف.";
     renderSteppers(); renderMuezzins(); renderPer();
   }
 
