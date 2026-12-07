@@ -6,6 +6,7 @@ const ED=[['ar.muyassar','التفسير الميسر'],['ar.jalalayn','الجل
 const REC=window.RECITERS;
 const COLORS=['rgba(52,168,83,.32)','rgba(59,130,246,.30)','rgba(236,72,153,.28)','rgba(245,158,11,.32)',null];
 const LS=(k,v)=>v===undefined?JSON.parse(localStorage.getItem('rq_'+k)||'null'):localStorage.setItem('rq_'+k,JSON.stringify(v));
+let TF={}; /* تفسير محفوظ داخل التطبيق: ed -> {"s:a": text} */
 let Q=null,cur=null,ed=(['ar.muyassar','ar.jalalayn'].includes(LS('tafsir_ed'))?LS('tafsir_ed'):'ar.muyassar'),built=false,audio=null,nativePlaying=false;
 function paintTabs(){document.querySelectorAll('#shTabs button').forEach(b=>b.classList.toggle('on',b.dataset.ed===ed))}
 function globalNo(s,a){let n=0;for(let i=0;i<s-1;i++)n+=Q.surahs[i].count;return n+a}
@@ -46,12 +47,26 @@ function build(){
 }
 function toast(m){let el=document.querySelector('.toast');if(!el){el=document.createElement('div');el.className='toast';document.body.appendChild(el)}
  el.textContent=m;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),1800)}
+/* التفسير محفوظ داخل التطبيق (data/tafsir-*.json) فيُقرأ بلا إنترنت */
+async function tafsirLocal(s,a){
+  const key=s+':'+a;
+  if(TF[ed]) return TF[ed][key]||null;
+  try{
+    const r=await fetch('data/tafsir-'+ed.replace('ar.','')+'.json');
+    if(!r.ok) return null;
+    TF[ed]=await r.json();
+    return TF[ed][key]||null;
+  }catch(e){ return null; }
+}
 async function load(){
   const b=document.getElementById('shBody'); paintTabs();
   const key=ed+':'+cur.s+':'+cur.a; const cache=LS('tcache')||{};
   b.style.direction='rtl'; b.style.textAlign='right';
   if(cache[key]){b.textContent=cache[key];return}
   b.textContent='جارٍ التحميل…';
+  /* أولًا من الملف المحفوظ داخل التطبيق */
+  const loc=await tafsirLocal(cur.s,cur.a);
+  if(loc){ b.textContent=loc; return; }
   const url=`https://api.alquran.cloud/v1/ayah/${cur.s}:${cur.a}/${ed}`;
   try{
     let j=null;

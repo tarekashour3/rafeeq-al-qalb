@@ -675,6 +675,37 @@
     updateAudioSource();
   }
 
+  /* ===== نص الصفحات من داخل التطبيق: يعمل بلا إنترنت ===== */
+  let rqQ = null, rqQLoading = null;
+  function rqLoadQuran() {
+    if (rqQ) return Promise.resolve(rqQ);
+    if (!rqQLoading) {
+      rqQLoading = fetch("data/quran.json").then(r => r.json()).then(q => { rqQ = q; return q; });
+    }
+    return rqQLoading;
+  }
+  function localPage(page) {
+    if (!rqQ) return null;
+    const items = [];
+    for (const s of rqQ.surahs) for (const a of s.ayahs) if (a.p === page) items.push({ s: s, a: a });
+    if (!items.length) return null;
+    const juz = items[0].a.j;
+    let juzStart = 999;
+    for (const s of rqQ.surahs) for (const a of s.ayahs) if (a.j === juz && a.p < juzStart) juzStart = a.p;
+    const hizb = (juz - 1) * 2 + (page >= juzStart + 10 ? 2 : 1);
+    const grouped = [];
+    let cur = null;
+    for (const it of items) {
+      if (!cur || cur.num !== it.s.n) {
+        cur = { num: it.s.n, name: "سُورَةُ " + it.s.name, type: it.s.type, count: it.s.count,
+                showBasmala: (it.a.a === 1 && it.s.n !== 1 && it.s.n !== 9), ayahs: [] };
+        grouped.push(cur);
+      }
+      cur.ayahs.push({ num: it.a.a, text: it.a.t });
+    }
+    return { juz: juz, hizb: hizb, surahName: items[0].s.name, surahNum: items[0].s.n, blocks: grouped };
+  }
+
   async function loadPage(page) {
     if (page < 1) page = 1;
     if (page > 604) page = 604;
@@ -686,6 +717,13 @@
     } else {
       document.getElementById("pageContent").innerHTML = `<div style="text-align:center; padding:24px; color:var(--gold-light);">جاري فتح صفحة ${toArNum(page)}...</div>`;
     }
+
+    /* أولًا من النص المحفوظ داخل التطبيق، فيعمل بلا إنترنت */
+    try {
+      await rqLoadQuran();
+      const lp = localPage(page);
+      if (lp) { renderPageBlocks(lp); return; }
+    } catch (e) {}
 
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 4500);
@@ -852,6 +890,15 @@
     const body = document.getElementById("tafsirBodyText");
     body.innerText = "جارٍ التحميل…";
     document.getElementById("tafsirDrawer").classList.add("open");
+    /* التفسير محفوظ داخل التطبيق */
+    try {
+      const tr = await fetch("data/tafsir-" + (tafsirMode === "muyassar" ? "muyassar" : "jalalayn") + ".json");
+      if (tr.ok) {
+        const tj = await tr.json();
+        const txt = tj[currentSurahNum + ":" + ayahNum];
+        if (txt) { body.innerText = txt; return; }
+      }
+    } catch (e) {}
     try {
       const r = await fetch(`https://api.alquran.cloud/v1/ayah/${currentSurahNum}:${ayahNum}/${ed}`);
       const j = await r.json();

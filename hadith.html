@@ -213,13 +213,33 @@ function doJump(){
   if(s===null||s===0)return toast('الرقم خارج نطاق هذا الكتاب');
   view.sec=s;view.hl='h-'+tn;render();
 }
+/* نص الكتابين كاملًا محفوظ داخل التطبيق، فتعمل الأبواب والبحث بلا إنترنت */
+let localBooks={},localDetails={};
+async function localBook(bId){
+  if(localBooks[bId])return localBooks[bId];
+  const r=await fetch('data/hadith-ara-'+bId+'.min.json');
+  if(!r.ok)throw 0;
+  const j=await r.json();
+  localBooks[bId]=j.hadiths||[];
+  localDetails[bId]=(j.metadata&&j.metadata.section_details)||{};
+  bookCache[bId]=localBooks[bId];
+  return localBooks[bId];
+}
 async function loadChapter(bookId,n){
   const el=$('#chapBody');if(!el)return;
   const b=bookOf(bookId);
   if(b.id==='nawawi'){renderChapter(b,b.hadiths.map(h=>({hadithnumber:h.n,text:h.t,grades:h.g})));return}
   const key=bookId+'/'+n;
   if(secCache[key]){renderChapter(b,secCache[key]);return}
-  el.innerHTML='<div class="loading">جارٍ تحميل الباب من المصدر…</div>';
+  el.innerHTML='<div class="loading">جارٍ فتح الباب…</div>';
+  try{
+    const all=await localBook(b.id);
+    const det=(localDetails[b.id]||{})[String(n)]||{};
+    const first=det.hadithnumber_first,last=det.hadithnumber_last;
+    const list=all.filter(h=>h.text&&h.text.trim()&&(first==null||(h.hadithnumber>=first&&h.hadithnumber<=last)));
+    if(!list.length)throw 0;
+    secCache[key]=list;renderChapter(b,list);return;
+  }catch(e){}
   try{
     const r=await fetch(CDN+b.cdn+'/sections/'+n+'.json');
     if(!r.ok)throw 0;
@@ -358,10 +378,8 @@ async function doSearch(){
     for(const bId of ['bukhari','muslim']){
       if(scope!=='all'&&scope!==bId)continue;
       if(!bookCache[bId]){
-        res.innerHTML=`<div class="loading">أول بحث يحمّل نص الكتاب كاملًا (مرة واحدة)…</div>`;
-        const r=await fetch(CDN+'ara-'+bId+'.min.json');
-        if(!r.ok)throw 0;
-        bookCache[bId]=(await r.json()).hadiths;
+        res.innerHTML=`<div class="loading">جارٍ البحث في نص الكتاب…</div>`;
+        await localBook(bId);
       }
       for(const h of bookCache[bId]){
         if(h.text&&norm(h.text).includes(nq)){

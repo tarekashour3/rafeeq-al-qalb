@@ -476,14 +476,17 @@
     var mz = mzById(id);
     if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
     var full = mz.local ? mz.file : (/^https?:/i.test(mz.file) ? mz.file : BASE + mz.file);
-    /* المؤذن المحفوظ داخل التطبيق: تشغيل مباشر من الملف المدمج، بلا شبكة */
-    if (mz.local && window.rqPlayAsset) {
+    /* داخل التطبيق: الصوت يبدأ فورًا من الملف المحفوظ، بلا انتظار أي شبكة.
+       الشبكة على بعض البلدان تُعلّق الطلب بلا خطأ ولا نتيجة، فالصوت أولًا. */
+    if (window.rqPlayAsset) {
       try { audio.pause(); } catch (e) {}
       stopAt = 0;
       if (window.rqPlayAsset(S.volume)) {
         playing = true; playingId = id; nativeAudio = true;
         renderMuezzins();
-        setStatus("يُشغّل الأذان المحفوظ داخل التطبيق — يعمل دون إنترنت.");
+        setStatus(mz.local
+          ? "يُشغّل الأذان المحفوظ داخل التطبيق — يعمل دون إنترنت."
+          : "يُشغّل الآن الأذان المحفوظ داخل التطبيق — صوت «" + mz.name + "» يحتاج إنترنت.");
         return;
       }
     }
@@ -507,7 +510,7 @@
             }
             else if (d.state === "started" && !d.playing) setStatus("المشغّل بدأ لكنه لا يعدّ مشغّلًا — افتح «تشخيص الصوت».");
             else if (d.streamVol === 0) setStatus("صوت الوسائط في الهاتف على الصفر — ارفعه ثم أعد التجربة.");
-            else if (d.state === "fallback") setStatus("تعذّر تحميل صوت المؤذن من الشبكة — يُشغّل الآن الأذان المحفوظ داخل التطبيق.");
+            else if (d.state === "fallback") setStatus("يُشغّل الأذان المحفوظ داخل التطبيق.");
           });
         }, 2500);
         return;
@@ -670,8 +673,9 @@
         '<div class="radio"></div><div class="mz-info"><div class="mz-name">' + m.name + '</div><div class="mz-sub">' + (m.sub || "AlAdhan.com") + '</div></div>' +
         '<button class="mini-btn" type="button" data-prev="' + m.id + '">' + (isPlay ? "■ إيقاف" : "▶ تجربة") + "</button></div>";
     }).join("");
-    $("mzNote").innerText = "كل الأصوات من AlAdhan.com وislamweb.net. اضغط أي مؤذن للاستماع." +
-      (window.rqPlay ? " · الصوت عبر الطبقة الأصلية" : " · الصوت عبر مشغّل الصفحة");
+    $("mzNote").innerText = (window.rqPlayAsset
+      ? "الصوت المحفوظ داخل التطبيق يعمل دون إنترنت. أصوات المؤذنين الأخرى تحتاج اتصالًا، وإن لم يتصل تُشغّل الأذان المحفوظ."
+      : "كل الأصوات من AlAdhan.com وislamweb.net. اضغط أي مؤذن للاستماع.");
   }
 
   function lblStyle(v) { return v === "takbeer" ? "تكبيرات" : "كامل"; }

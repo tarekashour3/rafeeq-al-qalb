@@ -439,13 +439,25 @@ function paint(){
     el.checked=(saved[k]!==undefined)?!!saved[k]:!!c.smart[k]});
   buildChips();buildDhikrList();
 }
+var __rqQ=null;
+function __rqLocalAyah(ref,cb){
+  function use(){ if(!__rqQ){cb(null);return;} var n=0;
+    for(var i=0;i<__rqQ.surahs.length;i++){var s=__rqQ.surahs[i];
+      if(ref<=n+s.ayahs.length){var a=s.ayahs[ref-n-1];cb({text:a.t,num:a.a,name:s.name});return;} n+=s.ayahs.length;}
+    cb(null); }
+  if(__rqQ){use();return;}
+  fetch("data/quran.json").then(function(r){return r.json()}).then(function(q){__rqQ=q}).catch(function(){}).then(use);
+}
 function testAyah(){
   saveAll();
+  __rqLocalAyah(Math.floor(Math.random()*6236)+1,function(loc){
+    if(loc){ SakinaReminders.notify("اقرأ ولو آية ",loc.text+" ﴿"+loc.num+"﴾ — سورة "+loc.name); return; }
   fetch("https://api.alquran.cloud/v1/ayah/"+(Math.floor(Math.random()*6236)+1)+"/quran-uthmani")
     .then(function(r){return r.json()}).then(function(j){
       if(!j||j.code!==200)throw 0;
       SakinaReminders.notify("اقرأ ولو آية ",j.data.text+" ﴿"+j.data.numberInSurah+"﴾ — سورة "+j.data.surah.name.replace(/سُورَةُ /,""));
     }).catch(function(){toast("تعذر جلب الآية — تحقق من الاتصال")});
+  });
 }
 function testDhikr(){
   var c=collect();SakinaReminders.save(c);

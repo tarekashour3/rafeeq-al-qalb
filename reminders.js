@@ -224,12 +224,31 @@
     try { localStorage.setItem("sakinaRemindersIdx", String(rotIdx)); } catch (e) {}
     notify("تذكير بذكر الله 🤲", d.b);
   }
+  /* نص الآية من داخل التطبيق، فيعمل التذكير بلا إنترنت */
+  var rqQuran = null, rqQuranLoad = null;
+  function localAyah(ref, cb) {
+    function use() {
+      if (!rqQuran) { cb(null); return; }
+      var n = 0;
+      for (var i = 0; i < rqQuran.surahs.length; i++) {
+        var s = rqQuran.surahs[i];
+        if (ref <= n + s.ayahs.length) { var a = s.ayahs[ref - n - 1]; cb({ text: a.t, num: a.a, name: s.name }); return; }
+        n += s.ayahs.length;
+      }
+      cb(null);
+    }
+    if (rqQuran) { use(); return; }
+    if (!rqQuranLoad) rqQuranLoad = fetch("data/quran.json").then(function (r) { return r.json(); }).then(function (q) { rqQuran = q; }).catch(function () {});
+    rqQuranLoad.then(use);
+  }
   function fireAyah(c) {
     var ref;
     if (c.ayahMode === "seq") { ref = (ayahSeq % 6236) + 1; ayahSeq++; }
     else ref = Math.floor(Math.random() * 6236) + 1;
     try { localStorage.setItem("sakinaRemAyahSeq", String(ayahSeq)); } catch (e) {}
-    fetch("https://api.alquran.cloud/v1/ayah/" + ref + "/quran-uthmani")
+    localAyah(ref, function (loc) {
+      if (loc) { notify("اقرأ ولو آية 📖", loc.text + " ﴿" + loc.num + "﴾ — سورة " + loc.name); return; }
+      fetch("https://api.alquran.cloud/v1/ayah/" + ref + "/quran-uthmani")
       .then(function (r) { return r.json(); })
       .then(function (j) {
         if (!j || j.code !== 200 || !j.data) throw new Error("bad");
@@ -237,6 +256,7 @@
         notify("اقرأ ولو آية 📖", j.data.text + " ﴿" + j.data.numberInSurah + "﴾ — سورة " + (j.data.surah ? j.data.surah.name.replace(/سُورَةُ /, "") : "") + "");
       })
       .catch(function () { fireDhikr(c); });
+    });
   }
   function firePeriodic(c) {
     if (c.dhikrOn && c.ayahOn) { if (periodicKind === "dhikr") { fireDhikr(c); periodicKind = "ayah"; } else { fireAyah(c); periodicKind = "dhikr"; } }
