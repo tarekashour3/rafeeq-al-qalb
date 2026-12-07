@@ -206,7 +206,9 @@ const PT=(function(){
       t.asr=asrT(AF,j,t.asr,lat)/24;
       t.sunset=angleTime(0.833,j,t.sunset,lat,'cw')/24;
       t.maghrib=t.sunset;
-      t.isha=IM? t.maghrib+IM/60 : angleTime(IA,j,t.isha,lat,'cw')/24;}
+      /* IM دقائق، وt كلها كسور يوم: كان IM/60 يضيف ساعة ونصف ككسر يوم
+         (~36 ساعة) فيقفز العشاء إلى اليوم التالي. الصحيح IM/1440. */
+      t.isha=IM? t.maghrib+IM/1440 : angleTime(IA,j,t.isha,lat,'cw')/24;}
     const out={};
     for(const k of ['fajr','sunrise','dhuhr','asr','maghrib','isha']){
       let h=t[k]*24+tz-lon/15; h=(h+24)%24; out[k]=h;}
@@ -221,7 +223,23 @@ function fmtTime(h){
 }
 function loc(){return LS('loc')||{lat:30.0444,lon:31.2357,city:'القاهرة'}}
 function tzOffset(){return -new Date().getTimezoneOffset()/60}
-function prayerTimes(date){const l=loc();return PT.compute(date||new Date(),l.lat,l.lon,tzOffset())}
+/* جدول واحد لطرق الحساب يستخدمه: الرئيسية، صفحة الأذان، والمنبّه الأصلي.
+   وبدونه كانت الصفحة تحسب بطريقة والمنبّه بأخرى (أم القرى: عشاء بعد المغرب
+   بـ٩٠ دقيقة، لا بزاوية ١٧٫٥°). */
+const PT_METHODS={egypt:{f:19.5,i:17.5},mwl:{f:18,i:17},umm:{f:18.5,im:90},karachi:{f:18,i:18},isna:{f:15,i:15}};
+function adhanCfg(){try{return JSON.parse(localStorage.getItem('sakinaAdhanV2')||'{}')||{}}catch(e){return{}}}
+function prayerTimes(date){
+  const l=loc(),c=adhanCfg(),m=PT_METHODS[c.method]||PT_METHODS.egypt;
+  const t=PT.compute(date||new Date(),l.lat,l.lon,tzOffset(),
+    {fajrAngle:m.f,ishaAngle:m.i,ishaMinutes:m.im||0,asrFactor:c.asr==='hanafi'?2:1});
+  if(isNaN(t.fajr))t.fajr=t.sunrise-1.5;
+  if(isNaN(t.isha))t.isha=t.maghrib+1.5;
+  const per=c.per||{};
+  for(const k of ['fajr','sunrise','dhuhr','asr','maghrib','isha']){
+    const p=per[k]; if(p&&p.adj){t[k]=((t[k]+p.adj/60)%24+24)%24}
+  }
+  return t;
+}
 const PRAYERS=[['fajr','الفجر'],['sunrise','الشروق'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']];
 function nextPrayer(now,t){
   const order=['fajr','dhuhr','asr','maghrib','isha'];

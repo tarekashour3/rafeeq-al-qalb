@@ -26,7 +26,9 @@
   };
   /* ثواني صامتة في أول الملف تُتخطّى قبل التشغيل */
   var LEAD = { alafasy1: 5.0 };
-  var METHODS = { egypt: { f: 19.5, i: 17.5 }, mwl: { f: 18, i: 17 }, umm: { f: 18.5, i: 17.5 }, karachi: { f: 18, i: 18 }, isna: { f: 15, i: 15 } };
+  /* نفس جدول صفحة الأذان بالحرف: أم القرى عشاؤها بعد المغرب بـ٩٠ دقيقة (im)،
+     لا بزاوية ١٧٫٥° — الفرق بينهما كان ساعة كاملة في المنبّه. */
+  var METHODS = { egypt: { f: 19.5, i: 17.5 }, mwl: { f: 18, i: 17 }, umm: { f: 18.5, im: 90 }, karachi: { f: 18, i: 18 }, isna: { f: 15, i: 15 } };
   var NAMES = { fajr: "الفجر", dhuhr: "الظهر", asr: "العصر", maghrib: "المغرب", isha: "العشاء" };
   var DAYS = 35;
 
@@ -43,13 +45,22 @@
   function times() {
     var l = RQ.loc(), tz = tzOff(), c = cfg();
     var m = METHODS[c.method] || METHODS.egypt;
-    var o = { fajrAngle: m.f, ishaAngle: m.i, asrFactor: c.asr === "hanafi" ? 2 : 1, ishaMinutes: 0 };
-    var now = Date.now(), out = [], d, day, t, k, at;
+    var o = { fajrAngle: m.f, ishaAngle: m.i, asrFactor: c.asr === "hanafi" ? 2 : 1, ishaMinutes: m.im || 0 };
+    var per = c.per || {};
+    var now = Date.now(), out = [], d, day, t, k, at, adj;
     for (d = 0; d < DAYS; d++) {
       day = new Date(); day.setHours(0, 0, 0, 0); day.setDate(day.getDate() + d);
       try { t = RQ.PT.compute(day, l.lat, l.lon, tz, o); } catch (e) { continue; }
+      if (isNaN(t.fajr)) t.fajr = t.sunrise - 1.5;
+      if (isNaN(t.isha)) t.isha = t.maghrib + 1.5;
       for (k in NAMES) {
-        at = day.getTime() + Math.round(t[k] * 3600000);
+        var p = per[k] || {};
+        /* الصلاة المطفأة في الإعدادات لا تُجدول */
+        if (p.on === false) continue;
+        /* تعديل الدقائق لكل صلاة كان يصل إلى الشاشة فقط، والمنبّه يبقى على
+           الوقت الأصلي — هنا يُطبَّق على الموعد المجدول نفسه */
+        adj = (p.adj || 0) * 60000;
+        at = day.getTime() + Math.round(t[k] * 3600000) + adj;
         if (at > now + 120000) out.push({ t: at, k: k, n: NAMES[k] });
       }
     }
@@ -70,9 +81,17 @@
       if (!list.length) { setTimeout(refreshStatus, 800); return; }
       var p = c.pattern || "sound_vibrate";
       var alert = p === "sound" ? "sound" : (p === "vibrate" ? "vibrate" : (p === "silent" ? "silent" : "both"));
-      P.schedule({ times: JSON.stringify(list), enabled: !!enabled, audioUrl: url, volume: c.volume || 100, alert: alert, lead: LEAD[c.muezzin] || 0 });
+      /* الجدولة وعد: أي رفض منه كان يضيع بلا أثر. نسجّله ونعرضه بدل الصمت. */
+      var rqRes = P.schedule({ times: JSON.stringify(list), enabled: !!enabled, audioUrl: url, volume: c.volume || 100, alert: alert, lead: LEAD[c.muezzin] || 0 });
       window.__rqPushOk = (window.__rqPushOk || 0) + 1;
-    } catch (e) { window.__rqPushErr = String(e && e.message || e); }
+      if (rqRes && rqRes.then) {
+        rqRes.then(function () { window.__rqPushErr = ""; setTimeout(refreshStatus, 600); })
+             .catch(function (e) { window.__rqPushErr = String((e && (e.message || e.error)) || e); setTimeout(refreshStatus, 300); });
+      }
+    } catch (e) {
+      window.__rqPushErr = String(e && e.message || e);
+      setTimeout(refreshStatus, 300);
+    }
     setTimeout(refreshStatus, 1500);
   }
 
@@ -97,7 +116,10 @@
           }
         }
       } catch (e) {}
+      /* سبب الفشل ظاهرًا: كان يُخزَّن في متغيّر لا يراه أحد */
+      if (window.__rqPushErr) parts.push("تعذّر ضبط منبّهات الصلاة: " + window.__rqPushErr);
       el.textContent = parts.join(" · ");
+      el.style.color = window.__rqPushErr ? "var(--gold-light)" : "";
     }
     try {
       if (P.diag) P.diag().then(paint).catch(function () {});

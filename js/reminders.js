@@ -178,7 +178,9 @@ function speak(txt){
 /* --- تنبيه الأذان --- */
 let lastAdhan='';
 function checkAdhan(){
- if(!RQ.LS('adhan_alerts')) return;
+ /* «لم يفتح الإعدادات» ليس «متوقف»: الاختبار القديم كان يخرج لمن لم يلمس
+    المفتاح أبدًا فلا يُنبّه للأذان إطلاقًا. الصريح فقط يُوقف. */
+ if(RQ.LS('adhan_alerts')===false) return;
  const t=RQ.prayerTimes(); const now=new Date();
  const cur=now.getHours()+now.getMinutes()/60;
  for(const [k,n] of RQ.PRAYERS){

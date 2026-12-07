@@ -177,6 +177,10 @@
 
   // ---------- مواقيت الصلاة (Aladhan، طريقة الهيئة المصرية = 5) ----------
   function ensurePrayerTimes(cb) {
+    /* المفتاح يُقرأ صريحًا: «لم يلمس المفتاح» ليس «متوقف». كان الاختبار
+       if(!RQ.LS('adhan_alerts')) return; فيخرج لمن لم يفتح الإعدادات أبدًا،
+       فلا تُحسب المواقيت ولا يصل تذكير أذان إطلاقًا. */
+    if (RQ.LS('adhan_alerts') === false) return;
     var today = new Date();
     var key = today.getFullYear() + "-" + (today.getMonth() + 1) + "-" + today.getDate();
     try {
@@ -193,18 +197,38 @@
       var ap = JSON.parse(localStorage.getItem("loc") || "null");
       if (ap && typeof ap.lat === "number") { lat = ap.lat; lon = ap.lon; }
     } catch (e) {}
-    var dd = ("0" + today.getDate()).slice(-2), mm = ("0" + (today.getMonth() + 1)).slice(-2), yy = today.getFullYear();
-    fetch("https://api.aladhan.com/v1/timings/" + dd + "-" + mm + "-" + yy + "?latitude=" + lat + "&longitude=" + lon + "&method=5")
-      .then(function (r) { return r.json(); })
-      .then(function (j) {
-        if (!j || j.code !== 200 || !j.data || !j.data.timings) throw new Error("bad");
-        var T = {};
-        PRAYERS.forEach(function (p) { T[p] = (j.data.timings[p] || "").slice(0, 5); });
-        var pt = { date: key, times: T, hijriDay: j.data.hijri && j.data.hijri.date ? parseInt(j.data.hijri.date.split("-")[0], 10) : 0 };
-        try { localStorage.setItem(PT_KEY, JSON.stringify(pt)); } catch (e) {}
-        if (cb) cb(pt);
-      })
-      .catch(function () { if (cb) cb(null); });
+    /* المواقيت تُحسب على الجهاز بنفس محرّك التطبيق (js/core.js) بدل طلبها من
+       api.aladhan.com: الطلب كان يعلّق بلا نهاية على شبكات كثيرة، فلا يصل
+       تذكير الأذان أصلًا، ولا يعمل بلا إنترنت. */
+    var T = {};
+    try {
+      var cfg = {};
+      try { cfg = JSON.parse(localStorage.getItem("sakinaAdhanV2") || "{}") || {}; } catch (e) { cfg = {}; }
+      var METHS = { egypt: { f: 19.5, i: 17.5 }, mwl: { f: 18, i: 17 }, umm: { f: 18.5, im: 90 }, karachi: { f: 18, i: 18 }, isna: { f: 15, i: 15 } };
+      var m = METHS[cfg.method] || METHS.egypt;
+      var tz = (typeof tzOffset === "function") ? tzOffset() : (-new Date().getTimezoneOffset() / 60);
+      var h = RQ.PT.compute(today, lat, lon, tz,
+        { fajrAngle: m.f, ishaAngle: m.i, ishaMinutes: m.im || 0, asrFactor: cfg.asr === "hanafi" ? 2 : 1 });
+      if (isNaN(h.fajr)) h.fajr = h.sunrise - 1.5;
+      if (isNaN(h.isha)) h.isha = h.maghrib + 1.5;
+      PRAYERS.forEach(function (p) {
+        var v = h[p.toLowerCase()];
+        if (typeof v !== "number" || isNaN(v)) return;
+        var hh = Math.floor(v), mn = Math.round((v - hh) * 60);
+        if (mn === 60) { hh = (hh + 1) % 24; mn = 0; }
+        var per = (cfg.per || {})[p.toLowerCase()] || {};
+        var mins = hh * 60 + mn + (per.adj || 0);
+        mins = ((mins % 1440) + 1440) % 1440;
+        T[p] = ("0" + Math.floor(mins / 60)).slice(-2) + ":" + ("0" + (mins % 60)).slice(-2);
+      });
+    } catch (e) { if (cb) cb(null); return; }
+    var hijriDay = 0;
+    try {
+      hijriDay = parseInt(new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { day: "numeric" }).format(today), 10) || 0;
+    } catch (e) { hijriDay = 0; }
+    var pt = { date: key, times: T, hijriDay: hijriDay };
+    try { localStorage.setItem(PT_KEY, JSON.stringify(pt)); } catch (e) {}
+    if (cb) cb(pt);
   }
 
   // ---------- التذكير الدوري (ذكر / آية) ----------

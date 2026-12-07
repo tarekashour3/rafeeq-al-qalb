@@ -86,7 +86,8 @@ const t=RQ.prayerTimes(nowDate());
 const pnames=Object.fromEntries(RQ.PRAYERS);
 const picon={fajr:'moon',sunrise:'sunrise',dhuhr:'sun',asr:'sun',maghrib:'moon',isha:'moon'};
 const svg=n=>`<svg viewBox="0 0 24 24">${RQ.I[n]}</svg>`;
-document.getElementById('locPill').innerHTML=svg('pin')+RQ.loc().city+', مصر';
+(()=>{const L=RQ.loc();const eg=typeof L.lat==='number'&&L.lat>=22&&L.lat<=31.7&&L.lon>=24.7&&L.lon<=36.9;
+document.getElementById('locPill').innerHTML=svg('pin')+L.city+(eg?'، مصر':'');})();
 document.getElementById('qiblaPill').innerHTML=svg('compass')+'القبلة '+AR(Math.round(RQ.qiblaBearing()))+'°';
 const qt=document.getElementById('quickThemeBtn');
 if(qt){RQ.syncThemeUI(); qt.onclick=e=>{e.stopPropagation();RQ.openThemeMenu(e.currentTarget);};}
