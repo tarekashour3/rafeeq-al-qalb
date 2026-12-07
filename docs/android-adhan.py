@@ -1094,9 +1094,49 @@ public class AdhanService extends Service {{
         savedAlarm = -1;
     }}
 
+    /* ملف الأذان المحفوظ داخل التطبيق: يُنسخ مرة واحدة إلى مساحة التطبيق،
+       فيعمل الأذان دون إنترنت ودون انتظار أي شبكة. */
+    static File bundledAdhan(Context c) {{
+        File f = new File(c.getFilesDir(), "adhan-bundled.mp3");
+        if (f.exists() && f.length() > 100000L) return f;
+        InputStream in = null;
+        FileOutputStream out = null;
+        try {{
+            in = c.getAssets().open("public/audio/adhan-default.mp3");
+            File tmp = new File(c.getFilesDir(), "adhan-bundled.tmp");
+            out = new FileOutputStream(tmp);
+            byte[] buf = new byte[65536];
+            int r;
+            while ((r = in.read(buf)) > 0) out.write(buf, 0, r);
+            out.flush();
+            out.close();
+            out = null;
+            in.close();
+            in = null;
+            if (tmp.length() > 100000L) {{
+                if (f.exists()) f.delete();
+                tmp.renameTo(f);
+                return f;
+            }}
+            tmp.delete();
+        }} catch (Exception e) {{
+        }} finally {{
+            try {{ if (out != null) out.close(); }} catch (Exception e) {{ }}
+            try {{ if (in != null) in.close(); }} catch (Exception e) {{ }}
+        }}
+        return null;
+    }}
+
     static MediaPlayer open(Context c, int volumePct, int leadMs) throws Exception {{
         File f = RqAdhan.audioFile(c);
         boolean have = f.exists() && f.length() > 100000L;
+        if (!have) {{
+            File b = RqAdhan.bundledAdhan(c);
+            if (b != null && b.exists() && b.length() > 100000L) {{
+                f = b;
+                have = true;
+            }}
+        }}
         MediaPlayer p = new MediaPlayer();
         p.setAudioAttributes(new AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_ALARM)
@@ -1255,18 +1295,24 @@ import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.os.Build;
+import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 
+import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+
+import org.json.JSONArray;
 
 @CapacitorPlugin(name = "RqAdhan")
 public class RqAdhanPlugin extends Plugin {{
@@ -1454,6 +1500,67 @@ public class RqAdhanPlugin extends Plugin {{
         rqFocus = false;
     }}
 
+    /* تشغيل الملف المحفوظ داخل التطبيق (معاينة أو أذان) بلا شبكة */
+    @PluginMethod
+    public void playAsset(final PluginCall call) {{
+        Integer vol = call.getInt("volume", 100);
+        final Context ctx = getContext();
+        JSObject r = new JSObject();
+        try {{
+            stopRqPlayer();
+            rqVol = (vol == null ? 100 : vol);
+            rqCtx = ctx;
+            rqUrl = "asset:public/audio/adhan-default.mp3";
+            rqState = "preparing";
+            File f = RqAdhan.bundledAdhan(ctx);
+            if (f == null || !f.exists() || f.length() < 100000L) {{
+                rqState = "error";
+                rqErr = "asset-missing";
+                r.put("ok", false);
+                r.put("error", "asset-missing");
+                call.resolve(r);
+                return;
+            }}
+            MediaPlayer mp = new MediaPlayer();
+            try {{ mp.setAudioStreamType(AudioManager.STREAM_MUSIC); }} catch (Exception e) {{ }}
+            mp.setAudioAttributes(new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
+            float v = Math.max(0f, Math.min(1f, rqVol / 100f));
+            mp.setVolume(v, v);
+            mp.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {{
+                public void onCompletion(MediaPlayer p) {{
+                    rqState = "completed";
+                    stopRqPlayer();
+                }}
+            }});
+            mp.setOnErrorListener(new MediaPlayer.OnErrorListener() {{
+                public boolean onError(MediaPlayer p, int what, int extra) {{
+                    rqState = "error";
+                    rqErr = "asset:" + what + "/" + extra;
+                    stopRqPlayer();
+                    return true;
+                }}
+            }});
+            rqPlayer = mp;
+            mp.setDataSource(f.getAbsolutePath());
+            mp.prepare();
+            rqDur = mp.getDuration();
+            mp.start();
+            rqState = "started";
+            r.put("ok", true);
+            r.put("state", "started");
+            r.put("dur", rqDur);
+        }} catch (Exception e) {{
+            rqState = "error";
+            rqErr = "asset:" + e;
+            stopRqPlayer();
+            r.put("ok", false);
+            r.put("error", String.valueOf(e));
+        }}
+        call.resolve(r);
+    }}
+
     @PluginMethod
     public void playUrl(final PluginCall call) {{
         final String url = call.getString("url", "");
@@ -1517,6 +1624,47 @@ public class RqAdhanPlugin extends Plugin {{
             rqPlayer = mp;
             mp.setDataSource(url);
             mp.prepareAsync();
+            /* مهلة قصيرة: الشبكة على بعض البلدان تُعلّق الطلب بلا خطأ ولا نتيجة،
+               فلا نترك المستخدم أمام زر يقول «يعمل» وصوت لا يصل. بعد المهلة
+               ننتقل تلقائيًا إلى الملف المحفوظ داخل التطبيق. */
+            final int ms = call.getInt("timeoutMs", 7000);
+            final Context fctx = ctx;
+            new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {{
+                public void run() {{
+                    if (!"preparing".equals(rqState)) return;
+                    rqState = "fallback";
+                    rqErr = "timeout";
+                    RqAdhan.note(fctx, "preview", "timeout-fallback");
+                    try {{
+                        stopRqPlayer();
+                        File bf = RqAdhan.bundledAdhan(fctx);
+                        if (bf != null && bf.exists()) {{
+                            MediaPlayer mp2 = new MediaPlayer();
+                            try {{ mp2.setAudioStreamType(AudioManager.STREAM_MUSIC); }} catch (Exception e) {{ }}
+                            mp2.setAudioAttributes(new AudioAttributes.Builder()
+                                .setUsage(AudioAttributes.USAGE_MEDIA)
+                                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
+                            float v2 = Math.max(0f, Math.min(1f, rqVol / 100f));
+                            mp2.setVolume(v2, v2);
+                            mp2.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {{
+                                public void onCompletion(MediaPlayer p) {{ rqState = "completed"; stopRqPlayer(); }}
+                            }});
+                            rqPlayer = mp2;
+                            mp2.setDataSource(bf.getAbsolutePath());
+                            mp2.prepare();
+                            rqDur = mp2.getDuration();
+                            mp2.start();
+                            rqState = "fallback";
+                        }} else {{
+                            rqState = "error";
+                            rqErr = "timeout-no-asset";
+                        }}
+                    }} catch (Exception e) {{
+                        rqState = "error";
+                        rqErr = "timeout:" + e;
+                    }}
+                }}
+            }}, ms);
             r.put("ok", true);
             r.put("state", "preparing");
         }} catch (Exception e) {{
@@ -1527,6 +1675,73 @@ public class RqAdhanPlugin extends Plugin {{
             r.put("error", String.valueOf(e));
         }}
         call.resolve(r);
+    }}
+
+    /* فحص كل المضيفين بالتوازي وبمهلة قصيرة لكل واحد، فيظهر أيها يعمل من شبكته */
+    @PluginMethod
+    public void diagNetAll(PluginCall call) {{
+        String urls = call.getString("urls", "[]");
+        JSArray out = new JSArray();
+        try {{
+            JSONArray arr = new JSONArray(urls);
+            final int n = arr.length();
+            final JSObject[] res = new JSObject[n];
+            final Thread[] ths = new Thread[n];
+            for (int i = 0; i < n; i++) {{
+                final String u = arr.getString(i);
+                final int idx = i;
+                final JSObject o = new JSObject();
+                o.put("url", u);
+                o.put("code", -1);
+                o.put("bytes", 0);
+                o.put("ms", 0);
+                o.put("error", "timeout");
+                res[i] = o;
+                ths[i] = new Thread(new Runnable() {{
+                    public void run() {{
+                        HttpURLConnection conn = null;
+                        long t0 = System.currentTimeMillis();
+                        try {{
+                            conn = (HttpURLConnection) new URL(u).openConnection();
+                            conn.setConnectTimeout(5000);
+                            conn.setReadTimeout(5000);
+                            conn.setRequestProperty("Range", "bytes=0-4095");
+                            conn.setRequestProperty("User-Agent", "rafeeq-al-qalb");
+                            int code = conn.getResponseCode();
+                            InputStream is = conn.getInputStream();
+                            int total = 0;
+                            byte[] buf = new byte[4096];
+                            int r;
+                            while ((r = is.read(buf)) > 0) {{
+                                total += r;
+                                if (total > 65536) break;
+                            }}
+                            try {{ is.close(); }} catch (Exception e) {{ }}
+                            res[idx].put("code", code);
+                            res[idx].put("bytes", total);
+                            res[idx].put("error", "");
+                        }} catch (Exception e) {{
+                            res[idx].put("error", String.valueOf(e));
+                        }} finally {{
+                            res[idx].put("ms", System.currentTimeMillis() - t0);
+                            if (conn != null) conn.disconnect();
+                        }}
+                    }}
+                }});
+                ths[i].start();
+            }}
+            for (int i = 0; i < n; i++) {{
+                try {{ ths[i].join(9000); }} catch (Exception e) {{ }}
+            }}
+            for (int i = 0; i < n; i++) out.put(res[i]);
+        }} catch (Exception e) {{
+            JSObject o = new JSObject();
+            o.put("error", String.valueOf(e));
+            out.put(o);
+        }}
+        JSObject ret = new JSObject();
+        ret.put("hosts", out);
+        call.resolve(ret);
     }}
 
     /* تشخيص الصوت: كل ما يلزم لمعرفة سبب الصمت من على الهاتف نفسه */

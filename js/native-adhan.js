@@ -60,7 +60,8 @@
   function push() {
     var c = cfg();
     var enabled = alertsOn() && c.enabled !== false;
-    var url = FILES[c.muezzin] || FILES.alafasy1;
+    /* المؤذن المحفوظ داخل التطبيق: لا رابط، فيُشغّل المنبّه الملف المدمج */
+    var url = c.muezzin === "local" ? "" : (FILES[c.muezzin] || FILES.alafasy1);
     try {
       var list = times();
       /* لا نكتب فوق المواقيت المحفوظة بمصفوفة فارغة: أي خلل لحظي في الحساب
@@ -206,6 +207,30 @@
       });
       return true;
     } catch (e) { return false; }
+  };
+  /* تشغيل الملف المحفوظ داخل التطبيق: لا شبكة ولا انتظار */
+  window.rqPlayAsset = function (volume) {
+    try {
+      if (!P || !P.playAsset) return false;
+      window.__rqLastPlay = { url: "asset:adhan-default", volume: Math.round(volume || 100), at: Date.now(), result: null };
+      P.playAsset({ volume: Math.round(volume || 100) }).then(function (r) {
+        window.__rqLastPlay.result = r || null;
+      }).catch(function (e) {
+        window.__rqLastPlay.result = { ok: false, error: String(e) };
+      });
+      return true;
+    } catch (e) { return false; }
+  };
+  /* فحص كل المضيفين بالتوازي */
+  window.rqNetDiagAll = function (urls) {
+    return new Promise(function (res) {
+      try {
+        if (!P || !P.diagNetAll) { res(null); return; }
+        P.diagNetAll({ urls: JSON.stringify(urls || []) }).then(function (r) {
+          res(r && r.hosts ? r.hosts : null);
+        }).catch(function () { res(null); });
+      } catch (e) { res(null); }
+    });
   };
   /* تشخيص الصوت من الطبقة الأصلية: حالة المشغّل والمسار الصوتي وأي خطأ */
   window.rqAudioDiag = function () {
