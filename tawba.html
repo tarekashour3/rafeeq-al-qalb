@@ -21,7 +21,7 @@
 <script>
 RQ.chrome('sections.html','باب التوبة','الرجوع إلى الله خطوة بخطوة');
 
-const ICO={ayat:'book',ahadith:'scroll',istighfar:'beads',steps:'heart',mistakes:'shield'};
+const ICO={ayat:'book',ahadith:'scroll',istighfar:'beads',steps:'heart',tawbaprayer:'heart',mistakes:'shield'};
 function head(s){
   const ic=ICO[s.id]||'star';
   return `<div class="sechead" id="${s.id}"><svg viewBox="0 0 24 24">${RQ.I[ic]||RQ.I.star}</svg>${s.title}</div>`;
@@ -63,6 +63,23 @@ function section(s){
         <span class="src">${f.ref}</span>
         ${f.notes?`<div style="line-height:1.95;margin-top:8px;font-size:.92rem">${f.notes}</div>`:''}</div>`;
     }
+    return h;
+  }
+  if(s.kind==='tawbaprayer'){
+    let h=head(s);
+    h+=`<div class="card gold"><h3><span class="n">١</span>${s.how.head}</h3><div style="line-height:2">${s.how.body}</div></div>`;
+    h+=`<div class="card"><h3><span class="n">٢</span>${s.hadith.head}</h3>
+      <div class="quran-text" style="font-size:1.1em;line-height:2.05">${s.hadith.quote}</div>
+      <span class="src">${s.hadith.ref}</span>
+      <div style="margin-top:8px;font-size:.88rem;line-height:1.9">${(s.hadith.links||[]).map(l=>`<a href="${l.u}" target="_blank" rel="noopener" style="color:var(--gold);display:inline-block;padding:4px 0">${l.t} <span dir="ltr" style="opacity:.85">${l.d}</span></a>`).join('<br>')}</div></div>`;
+    h+=`<div class="card"><h3><span class="n">٣</span>${s.surah.head}</h3><div style="line-height:2">${s.surah.body}</div></div>`;
+    h+=`<div class="card"><h3><span class="n">٤</span>${s.ayah.head}</h3>
+      <div class="quran-text" style="font-size:1.2em;line-height:2.15">﴿${s.ayah.quote}﴾</div>
+      <span class="src">${s.ayah.ref}</span></div>`;
+    h+=s.surahs.map(x=>`<div class="card"><h3><span class="n">✦</span>${x.head}</h3>
+      <div class="quran-text" style="font-size:1.18em;line-height:2.15">${x.text}</div></div>`).join('');
+    h+=`<div class="card"><h3><span class="n">${RQ.AR(s.conditions.items.length)}</span>${s.conditions.head}</h3>
+      <ul style="padding-inline-start:20px;line-height:2;margin:6px 0">${s.conditions.items.map(i=>`<li>${i}</li>`).join('')}</ul></div>`;
     return h;
   }
   if(s.kind==='mistakes'){
