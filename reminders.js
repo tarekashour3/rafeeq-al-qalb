@@ -184,9 +184,14 @@
       if (pt && pt.date === key) { if (cb) cb(pt); return; }
     } catch (e) {}
     var lat = 30.0444, lon = 31.2357;
+    /* «loc» هو مخزن التطبيق كله، و«sakinaLoc» مخزن قديم — نقرأ الاثنين */
     try {
       var sv = JSON.parse(localStorage.getItem("sakinaLoc") || "null");
       if (sv && typeof sv.lat === "number") { lat = sv.lat; lon = sv.lon; }
+    } catch (e) {}
+    try {
+      var ap = JSON.parse(localStorage.getItem("loc") || "null");
+      if (ap && typeof ap.lat === "number") { lat = ap.lat; lon = ap.lon; }
     } catch (e) {}
     var dd = ("0" + today.getDate()).slice(-2), mm = ("0" + (today.getMonth() + 1)).slice(-2), yy = today.getFullYear();
     fetch("https://api.aladhan.com/v1/timings/" + dd + "-" + mm + "-" + yy + "?latitude=" + lat + "&longitude=" + lon + "&method=5")

@@ -279,13 +279,37 @@ function drawLoc(){const l=RQ.loc();
  document.getElementById('locName').textContent=l.city;
  document.getElementById('locCoords').textContent=RQ.AR(l.lat.toFixed(3))+', '+RQ.AR(l.lon.toFixed(3));}
 drawLoc();
-document.getElementById('gpsBtn').onclick=()=>{
- if(!navigator.geolocation)return;
- document.getElementById('gpsBtn').textContent='جارٍ التحديد…';
- navigator.geolocation.getCurrentPosition(p=>{
-   RQ.LS('loc',{lat:p.coords.latitude,lon:p.coords.longitude,city:'موقعي الحالي'});
-   drawLoc(); document.getElementById('gpsBtn').textContent='تم ✓';
- },()=>{document.getElementById('gpsBtn').textContent='تعذّر التحديد'});
+document.getElementById('gpsBtn').onclick=async()=>{
+ const b=document.getElementById('gpsBtn');
+ b.textContent='جارٍ التحديد…';
+ let lat=null,lon=null,why='';
+ /* الطبقة الأصلية أولًا: تطلب الإذن بنفسها وتُرجع سببًا واضحًا، ولا تعلّق أبدًا */
+ if(window.rqLoc){
+   try{ const r=await window.rqLoc();
+     if(r&&r.ok&&typeof r.lat==='number'){lat=r.lat;lon=r.lon;}
+     else if(r&&r.error==='permission')why='اسمح بالموقع للتطبيق من إعدادات الهاتف';
+     else why='تعذّر تحديد الموقع';
+   }catch(e){}
+ }
+ if(lat===null&&navigator.geolocation){
+   await new Promise(done=>{
+     let fin=false;
+     const t=setTimeout(()=>{if(!fin){fin=true;why=why||'لم يصل تحديد الموقع';done();}},13000);
+     navigator.geolocation.getCurrentPosition(p=>{if(fin)return;fin=true;clearTimeout(t);lat=p.coords.latitude;lon=p.coords.longitude;done();},
+       err=>{if(fin)return;fin=true;clearTimeout(t);why=(err&&err.code===1)?'اسمح بالموقع للتطبيق من إعدادات الهاتف':(why||'تعذّر التحديد');done();},
+       {timeout:12000,maximumAge:600000});
+   });
+ }
+ if(lat!==null){
+   if(window.rqSaveLoc)window.rqSaveLoc(lat,lon,'موقعي الحالي');
+   else{RQ.LS('loc',{lat:lat,lon:lon,city:'موقعي الحالي'});try{localStorage.setItem('sakinaLoc',JSON.stringify({lat:lat,lon:lon}))}catch(e){}}
+   drawLoc(); b.textContent='تم ✓';
+   try{ if(window.rqPushAdhan) window.rqPushAdhan(); }catch(e){}
+   setTimeout(()=>{b.textContent='حدّث موقعي'},2500);
+ } else {
+   b.textContent=why||'تعذّر التحديد';
+   setTimeout(()=>{b.textContent='حدّث موقعي'},4000);
+ }
 };
 (()=>{const _a=RQ.LS('adhan_alerts');RQ.setSw(document.getElementById('adhanSw'),_a===null?true:!!_a);})();
 document.getElementById('adhanSw').onchange=e=>RQ.LS('adhan_alerts',e.target.checked);

@@ -19,7 +19,6 @@
     abdulbasit: ISLAMWEB + "1026.mp3?download=1",
     makkah: ISLAMWEB + "4003.mp3?download=1",
     madinah: ISLAMWEB + "4005.mp3?download=1",
-    toobar: MESHKA,
     shuaisha: ISLAMWEB + "1024.mp3?download=1",
     refaat: ISLAMWEB + "1027.mp3?download=1",
     husary: ISLAMWEB + "1030.mp3?download=1",
@@ -173,6 +172,52 @@
       try { var l = times(); if (l.length) o.times = JSON.stringify(l); } catch (e) {}
       return P.timesBar(o);
     } catch (e) { return null; }
+  };
+
+  /* ---- الطبقة الأصلية للشبكة والصوت والموقع ----
+     السبب: داخل التطبيق على أجهزة كثيرة يبقى جلب الموارد الخارجية من الويب فيو
+     معلقًا بلا خطأ ولا نتيجة (التفسير لا يُحمَّل، والتلاوة لا تُسمع، والموقع لا يصل).
+     فنمرّر هذه الطلبات من الطبقة الأصلية بمهلة واضحة، ونُرجع سببًا حقيقيًا بدل
+     انتظار لا ينتهي. في المتصفح تبقى المسارات القديمة كما هي. */
+  window.rqHttpGet = function (url) {
+    return new Promise(function (res) {
+      try {
+        if (!P || !P.httpGet) { res(null); return; }
+        P.httpGet({ url: String(url) }).then(function (r) { res(r || null); }).catch(function () { res(null); });
+      } catch (e) { res(null); }
+    });
+  };
+  window.rqPlay = function (url, volume) {
+    try {
+      if (!P || !P.playUrl) return false;
+      P.playUrl({ url: String(url), volume: Math.round(volume || 100) }).catch(function () {});
+      return true;
+    } catch (e) { return false; }
+  };
+  window.rqStopAudio = function () { try { if (P && P.stopAudio) P.stopAudio(); } catch (e) {} };
+  window.rqLoc = function () {
+    return new Promise(function (res) {
+      try {
+        if (!P || !P.getLocation) { res(null); return; }
+        P.getLocation().then(function (r) { res(r || null); }).catch(function () { res(null); });
+      } catch (e) { res(null); }
+    });
+  };
+  window.rqNetDiag = function (url) {
+    return new Promise(function (res) {
+      try {
+        if (!P || !P.diagNet) { res(null); return; }
+        P.diagNet({ url: String(url || "https://cdn.aladhan.com/audio/adhans/a7.mp3") })
+          .then(function (r) { res(r || null); }).catch(function () { res(null); });
+      } catch (e) { res(null); }
+    });
+  };
+  /* حفظ الموقع في المخزنين: مخزن التطبيق (RQ.loc) ومخزن الأذان القديم */
+  window.rqSaveLoc = function (lat, lon, city) {
+    var o = { lat: lat, lon: lon, city: city || "موقعي الحالي" };
+    try { RQ.LS("loc", o); } catch (e) {}
+    try { localStorage.setItem("sakinaLoc", JSON.stringify({ lat: lat, lon: lon })); } catch (e) {}
+    return o;
   };
 
   /* النطق داخل التطبيق: WebView لا يدعم speechSynthesis، فنمرّر النص إلى

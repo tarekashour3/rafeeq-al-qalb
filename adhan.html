@@ -349,7 +349,6 @@
     { id: "abdulbasit", name: "أذان القاهرة — عبد الباسط عبد الصمد", file: "https://dl2.islamweb.net/Audio3/Adan/1026.mp3?download=1", stop: 10.3 },
     { id: "makkah", name: "أذان الحرم المكي — علي بن أحمد ملا", file: "https://dl2.islamweb.net/Audio3/Adan/4003.mp3?download=1", stop: 11.6 },
     { id: "madinah", name: "أذان المسجد النبوي — عصام البخاري", file: "https://dl2.islamweb.net/Audio3/Adan/4005.mp3?download=1", stop: 15 },
-    { id: "toobar", name: "أذان القاهرة — نصر الدين طوبار", file: "https://dl2.meshkatsound.com/Azan-Mesri/Azan-Nasredin_Toobar.mp3", stop: 21.3 },
     { id: "shuaisha", name: "أذان القاهرة — أبو العينين شعيشع", file: "https://dl2.islamweb.net/Audio3/Adan/1024.mp3?download=1", stop: 20.4 },
     { id: "refaat", name: "أذان القاهرة — محمد رفعت", file: "https://dl2.islamweb.net/Audio3/Adan/1027.mp3?download=1", stop: 9.6 },
     { id: "husary", name: "أذان القاهرة — محمود خليل الحصري", file: "https://dl2.islamweb.net/Audio3/Adan/1030.mp3?download=1", stop: 12.1 },
@@ -394,9 +393,20 @@
   // ---------- location ----------
   var loc = { lat: 30.0444, lon: 31.2357, name: "القاهرة (الموقع الافتراضي)" };
   try {
-    var sv = JSON.parse(localStorage.getItem("sakinaLoc") || "null");
+    /* مخزنان للموقع: «loc» هو مخزن التطبيق كله (RQ.loc) و«sakinaLoc» مخزن هذه الصفحة
+       القديم. نقرأ الاثنين حتى لا يبقى موقع محفوظ في أحدهما مجهولًا في الآخر. */
+    var sv = JSON.parse(localStorage.getItem("loc") || "null");
+    if (!(sv && typeof sv.lat === "number")) sv = JSON.parse(localStorage.getItem("sakinaLoc") || "null");
     if (sv && typeof sv.lat === "number") loc = { lat: sv.lat, lon: sv.lon, name: "موقعك المحفوظ" };
   } catch (e) {}
+
+  /* نحفظ الموقع في المخزنين معًا حتى تتبعه المواقيت في كل صفحات التطبيق
+     وفي جدولة الأذان في الهاتف */
+  function saveLoc(lat, lon, name) {
+    loc = { lat: lat, lon: lon, name: name || "موقعك الحالي" };
+    try { localStorage.setItem("sakinaLoc", JSON.stringify({ lat: lat, lon: lon })); } catch (e) {}
+    try { RQ.LS("loc", { lat: lat, lon: lon, city: loc.name }); } catch (e) {}
+  }
 
   // ---------- time zone / DST ----------
   function tzHours(now) {
@@ -443,7 +453,7 @@
   // ---------- audio ----------
   var audio = new Audio();
   audio.preload = "none";
-  var playing = false, playingId = null, stopAt = 0, fadeTimer = null, unlocked = false;
+  var playing = false, playingId = null, stopAt = 0, fadeTimer = null, unlocked = false, nativeAudio = false;
   var bannerKey = null;
 
   function mzById(id) { for (var i = 0; i < MUEZZINS.length; i++) if (MUEZZINS[i].id === id) return MUEZZINS[i]; return MUEZZINS[0]; }
@@ -451,6 +461,7 @@
 
   function stopAudio() {
     if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
+    if (nativeAudio) { nativeAudio = false; try { if (window.rqStopAudio) window.rqStopAudio(); } catch (e) {} }
     try { audio.pause(); } catch (e) {}
     audio.volume = S.volume / 100;
     playing = false; playingId = null; stopAt = 0;
@@ -461,7 +472,21 @@
   function playMuezzin(id, style, label) {
     var mz = mzById(id);
     if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
-    audio.src = /^https?:/i.test(mz.file) ? mz.file : BASE + mz.file;
+    var full = /^https?:/i.test(mz.file) ? mz.file : BASE + mz.file;
+    /* داخل التطبيق: الصوت عبر الطبقة الأصلية. مشغّل الويب فيو على بعض الأجهزة
+       يبقى صامتًا أو لا يبدأ أصلًا، فلا نعتمد عليه للصوت. */
+    if (window.rqPlay) {
+      try { audio.pause(); } catch (e) {}
+      stopAt = 0;
+      if (window.rqPlay(full, S.volume)) {
+        playing = true; playingId = id; nativeAudio = true;
+        renderMuezzins();
+        setStatus("يُشغّل الأذان الآن — إن لم تسمع صوتًا فارفع صوت الوسائط في الهاتف.");
+        return;
+      }
+    }
+    nativeAudio = false;
+    audio.src = full;
     audio.volume = S.volume / 100;
     /* بعض الملفات تبدأ بثوانٍ صامتة (العفاسي: ٥ ثوانٍ). نقفز إلى أول صوت حقيقي
        حتى يبدأ الأذان على التكبيرة مباشرة. */
@@ -765,15 +790,47 @@
   compute(); pickNext(); renderControls(); tick();
   setInterval(tick, 1000);
 
-  if (navigator.geolocation) {
-    navigator.geolocation.getCurrentPosition(function (pos) {
-      loc = { lat: pos.coords.latitude, lon: pos.coords.longitude, name: "موقعك الحالي" };
-      try { localStorage.setItem("sakinaLoc", JSON.stringify({ lat: loc.lat, lon: loc.lon })); } catch (e) {}
-      compute(); pickNext();
-    }, function () {
-      $("locNote").innerText = " " + loc.name + " · فعّل الموقع لمواقيت مدينتك";
-    }, { timeout: 10000, maximumAge: 3600000 });
+  /* الموقع: الطبقة الأصلية أولًا (تطلب الإذن بنفسها وتُرجع سببًا واضحًا)، ثم المتصفح
+     بمهلة محددة. لا انتظار بلا نهاية في أي حالة. */
+  function gotFix(lat, lon, how) {
+    saveLoc(lat, lon, "موقعك الحالي");
+    compute(); pickNext();
+    $("locNote").innerText = " " + loc.name + " · " + how;
+    try { if (window.rqPushAdhan) window.rqPushAdhan(); } catch (e) {}
   }
+  function askBrowserLocation() {
+    if (!navigator.geolocation) {
+      $("locNote").innerText = " " + loc.name + " · هذا المتصفح لا يدعم تحديد الموقع";
+      return;
+    }
+    var done = false;
+    var t = setTimeout(function () {
+      if (done) return;
+      done = true;
+      $("locNote").innerText = " " + loc.name + " · لم يصل تحديد الموقع — اسمح بالموقع للتطبيق من إعدادات الهاتف";
+    }, 13000);
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      if (done) return;
+      done = true; clearTimeout(t);
+      gotFix(pos.coords.latitude, pos.coords.longitude, "تم تحديد موقعك");
+    }, function (err) {
+      if (done) return;
+      done = true; clearTimeout(t);
+      $("locNote").innerText = " " + loc.name + " · " + ((err && err.code === 1) ? "اسمح بالموقع للتطبيق من إعدادات الهاتف" : "تعذّر تحديد الموقع — اضغط هنا للمحاولة مرة أخرى");
+    }, { timeout: 12000, maximumAge: 600000 });
+  }
+  function locate() {
+    if (window.rqLoc) {
+      window.rqLoc().then(function (r) {
+        if (r && r.ok && typeof r.lat === "number") gotFix(r.lat, r.lon, "تم تحديد موقعك");
+        else if (r && r.error === "permission") $("locNote").innerText = " " + loc.name + " · اسمح بالموقع للتطبيق من إعدادات الهاتف";
+        else askBrowserLocation();
+      }).catch(askBrowserLocation);
+    } else askBrowserLocation();
+  }
+  $("locNote").style.cursor = "pointer";
+  $("locNote").addEventListener("click", locate);
+  locate();
   window.__sakina = { fire: function (k, t) { fireEvent({ k: k, type: t || "adhan" }); } };
 })();
 </script>

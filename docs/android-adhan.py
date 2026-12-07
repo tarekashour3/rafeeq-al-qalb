@@ -1241,9 +1241,23 @@ ICON_XML = """<?xml version="1.0" encoding="utf-8"?>
 
 PLUGIN = """package {package};
 
+import android.Manifest;
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
+import android.media.AudioAttributes;
+import android.media.MediaPlayer;
+import android.os.Build;
+import android.os.Looper;
 import android.provider.Settings;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -1354,6 +1368,263 @@ public class RqAdhanPlugin extends Plugin {{
         ret.put("audio", have);
         ret.put("notifications", RqAdhan.notificationsAllowed(c));
         call.resolve(ret);
+    }}
+
+    /* الطبقة الأصلية: على بعض الأجهزة يفشل الويب فيو في جلب الموارد الخارجية،
+       فنمرّر الطلبات الحرجة (التفسير، الصوت، الموقع) من هنا بمهلة واضحة. */
+    @PluginMethod
+    public void httpGet(final PluginCall call) {{
+        final String url = call.getString("url", "");
+        if (url == null || url.length() == 0) {{
+            JSObject r = new JSObject();
+            r.put("ok", false);
+            r.put("error", "empty");
+            call.resolve(r);
+            return;
+        }}
+        new Thread(new Runnable() {{
+            public void run() {{
+                JSObject r = new JSObject();
+                HttpURLConnection conn = null;
+                try {{
+                    conn = (HttpURLConnection) new URL(url).openConnection();
+                    conn.setConnectTimeout(15000);
+                    conn.setReadTimeout(20000);
+                    conn.setInstanceFollowRedirects(true);
+                    conn.setRequestProperty("Accept", "application/json,text/plain,*/*");
+                    conn.setRequestProperty("User-Agent", "rafeeq-al-qalb");
+                    int code = conn.getResponseCode();
+                    InputStream is = code >= 400 ? conn.getErrorStream() : conn.getInputStream();
+                    ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                    if (is != null) {{
+                        byte[] buf = new byte[8192];
+                        int n;
+                        int total = 0;
+                        while ((n = is.read(buf)) > 0) {{
+                            total += n;
+                            if (total > 3000000) break;
+                            bo.write(buf, 0, n);
+                        }}
+                        is.close();
+                    }}
+                    r.put("ok", code >= 200 && code < 300);
+                    r.put("status", code);
+                    r.put("body", bo.toString("UTF-8"));
+                }} catch (Exception e) {{
+                    r.put("ok", false);
+                    r.put("error", String.valueOf(e));
+                }} finally {{
+                    if (conn != null) {{
+                        try {{ conn.disconnect(); }} catch (Exception e) {{ }}
+                    }}
+                }}
+                call.resolve(r);
+            }}
+        }}).start();
+    }}
+
+    private static MediaPlayer rqPlayer = null;
+
+    private static void stopRqPlayer() {{
+        try {{
+            if (rqPlayer != null) {{
+                rqPlayer.stop();
+                rqPlayer.release();
+            }}
+        }} catch (Exception e) {{ }}
+        rqPlayer = null;
+    }}
+
+    @PluginMethod
+    public void playUrl(PluginCall call) {{
+        final String url = call.getString("url", "");
+        Integer vol = call.getInt("volume", 100);
+        final Context ctx = getContext();
+        JSObject r = new JSObject();
+        try {{
+            stopRqPlayer();
+            MediaPlayer mp = new MediaPlayer();
+            mp.setAudioAttributes(new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
+            mp.setDataSource(url);
+            float v = Math.max(0f, Math.min(1f, (vol == null ? 100 : vol) / 100f));
+            mp.setVolume(v, v);
+            mp.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {{
+                public void onPrepared(MediaPlayer p) {{
+                    try {{ p.start(); }} catch (Exception e) {{ }}
+                }}
+            }});
+            mp.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {{
+                public void onCompletion(MediaPlayer p) {{
+                    stopRqPlayer();
+                }}
+            }});
+            mp.setOnErrorListener(new MediaPlayer.OnErrorListener() {{
+                public boolean onError(MediaPlayer p, int what, int extra) {{
+                    RqAdhan.note(ctx, "preview", "err:" + what + "/" + extra);
+                    stopRqPlayer();
+                    return true;
+                }}
+            }});
+            rqPlayer = mp;
+            mp.prepareAsync();
+            r.put("ok", true);
+        }} catch (Exception e) {{
+            stopRqPlayer();
+            r.put("ok", false);
+            r.put("error", String.valueOf(e));
+        }}
+        call.resolve(r);
+    }}
+
+    @PluginMethod
+    public void stopAudio(PluginCall call) {{
+        stopRqPlayer();
+        call.resolve();
+    }}
+
+    @PluginMethod
+    public void getLocation(final PluginCall call) {{
+        final Activity act = getActivity();
+        final Context ctx = getContext();
+        new Thread(new Runnable() {{
+            public void run() {{
+                JSObject r = new JSObject();
+                try {{
+                    boolean granted = true;
+                    if (Build.VERSION.SDK_INT >= 23) {{
+                        granted = ctx.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                               || ctx.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+                        if (!granted && act != null) {{
+                            final Activity a = act;
+                            a.runOnUiThread(new Runnable() {{
+                                public void run() {{
+                                    a.requestPermissions(new String[] {{
+                                        Manifest.permission.ACCESS_FINE_LOCATION,
+                                        Manifest.permission.ACCESS_COARSE_LOCATION
+                                    }}, 4791);
+                                }}
+                            }});
+                            for (int i = 0; i < 60 && !granted; i++) {{
+                                Thread.sleep(500);
+                                granted = ctx.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                                       || ctx.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+                            }}
+                        }}
+                    }}
+                    if (!granted) {{
+                        r.put("ok", false);
+                        r.put("error", "permission");
+                        call.resolve(r);
+                        return;
+                    }}
+                    LocationManager lm = (LocationManager) ctx.getSystemService(Context.LOCATION_SERVICE);
+                    Location best = null;
+                    String[] provs = new String[] {{
+                        LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER, LocationManager.PASSIVE_PROVIDER
+                    }};
+                    for (String p : provs) {{
+                        try {{
+                            Location l = lm.getLastKnownLocation(p);
+                            if (l != null && (best == null || l.getTime() > best.getTime())) best = l;
+                        }} catch (Exception e) {{ }}
+                    }}
+                    if (best != null && System.currentTimeMillis() - best.getTime() < 600000L) {{
+                        r.put("ok", true);
+                        r.put("lat", best.getLatitude());
+                        r.put("lon", best.getLongitude());
+                        r.put("acc", best.getAccuracy());
+                        r.put("cached", true);
+                        call.resolve(r);
+                        return;
+                    }}
+                    final Object lock = new Object();
+                    final Location[] got = new Location[1];
+                    final LocationListener lis = new LocationListener() {{
+                        public void onLocationChanged(Location l) {{
+                            synchronized (lock) {{
+                                if (got[0] == null || l.getAccuracy() < got[0].getAccuracy()) got[0] = l;
+                                lock.notifyAll();
+                            }}
+                        }}
+                    }};
+                    boolean asked = false;
+                    for (String p : new String[] {{ LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER }}) {{
+                        try {{
+                            if (lm.isProviderEnabled(p)) {{
+                                lm.requestLocationUpdates(p, 1000L, 0f, lis, Looper.getMainLooper());
+                                asked = true;
+                            }}
+                        }} catch (Exception e) {{ }}
+                    }}
+                    long end = System.currentTimeMillis() + 20000L;
+                    while (asked && System.currentTimeMillis() < end) {{
+                        synchronized (lock) {{
+                            if (got[0] != null) break;
+                            lock.wait(500);
+                        }}
+                    }}
+                    try {{ lm.removeUpdates(lis); }} catch (Exception e) {{ }}
+                    Location fix = got[0] != null ? got[0] : best;
+                    if (fix == null) {{
+                        r.put("ok", false);
+                        r.put("error", "no-fix");
+                    }} else {{
+                        r.put("ok", true);
+                        r.put("lat", fix.getLatitude());
+                        r.put("lon", fix.getLongitude());
+                        r.put("acc", fix.getAccuracy());
+                    }}
+                }} catch (Exception e) {{
+                    r.put("ok", false);
+                    r.put("error", String.valueOf(e));
+                }}
+                call.resolve(r);
+            }}
+        }}).start();
+    }}
+
+    @PluginMethod
+    public void diagNet(final PluginCall call) {{
+        final String url = call.getString("url", "https://cdn.aladhan.com/audio/adhans/a7.mp3");
+        new Thread(new Runnable() {{
+            public void run() {{
+                JSObject r = new JSObject();
+                HttpURLConnection conn = null;
+                long t0 = System.currentTimeMillis();
+                try {{
+                    conn = (HttpURLConnection) new URL(url).openConnection();
+                    conn.setConnectTimeout(10000);
+                    conn.setReadTimeout(15000);
+                    conn.setRequestProperty("Range", "bytes=0-4095");
+                    conn.setRequestProperty("User-Agent", "rafeeq-al-qalb");
+                    int code = conn.getResponseCode();
+                    InputStream is = conn.getInputStream();
+                    int total = 0;
+                    byte[] buf = new byte[4096];
+                    int n;
+                    while ((n = is.read(buf)) > 0) {{
+                        total += n;
+                        if (total > 65536) break;
+                    }}
+                    is.close();
+                    r.put("ok", code < 400 && total > 0);
+                    r.put("code", code);
+                    r.put("bytes", total);
+                    r.put("ms", System.currentTimeMillis() - t0);
+                }} catch (Exception e) {{
+                    r.put("ok", false);
+                    r.put("error", String.valueOf(e));
+                    r.put("ms", System.currentTimeMillis() - t0);
+                }} finally {{
+                    if (conn != null) {{
+                        try {{ conn.disconnect(); }} catch (Exception e) {{ }}
+                    }}
+                }}
+                call.resolve(r);
+            }}
+        }}).start();
     }}
 
     @PluginMethod

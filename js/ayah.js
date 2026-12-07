@@ -6,7 +6,7 @@ const ED=[['ar.muyassar','التفسير الميسر'],['ar.jalalayn','الجل
 const REC=window.RECITERS;
 const COLORS=['rgba(52,168,83,.32)','rgba(59,130,246,.30)','rgba(236,72,153,.28)','rgba(245,158,11,.32)',null];
 const LS=(k,v)=>v===undefined?JSON.parse(localStorage.getItem('rq_'+k)||'null'):localStorage.setItem('rq_'+k,JSON.stringify(v));
-let Q=null,cur=null,ed=(['ar.muyassar','ar.jalalayn'].includes(LS('tafsir_ed'))?LS('tafsir_ed'):'ar.muyassar'),built=false,audio=null;
+let Q=null,cur=null,ed=(['ar.muyassar','ar.jalalayn'].includes(LS('tafsir_ed'))?LS('tafsir_ed'):'ar.muyassar'),built=false,audio=null,nativePlaying=false;
 function paintTabs(){document.querySelectorAll('#shTabs button').forEach(b=>b.classList.toggle('on',b.dataset.ed===ed))}
 function globalNo(s,a){let n=0;for(let i=0;i<s-1;i++)n+=Q.surahs[i].count;return n+a}
 function build(){
@@ -52,9 +52,20 @@ async function load(){
   b.style.direction='rtl'; b.style.textAlign='right';
   if(cache[key]){b.textContent=cache[key];return}
   b.textContent='جارٍ التحميل…';
+  const url=`https://api.alquran.cloud/v1/ayah/${cur.s}:${cur.a}/${ed}`;
   try{
-    const r=await fetch(`https://api.alquran.cloud/v1/ayah/${cur.s}:${cur.a}/${ed}`); const j=await r.json();
-    if(!j.data||!j.data.text) throw new Error('empty');
+    let j=null;
+    /* داخل التطبيق: الطلب عبر الطبقة الأصلية، فشبكة الويب فيو على أجهزة كثيرة
+       تبقى معلقة بلا نتيجة. في المتصفح نستخدم fetch بمهلة بدل انتظار بلا نهاية. */
+    if(window.rqHttpGet){
+      const nr=await window.rqHttpGet(url);
+      if(nr&&nr.ok&&nr.body){ try{j=JSON.parse(nr.body)}catch(e){j=null} }
+    }
+    if(!j){
+      const ac=new AbortController(); const tid=setTimeout(()=>ac.abort(),12000);
+      try{ const r=await fetch(url,{signal:ac.signal}); j=await r.json(); } finally { clearTimeout(tid); }
+    }
+    if(!j||!j.data||!j.data.text) throw new Error('empty');
     b.textContent=j.data.text;
     const c=LS('tcache')||{}; const ks=Object.keys(c); if(ks.length>150) delete c[ks[0]]; c[key]=j.data.text; LS('tcache',c);
   }catch(e){
@@ -73,11 +84,11 @@ function open(o){ // o:{s,a,text,name,page,juz,el}
   document.getElementById('shQ').textContent='﴿ '+o.text+' ﴾';
   document.getElementById('bListen').innerHTML=`<svg viewBox="0 0 24 24">${RQ.I.playtri}</svg>استماع`;
   updateRec();
-  if(audio){audio.pause();audio=null}
+  stopAyah();
   refresh(); load();
   document.getElementById('shBack').classList.add('open'); document.getElementById('sheet').classList.add('open');
 }
-function close(){document.getElementById('sheet').classList.remove('open');document.getElementById('shBack').classList.remove('open');closeRec();if(audio){audio.pause();audio=null}}
+function close(){document.getElementById('sheet').classList.remove('open');document.getElementById('shBack').classList.remove('open');closeRec();stopAyah()}
 function recIdx(){const s=LS('reciter');const i=REC.findIndex(r=>r[0]===s);return i<0?0:i}
 function audioUrl(s,a){const r=REC[recIdx()];return `https://cdn.islamic.network/quran/audio/${r[1]}/${r[0]}/${globalNo(s,a)}.mp3`}
 function updateRec(){const n=document.getElementById('shRecName');if(n)n.textContent=REC[recIdx()][2];paintRecs()}
@@ -87,16 +98,30 @@ function paintRecs(){const l=document.getElementById('recList');if(!l)return;con
 function openRec(){paintRecs();document.getElementById('recBack').classList.add('open');document.getElementById('recPick').classList.add('open')}
 function closeRec(){const b=document.getElementById('recBack'),p=document.getElementById('recPick');if(b)b.classList.remove('open');if(p)p.classList.remove('open')}
 function pickRec(i){
-  const playing=!!(audio&&!audio.paused);
+  const playing=!!(nativePlaying||(audio&&!audio.paused));
   LS('reciter',REC[i][0]);
-  if(playing){audio.pause();audio=null}
+  if(playing)stopAyah();
   updateRec(); closeRec();
   if(playing) playAyah();
   toast('القارئ: '+REC[i][2]);
 }
+function stopAyah(){
+  nativePlaying=false;
+  try{ if(window.rqStopAudio) window.rqStopAudio(); }catch(e){}
+  if(audio){try{audio.pause()}catch(e){};audio=null}
+  const b=document.getElementById('bListen');
+  if(b) b.innerHTML=`<svg viewBox="0 0 24 24">${RQ.I.playtri}</svg>استماع`;
+}
 function playAyah(){
   const b=document.getElementById('bListen');
-  audio=new Audio(audioUrl(cur.s,cur.a));
+  const url=audioUrl(cur.s,cur.a);
+  /* داخل التطبيق: مشغّل أندرويد الأصلي، لأن مشغّل الويب فيو قد لا يصدر صوتًا */
+  if(window.rqPlay&&window.rqPlay(url,100)){
+    nativePlaying=true;
+    b.innerHTML=`<svg viewBox="0 0 24 24">${RQ.I.pause}</svg>إيقاف`;
+    return;
+  }
+  audio=new Audio(url);
   b.innerHTML=`<svg viewBox="0 0 24 24">${RQ.I.pause}</svg>إيقاف`;
   audio.onended=()=>{b.innerHTML=`<svg viewBox="0 0 24 24">${RQ.I.playtri}</svg>استماع`;audio=null};
   audio.onerror=()=>{toast('تعذّر تشغيل التلاوة. يتطلب اتصالًا بالإنترنت.');b.innerHTML=`<svg viewBox="0 0 24 24">${RQ.I.playtri}</svg>استماع`;audio=null};
@@ -104,7 +129,8 @@ function playAyah(){
 }
 function listen(){
   const b=document.getElementById('bListen');
-  if(audio&&!audio.paused){audio.pause();audio=null;b.innerHTML=`<svg viewBox="0 0 24 24">${RQ.I.playtri}</svg>استماع`;return}
+  if(nativePlaying){stopAyah();return}
+  if(audio&&!audio.paused){stopAyah();return}
   playAyah();
 }
 function save(){const k=cur.s+':'+cur.a;let l=LS('saved')||[];if(l.includes(k)){l=l.filter(x=>x!==k);toast('أُزيلت من المحفوظات')}else{l.push(k);toast('تم حفظ الآية')}LS('saved',l);refresh()}
