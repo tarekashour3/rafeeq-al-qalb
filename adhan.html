@@ -798,16 +798,37 @@
     $("locNote").innerText = " " + loc.name + " · " + how;
     try { if (window.rqPushAdhan) window.rqPushAdhan(); } catch (e) {}
   }
+  /* عند رفض الإذن أو انتهاء المهلة: نتوقف عن الدوران، ونعرض اختيار المدينة
+     بدلًا من إبقاء القاهرة بصمت (من يسكن الصعيد ستأتي مواقيته خاطئة). */
+  var locFailed = false, picking = false;
+  function pickCity() {
+    if (!window.rqCityPicker || picking) return;
+    picking = true;
+    window.rqCityPicker().then(function (c) {
+      picking = false;
+      if (!c) return;
+      saveLoc(c.lat, c.lon, c.name);
+      compute(); pickNext();
+      locFailed = false;
+      $("locNote").innerText = " " + c.name + " · اخترتها يدويًا";
+      try { if (window.rqPushAdhan) window.rqPushAdhan(); } catch (e) {}
+    }).catch(function () { picking = false; });
+  }
+  function locFail(msg) {
+    locFailed = true;
+    $("locNote").innerText = " " + loc.name + " · " + msg + " — اضغط لاختيار مدينتك";
+    pickCity();
+  }
   function askBrowserLocation() {
     if (!navigator.geolocation) {
-      $("locNote").innerText = " " + loc.name + " · هذا المتصفح لا يدعم تحديد الموقع";
+      locFail("هذا المتصفح لا يدعم تحديد الموقع");
       return;
     }
     var done = false;
     var t = setTimeout(function () {
       if (done) return;
       done = true;
-      $("locNote").innerText = " " + loc.name + " · لم يصل تحديد الموقع — اسمح بالموقع للتطبيق من إعدادات الهاتف";
+      locFail("لم يصل تحديد الموقع");
     }, 13000);
     navigator.geolocation.getCurrentPosition(function (pos) {
       if (done) return;
@@ -816,20 +837,20 @@
     }, function (err) {
       if (done) return;
       done = true; clearTimeout(t);
-      $("locNote").innerText = " " + loc.name + " · " + ((err && err.code === 1) ? "اسمح بالموقع للتطبيق من إعدادات الهاتف" : "تعذّر تحديد الموقع — اضغط هنا للمحاولة مرة أخرى");
+      locFail((err && err.code === 1) ? "اسمح بالموقع للتطبيق من إعدادات الهاتف" : "تعذّر تحديد الموقع");
     }, { timeout: 12000, maximumAge: 600000 });
   }
   function locate() {
     if (window.rqLoc) {
       window.rqLoc().then(function (r) {
         if (r && r.ok && typeof r.lat === "number") gotFix(r.lat, r.lon, "تم تحديد موقعك");
-        else if (r && r.error === "permission") $("locNote").innerText = " " + loc.name + " · اسمح بالموقع للتطبيق من إعدادات الهاتف";
+        else if (r && r.error === "permission") locFail("اسمح بالموقع للتطبيق من إعدادات الهاتف");
         else askBrowserLocation();
       }).catch(askBrowserLocation);
     } else askBrowserLocation();
   }
   $("locNote").style.cursor = "pointer";
-  $("locNote").addEventListener("click", locate);
+  $("locNote").addEventListener("click", function () { if (locFailed) pickCity(); else locate(); });
   /* الجسر الأصلي (js/native-adhan.js) يُحمَّل بعد هذا السكربت، فننتظر لحظة
      حتى يوجد window.rqLoc قبل أول محاولة تحديد موقع */
   setTimeout(locate, 60);
@@ -837,6 +858,7 @@
 })();
 </script>
 <script src="reminders.js"></script>
+<script src="js/rq-cities.js"></script>
 <script src="js/native-adhan.js"></script>
 <script>
 /* إخفاء تنبيه "المتصفح" داخل تطبيق أندرويد، فما فيه لا ينطبق هناك */

@@ -33,8 +33,15 @@
   function cfg() { try { return JSON.parse(localStorage.getItem("sakinaAdhanV2") || "{}") || {}; } catch (e) { return {}; } }
   function alertsOn() { try { return RQ.LS("adhan_alerts") !== false; } catch (e) { return true; } }
 
+  /* ساعات فرق التوقيت: core.js يعرّفها كدالة عامة tzOffset لا كخاصية في RQ،
+     وكان استدعاء RQ.tzOffset يرمي استثناءً يُلتقط بصمت فيمنع دفع المواقيت
+     إلى الهاتف أصلًا (فلا تُجدول الصلوات). */
+  function tzOff() {
+    try { if (typeof tzOffset === "function") return tzOffset(); } catch (e) {}
+    return -new Date().getTimezoneOffset() / 60;
+  }
   function times() {
-    var l = RQ.loc(), tz = RQ.tzOffset(), c = cfg();
+    var l = RQ.loc(), tz = tzOff(), c = cfg();
     var m = METHODS[c.method] || METHODS.egypt;
     var o = { fajrAngle: m.f, ishaAngle: m.i, asrFactor: c.asr === "hanafi" ? 2 : 1, ishaMinutes: 0 };
     var now = Date.now(), out = [], d, day, t, k, at;
@@ -62,7 +69,8 @@
       var p = c.pattern || "sound_vibrate";
       var alert = p === "sound" ? "sound" : (p === "vibrate" ? "vibrate" : (p === "silent" ? "silent" : "both"));
       P.schedule({ times: JSON.stringify(list), enabled: !!enabled, audioUrl: url, volume: c.volume || 100, alert: alert, lead: LEAD[c.muezzin] || 0 });
-    } catch (e) {}
+      window.__rqPushOk = (window.__rqPushOk || 0) + 1;
+    } catch (e) { window.__rqPushErr = String(e && e.message || e); }
     setTimeout(refreshStatus, 1500);
   }
 

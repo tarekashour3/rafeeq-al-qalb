@@ -1519,11 +1519,16 @@ public class RqAdhanPlugin extends Plugin {{
                         call.resolve(r);
                         return;
                     }}
+                    /* أندرويد ١٢+ قد يمنح «موقعًا تقريبيًا» فقط، وبعض إصداراته تتجاهل
+                       طلب الإذن الدقيق وحده. لذلك نطلب الاثنين معًا، ونقبل أيًّا منهما،
+                       ونتخطى مزوّد GPS لأنه يحتاج الإذن الدقيق (وإلا رمى استثناء). */
+                    boolean fine = Build.VERSION.SDK_INT < 23
+                        || ctx.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
                     LocationManager lm = (LocationManager) ctx.getSystemService(Context.LOCATION_SERVICE);
                     Location best = null;
-                    String[] provs = new String[] {{
-                        LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER, LocationManager.PASSIVE_PROVIDER
-                    }};
+                    String[] provs = fine
+                        ? new String[] {{ LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER, LocationManager.PASSIVE_PROVIDER }}
+                        : new String[] {{ LocationManager.NETWORK_PROVIDER, LocationManager.PASSIVE_PROVIDER }};
                     for (String p : provs) {{
                         try {{
                             Location l = lm.getLastKnownLocation(p);
@@ -1536,6 +1541,7 @@ public class RqAdhanPlugin extends Plugin {{
                         r.put("lon", best.getLongitude());
                         r.put("acc", best.getAccuracy());
                         r.put("cached", true);
+                        r.put("fine", fine);
                         call.resolve(r);
                         return;
                     }}
@@ -1550,7 +1556,9 @@ public class RqAdhanPlugin extends Plugin {{
                         }}
                     }};
                     boolean asked = false;
-                    for (String p : new String[] {{ LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER }}) {{
+                    for (String p : (fine
+                            ? new String[] {{ LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER }}
+                            : new String[] {{ LocationManager.NETWORK_PROVIDER }})) {{
                         try {{
                             if (lm.isProviderEnabled(p)) {{
                                 lm.requestLocationUpdates(p, 1000L, 0f, lis, Looper.getMainLooper());
@@ -1575,6 +1583,8 @@ public class RqAdhanPlugin extends Plugin {{
                         r.put("lat", fix.getLatitude());
                         r.put("lon", fix.getLongitude());
                         r.put("acc", fix.getAccuracy());
+                        r.put("fine", fine);
+                        if (fix != best) r.put("cached", false);
                     }}
                 }} catch (Exception e) {{
                     r.put("ok", false);

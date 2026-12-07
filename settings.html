@@ -279,6 +279,8 @@ function drawLoc(){const l=RQ.loc();
  document.getElementById('locName').textContent=l.city;
  document.getElementById('locCoords').textContent=RQ.AR(l.lat.toFixed(3))+', '+RQ.AR(l.lon.toFixed(3));}
 drawLoc();
+/* إن لم يُحفظ موقع قط فالمواقيت الآن على القاهرة افتراضيًا — نقولها صراحة */
+try{if(!localStorage.getItem('rq_loc')&&!localStorage.getItem('sakinaLoc'))document.getElementById('locCoords').textContent='لم تحدّد موقعك بعد — المواقيت الآن على القاهرة';}catch(e){}
 document.getElementById('gpsBtn').onclick=async()=>{
  const b=document.getElementById('gpsBtn');
  b.textContent='جارٍ التحديد…';
@@ -307,8 +309,19 @@ document.getElementById('gpsBtn').onclick=async()=>{
    try{ if(window.rqPushAdhan) window.rqPushAdhan(); }catch(e){}
    setTimeout(()=>{b.textContent='حدّث موقعي'},2500);
  } else {
-   b.textContent=why||'تعذّر التحديد';
-   setTimeout(()=>{b.textContent='حدّث موقعي'},4000);
+   /* لا نُبقي القاهرة بصمت: الزر يتوقف فورًا، ويُعرض السبب، ونعرض اختيار المدينة */
+   b.textContent='حدّث موقعي';
+   document.getElementById('locCoords').textContent=(why||'تعذّر تحديد الموقع')+' — اختر مدينتك من القائمة';
+   if(window.rqCityPicker){
+     window.rqCityPicker().then(c=>{
+       if(!c)return;
+       if(window.rqSaveLoc)window.rqSaveLoc(c.lat,c.lon,c.name);
+       else{RQ.LS('loc',{lat:c.lat,lon:c.lon,city:c.name});try{localStorage.setItem('sakinaLoc',JSON.stringify({lat:c.lat,lon:c.lon}))}catch(e){}}
+       drawLoc(); b.textContent='تم ✓';
+       try{ if(window.rqPushAdhan) window.rqPushAdhan(); }catch(e){}
+       setTimeout(()=>{b.textContent='حدّث موقعي'},2500);
+     }).catch(()=>{});
+   }
  }
 };
 (()=>{const _a=RQ.LS('adhan_alerts');RQ.setSw(document.getElementById('adhanSw'),_a===null?true:!!_a);})();
@@ -392,6 +405,7 @@ document.getElementById('resetBtn').onclick=()=>{
  localStorage.clear();dm('تم المسح ✓ — جارٍ إعادة التحميل…');setTimeout(()=>location.href='index.html',900);
 };
 </script>
+<script src="js/rq-cities.js"></script>
 <script src="js/native-adhan.js"></script>
 <script>
 /* قناة الإشعار في أندرويد تُثبَّت عند إنشائها، وقد يغيّرها المستخدم من إعدادات الهاتف.
