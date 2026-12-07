@@ -205,15 +205,15 @@
       <div class="loc-note" id="locNote">جارٍ تحديد الموقع…</div>
     </div>
 
-    <!-- What a website cannot do -->
-    <div class="notice">
-      <strong>تنبيه مهم:</strong> رَفِيقُ الْقَلْبِ موقع ويب حاليًا، وليس تطبيق أندرويد بعد. لذلك الأذان هنا يعمل <strong>فقط أثناء فتح هذه الصفحة في المتصفح</strong> والجهاز غير مقفول.
+    <!-- What a website cannot do (browser only; hidden inside the Android app) -->
+    <div class="notice" id="webNotice">
+      <strong>تنبيه مهم:</strong> أنت الآن تفتح رَفِيقُ الْقَلْبِ في المتصفح. لذلك الأذان هنا يعمل <strong>فقط أثناء فتح هذه الصفحة في المتصفح</strong> والجهاز غير مقفول.
       <ul>
         <li>لا يمكنه تشغيل الأذان والصفحة مغلقة أو الشاشة مقفولة.</li>
         <li>لا يوجد قلب الهاتف للإسكات، ولا كتم تلقائي لوضع الصامت وقت الصلاة.</li>
         <li>لا توجد منبهات دقيقة على مستوى النظام ولا استثناء من توفير البطارية.</li>
       </ul>
-      هذه الأشياء تحتاج تحويل رَفِيقُ الْقَلْبِ إلى تطبيق أندرويد.
+      كل هذه الأشياء تعمل مع الهاتف مقفول داخل تطبيق أندرويد.
     </div>
 
     <!-- Master switch -->
@@ -779,5 +779,9 @@
 </script>
 <script src="reminders.js"></script>
 <script src="js/native-adhan.js"></script>
+<script>
+/* إخفاء تنبيه "المتصفح" داخل تطبيق أندرويد، فما فيه لا ينطبق هناك */
+try{if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.RqAdhan){var _wn=document.getElementById('webNotice');if(_wn)_wn.style.display='none';}}catch(e){}
+</script>
 </body>
 </html>
