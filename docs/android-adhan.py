@@ -147,6 +147,26 @@ public class RqAdhan {{
         return c.getResources().getIdentifier(name, "drawable", c.getPackageName());
     }}
 
+    /* سجلّ صغير يخبرنا بعد كل حدث: هل جُدول المنبّه، وهل انطلق، وهل بدأ الصوت.
+       من غيره يبقى «الأذان لم يصوّت» بلا سبب معروف. */
+    static void note(Context c, String k, String v) {{
+        try {{
+            prefs(c).edit().putString("note_" + k, v == null ? "" : v)
+                .putLong("note_" + k + "_t", System.currentTimeMillis()).apply();
+        }} catch (Exception e) {{
+        }}
+    }}
+
+    static String noteText(Context c, String k) {{
+        try {{
+            long t = prefs(c).getLong("note_" + k + "_t", 0L);
+            if (t <= 0) return "";
+            return prefs(c).getString("note_" + k, "") + "@" + t;
+        }} catch (Exception e) {{
+            return "";
+        }}
+    }}
+
     /* أيقونة ولون مستقلان لكل نوع تذكير: ورقة للذكر، كتاب للآية، شمس للصباح، قمر للمساء والقيام */
     static int iconFor(Context c, String title) {{
         String t = title == null ? "" : title;
@@ -324,6 +344,8 @@ public class RqAdhan {{
 
     static void notifyPrayer(Context c, String name) {{
         ensureChannel(c);
+        /* «تجربة» ليست أذانًا حقيقيًا فلا تكتب فوق سجل آخر أذان انطلق */
+        if (name != null && !"تجربة".equals(name)) note(c, "fire", name);
         String body = name == null || name.length() == 0 ? "حان الآن وقت الصلاة" : "حان الآن وقت صلاة " + name;
         boolean haveAudio = audioFile(c).exists() && audioFile(c).length() > 100000L;
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
@@ -333,15 +355,30 @@ public class RqAdhan {{
             }} catch (Exception e) {{
             }}
         }}
-        if (!haveAudio || !wantsSound(c)) return;
+        /* الصوت لا يتبع نمط إشعارات التذكيرات ولا وضع الصامت ولا نافذة السكوت:
+           الأذان يُسمع إلا إذا اختار المستخدم «صامت» للأذان نفسه. */
+        if ("silent".equals(mode(c))) {{
+            note(c, "start", "silent-mode");
+            return;
+        }}
+        Intent svc = new Intent(c, AdhanService.class);
+        svc.putExtra("n", name);
+        svc.putExtra("volume", prefs(c).getInt("volume", 100));
+        svc.putExtra("lead", prefs(c).getInt("lead", 0));
         try {{
-            Intent svc = new Intent(c, AdhanService.class);
-            svc.putExtra("n", name);
-            svc.putExtra("volume", prefs(c).getInt("volume", 100));
-            svc.putExtra("lead", prefs(c).getInt("lead", 0));
             if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(svc);
             else c.startService(svc);
+            note(c, "start", haveAudio ? "service" : "service-tone");
         }} catch (Exception e) {{
+            note(c, "start", "fgs:" + e);
+            try {{
+                c.startService(svc);
+                note(c, "start", "startService");
+            }} catch (Exception e2) {{
+                note(c, "start", "fail:" + e2);
+                /* آخر محاولة: تشغيل الصوت داخل مستقبل المنبّه نفسه */
+                AdhanService.playDirect(c, name, prefs(c).getInt("volume", 100), prefs(c).getInt("lead", 0));
+            }}
         }}
     }}
 
@@ -404,6 +441,19 @@ public class RqAdhan {{
                 n++;
                 if (n >= 6) break;
             }}
+            if (n > 0) return sb.toString();
+            /* لا صلوات متبقية اليوم: نعرض أقرب المواقيت القادمة بدل أن نقول «لا توجد مواقيت» */
+            long now = System.currentTimeMillis();
+            SimpleDateFormat fd = new SimpleDateFormat("d MMM h:mm a", new Locale("ar", "EG"));
+            for (int i = 0; i < a.length() && n < 6; i++) {{
+                JSONObject o = a.optJSONObject(i);
+                if (o == null) continue;
+                long t = o.optLong("t");
+                if (t <= now) continue;
+                if (n > 0) sb.append("\\n");
+                sb.append(o.optString("n", "")).append("   ").append(fd.format(new Date(t)));
+                n++;
+            }}
             return n == 0 ? null : sb.toString();
         }} catch (Exception e) {{
             return null;
@@ -416,6 +466,7 @@ public class RqAdhan {{
 
     static void setBar(Context c, boolean on) {{
         prefs(c).edit().putBoolean("bar", on).apply();
+        if (on) scheduleBarRefresh(c);
     }}
 
     static void cancelBar(Context c) {{
@@ -472,11 +523,14 @@ public class RqAdhan {{
             RemoteViews rv = new RemoteViews(c.getPackageName(), R.layout.rq_times);
             rv.setTextViewText(R.id.rq_title, "صلاة " + nextN + " · " + f.format(new Date(nextT)));
             rv.setTextViewText(R.id.rq_left, "باقي على الصلاة");
-            rv.setChronometerCountDown(R.id.rq_count, true);
-            rv.setChronometer(R.id.rq_count, nextT, "%s", true);
+            /* عدّاد النظام يعمل على زمن تشغيل الجهاز لا على ساعة الحائط:
+               نمرّر أساسًا محسوبًا من elapsedRealtime وإلا ظهر رقم فلكي لا يتحرك */
+            long el = android.os.SystemClock.elapsedRealtime();
+            if (Build.VERSION.SDK_INT >= 24) rv.setChronometerCountDown(R.id.rq_count, true);
+            rv.setChronometer(R.id.rq_count, el + (nextT - now), "%s", true);
             if (prevT > 0) {{
                 rv.setTextViewText(R.id.rq_prev, "مضى على " + prevN);
-                rv.setChronometer(R.id.rq_prev_val, prevT, "%s", true);
+                rv.setChronometer(R.id.rq_prev_val, el - (now - prevT), "%s", true);
                 int prog = 0;
                 if (nextT > prevT) {{
                     prog = (int) ((now - prevT) * 1000L / (nextT - prevT));
@@ -496,57 +550,83 @@ public class RqAdhan {{
         }}
     }}
 
-    static boolean notifyTimes(Context c) {{
-        ensureChannel(c);
-        if (!barOn(c)) {{
-            cancelBar(c);
-            return false;
-        }}
-        String lines = timesText(c);
-        if (lines == null) return false;
-        String next = nextText(c);
-        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (nm == null) return false;
-        boolean posted = false;
+    static final int BAR_OK = 1;
+    static final int BAR_OFF = 0;
+    static final int BAR_NO_TIMES = -1;
+    static final int BAR_NO_NM = -2;
+    static final int BAR_ERROR = -3;
+
+    /* رمز الحالة الحقيقي: ظهر الشريط، أو السبب الحقيقي لعدم ظهوره */
+    static int notifyTimesStatus(Context c) {{
         try {{
-            Notification.Builder b;
-            if (Build.VERSION.SDK_INT >= 26) {{
-                b = new Notification.Builder(c, CH_TIMES);
-            }} else {{
-                b = new Notification.Builder(c);
-                b.setPriority(Notification.PRIORITY_LOW);
+            ensureChannel(c);
+            if (!barOn(c)) {{
+                cancelBar(c);
+                return BAR_OFF;
             }}
-            b.setSmallIcon(ic(c, "ic_stat_adhan"));
-            b.setColor(C_GOLD);
-            b.setContentTitle(next == null ? "مواعيد الصلاة اليوم" : "الصلاة القادمة");
-            b.setContentText(next == null ? lines.split("\\n")[0] : next);
-            if (Build.VERSION.SDK_INT >= 24 && next != null) {{
+            String lines = timesText(c);
+            if (lines == null) {{
+                note(c, "bar", "no-times");
+                return BAR_NO_TIMES;
+            }}
+            NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) {{
+                note(c, "bar", "no-manager");
+                return BAR_NO_NM;
+            }}
+            String next = nextText(c);
+            try {{
+                nm.notify(TIMES_ID, barNotification(c, lines, next, true));
+                note(c, "bar", "ok");
+                return BAR_OK;
+            }} catch (Exception e1) {{
+                /* البطاقة المخصصة قد تفشل على واجهة مصنّع: ننشر إشعارًا عاديًا بدلها */
                 try {{
-                    RemoteViews rv = card(c);
-                    if (rv != null) {{
-                        b.setCustomContentView(rv);
-                        b.setStyle(new Notification.DecoratedCustomViewStyle());
-                    }} else {{
-                        b.setStyle(new Notification.BigTextStyle().bigText(lines));
-                    }}
-                }} catch (Exception e) {{
-                    b.setStyle(new Notification.BigTextStyle().bigText(lines));
+                    nm.notify(TIMES_ID, barNotification(c, lines, next, false));
+                    note(c, "bar", "plain:" + e1);
+                    return BAR_OK;
+                }} catch (Exception e2) {{
+                    note(c, "bar", "fail:" + e2);
+                    return BAR_ERROR;
                 }}
-            }} else {{
-                b.setStyle(new Notification.BigTextStyle().bigText(next == null ? lines : next + "\\n" + lines));
             }}
-            b.setOngoing(true);
-            b.setOnlyAlertOnce(true);
-            b.setShowWhen(false);
-            b.setVisibility(Notification.VISIBILITY_PUBLIC);
-            PendingIntent open = PendingIntent.getActivity(c, 12, openApp(c),
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-            b.setContentIntent(open);
-            nm.notify(TIMES_ID, b.build());
-            posted = true;
         }} catch (Exception e) {{
+            note(c, "bar", "crash:" + e);
+            return BAR_ERROR;
         }}
-        return posted;
+    }}
+
+    static boolean notifyTimes(Context c) {{
+        return notifyTimesStatus(c) == BAR_OK;
+    }}
+
+    static Notification barNotification(Context c, String lines, String next, boolean custom) {{
+        Notification.Builder b;
+        if (Build.VERSION.SDK_INT >= 26) {{
+            b = new Notification.Builder(c, CH_TIMES);
+        }} else {{
+            b = new Notification.Builder(c);
+            b.setPriority(Notification.PRIORITY_LOW);
+        }}
+        b.setSmallIcon(ic(c, "ic_stat_adhan"));
+        b.setColor(C_GOLD);
+        b.setContentTitle(next == null ? "مواعيد الصلاة اليوم" : "الصلاة القادمة");
+        b.setContentText(next == null ? lines.split("\\n")[0] : next);
+        RemoteViews rv = (custom && Build.VERSION.SDK_INT >= 24) ? card(c) : null;
+        if (rv != null) {{
+            b.setCustomContentView(rv);
+            b.setStyle(new Notification.DecoratedCustomViewStyle());
+        }} else {{
+            b.setStyle(new Notification.BigTextStyle().bigText(next == null ? lines : next + "\\n" + lines));
+        }}
+        b.setOngoing(true);
+        b.setOnlyAlertOnce(true);
+        b.setShowWhen(false);
+        b.setVisibility(Notification.VISIBILITY_PUBLIC);
+        PendingIntent open = PendingIntent.getActivity(c, 12, openApp(c),
+            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        b.setContentIntent(open);
+        return b.build();
     }}
 
     static void scheduleRollover(Context c) {{
@@ -593,6 +673,16 @@ public class RqAdhan {{
             .apply();
     }}
 
+    /* حفظ المواقيت وحدها: الشريط يحتاجها حتى لو لم تُجدول المنبّهات بعد */
+    static void saveTimes(Context c, String timesJson) {{
+        try {{
+            JSONArray a = new JSONArray(timesJson);
+            if (a.length() == 0) return;
+            prefs(c).edit().putString("times", a.toString()).apply();
+        }} catch (Exception e) {{
+        }}
+    }}
+
     static PendingIntent alarmIntent(Context c, long t, String k, String n) {{
         Intent i = new Intent(c, AdhanAlarmReceiver.class);
         i.putExtra("k", k);
@@ -623,6 +713,8 @@ public class RqAdhan {{
         int count = 0;
         if (!prefs(c).getBoolean("enabled", false)) {{
             prefs(c).edit().putInt("scheduled", 0).apply();
+            note(c, "arm", "off");
+            scheduleBarRefresh(c);
             return 0;
         }}
         long now = System.currentTimeMillis();
@@ -646,7 +738,41 @@ public class RqAdhan {{
             count++;
         }}
         prefs(c).edit().putInt("scheduled", count).apply();
+        note(c, "arm", count + "/" + (canExact(c) ? "exact" : "inexact"));
+        scheduleBarRefresh(c);
         return count;
+    }}
+
+    /* تجديد الشريط عند الصلاة القادمة وبحد أقصى كل ربع ساعة،
+       فيتبدّل «الصلاة القادمة» والعدّاد وشريط التقدّم دون فتح التطبيق. */
+    static void scheduleBarRefresh(Context c) {{
+        try {{
+            AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+            if (am == null) return;
+            if (!barOn(c)) return;
+            long now = System.currentTimeMillis();
+            long at = now + 15 * 60000L;
+            JSONArray a = times(c);
+            for (int i = 0; i < a.length(); i++) {{
+                JSONObject o = a.optJSONObject(i);
+                if (o == null) continue;
+                long t = o.optLong("t");
+                if (t <= now + 30000L) continue;
+                if (t + 5000L < at) at = t + 5000L;
+                break;
+            }}
+            Intent i2 = new Intent(c, BootReceiver.class);
+            i2.setAction("com.rafeeqalqalb.BAR");
+            PendingIntent pi = PendingIntent.getBroadcast(c, 7921, i2,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
+            if (exact) {{
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+            }} else {{
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+            }}
+        }} catch (Exception e) {{
+        }}
     }}
 
     static void prefetch(final Context c, final String url) {{
@@ -705,9 +831,19 @@ public class AdhanAlarmReceiver extends BroadcastReceiver {{
     @Override
     public void onReceive(Context context, Intent intent) {{
         String name = intent == null ? "" : intent.getStringExtra("n");
-        RqAdhan.notifyPrayer(context, name);
-        RqSilence.start(context);
-        RqAdhan.scheduleAll(context);
+        try {{
+            RqAdhan.notifyPrayer(context, name);
+        }} catch (Exception e) {{
+            RqAdhan.note(context, "fire", "notify-fail:" + e);
+        }}
+        try {{
+            RqSilence.start(context);
+        }} catch (Exception e) {{
+        }}
+        try {{
+            RqAdhan.scheduleAll(context);
+        }} catch (Exception e) {{
+        }}
     }}
 }}
 """
@@ -721,6 +857,16 @@ import android.content.Intent;
 public class BootReceiver extends BroadcastReceiver {{
     @Override
     public void onReceive(Context context, Intent intent) {{
+        String a = intent == null ? "" : intent.getAction();
+        /* منبّه تجديد شريط المواقيت: يحدّث الشريط فقط، ولا يعيد جدولة كل شيء */
+        if ("com.rafeeqalqalb.BAR".equals(a)) {{
+            try {{
+                RqAdhan.notifyTimes(context);
+            }} catch (Exception e) {{
+            }}
+            RqAdhan.scheduleBarRefresh(context);
+            return;
+        }}
         RqAdhan.ensureChannel(context);
         RqAdhan.scheduleAll(context);
         RqReminders.armAll(context);
@@ -871,58 +1017,178 @@ public class SilenceEndReceiver extends BroadcastReceiver {{
 SERVICE = """package {package};
 
 import android.app.Service;
+import android.content.Context;
 import android.content.Intent;
+import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
+import android.media.RingtoneManager;
 import android.os.IBinder;
+import android.os.PowerManager;
 
+import java.io.File;
+
+/* تشغيل الأذان على مسار المنبّه لا على مسار الوسائط:
+   فلا يكتمه وضع الصامت، ولا نافذة سكوت الصلاة، ولا درجة صوت الوسائط.
+   وإن غاب ملف الأذان شغّل نغمة المنبّه بدل أن يصمت. */
 public class AdhanService extends Service {{
     private MediaPlayer player;
-    private int intent_lead = 0;
+    private PowerManager.WakeLock lock;
+    private static MediaPlayer direct;
+    private static PowerManager.WakeLock directLock;
+    private static int savedAlarm = -1;
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {{
         String name = intent == null ? "" : intent.getStringExtra("n");
         int volume = intent == null ? 100 : intent.getIntExtra("volume", 100);
-        intent_lead = intent == null ? 0 : intent.getIntExtra("lead", 0);
+        int lead = intent == null ? 0 : intent.getIntExtra("lead", 0);
+        acquireLock();
         try {{
-            startForeground(RqAdhan.NOTIF_ID, RqAdhan.build(this, "الأذان", (name == null || name.length() == 0) ? "حان الآن وقت الصلاة" : "حان الآن وقت صلاة " + name, RqAdhan.CH_ADHAN, true));
+            startForeground(RqAdhan.NOTIF_ID, RqAdhan.build(this, "الأذان",
+                (name == null || name.length() == 0) ? "حان الآن وقت الصلاة" : "حان الآن وقت صلاة " + name,
+                RqAdhan.CH_ADHAN, true));
         }} catch (Exception e) {{
-            stopSelf();
-            return START_NOT_STICKY;
+            /* فشل الإشعار الأمامي لا يمنع الصوت: نكمل التشغيل */
+            RqAdhan.note(this, "fgs", String.valueOf(e));
         }}
-        play(volume);
+        play(volume, lead);
         return START_NOT_STICKY;
     }}
 
-    private void play(int volumePct) {{
+    private void acquireLock() {{
+        try {{
+            PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+            if (pm == null) return;
+            lock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "rafeeq:adhan");
+            lock.acquire(15 * 60 * 1000L);
+        }} catch (Exception e) {{
+        }}
+    }}
+
+    /* درجة صوت المنبّه: لو كانت صفرًا نرفعها أثناء الأذان ثم نرجعها كما كانت */
+    static void bumpAlarm(Context c) {{
+        try {{
+            AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+            if (am == null) return;
+            int cur = am.getStreamVolume(AudioManager.STREAM_ALARM);
+            int max = am.getStreamMaxVolume(AudioManager.STREAM_ALARM);
+            if (cur <= 0 && max > 0) {{
+                savedAlarm = cur;
+                am.setStreamVolume(AudioManager.STREAM_ALARM, Math.max(1, (max * 7) / 10), 0);
+            }}
+        }} catch (Exception e) {{
+        }}
+    }}
+
+    static void restoreAlarm(Context c) {{
+        if (savedAlarm < 0) return;
+        try {{
+            AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+            if (am != null) am.setStreamVolume(AudioManager.STREAM_ALARM, savedAlarm, 0);
+        }} catch (Exception e) {{
+        }}
+        savedAlarm = -1;
+    }}
+
+    static MediaPlayer open(Context c, int volumePct, int leadMs) throws Exception {{
+        File f = RqAdhan.audioFile(c);
+        boolean have = f.exists() && f.length() > 100000L;
+        MediaPlayer p = new MediaPlayer();
+        p.setAudioAttributes(new AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_ALARM)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
+        if (have) {{
+            p.setDataSource(f.getAbsolutePath());
+        }} else {{
+            p.setDataSource(c, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM));
+        }}
+        float v = volumePct / 100f;
+        if (v < 0f) v = 0f;
+        if (v > 1f) v = 1f;
+        p.setVolume(v, v);
+        p.prepare();
+        if (have && leadMs > 0) {{
+            try {{
+                p.seekTo(leadMs);
+            }} catch (Exception e) {{
+                RqAdhan.note(c, "seek", String.valueOf(e));
+            }}
+        }}
+        return p;
+    }}
+
+    private void play(int volumePct, int leadMs) {{
         try {{
             if (player != null) {{
-                player.release();
+                try {{ player.release(); }} catch (Exception e) {{ }}
                 player = null;
             }}
-            if (!RqAdhan.audioFile(this).exists()) {{
-                stopSelf();
-                return;
-            }}
-            player = new MediaPlayer();
-            player.setAudioStreamType(AudioManager.STREAM_MUSIC);
-            player.setDataSource(RqAdhan.audioFile(this).getAbsolutePath());
-            float v = Math.max(0f, Math.min(1f, volumePct / 100f));
-            player.setVolume(v, v);
+            player = open(this, volumePct, leadMs);
+            player.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK);
             player.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {{
                 public void onCompletion(MediaPlayer mp) {{
                     stopSelf();
                 }}
             }});
-            player.prepare();
-            /* تخطّي الثواني الصامتة في أول الملف حتى يبدأ الأذان على التكبيرة */
-            int lead = intent_lead;
-            if (lead > 0) player.seekTo(lead);
+            player.setOnErrorListener(new MediaPlayer.OnErrorListener() {{
+                public boolean onError(MediaPlayer mp, int what, int extra) {{
+                    RqAdhan.note(AdhanService.this, "play", "err:" + what + "/" + extra);
+                    stopSelf();
+                    return true;
+                }}
+            }});
+            bumpAlarm(this);
             player.start();
+            RqAdhan.note(this, "play", "ok");
         }} catch (Exception e) {{
+            RqAdhan.note(this, "play", String.valueOf(e));
             stopSelf();
         }}
+    }}
+
+    /* شبكة أمان: أندرويد ١٢+ يرفض أحيانًا تشغيل خدمة أمامية من الخلفية،
+       فلو رُفض تشغيل الخدمة نشغّل الصوت داخل مستقبل المنبّه نفسه. */
+    static void playDirect(Context c, String name, int volumePct, int leadMs) {{
+        final Context fc = c;
+        try {{
+            releaseDirect(null);
+            PowerManager pm = (PowerManager) c.getSystemService(Context.POWER_SERVICE);
+            if (pm != null) {{
+                directLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "rafeeq:adhan-direct");
+                directLock.acquire(15 * 60 * 1000L);
+            }}
+            direct = open(c, volumePct, leadMs);
+            direct.setWakeMode(c, PowerManager.PARTIAL_WAKE_LOCK);
+            direct.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {{
+                public void onCompletion(MediaPlayer mp) {{
+                    releaseDirect(fc);
+                }}
+            }});
+            bumpAlarm(c);
+            direct.start();
+            RqAdhan.note(c, "play", "direct");
+        }} catch (Exception e) {{
+            RqAdhan.note(c, "play", "direct-fail:" + e);
+            releaseDirect(c);
+        }}
+    }}
+
+    static void releaseDirect(Context c) {{
+        try {{
+            if (direct != null) {{
+                direct.stop();
+                direct.release();
+            }}
+        }} catch (Exception e) {{
+        }}
+        direct = null;
+        try {{
+            if (directLock != null && directLock.isHeld()) directLock.release();
+        }} catch (Exception e) {{
+        }}
+        directLock = null;
+        if (c != null) restoreAlarm(c);
     }}
 
     @Override
@@ -935,7 +1201,16 @@ public class AdhanService extends Service {{
             }}
         }} catch (Exception e) {{
         }}
-        stopForeground(true);
+        try {{
+            if (lock != null && lock.isHeld()) lock.release();
+        }} catch (Exception e) {{
+        }}
+        lock = null;
+        restoreAlarm(this);
+        try {{
+            stopForeground(true);
+        }} catch (Exception e) {{
+        }}
         super.onDestroy();
     }}
 
@@ -1094,6 +1369,13 @@ public class RqAdhanPlugin extends Plugin {{
         ret.put("audioBytes", RqAdhan.audioFile(c).exists() ? RqAdhan.audioFile(c).length() : 0);
         ret.put("scheduled", RqAdhan.prefs(c).getInt("scheduled", 0));
         ret.put("enabled", RqAdhan.prefs(c).getBoolean("enabled", false));
+        ret.put("barOn", RqAdhan.barOn(c));
+        ret.put("timesRows", RqAdhan.times(c).length());
+        ret.put("lastArm", RqAdhan.noteText(c, "arm"));
+        ret.put("lastFire", RqAdhan.noteText(c, "fire"));
+        ret.put("lastStart", RqAdhan.noteText(c, "start"));
+        ret.put("lastPlay", RqAdhan.noteText(c, "play"));
+        ret.put("lastBar", RqAdhan.noteText(c, "bar"));
         call.resolve(ret);
     }}
 
@@ -1178,16 +1460,24 @@ public class RqAdhanPlugin extends Plugin {{
     @PluginMethod
     public void timesBar(PluginCall call) {{
         Context c = getContext();
+        String times = call.getString("times", null);
+        boolean saved = false;
+        if (times != null && times.length() > 2) {{
+            RqAdhan.saveTimes(c, times);
+            saved = RqAdhan.times(c).length() > 0;
+        }}
         Boolean on = call.getBoolean("on", null);
         if (on != null) RqAdhan.setBar(c, on.booleanValue());
+        if (saved) RqAdhan.scheduleAll(c);
         boolean state = RqAdhan.barOn(c);
-        boolean posted = false;
-        if (state) posted = RqAdhan.notifyTimes(c);
-        else RqAdhan.cancelBar(c);
+        int status = RqAdhan.notifyTimesStatus(c);
         JSObject ret = new JSObject();
         ret.put("on", state);
-        ret.put("posted", posted);
+        ret.put("status", status);
+        ret.put("posted", status == RqAdhan.BAR_OK);
         ret.put("allowed", RqAdhan.notificationsAllowed(c));
+        ret.put("reason", RqAdhan.noteText(c, "bar"));
+        ret.put("rows", RqAdhan.times(c).length());
         call.resolve(ret);
     }}
 

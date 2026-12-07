@@ -58,6 +58,7 @@ select.mini{width:auto;max-width:46%;min-height:40px;padding:6px 8px;font-size:.
     <div class="srow"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span class="main"><b id="locName">—</b><span class="faint" id="locCoords"></span></span>
       <button class="chip" id="gpsBtn" type="button">حدّث موقعي</button></div>
     <a class="srow" href="adhan.html" ><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="main"><b>إعدادات الأذان</b><span class="faint">صوت الأذان وتنبيهات الصلاة ومواقيتها</span></span><span class="chev">‹</span></a>
+    <a class="srow" href="notifications.html"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0112 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2.2 2.2 0 004 0"/></svg></span><span class="main"><b>التذكيرات والإشعارات</b><span class="faint">أنواع التذكيرات ومعدل تكرارها والسكوت وقت الصلاة</span></span><span class="chev">‹</span></a>
     <div class="faint pad">طريقة الحساب: الهيئة المصرية العامة للمساحة (الفجر ١٩٫٥°، العشاء ١٧٫٥°) — تُحسب المواقيت على جهازك دون إنترنت.</div>
     <div class="srow"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 2l1 4M12 22v-4"/><circle cx="12" cy="12" r="5"/></svg></span><span class="main"><b>تنبيه وقت الصلاة</b><span class="faint">إشعار عند دخول كل وقت (والتطبيق مفتوح)</span></span>
       <label class="sw"><input type="checkbox" id="adhanSw"><i></i></label></div>
@@ -478,9 +479,14 @@ document.getElementById('resetBtn').onclick=()=>{
   const on=x&&x.on!==undefined?!!x.on:!!want;
   RQ.setSw(sw,on);
   let m;
+  const code=(x&&typeof x.status==='number')?x.status:null;
   if(!on) m='الشريط متوقف';
   else if(x&&x.allowed===false) m='الشريط يحتاج إذن الإشعارات — افتحه من صف «إشعارات النظام» فوق';
-  else if(x&&x.posted===false) m='لم يظهر بعد: لا توجد مواقيت محفوظة في الهاتف حتى الآن';
+  else if(code===1) m='الشريط ظاهر الآن في شريط الإشعارات';
+  else if(code===-1) m='لم يظهر: مواقيت اليوم غير محفوظة على الهاتف بعد — افتح صفحة الأذان مرة واحدة';
+  else if(code===-2) m='لم يظهر: خدمة الإشعارات غير متاحة على هذا الهاتف';
+  else if(code===-3) m='لم يظهر: رفض الهاتف عرض الشريط';
+  else if(x&&x.posted===false) m='لم يظهر بعد — أعد المحاولة بعد لحظات';
   else m='الشريط ظاهر الآن في شريط الإشعارات';
   if(st)st.textContent=m;
  }
@@ -497,7 +503,7 @@ document.getElementById('resetBtn').onclick=()=>{
      if(r&&r.then)r.then(x=>paintBar(x,want)).catch(()=>{paintBar(null,!want)});
     }catch(e){paintBar(null,!want);}
    };
-   const loadBar=function(){ try{ const r=window.rqTimesBar({}); if(r&&r.then)r.then(x=>{if(x)paintBar(x,sw.checked)}).catch(()=>{}); }catch(e){} };
+   const loadBar=function(){ try{ if(window.rqPushAdhan) window.rqPushAdhan(); const r=window.rqTimesBar({}); if(r&&r.then)r.then(x=>{if(x)paintBar(x,sw.checked)}).catch(()=>{}); }catch(e){} };
    setTimeout(loadBar,1500);
    document.addEventListener('visibilitychange',function(){ if(!document.hidden)setTimeout(loadBar,700); });
   }

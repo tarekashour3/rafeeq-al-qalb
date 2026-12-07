@@ -56,9 +56,13 @@
     var enabled = alertsOn() && c.enabled !== false;
     var url = FILES[c.muezzin] || FILES.alafasy1;
     try {
+      var list = times();
+      /* لا نكتب فوق المواقيت المحفوظة بمصفوفة فارغة: أي خلل لحظي في الحساب
+         كان يمسح مواقيت الهاتف ويوقف منبّهات الصلوات كلها */
+      if (!list.length) { setTimeout(refreshStatus, 800); return; }
       var p = c.pattern || "sound_vibrate";
       var alert = p === "sound" ? "sound" : (p === "vibrate" ? "vibrate" : (p === "silent" ? "silent" : "both"));
-      P.schedule({ times: JSON.stringify(times()), enabled: !!enabled, audioUrl: url, volume: c.volume || 100, alert: alert, lead: LEAD[c.muezzin] || 0 });
+      P.schedule({ times: JSON.stringify(list), enabled: !!enabled, audioUrl: url, volume: c.volume || 100, alert: alert, lead: LEAD[c.muezzin] || 0 });
     } catch (e) {}
     setTimeout(refreshStatus, 1500);
   }
@@ -74,6 +78,16 @@
       else parts.push("الأذان متوقف");
       parts.push(s.audioBytes > 100000 ? "الصوت محفوظ على الجهاز" : "جارٍ تنزيل الصوت");
       if (s.exact === false) parts.push("المنبّهات الدقيقة غير مسموحة");
+      /* آخر أذان انطلق فعلًا: يميّز «المنبّه لم ينطلق» من «انطلق ولم يصوّت» */
+      try {
+        if (s.lastFire) {
+          var f = String(s.lastFire).split("@"), d = new Date(parseInt(f[1], 10) || 0);
+          if (!isNaN(d.getTime())) {
+            var hh = d.getHours() % 12; if (hh === 0) hh = 12;
+            parts.push("آخر أذان " + (f[0] || "") + " " + RQ.AR(hh) + ":" + RQ.AR(("0" + d.getMinutes()).slice(-2)) + " " + (d.getHours() >= 12 ? "م" : "ص"));
+          }
+        }
+      } catch (e) {}
       el.textContent = parts.join(" · ");
     }
     try {
@@ -151,8 +165,14 @@
   /* يدفع المواقيت والجدولة إلى الطرف الأصلي فورًا (يُستدعى قبل إظهار الشريط) */
   window.rqPushAdhan = function () { try { push(); return true; } catch (e) { return false; } };
 
+  /* نمرّر المواقيت مع كل استدعاء حتى تُحفظ في الهاتف قبل عرض الشريط */
   window.rqTimesBar = function (opts) {
-    try { if (!P || !P.timesBar) return null; return P.timesBar(opts || {}); } catch (e) { return null; }
+    try {
+      if (!P || !P.timesBar) return null;
+      var o = opts || {};
+      try { var l = times(); if (l.length) o.times = JSON.stringify(l); } catch (e) {}
+      return P.timesBar(o);
+    } catch (e) { return null; }
   };
 
   /* النطق داخل التطبيق: WebView لا يدعم speechSynthesis، فنمرّر النص إلى
