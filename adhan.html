@@ -830,7 +830,9 @@
   }
   $("locNote").style.cursor = "pointer";
   $("locNote").addEventListener("click", locate);
-  locate();
+  /* الجسر الأصلي (js/native-adhan.js) يُحمَّل بعد هذا السكربت، فننتظر لحظة
+     حتى يوجد window.rqLoc قبل أول محاولة تحديد موقع */
+  setTimeout(locate, 60);
   window.__sakina = { fire: function (k, t) { fireEvent({ k: k, type: t || "adhan" }); } };
 })();
 </script>
