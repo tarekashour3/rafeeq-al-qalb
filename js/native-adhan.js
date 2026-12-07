@@ -198,9 +198,23 @@
   window.rqPlay = function (url, volume) {
     try {
       if (!P || !P.playUrl) return false;
-      P.playUrl({ url: String(url), volume: Math.round(volume || 100) }).catch(function () {});
+      window.__rqLastPlay = { url: String(url), volume: Math.round(volume || 100), at: Date.now(), result: null };
+      P.playUrl({ url: String(url), volume: Math.round(volume || 100) }).then(function (r) {
+        window.__rqLastPlay.result = r || null;
+      }).catch(function (e) {
+        window.__rqLastPlay.result = { ok: false, error: String(e) };
+      });
       return true;
     } catch (e) { return false; }
+  };
+  /* تشخيص الصوت من الطبقة الأصلية: حالة المشغّل والمسار الصوتي وأي خطأ */
+  window.rqAudioDiag = function () {
+    return new Promise(function (res) {
+      try {
+        if (!P || !P.audioDiag) { res(null); return; }
+        P.audioDiag().then(function (r) { res(r || null); }).catch(function () { res(null); });
+      } catch (e) { res(null); }
+    });
   };
   window.rqStopAudio = function () { try { if (P && P.stopAudio) P.stopAudio(); } catch (e) {} };
   window.rqLoc = function () {

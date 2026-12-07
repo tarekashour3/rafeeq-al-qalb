@@ -233,6 +233,8 @@
     <div class="card">
       <div id="mzList"></div>
       <div class="status" id="mzNote"></div>
+      <div class="chips pad" style="margin-top:8px"><button class="chip" id="audBtn" type="button" style="background:var(--card);color:var(--gold);border:1px solid var(--gold-line);border-radius:20px;padding:9px 16px;font:inherit;font-size:.8rem">تشخيص الصوت</button></div>
+      <div id="audBox" style="display:none;margin-top:8px;font-size:.76rem;line-height:1.65;direction:ltr;text-align:left;background:rgba(0,0,0,.38);border:1px solid var(--gold-line);border-radius:12px;padding:10px;white-space:pre-wrap;word-break:break-all;font-family:ui-monospace,Menlo,monospace"></div>
     </div>
 
     <!-- Style / volume -->
@@ -482,6 +484,19 @@
         playing = true; playingId = id; nativeAudio = true;
         renderMuezzins();
         setStatus("يُشغّل الأذان الآن — إن لم تسمع صوتًا فارفع صوت الوسائط في الهاتف.");
+        /* نتحقق بعد لحظات: هل وصل المشغّل الأصلي إلى started فعلًا؟ */
+        setTimeout(function () {
+          if (!window.rqAudioDiag) return;
+          window.rqAudioDiag().then(function (d) {
+            if (!d || !nativeAudio || playingId !== id) return;
+            if (d.state === "error") {
+              playing = false; playingId = null; nativeAudio = false; renderMuezzins();
+              setStatus("تعذّر تشغيل الصوت — خطأ " + d.err + ". افتح «تشخيص الصوت».");
+            }
+            else if (d.state === "started" && !d.playing) setStatus("المشغّل بدأ لكنه لا يعدّ مشغّلًا — افتح «تشخيص الصوت».");
+            else if (d.streamVol === 0) setStatus("صوت الوسائط في الهاتف على الصفر — ارفعه ثم أعد التجربة.");
+          });
+        }, 2500);
         return;
       }
     }
@@ -642,7 +657,8 @@
         '<div class="radio"></div><div class="mz-info"><div class="mz-name">' + m.name + '</div><div class="mz-sub">AlAdhan.com</div></div>' +
         '<button class="mini-btn" type="button" data-prev="' + m.id + '">' + (isPlay ? "■ إيقاف" : "▶ تجربة") + "</button></div>";
     }).join("");
-    $("mzNote").innerText = "كل الأصوات تُبث من مصادرها: AlAdhan.com وislamweb.net وmeshkatsound. اضغط أي مؤذن للاستماع.";
+    $("mzNote").innerText = "كل الأصوات من AlAdhan.com وislamweb.net. اضغط أي مؤذن للاستماع." +
+      (window.rqPlay ? " · الصوت عبر الطبقة الأصلية" : " · الصوت عبر مشغّل الصفحة");
   }
 
   function lblStyle(v) { return v === "takbeer" ? "تكبيرات" : "كامل"; }
@@ -790,6 +806,57 @@
   compute(); pickNext(); renderControls(); tick();
   setInterval(tick, 1000);
 
+  /* تشخيص الصوت: يُقرأ من على شاشة الهاتف بدل التخمين */
+  var audTimer = null, audNet = null, audNetFor = "";
+  function audRender(txt) { var b = $("audBox"); if (b) b.textContent = txt; }
+  function audProbe() {
+    var id = playingId || S.muezzin || "alafasy1";
+    var mz = mzById(id) || MUEZZINS[0];
+    var url = /^https?:/i.test(mz.file) ? mz.file : BASE + mz.file;
+    if (audNetFor === url) return;
+    audNetFor = url; audNet = { pending: true, url: url };
+    if (!window.rqNetDiag) { audNet = { none: true }; return; }
+    window.rqNetDiag(url).then(function (r) { audNet = r || { none: true }; audNet.url = url; });
+  }
+  function audRefresh() {
+    var lines = [];
+    lines.push("path: " + (nativeAudio ? "native playUrl" : (audio.src ? "web audio" : "none")));
+    lines.push("rqPlay: " + (window.rqPlay ? "yes" : "no"));
+    try { lines.push("last: " + JSON.stringify(window.__rqLastPlay || null)); } catch (e) {}
+    lines.push("web: " + (audio.src ? audio.src.split("/").pop() : "-") + " paused=" + audio.paused +
+      " t=" + (audio.currentTime || 0).toFixed(1) + " rs=" + audio.readyState +
+      (audio.error ? " err=" + audio.error.code : ""));
+    if (!window.rqAudioDiag) { lines.push("native diag: bridge missing"); audRender(lines.join("\n")); return; }
+    window.rqAudioDiag().then(function (d) {
+      if (!d) { lines.push("native diag: none"); audRender(lines.join("\n")); return; }
+      lines.push("state=" + d.state + " err=" + d.err + " info=" + d.info);
+      lines.push("pos=" + d.pos + " dur=" + d.dur + " playing=" + d.playing + " focus=" + d.focus + " volSet=" + d.volSet);
+      lines.push("stream=" + d.stream + " " + d.streamVol + "/" + d.streamMax + " musicActive=" + d.musicActive +
+        " ringer=" + d.ringer + " mode=" + d.mode + " dnd=" + d.dnd);
+      lines.push("route a2dp=" + d.a2dp + " wired=" + d.wired + " speaker=" + d.speaker + " sdk=" + d.sdk);
+      lines.push("url=" + String(d.url || "").split("/").slice(-1)[0]);
+      if (!audNet) audProbe();
+      if (audNet) {
+        if (audNet.pending) lines.push("net: probing " + String(audNet.url || "").split("/").slice(-1)[0]);
+        else if (audNet.none) lines.push("net: probe unavailable");
+        else lines.push("net: " + String(audNet.url || "").split("/").slice(-1)[0] + " code=" + audNet.code +
+          " bytes=" + audNet.bytes + " ms=" + audNet.ms + (audNet.error ? " err=" + audNet.error : ""));
+      }
+      audRender(lines.join("\n"));
+    });
+  }
+  if ($("audBtn")) $("audBtn").addEventListener("click", function () {
+    var b = $("audBox");
+    if (b.style.display === "none" || !b.style.display) {
+      b.style.display = "block"; audNet = null; audNetFor = ""; audProbe(); audRefresh();
+      if (audTimer) clearInterval(audTimer);
+      audTimer = setInterval(audRefresh, 1000);
+    } else {
+      b.style.display = "none";
+      if (audTimer) { clearInterval(audTimer); audTimer = null; }
+    }
+  });
+
   /* الموقع: الطبقة الأصلية أولًا (تطلب الإذن بنفسها وتُرجع سببًا واضحًا)، ثم المتصفح
      بمهلة محددة. لا انتظار بلا نهاية في أي حالة. */
   function gotFix(lat, lon, how) {
@@ -854,6 +921,8 @@
   /* الجسر الأصلي (js/native-adhan.js) يُحمَّل بعد هذا السكربت، فننتظر لحظة
      حتى يوجد window.rqLoc قبل أول محاولة تحديد موقع */
   setTimeout(locate, 60);
+  /* الجسر الأصلي يُحمَّل بعد هذا السكربت، فنعيد رسم المكتبة ليقول المسار الصحيح */
+  setTimeout(function () { try { renderMuezzins(); } catch (e) {} }, 80);
   window.__sakina = { fire: function (k, t) { fireEvent({ k: k, type: t || "adhan" }); } };
 })();
 </script>

@@ -105,6 +105,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.BitmapFactory;
 import android.media.AudioAttributes;
+import android.media.AudioManager;
 import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Build;
@@ -1424,56 +1425,145 @@ public class RqAdhanPlugin extends Plugin {{
     }}
 
     private static MediaPlayer rqPlayer = null;
+    /* حالة مشغّل المعاينة، تُقرأ من الصفحة عبر audioDiag حتى نعرف على الهاتف
+       هل وصل الصوت إلى started أم لا، وعلى أي مسار صوتي، وبأي خطأ. */
+    private static String rqState = "idle";
+    private static String rqErr = "";
+    private static String rqInfo = "";
+    private static String rqUrl = "";
+    private static int rqDur = 0;
+    private static int rqVol = 100;
+    private static boolean rqFocus = false;
+    private static Context rqCtx = null;
 
     private static void stopRqPlayer() {{
         try {{
             if (rqPlayer != null) {{
                 rqPlayer.stop();
                 rqPlayer.release();
+                if (!"error".equals(rqState)) rqState = "stopped";
             }}
         }} catch (Exception e) {{ }}
         rqPlayer = null;
+        try {{
+            AudioManager am = rqCtx == null ? null : (AudioManager) rqCtx.getSystemService(Context.AUDIO_SERVICE);
+            if (am != null && rqFocus) am.abandonAudioFocus(null);
+        }} catch (Exception e) {{ }}
+        rqFocus = false;
     }}
 
     @PluginMethod
-    public void playUrl(PluginCall call) {{
+    public void playUrl(final PluginCall call) {{
         final String url = call.getString("url", "");
         Integer vol = call.getInt("volume", 100);
         final Context ctx = getContext();
         JSObject r = new JSObject();
         try {{
             stopRqPlayer();
+            rqUrl = url;
+            rqState = "preparing";
+            rqErr = "";
+            rqInfo = "";
+            rqDur = 0;
+            rqVol = (vol == null ? 100 : vol);
+            rqCtx = ctx;
+            /* نطلب تركيز الصوت على مسار الوسائط، حتى لا يبقى الصوت مكتومًا لأن
+               تطبيقًا آخر يملك التركيز، ونضمن أن المشغّل على STREAM_MUSIC. */
+            try {{
+                AudioManager am = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
+                if (am != null) {{
+                    int res = am.requestAudioFocus(null, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN);
+                    rqFocus = (res == AudioManager.AUDIOFOCUS_REQUEST_GRANTED);
+                }}
+            }} catch (Exception e) {{ rqFocus = false; }}
             MediaPlayer mp = new MediaPlayer();
+            try {{ mp.setAudioStreamType(AudioManager.STREAM_MUSIC); }} catch (Exception e) {{ }}
             mp.setAudioAttributes(new AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_MEDIA)
                 .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
-            mp.setDataSource(url);
-            float v = Math.max(0f, Math.min(1f, (vol == null ? 100 : vol) / 100f));
+            float v = Math.max(0f, Math.min(1f, rqVol / 100f));
             mp.setVolume(v, v);
             mp.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {{
                 public void onPrepared(MediaPlayer p) {{
-                    try {{ p.start(); }} catch (Exception e) {{ }}
+                    rqState = "prepared";
+                    try {{ rqDur = p.getDuration(); }} catch (Exception e) {{ }}
+                    try {{ p.start(); rqState = "started"; }}
+                    catch (Exception e) {{ rqState = "error"; rqErr = "start:" + e; }}
                 }}
             }});
             mp.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {{
                 public void onCompletion(MediaPlayer p) {{
+                    rqState = "completed";
                     stopRqPlayer();
+                }}
+            }});
+            mp.setOnInfoListener(new MediaPlayer.OnInfoListener() {{
+                public boolean onInfo(MediaPlayer p, int what, int extra) {{
+                    rqInfo = what + "/" + extra;
+                    return false;
                 }}
             }});
             mp.setOnErrorListener(new MediaPlayer.OnErrorListener() {{
                 public boolean onError(MediaPlayer p, int what, int extra) {{
+                    rqState = "error";
+                    rqErr = what + "/" + extra;
                     RqAdhan.note(ctx, "preview", "err:" + what + "/" + extra);
                     stopRqPlayer();
                     return true;
                 }}
             }});
             rqPlayer = mp;
+            mp.setDataSource(url);
             mp.prepareAsync();
             r.put("ok", true);
+            r.put("state", "preparing");
         }} catch (Exception e) {{
+            rqState = "error";
+            rqErr = String.valueOf(e);
             stopRqPlayer();
             r.put("ok", false);
             r.put("error", String.valueOf(e));
+        }}
+        call.resolve(r);
+    }}
+
+    /* تشخيص الصوت: كل ما يلزم لمعرفة سبب الصمت من على الهاتف نفسه */
+    @PluginMethod
+    public void audioDiag(PluginCall call) {{
+        JSObject r = new JSObject();
+        Context ctx = getContext();
+        try {{
+            r.put("state", rqState);
+            r.put("err", rqErr);
+            r.put("info", rqInfo);
+            r.put("url", rqUrl);
+            r.put("dur", rqDur);
+            r.put("volSet", rqVol);
+            r.put("focus", rqFocus);
+            r.put("hasPlayer", rqPlayer != null);
+            try {{ r.put("pos", rqPlayer != null ? rqPlayer.getCurrentPosition() : -1); }} catch (Exception e) {{ }}
+            try {{ r.put("playing", rqPlayer != null && rqPlayer.isPlaying()); }} catch (Exception e) {{ }}
+            r.put("sdk", Build.VERSION.SDK_INT);
+            AudioManager am = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
+            if (am != null) {{
+                r.put("stream", "MUSIC");
+                r.put("streamVol", am.getStreamVolume(AudioManager.STREAM_MUSIC));
+                r.put("streamMax", am.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
+                r.put("musicActive", am.isMusicActive());
+                r.put("ringer", am.getRingerMode());
+                r.put("mode", am.getMode());
+                try {{ r.put("a2dp", am.isBluetoothA2dpOn()); }} catch (Exception e) {{ }}
+                try {{ r.put("wired", am.isWiredHeadsetOn()); }} catch (Exception e) {{ }}
+                try {{ r.put("speaker", am.isSpeakerphoneOn()); }} catch (Exception e) {{ }}
+            }}
+            try {{
+                if (Build.VERSION.SDK_INT >= 23) {{
+                    NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+                    if (nm != null) r.put("dnd", nm.getCurrentInterruptionFilter());
+                }}
+            }} catch (Exception e) {{ }}
+        }} catch (Exception e) {{
+            r.put("err", String.valueOf(e));
         }}
         call.resolve(r);
     }}
