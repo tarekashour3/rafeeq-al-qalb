@@ -2972,7 +2972,8 @@ public class RqAdhanFiles {{
         {{"alafasy3", "alafasy3.mp3"}},
         {{"zahrani", "zahrani.mp3"}},
         {{"nafees", "nafees.mp3"}},
-        {{"ozcan", "ozcan.mp3"}}
+        {{"ozcan", "ozcan.mp3"}},
+        {{"tobar", "tobar.mp3"}}
     }};
 
     /* المؤذنون الذين تُنزَّل أصواتهم عند الطلب */

@@ -41,7 +41,7 @@
   var LEAD = { alafasy1: 5.0 };
   /* نهاية التكبيرات الافتتاحية لكل مؤذن (ثوانٍ) — يستخدمها تثويب الفجر */
   var STOP = { local: 21, alafasy1: 21, alafasy2: 20, alafasy3: 23, zahrani: 20, nafees: 26,
-    ozcan: 20, abdulbasit: 10, makkah: 12, madinah: 15, shuaisha: 20, refaat: 10, husary: 12, ismail: 20 };
+    ozcan: 20, abdulbasit: 10, makkah: 12, madinah: 15, shuaisha: 20, refaat: 10, husary: 12, ismail: 20, tobar: 20 };
   /* نفس جدول صفحة الأذان بالحرف: أم القرى عشاؤها بعد المغرب بـ٩٠ دقيقة (im)،
      لا بزاوية ١٧٫٥° — الفرق بينهما كان ساعة كاملة في المنبّه. */
   var METHODS = { egypt: { f: 19.5, i: 17.5 }, mwl: { f: 18, i: 17 }, umm: { f: 18.5, im: 90 }, karachi: { f: 18, i: 18 }, isna: { f: 15, i: 15 } };
