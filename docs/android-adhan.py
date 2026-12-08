@@ -1009,6 +1009,7 @@ public class RqAdhan {{
 
     static void prefetch(final Context c, final String url) {{
         if (url == null || url.length() == 0) return;
+        if (!url.startsWith("http")) return;
         final String saved = prefs(c).getString("cachedUrl", "");
         final File target = audioFile(c);
         if (url.equals(saved) && target.exists() && target.length() > 100000L) return;
@@ -1361,6 +1362,14 @@ public class AdhanService extends Service {{
     static MediaPlayer open(Context c, int volumePct, int leadMs) throws Exception {{
         File f = RqAdhan.audioFile(c);
         boolean have = f.exists() && f.length() > 100000L;
+        /* المؤذن المختار: نستعمل ملفه المحفوظ على الجهاز إن وُجد، فلا شبكة وقت الأذان */
+        if (!have) {{
+            String u = RqAdhan.prefs(c).getString("audioUrl", "");
+            if (u != null && u.startsWith("local:")) {{
+                File lf = RqAdhanFiles.resolve(c, u.substring(6));
+                if (lf != null && lf.isFile() && lf.length() > 100000L) {{ f = lf; have = true; }}
+            }}
+        }}
         if (!have) {{
             File b = AdhanService.bundledAdhan(c);
             if (b != null && b.exists() && b.length() > 100000L) {{
@@ -1759,7 +1768,14 @@ public class RqAdhanPlugin extends Plugin {{
             rqCtx = ctx;
             rqUrl = "asset:public/audio/adhan-default.mp3";
             rqState = "preparing";
-            File f = AdhanService.bundledAdhan(ctx);
+            /* key = مؤذن محفوظ على الجهاز (مدمج أو مُنزَّل)؛ بدونه نشغّل الأذان المدمج */
+            String key = call.getString("key", "");
+            File f = null;
+            if (key != null && key.length() > 0 && !"local".equals(key)) {{
+                f = RqAdhanFiles.resolve(ctx, key);
+                if (f != null && f.isFile()) rqUrl = "local:" + key;
+            }}
+            if (f == null || !f.isFile() || f.length() < 100000L) f = AdhanService.bundledAdhan(ctx);
             if (f == null || !f.exists() || f.length() < 100000L) {{
                 rqState = "error";
                 rqErr = "asset-missing";
@@ -2431,6 +2447,307 @@ public class RqAdhanPlugin extends Plugin {{
         ret.put("free", RqOffline.freeBytes(getContext()));
         ret.put("wifi", RqOffline.onWifi(getContext()));
         call.resolve(ret);
+    }}
+
+    /* ---------- أذان محفوظ على الجهاز ---------- */
+
+    @PluginMethod
+    public void adhanState(PluginCall call) {{
+        org.json.JSONObject st = RqAdhanFiles.state(getContext());
+        JSObject ret = new JSObject();
+        ret.put("keys", st.optJSONArray("keys"));
+        ret.put("free", st.optLong("free", -1L));
+        ret.put("wifi", st.optBoolean("wifi", false));
+        call.resolve(ret);
+    }}
+
+    @PluginMethod
+    public void adhanDl(PluginCall call) {{
+        Boolean wifi = call.getBoolean("wifi", Boolean.FALSE);
+        String res = RqAdhanFiles.start(getContext(), call.getString("key", ""),
+            call.getString("url", ""), wifi != null && wifi);
+        JSObject ret = new JSObject();
+        ret.put("ok", "started".equals(res));
+        ret.put("result", res);
+        call.resolve(ret);
+    }}
+
+    @PluginMethod
+    public void adhanDlStatus(PluginCall call) {{
+        org.json.JSONObject st = RqAdhanFiles.status();
+        JSObject ret = new JSObject();
+        ret.put("running", st.optBoolean("running", false));
+        ret.put("key", st.optString("key", ""));
+        ret.put("got", st.optLong("got", 0L));
+        ret.put("total", st.optLong("total", 0L));
+        ret.put("error", st.optString("error", ""));
+        call.resolve(ret);
+    }}
+
+    @PluginMethod
+    public void adhanDlCancel(PluginCall call) {{
+        RqAdhanFiles.stop();
+        JSObject ret = new JSObject();
+        ret.put("ok", true);
+        call.resolve(ret);
+    }}
+
+    @PluginMethod
+    public void adhanDel(PluginCall call) {{
+        JSObject ret = new JSObject();
+        ret.put("deleted", RqAdhanFiles.del(getContext(), call.getString("key", "")));
+        call.resolve(ret);
+    }}
+}}
+"""
+
+RQ_ADHAN_FILES = """package {package};
+
+import android.content.Context;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
+import android.os.StatFs;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+
+/* أذان محفوظ: إمّا مدمج داخل التطبيق، وإمّا مُنزَّل مرة واحدة ثم يعمل بلا إنترنت.
+   لا يحتاج أي صلاحية: الملفات داخل مساحة التطبيق الخاصة. */
+public class RqAdhanFiles {{
+    static final long MIN_FREE = 12L * 1024L * 1024L;
+
+    /* المؤذنون المدمجون: المفتاح ثم اسم الملف داخل assets/public/audio/adhans */
+    static final String[][] BUNDLED = {{
+        {{"abdulbasit", "1026.mp3"}},
+        {{"makkah", "4003.mp3"}},
+        {{"madinah", "4005.mp3"}},
+        {{"shuaisha", "1024.mp3"}},
+        {{"refaat", "1027.mp3"}},
+        {{"husary", "1030.mp3"}},
+        {{"ismail", "4035.mp3"}}
+    }};
+
+    /* المؤذنون الذين تُنزَّل أصواتهم عند الطلب */
+    static final String[] ON_DEMAND = {{ "alafasy1", "alafasy2", "alafasy3", "zahrani", "nafees", "ozcan" }};
+
+    static String safe(String s) {{
+        if (s == null) return "";
+        return s.replaceAll("[^A-Za-z0-9._-]", "");
+    }}
+
+    static File dir(Context c) {{ return new File(c.getFilesDir(), "adhan"); }}
+
+    static File fileFor(Context c, String key) {{ return new File(dir(c), safe(key) + ".mp3"); }}
+
+    static boolean have(Context c, String key) {{
+        File f = fileFor(c, key);
+        return f.isFile() && f.length() > 100000L;
+    }}
+
+    static long bytes(Context c, String key) {{
+        File f = fileFor(c, key);
+        return f.isFile() ? f.length() : 0L;
+    }}
+
+    static String bundledAsset(String key) {{
+        for (int i = 0; i < BUNDLED.length; i++) {{
+            if (BUNDLED[i][0].equals(key)) return "public/audio/adhans/" + BUNDLED[i][1];
+        }}
+        return "";
+    }}
+
+    static boolean isBundled(String key) {{ return bundledAsset(key).length() > 0; }}
+
+    /* نسخة واحدة على القرص من الأصل المدمج، فلا ننسخ مع كل تشغيل */
+    static File bundledCopy(Context c, String key) {{
+        String asset = bundledAsset(key);
+        if (asset.length() == 0) return null;
+        File f = fileFor(c, "b_" + safe(key));
+        if (f.isFile() && f.length() > 100000L) return f;
+        InputStream in = null;
+        FileOutputStream out = null;
+        try {{
+            dir(c).mkdirs();
+            in = c.getAssets().open(asset);
+            File tmp = new File(dir(c), "b_" + safe(key) + ".tmp");
+            out = new FileOutputStream(tmp);
+            byte[] buf = new byte[65536];
+            int r;
+            while ((r = in.read(buf)) > 0) out.write(buf, 0, r);
+            out.flush();
+            out.close();
+            out = null;
+            in.close();
+            in = null;
+            if (tmp.length() > 100000L) {{
+                if (f.exists()) f.delete();
+                tmp.renameTo(f);
+                if (f.isFile()) return f;
+            }}
+            tmp.delete();
+        }} catch (Exception e) {{
+        }} finally {{
+            try {{ if (out != null) out.close(); }} catch (Exception e) {{ }}
+            try {{ if (in != null) in.close(); }} catch (Exception e) {{ }}
+        }}
+        return null;
+    }}
+
+    /* الملف الذي يُشغَّل فعلًا لهذا المؤذن: المُنزَّل أولًا، ثم المدمج، وإلا لا شيء */
+    static File resolve(Context c, String key) {{
+        if (key == null || key.length() == 0 || "local".equals(key)) return null;
+        if (have(c, key)) return fileFor(c, key);
+        return bundledCopy(c, key);
+    }}
+
+    static long freeBytes(Context c) {{
+        try {{
+            return new StatFs(c.getFilesDir().getAbsolutePath()).getAvailableBytes();
+        }} catch (Exception e) {{
+            return -1L;
+        }}
+    }}
+
+    static boolean onWifi(Context c) {{
+        try {{
+            ConnectivityManager cm = (ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return false;
+            NetworkInfo ni = cm.getActiveNetworkInfo();
+            if (ni == null || !ni.isConnected()) return false;
+            int t = ni.getType();
+            return t == ConnectivityManager.TYPE_WIFI || t == ConnectivityManager.TYPE_ETHERNET;
+        }} catch (Exception e) {{
+            return false;
+        }}
+    }}
+
+    /* تنزيل واحد في المرة، والحالة تُقرأ من الواجهة كل ثانية */
+    static volatile boolean running = false;
+    static volatile boolean cancel = false;
+    static volatile String cur = "";
+    static volatile long got = 0L;
+    static volatile long total = 0L;
+    static volatile String err = "";
+
+    static JSONObject status() {{
+        JSONObject o = new JSONObject();
+        try {{
+            o.put("running", running);
+            o.put("key", cur);
+            o.put("got", got);
+            o.put("total", total);
+            o.put("error", err);
+        }} catch (Exception e) {{
+        }}
+        return o;
+    }}
+
+    static String start(final Context c, final String key, final String url, final boolean wifiOnly) {{
+        if (running) return "running";
+        if (key == null || key.length() == 0) return "key";
+        if (url == null || url.length() == 0) return "url";
+        if (wifiOnly && !onWifi(c)) return "wifi";
+        long free = freeBytes(c);
+        if (free >= 0 && free < MIN_FREE) return "space";
+        running = true;
+        cancel = false;
+        err = "";
+        cur = key;
+        got = 0L;
+        total = 0L;
+        new Thread(new Runnable() {{
+            public void run() {{
+                HttpURLConnection conn = null;
+                InputStream in = null;
+                FileOutputStream out = null;
+                try {{
+                    dir(c).mkdirs();
+                    File target = fileFor(c, key);
+                    File tmp = new File(dir(c), safe(key) + ".tmp");
+                    conn = (HttpURLConnection) new URL(url).openConnection();
+                    conn.setConnectTimeout(20000);
+                    conn.setReadTimeout(60000);
+                    conn.setRequestProperty("User-Agent", "rafeeq-al-qalb");
+                    if (conn.getResponseCode() != 200) {{
+                        err = "http-" + conn.getResponseCode();
+                        return;
+                    }}
+                    total = conn.getContentLength();
+                    in = conn.getInputStream();
+                    out = new FileOutputStream(tmp);
+                    byte[] buf = new byte[65536];
+                    int r;
+                    while ((r = in.read(buf)) > 0) {{
+                        if (cancel) {{ err = "cancel"; break; }}
+                        out.write(buf, 0, r);
+                        got += r;
+                    }}
+                    out.flush();
+                    out.close();
+                    out = null;
+                    in.close();
+                    in = null;
+                    if (err.length() == 0 && tmp.length() > 100000L) {{
+                        if (target.exists()) target.delete();
+                        tmp.renameTo(target);
+                        if (!target.isFile()) err = "rename";
+                    }} else {{
+                        if (err.length() == 0) err = "short";
+                        tmp.delete();
+                    }}
+                }} catch (Exception e) {{
+                    err = "net:" + e;
+                }} finally {{
+                    try {{ if (out != null) out.close(); }} catch (Exception e) {{ }}
+                    try {{ if (in != null) in.close(); }} catch (Exception e) {{ }}
+                    if (conn != null) conn.disconnect();
+                    running = false;
+                }}
+            }}
+        }}).start();
+        return "started";
+    }}
+
+    static void stop() {{ cancel = true; }}
+
+    static boolean del(Context c, String key) {{
+        if (isBundled(key)) return false;
+        try {{ fileFor(c, key).delete(); }} catch (Exception e) {{ }}
+        return !have(c, key);
+    }}
+
+    static JSONObject state(Context c) {{
+        JSONObject o = new JSONObject();
+        try {{
+            JSONArray a = new JSONArray();
+            for (int i = 0; i < BUNDLED.length; i++) {{
+                JSONObject k = new JSONObject();
+                k.put("key", BUNDLED[i][0]);
+                k.put("bundled", true);
+                k.put("have", true);
+                k.put("bytes", 0L);
+                a.put(k);
+            }}
+            for (int i = 0; i < ON_DEMAND.length; i++) {{
+                JSONObject k = new JSONObject();
+                k.put("key", ON_DEMAND[i]);
+                k.put("bundled", false);
+                k.put("have", have(c, ON_DEMAND[i]));
+                k.put("bytes", bytes(c, ON_DEMAND[i]));
+                a.put(k);
+            }}
+            o.put("keys", a);
+            o.put("free", freeBytes(c));
+            o.put("wifi", onWifi(c));
+        }} catch (Exception e) {{
+        }}
+        return o;
     }}
 }}
 """
@@ -3359,6 +3676,7 @@ def main():
         "RqReminders.java": REMINDERS,
         "RqTts.java": TTS,
         "RqOffline.java": RQ_OFFLINE,
+        "RqAdhanFiles.java": RQ_ADHAN_FILES,
         "ReminderAlarmReceiver.java": REMINDER_RECEIVER,
         "RqSilence.java": RQ_SILENCE,
         "SilenceEndReceiver.java": SILENCE_RECEIVER,

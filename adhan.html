@@ -111,6 +111,8 @@
       padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(var(--gold-rgb),0.45);
       background: rgba(var(--gold-rgb),0.1); color: var(--gold-light); font-size: 11.5px; font-weight: 700;
     }
+    .mini-btn.dl { border-color: rgba(var(--gold-rgb),0.3); background: transparent; color: var(--text-muted); font-size: 10.5px; padding: 6px 9px; min-height: 34px; }
+    .mini-btn.dl.done { color: var(--gold-light); border-color: rgba(var(--gold-rgb),0.55); background: rgba(var(--gold-rgb),0.14); }
     .seg { display: flex; border: 1px solid rgba(var(--gold-rgb),.45); border-radius: 10px; overflow: hidden; flex-shrink: 0; }
     .seg button {
       background: transparent; color: var(--text-muted); border: 0; min-height: 40px; padding: 8px 12px; font-size: 11.5px;
@@ -238,8 +240,6 @@
     <div class="card">
       <div id="mzList"></div>
       <div class="status" id="mzNote"></div>
-      <div class="chips pad" style="margin-top:8px"><button class="chip" id="audBtn" type="button" style="background:var(--card);color:var(--gold);border:1px solid var(--gold-line);border-radius:20px;padding:9px 16px;font:inherit;font-size:.8rem">تشخيص الصوت</button></div>
-      <div id="audBox" style="display:none;margin-top:8px;font-size:.76rem;line-height:1.65;direction:ltr;text-align:left;background:rgba(0,0,0,.38);border:1px solid var(--gold-line);border-radius:12px;padding:10px;white-space:pre-wrap;word-break:break-all;font-family:ui-monospace,Menlo,monospace"></div>
     </div>
 
     <!-- Style / volume -->
@@ -347,20 +347,20 @@
 
   // Verified sources only: AlAdhan.com (Islamic Network) and islamweb.net audio. stop = approx. end of the opening takbeers (seconds).
   var MUEZZINS = [
-    { id: "local", name: "أذان محفوظ في التطبيق", file: "audio/adhan-default.mp3", local: true, sub: "يعمل دون إنترنت — العفاسي", stop: 21, lead: 0 },
-    { id: "alafasy1", name: "مشاري راشد العفاسي (١)", file: "a7.mp3", stop: 21, lead: 5.0 },
-    { id: "alafasy2", name: "مشاري راشد العفاسي (٢)", file: "a9.mp3", stop: 19.6 },
-    { id: "alafasy3", name: "مشاري راشد العفاسي (دبي)", file: "a4.mp3", stop: 22.5 },
-    { id: "zahrani", name: "منصور الزهراني", file: "a11-mansour-al-zahrani.mp3", stop: 20 },
-    { id: "nafees", name: "أحمد النفيس", file: "a1.mp3", stop: 26 },
-    { id: "ozcan", name: "الحافظ مصطفى أوزجان (تركيا)", file: "a2.mp3", stop: 20.4 },
-    { id: "abdulbasit", name: "أذان القاهرة — عبد الباسط عبد الصمد", file: "https://dl2.islamweb.net/Audio3/Adan/1026.mp3?download=1", stop: 10.3 },
-    { id: "makkah", name: "أذان الحرم المكي — علي بن أحمد ملا", file: "https://dl2.islamweb.net/Audio3/Adan/4003.mp3?download=1", stop: 11.6 },
-    { id: "madinah", name: "أذان المسجد النبوي — عصام البخاري", file: "https://dl2.islamweb.net/Audio3/Adan/4005.mp3?download=1", stop: 15 },
-    { id: "shuaisha", name: "أذان القاهرة — أبو العينين شعيشع", file: "https://dl2.islamweb.net/Audio3/Adan/1024.mp3?download=1", stop: 20.4 },
-    { id: "refaat", name: "أذان القاهرة — محمد رفعت", file: "https://dl2.islamweb.net/Audio3/Adan/1027.mp3?download=1", stop: 9.6 },
-    { id: "husary", name: "أذان القاهرة — محمود خليل الحصري", file: "https://dl2.islamweb.net/Audio3/Adan/1030.mp3?download=1", stop: 12.1 },
-    { id: "ismail", name: "أذان مصر — مصطفى إسماعيل", file: "https://dl2.islamweb.net/Audio3/Adan/4035.mp3?download=1", stop: 20 }
+    { id: "local", name: "أذان محفوظ في التطبيق", file: "audio/adhan-default.mp3", local: true, sub: "يعمل دون إنترنت — العفاسي", stop: 21, lead: 0, bundled: true },
+    { id: "alafasy1", name: "مشاري راشد العفاسي (١)", file: "a7.mp3", stop: 21, lead: 5.0, size: 3881483 },
+    { id: "alafasy2", name: "مشاري راشد العفاسي (٢)", file: "a9.mp3", stop: 19.6, size: 4114842 },
+    { id: "alafasy3", name: "مشاري راشد العفاسي (دبي)", file: "a4.mp3", stop: 22.5, size: 5375044 },
+    { id: "zahrani", name: "منصور الزهراني", file: "a11-mansour-al-zahrani.mp3", stop: 20, size: 3358625 },
+    { id: "nafees", name: "أحمد النفيس", file: "a1.mp3", stop: 26, size: 3418938 },
+    { id: "ozcan", name: "الحافظ مصطفى أوزجان (تركيا)", file: "a2.mp3", stop: 20.4, size: 3805132 },
+    { id: "abdulbasit", name: "أذان القاهرة — عبد الباسط عبد الصمد", file: "https://dl2.islamweb.net/Audio3/Adan/1026.mp3?download=1", stop: 10.3, bundled: true },
+    { id: "makkah", name: "أذان الحرم المكي — علي بن أحمد ملا", file: "https://dl2.islamweb.net/Audio3/Adan/4003.mp3?download=1", stop: 11.6, bundled: true },
+    { id: "madinah", name: "أذان المسجد النبوي — عصام البخاري", file: "https://dl2.islamweb.net/Audio3/Adan/4005.mp3?download=1", stop: 15, bundled: true },
+    { id: "shuaisha", name: "أذان القاهرة — أبو العينين شعيشع", file: "https://dl2.islamweb.net/Audio3/Adan/1024.mp3?download=1", stop: 20.4, bundled: true },
+    { id: "refaat", name: "أذان القاهرة — محمد رفعت", file: "https://dl2.islamweb.net/Audio3/Adan/1027.mp3?download=1", stop: 9.6, bundled: true },
+    { id: "husary", name: "أذان القاهرة — محمود خليل الحصري", file: "https://dl2.islamweb.net/Audio3/Adan/1030.mp3?download=1", stop: 12.1, bundled: true },
+    { id: "ismail", name: "أذان مصر — مصطفى إسماعيل", file: "https://dl2.islamweb.net/Audio3/Adan/4035.mp3?download=1", stop: 20, bundled: true }
   ];
 
   var PR = ["fajr", "dhuhr", "asr", "maghrib", "isha"];
@@ -488,15 +488,15 @@
     var full = mz.local ? mz.file : (/^https?:/i.test(mz.file) ? mz.file : BASE + mz.file);
     /* داخل التطبيق: الصوت يبدأ فورًا من الملف المحفوظ، بلا انتظار أي شبكة.
        الشبكة على بعض البلدان تُعلّق الطلب بلا خطأ ولا نتيجة، فالصوت أولًا. */
-    if (window.rqPlayAsset) {
+    /* الملف المحفوظ على الجهاز أولًا: مدمج أو مُنزَّل، فلا انتظار شبكة */
+    var localKey = mzLocal(mz) ? mz.id : "";
+    if (localKey && window.rqPlayAsset) {
       try { audio.pause(); } catch (e) {}
       stopAt = 0;
-      if (window.rqPlayAsset(S.volume)) {
+      if (window.rqPlayAsset(S.volume, localKey)) {
         playing = true; playingId = id; nativeAudio = true;
         renderMuezzins();
-        setStatus(mz.local
-          ? "يُشغّل الأذان المحفوظ داخل التطبيق — يعمل دون إنترنت."
-          : "يُشغّل الآن الأذان المحفوظ داخل التطبيق — صوت «" + mz.name + "» يحتاج إنترنت.");
+        setStatus("يُشغّل الأذان المحفوظ على الجهاز — «" + mz.name + "» يعمل دون إنترنت.");
         return;
       }
     }
@@ -516,9 +516,9 @@
             if (!d || !nativeAudio || playingId !== id) return;
             if (d.state === "error") {
               playing = false; playingId = null; nativeAudio = false; renderMuezzins();
-              setStatus("تعذّر تشغيل الصوت — خطأ " + d.err + ". افتح «تشخيص الصوت».");
+              setStatus("تعذّر تشغيل الصوت — خطأ " + d.err + ".");
             }
-            else if (d.state === "started" && !d.playing) setStatus("المشغّل بدأ لكنه لا يعدّ مشغّلًا — افتح «تشخيص الصوت».");
+            else if (d.state === "started" && !d.playing) setStatus("المشغّل بدأ لكنه لا يعدّ مشغّلًا.");
             else if (d.streamVol === 0) setStatus("صوت الوسائط في الهاتف على الصفر — ارفعه ثم أعد التجربة.");
             else if (d.state === "fallback") setStatus("يُشغّل الأذان المحفوظ داخل التطبيق.");
           });
@@ -706,17 +706,99 @@
     }
   }
 
+  // ---------- أذان محفوظ على الجهاز: مدمج أو مُنزَّل مرة واحدة ----------
+  var DL = {};                       // id → { have: bool, bytes: n }
+  var dlNow = "", dlGot = 0, dlTotal = 0, dlTimer = null;
+  function fmtMB(b) { return RQ.AR((b / 1048576).toFixed(1)).replace(".", "٫") + " م.ب"; }
+  function dlHave(id) { return !!(DL[id] && DL[id].have); }
+  function mzLocal(m) { return !!(m.local || m.bundled || dlHave(m.id)); }
+  function mzUrl(m) {
+    try { return new URL(/^https?:/i.test(m.file) ? m.file : BASE + m.file, location.href).href; } catch (e) { return m.file; }
+  }
+  function loadDlState() {
+    if (!window.rqAdhanState) return;
+    window.rqAdhanState().then(function (r) {
+      if (!r || !r.keys) return;
+      DL = {};
+      r.keys.forEach(function (k) { DL[k.key] = { have: !!k.have, bytes: k.bytes || 0 }; });
+      renderMuezzins();
+    });
+    if (window.rqAdhanDlStatus) window.rqAdhanDlStatus().then(function (s) {
+      if (s && s.running && s.key) { dlNow = s.key; dlGot = s.got || 0; dlTotal = s.total || 0; renderMuezzins(); pollDl(); }
+    });
+  }
+  function pollDl() {
+    if (dlTimer || !window.rqAdhanDlStatus) return;
+    dlTimer = setInterval(function () {
+      window.rqAdhanDlStatus().then(function (s) {
+        if (!s) return;
+        if (s.running) { dlGot = s.got || 0; dlTotal = s.total || dlTotal; renderMuezzins(); return; }
+        clearInterval(dlTimer); dlTimer = null;
+        var key = dlNow; dlNow = ""; dlGot = 0;
+        var m = mzById(key);
+        if (s.error) setStatus(s.error === "cancel" ? "أُلغي التنزيل." : "تعذّر تنزيل صوت «" + (m ? m.name : "") + "». تأكد من الاتصال ثم أعد المحاولة.");
+        else setStatus("تم تنزيل صوت «" + (m ? m.name : "") + "» — يعمل الآن دون إنترنت.");
+        loadDlState();
+      });
+    }, 900);
+  }
+  function dlStart(id) {
+    var m = mzById(id);
+    if (!m) return;
+    if (!window.rqAdhanDl) { setStatus("التنزيل داخل التطبيق فقط. هنا في المتصفح يُشغَّل الصوت من الإنترنت."); return; }
+    dlNow = id; dlGot = 0; dlTotal = m.size || 0;
+    renderMuezzins();
+    setStatus("جارٍ تنزيل صوت «" + m.name + "» (" + fmtMB(m.size) + ")…");
+    window.rqAdhanDl(id, mzUrl(m), false).then(function (r) {
+      if (!r || !r.ok) {
+        dlNow = ""; renderMuezzins();
+        setStatus(r && r.result === "space" ? "المساحة لا تكفي لتنزيل هذا الصوت."
+          : r && r.result === "wifi" ? "التنزيل على Wi-Fi فقط — اتصل بشبكة Wi-Fi ثم أعد المحاولة."
+          : "تعذّر بدء التنزيل. تأكد من الاتصال ثم أعد المحاولة.");
+        return;
+      }
+      pollDl();
+    }).catch(function () { dlNow = ""; renderMuezzins(); setStatus("تعذّر بدء التنزيل."); });
+  }
+  function toggleDl(id) {
+    var m = mzById(id);
+    if (!m || !m.size) return;
+    if (dlHave(id)) {
+      if (!window.rqAdhanDel) return;
+      if (!confirm("حذف صوت «" + m.name + "» من الجهاز؟ يمكنك تنزيله مرة أخرى.")) return;
+      window.rqAdhanDel(id).then(function () { setStatus("حُذف صوت «" + m.name + "» من الجهاز."); loadDlState(); });
+      return;
+    }
+    dlStart(id);
+  }
+
   // ---------- render: settings ----------
   function renderMuezzins() {
     $("mzList").innerHTML = MUEZZINS.map(function (m) {
       var isPlay = playing && playingId === m.id;
       var isLoad = loading && loadingId === m.id;
+      var sub = m.sub || "AlAdhan.com";
+      if (m.local || m.bundled) sub = "محفوظ داخل التطبيق — يعمل دون إنترنت";
+      else if (dlHave(m.id)) sub = "مُنزَّل على الجهاز (" + fmtMB(m.size || DL[m.id].bytes || 0) + ") — يعمل دون إنترنت";
+      else if (m.size && window.rqAdhanDl) sub = fmtMB(m.size) + " — يحتاج تنزيلًا مرة واحدة أو اتصالًا";
+      else if (m.size) sub = fmtMB(m.size) + " — يُشغَّل من الإنترنت هنا، ويُنزَّل داخل التطبيق";
+      var dlBtn = "";
+      if (m.size && window.rqAdhanDl) {
+        if (dlNow === m.id) {
+          var pct = dlTotal > 0 ? Math.min(99, Math.round(dlGot * 100 / dlTotal)) : 0;
+          dlBtn = '<button class="mini-btn dl" type="button" data-dlstop="' + m.id + '">' + RQ.AR(pct) + "٪ ✕</button>";
+        } else if (dlHave(m.id)) {
+          dlBtn = '<button class="mini-btn dl done" type="button" data-dl="' + m.id + '">مُنزَّل ✓</button>';
+        } else {
+          dlBtn = '<button class="mini-btn dl" type="button" data-dl="' + m.id + '">⬇ ' + fmtMB(m.size) + "</button>";
+        }
+      }
       return '<div class="mz' + (S.muezzin === m.id ? " sel" : "") + '" data-id="' + m.id + '">' +
-        '<div class="radio"></div><div class="mz-info"><div class="mz-name">' + m.name + '</div><div class="mz-sub">' + (m.sub || "AlAdhan.com") + '</div></div>' +
+        '<div class="radio"></div><div class="mz-info"><div class="mz-name">' + m.name + '</div><div class="mz-sub">' + sub + '</div></div>' + dlBtn +
         '<button class="mini-btn' + (isLoad ? " loading" : "") + '" type="button" data-prev="' + m.id + '">' + (isLoad ? "… جارٍ" : isPlay ? "■ إيقاف" : "▶ تجربة") + "</button></div>";
     }).join("");
     $("mzNote").innerText = (window.rqPlayAsset
-      ? "الصوت المحفوظ داخل التطبيق يعمل دون إنترنت. أصوات المؤذنين الأخرى تحتاج اتصالًا، وإن لم يتصل تُشغّل الأذان المحفوظ."
+      ? "سبعة أذانات محفوظة داخل التطبيق تعمل دون إنترنت من أول فتح. الستة الكبيرة تُنزَّل مرة واحدة بضغطة «⬇» ثم تعمل دون إنترنت كذلك، ويظهر حجمها قبل التنزيل."
       : "كل الأصوات من AlAdhan.com وislamweb.net. اضغط أي مؤذن للاستماع.");
   }
 
@@ -824,6 +906,11 @@
       document.querySelectorAll("details.prayer").forEach(function (d) { d.open = !!open2[d.getAttribute("data-k")]; });
       return;
     }
+    // أذان محفوظ: تنزيل، أو حذف
+    var dlb = e.target.closest("[data-dl]");
+    if (dlb) { toggleDl(dlb.getAttribute("data-dl")); return; }
+    var dls = e.target.closest("[data-dlstop]");
+    if (dls) { if (window.rqAdhanDlCancel) window.rqAdhanDlCancel(); return; }
     // muezzin preview
     var pv = e.target.closest("[data-prev]");
     if (pv) {
@@ -864,68 +951,12 @@
   // ---------- start ----------
   audio.volume = S.volume / 100;
   compute(); pickNext(); renderControls(); tick();
+  /* الجسر الأصلي يُحمَّل بعد هذا السكربت، فحالة الأذان المحفوظ تُقرأ الآن ثم تُقرأ مرة أخرى بعده */
+  loadDlState();
+  setTimeout(loadDlState, 1500);
+  window.addEventListener("load", function () { setTimeout(loadDlState, 400); });
   setInterval(tick, 1000);
 
-  /* تشخيص الصوت: يُقرأ من على شاشة الهاتف بدل التخمين */
-  var audTimer = null, audHosts = null;
-  function audRender(txt) { var b = $("audBox"); if (b) b.textContent = txt; }
-  /* كل المضيفين المستخدمة في التطبيق، تُفحص معًا وبمهلة قصيرة لكل واحد */
-  var AUD_HOSTS = [
-    "https://cdn.aladhan.com/audio/adhans/a7.mp3",
-    "https://dl2.islamweb.net/Audio3/Adan/1026.mp3?download=1",
-    "https://cdn.islamic.network/quran/audio/128/ar.alafasy/1235.mp3",
-    "https://api.alquran.cloud/v1/ayah/9:2/ar.muyassar"
-  ];
-  function audHostName(u) {
-    var m = /^https?:\/\/([^\/]+)/.exec(u);
-    return m ? m[1] : u;
-  }
-  function audProbe() {
-    if (audHosts) return;
-    audHosts = { pending: true };
-    if (!window.rqNetDiagAll) { audHosts = { none: true }; return; }
-    window.rqNetDiagAll(AUD_HOSTS).then(function (list) { audHosts = { list: list || [] }; });
-  }
-  function audRefresh() {
-    var lines = [];
-    lines.push("path: " + (nativeAudio ? "native playUrl" : (audio.src ? "web audio" : "none")));
-    lines.push("rqPlay: " + (window.rqPlay ? "yes" : "no"));
-    try { lines.push("last: " + JSON.stringify(window.__rqLastPlay || null)); } catch (e) {}
-    lines.push("web: " + (audio.src ? audio.src.split("/").pop() : "-") + " paused=" + audio.paused +
-      " t=" + (audio.currentTime || 0).toFixed(1) + " rs=" + audio.readyState +
-      (audio.error ? " err=" + audio.error.code : ""));
-    if (!window.rqAudioDiag) { lines.push("native diag: bridge missing"); audRender(lines.join("\n")); return; }
-    window.rqAudioDiag().then(function (d) {
-      if (!d) { lines.push("native diag: none"); audRender(lines.join("\n")); return; }
-      lines.push("state=" + d.state + " err=" + d.err + " info=" + d.info);
-      lines.push("pos=" + d.pos + " dur=" + d.dur + " playing=" + d.playing + " focus=" + d.focus + " volSet=" + d.volSet);
-      lines.push("stream=" + d.stream + " " + d.streamVol + "/" + d.streamMax + " musicActive=" + d.musicActive +
-        " ringer=" + d.ringer + " mode=" + d.mode + " dnd=" + d.dnd);
-      lines.push("route a2dp=" + d.a2dp + " wired=" + d.wired + " speaker=" + d.speaker + " sdk=" + d.sdk);
-      lines.push("url=" + String(d.url || "").split("/").slice(-1)[0]);
-      if (!audHosts) audProbe();
-      if (audHosts) {
-        if (audHosts.pending) lines.push("net: probing all hosts…");
-        else if (audHosts.none) lines.push("net: probe unavailable");
-        else if (!audHosts.list.length) lines.push("net: no results");
-        else audHosts.list.forEach(function (h) {
-          lines.push("net " + audHostName(h.url || "") + ": " + (h.error ? "FAIL " + h.error : "code=" + h.code + " bytes=" + h.bytes) + " " + h.ms + "ms");
-        });
-      }
-      audRender(lines.join("\n"));
-    });
-  }
-  if ($("audBtn")) $("audBtn").addEventListener("click", function () {
-    var b = $("audBox");
-    if (b.style.display === "none" || !b.style.display) {
-      b.style.display = "block"; audHosts = null; audProbe(); audRefresh();
-      if (audTimer) clearInterval(audTimer);
-      audTimer = setInterval(audRefresh, 1000);
-    } else {
-      b.style.display = "none";
-      if (audTimer) { clearInterval(audTimer); audTimer = null; }
-    }
-  });
 
   /* الموقع: الطبقة الأصلية أولًا (تطلب الإذن بنفسها وتُرجع سببًا واضحًا)، ثم المتصفح
      بمهلة محددة. لا انتظار بلا نهاية في أي حالة. */

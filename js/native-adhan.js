@@ -86,7 +86,7 @@
     var enabled = alertsOn() && c.enabled !== false;
     /* حتى نجد مضيفًا يجيب من شبكة المستخدم، المنبّه يعمل دائمًا من الملف
        المدمج: لا رابط، فلا انتظار ولا صمت. */
-    var url = "";
+    var url = "local:" + (c.muezzin || "local");
     try {
       var list = times();
       /* لا نكتب فوق المواقيت المحفوظة بمصفوفة فارغة: أي خلل لحظي في الحساب
@@ -254,12 +254,15 @@
       return true;
     } catch (e) { return false; }
   };
-  /* تشغيل الملف المحفوظ داخل التطبيق: لا شبكة ولا انتظار */
-  window.rqPlayAsset = function (volume) {
+  /* تشغيل الأذان المحفوظ على الجهاز (مدمج أو مُنزَّل): لا شبكة ولا انتظار.
+     key = معرّف المؤذن؛ بدونه يُشغَّل الأذان المدمج الافتراضي. */
+  window.rqPlayAsset = function (volume, key) {
     try {
       if (!P || !P.playAsset) return false;
-      window.__rqLastPlay = { url: "asset:adhan-default", volume: Math.round(volume || 100), at: Date.now(), result: null };
-      P.playAsset({ volume: Math.round(volume || 100) }).then(function (r) {
+      var args = { volume: Math.round(volume || 100) };
+      if (key) args.key = String(key);
+      window.__rqLastPlay = { url: "local:" + (key || "adhan-default"), volume: args.volume, at: Date.now(), result: null };
+      P.playAsset(args).then(function (r) {
         window.__rqLastPlay.result = r || null;
       }).catch(function (e) {
         window.__rqLastPlay.result = { ok: false, error: String(e) };
@@ -267,6 +270,41 @@
       return true;
     } catch (e) { return false; }
   };
+  /* أذان محفوظ: ما هو موجود على الجهاز، ثم تنزيل مؤذن مرة واحدة */
+  window.rqAdhanState = function () {
+    return new Promise(function (res) {
+      try {
+        if (!P || !P.adhanState) { res(null); return; }
+        P.adhanState().then(function (r) { res(r || null); }).catch(function () { res(null); });
+      } catch (e) { res(null); }
+    });
+  };
+  window.rqAdhanDl = function (key, url, wifi) {
+    return new Promise(function (res) {
+      try {
+        if (!P || !P.adhanDl) { res(null); return; }
+        P.adhanDl({ key: String(key || ""), url: String(url || ""), wifi: !!wifi }).then(function (r) { res(r || null); }).catch(function () { res(null); });
+      } catch (e) { res(null); }
+    });
+  };
+  window.rqAdhanDlStatus = function () {
+    return new Promise(function (res) {
+      try {
+        if (!P || !P.adhanDlStatus) { res(null); return; }
+        P.adhanDlStatus().then(function (r) { res(r || null); }).catch(function () { res(null); });
+      } catch (e) { res(null); }
+    });
+  };
+  window.rqAdhanDlCancel = function () { try { if (P && P.adhanDlCancel) P.adhanDlCancel(); } catch (e) {} };
+  window.rqAdhanDel = function (key) {
+    return new Promise(function (res) {
+      try {
+        if (!P || !P.adhanDel) { res(null); return; }
+        P.adhanDel({ key: String(key || "") }).then(function (r) { res(r || null); }).catch(function () { res(null); });
+      } catch (e) { res(null); }
+    });
+  };
+
   /* فحص كل المضيفين بالتوازي */
   window.rqNetDiagAll = function (urls) {
     return new Promise(function (res) {
