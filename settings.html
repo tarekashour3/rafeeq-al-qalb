@@ -241,7 +241,7 @@ function draw(){
  document.getElementById('enCount').textContent=RQ.AR(en.length)+' / '+RQ.AR(list.length);
  document.getElementById('dhikrList').innerHTML=list.map(d=>
   `<div class="row"><span class="main"><b style="font-size:.85rem">${d.t}</b>
-    <span class="faint">${RQ.AR(d.n)} مرة${d.n>2?'ات':''}${d.g?' · '+d.g:''}</span></span>
+    <span class="faint">${d.n?RQ.AR(d.n)+' مرة'+(d.n>2?'ات':'')+(d.g?' · '+d.g:''):(d.c||'ذكر')}</span></span>
     <label class="sw"><input type="checkbox" data-dk="${d.id}" ${en.includes(d.id)?'checked':''}><i></i></label></div>`).join('');
  document.querySelectorAll('input[data-dk]').forEach(cb=>cb.onchange=()=>{
    const c3=REM.cfg(); let set=new Set(c3.dhikr.adhkar||list.map(x=>x.id));
@@ -250,7 +250,7 @@ function draw(){
  });
  const VL=list.filter(x=>c.voice.adhkar.includes(x.id));
  document.getElementById('voiceCount').textContent=RQ.AR(VL.length)+' من '+RQ.AR(11)+' أذكار مفعّلة — تعمل والتطبيق مفتوح';
- document.getElementById('voiceList').innerHTML=list.filter(x=>[8,5,6,7,3,1,2,4,10,12,13].includes(x.id)).map(d=>
+ document.getElementById('voiceList').innerHTML=list.filter(x=>[1,2,3,4,5,6,7,8,9,10,11].includes(x.id)).map(d=>
   `<div class="row"><span class="main"><b style="font-size:.85rem">${d.t}</b></span>
     <label class="sw"><input type="checkbox" data-vk="${d.id}" ${c.voice.adhkar.includes(d.id)?'checked':''}><i></i></label></div>`).join('');
  document.querySelectorAll('input[data-vk]').forEach(cb=>cb.onchange=()=>{
@@ -269,7 +269,7 @@ document.getElementById('voiceSw').onchange=e=>{const c=REM.cfg();c.voice.on=e.t
 document.getElementById('voiceRandom').onclick=()=>{
  const list=REM.dlist||[]; const c=REM.cfg();
  const pool=list.filter(x=>c.voice.adhkar.includes(x.id));
- if(pool.length)REM.speak(pool[Math.floor(Math.random()*pool.length)].t);
+ if(pool.length){var _v=pool[Math.floor(Math.random()*pool.length)];REM.speak(_v.t,_v.f||'')}
 };
 document.getElementById('voiceCustom').onclick=()=>document.getElementById('voiceList').classList.toggle('hidden');
 document.getElementById('dhikrSw').onchange=e=>{const c=REM.cfg();c.dhikr.on=e.target.checked;REM.save(c);draw()};

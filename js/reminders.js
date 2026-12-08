@@ -8,10 +8,25 @@ const DEFAULTS={
  quiet:{on:false,from:'23:00',to:'04:00'},
  dhikr:{on:true,every:60,adhkar:null},
  ayah:{on:true,every:60,method:'random'},
- voice:{on:false,every:30,adhkar:[8,5,6,7,3,1,2,4,10,12,13]},
+ voice:{on:false,every:30,adhkar:[1,2,3,4,5,6,7,8,9,10,11]},
  adhanx:{post:true,after:true},
  smart:{sabah:false,duha:false,masa:false,noom:false,qiyam:false,jumua:false,istijaba:false,siyam:false}
 };
+/* القائمة النهائية للتذكيرات الصوتية (١١ ذكرًا) كما اعتمدها طارق:
+   t = النص كما ورد، c = التصنيف، f = المقطع المسجَّل داخل التطبيق. */
+const DHIKR11=[
+ {id:1, c:"استغفار", t:"أستغفر الله العظيم وأتوب إليه", f:"audio/voice/dhikr/h1.mp3"},
+ {id:2, c:"حمد وشكر", t:"الحمد لله كما ينبغي لجلال وجهه وعظيم سلطانه", f:"audio/voice/dhikr/h2.mp3"},
+ {id:3, c:"تكبير", t:"الله أكبر", f:"audio/voice/dhikr/h3.mp3"},
+ {id:4, c:"صلاة على النبي ﷺ", t:"اللهم صلِّ على نبينا محمد عدد كل شيء وملء كل شيء", f:"audio/voice/dhikr/h4.mp3"},
+ {id:5, c:"صلاة على النبي ﷺ", t:"إنَّ الله وملائكته يصلون على النبيّ يا أيها الذين آمنوا صلوا عليه وسلموا تسليما", f:"audio/voice/dhikr/h5.mp3"},
+ {id:6, c:"تسبيح", t:"سبحان الله وبحمده، سبحان الله العظيم", f:"audio/voice/dhikr/h6.mp3"},
+ {id:7, c:"آية كريمة", t:"قال تعالى: ﴿فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ﴾", f:"audio/voice/dhikr/h7.mp3"},
+ {id:8, c:"تهليل", t:"لا إله إلا الله عدد ما في الأرض والسماء", f:"audio/voice/dhikr/h8.mp3"},
+ {id:9, c:"تهليل", t:"لا إله إلا الله وحده لا شريك له", f:"audio/voice/dhikr/h9.mp3"},
+ {id:10, c:"تذكير بالصلاة على النبي ﷺ", t:"لا تنس الصلاة على الحبيب المصطفى ﷺ", f:"audio/voice/dhikr/h10.mp3"},
+ {id:11, c:"حوقلة", t:"لا حول ولا قوة إلا بالله العلي العظيم", f:"audio/voice/dhikr/h11.mp3"}
+];
 /* تذكيرات الأوقات الثابتة: كل واحد له مقعد إشعار وأيقونة مستقلين،
    والوقت يُحسب هنا من مواقيت المستخدم ثم يُجدول في أندرويد. */
 const SMART_ITEMS=[
@@ -144,12 +159,13 @@ function alertMode(){const p=cfg().pattern||'sound_vibrate';return p==='sound'?'
 function fireDhikr(){
  const c=cfg(); if(!c.master||!c.dhikr.on||!DLIST) return;
  const ids=c.dhikr.adhkar||DLIST.map(x=>x.id);
- const pool=DLIST.filter(x=>ids.includes(x.id)); if(!pool.length) return;
+ /* اختيار قديم من القائمة السابقة قد لا يطابق الجديدة: نرجع للقائمة كلها بدل الصمت */
+ let pool=DLIST.filter(x=>ids.includes(x.id)); if(!pool.length) pool=DLIST.slice();
  rot.dhikr=(rot.dhikr+1)%pool.length;
  const d=pool[rot.dhikr], txt=d.t.replace(/<[^>]+>/g,'');
  RQ.taaatBump('dhikr_reminders');
- if(d.id===8){RQ.taaatBump('salawat'); if(RQ.taaatCounter('salawat')>=100)RQ.taaatSet('salawat',1)}
- const sub='ورد '+RQ.AR(d.n)+' · اليوم '+RQ.AR(RQ.taaatCounter('dhikr_reminders'));
+ if((d.c||'').indexOf('صلاة على النبي')!==-1){RQ.taaatBump('salawat'); if(RQ.taaatCounter('salawat')>=100)RQ.taaatSet('salawat',1)}
+ const sub=(d.c||'ذكر')+' · اليوم '+RQ.AR(RQ.taaatCounter('dhikr_reminders'));
  toast('<b style="color:var(--gold)">رَفِيقُ الْقَلْبِ · ذِكر</b><br><span class="quran-text" style="font-size:1.05em">'+txt+'</span><br><span class="faint">'+sub+'</span>','adhkar.html#tasbeeh');
  notify('ذِكرٌ وَتَسْبِيح',txt+' — '+sub,subEvery(c.dhikr.every));
  feedback();
@@ -180,9 +196,9 @@ function fireAyah(){
 /* --- تذكير صوتي (TTS) --- */
 function fireVoice(){
  const c=cfg(); if(!c.master||!c.voice.on||!DLIST) return;
- const pool=DLIST.filter(x=>c.voice.adhkar.includes(x.id)); if(!pool.length) return;
+ let pool=DLIST.filter(x=>c.voice.adhkar.includes(x.id)); if(!pool.length) pool=DLIST.slice();
  rot.voice=(rot.voice+1)%pool.length;
- speak(pool[rot.voice].t, "audio/voice/dhikr/" + pool[rot.voice].id + ".mp3");
+ speak(pool[rot.voice].t, pool[rot.voice].f || "");
 }
 function speak(txt,file){
  const plain=txt.replace(/<[^>]+>/g,'');
@@ -257,13 +273,14 @@ function dhikrPool(c){
  if(!DLIST) return [];
  const ids=c.dhikr.adhkar||DLIST.map(x=>x.id);
  const per=subEvery(c.dhikr.every);
- return DLIST.filter(x=>ids.includes(x.id)).map(d=>({
+ let pool=DLIST.filter(x=>ids.includes(x.id)); if(!pool.length) pool=DLIST.slice();
+ return pool.map(d=>({
   t:'ذِكرٌ وَتَسْبِيح',
   s:per,
   e:'📿',
   d:'ورد اليوم',
   pg:'adhkar.html#tasbeeh',
-  b:d.t.replace(/<[^>]+>/g,'')+' — ورد '+RQ.AR(d.n)+' · اليوم {c}'
+  b:d.t.replace(/<[^>]+>/g,'')+' — '+(d.c||'ذكر')+' · اليوم {c}'
  }));
 }
 function ayahItem(p,sub){
@@ -319,12 +336,8 @@ function tick(){
  if(c.voice.on&&due('voice',c.voice.every)) fireVoice();
 }
 async function boot(){
- let ok=false;
- for(let i=0;i<4&&!ok;i++){
-  try{DLIST=await (await fetch('data/dhikr25.json')).json();ok=true}
-  catch(e){await new Promise(r=>setTimeout(r,800*Math.pow(2,i)))}
- }
- if(!ok)DLIST=[];
+ /* الأذكار صارت قائمة ثابتة داخل الكود (١١ ذكرًا) فلا تحتاج ملفًا ولا شبكة */
+ DLIST=DHIKR11.slice();
  try{Q=await (await fetch('data/quran.json')).json()}catch(e){Q=null}
  window.dispatchEvent(new CustomEvent('rem:ready'));
  try{syncTally()}catch(e){}
