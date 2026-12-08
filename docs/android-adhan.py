@@ -525,6 +525,7 @@ public class RqAdhan {{
         svc.putExtra("n", name);
         svc.putExtra("k", prefs(c).getString("lastK", ""));
         svc.putExtra("stop", prefs(c).getInt("stop", 0));
+        svc.putExtra("cut", prefs(c).getInt("cut", 0));
         svc.putExtra("volume", prefs(c).getInt("volume", 100));
         svc.putExtra("lead", prefs(c).getInt("lead", 0));
         try {{
@@ -1619,6 +1620,19 @@ public class AdhanService extends Service {{
             }});
             bumpAlarm(this);
             player.start();
+            /* تكبيرات فقط: نوقف الأذان بعد نهاية التكبيرات */
+            try {{
+                final int cutSec = RqAdhan.prefs(this).getInt("cut", 0);
+                if (cutSec > 0) {{
+                    new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {{
+                        public void run() {{
+                            try {{ if (player != null) player.stop(); }} catch (Exception e) {{ }}
+                            stopSelf();
+                        }}
+                    }}, cutSec * 1000L);
+                }}
+            }} catch (Exception e) {{
+            }}
             RqFlip.start(this, new Runnable() {{ public void run() {{
                 try {{ if (player != null) player.stop(); }} catch (Exception e) {{ }}
                 stopSelf();
@@ -1651,6 +1665,18 @@ public class AdhanService extends Service {{
             }});
             bumpAlarm(c);
             direct.start();
+            try {{
+                final int cutSec2 = RqAdhan.prefs(c).getInt("cut", 0);
+                if (cutSec2 > 0) {{
+                    new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {{
+                        public void run() {{
+                            try {{ if (direct != null) direct.stop(); }} catch (Exception e) {{ }}
+                            releaseDirect(fc);
+                        }}
+                    }}, cutSec2 * 1000L);
+                }}
+            }} catch (Exception e) {{
+            }}
             RqNowPlaying.show(c, RqAdhan.prefs(c).getString("mzName", ""));
             RqAdhan.note(c, "play", "direct");
         }} catch (Exception e) {{
@@ -1800,6 +1826,10 @@ public class RqAdhanPlugin extends Plugin {{
         RqAdhan.prefs(getContext()).edit().putString("mzName", call.getString("muezzinName", "")).apply();
         Integer stopSec = call.getInt("stop", 0);
         RqAdhan.prefs(getContext()).edit().putInt("stop", stopSec == null ? 0 : stopSec).apply();
+        /* «تكبيرات فقط»: ثواني قطع الأذان. كان الاختيار يصل للشاشة فقط،
+           والمنبّه في الخلفية يشغّل الأذان كاملًا مهما اختار المستخدم. */
+        Integer cutSec = call.getInt("cut", 0);
+        RqAdhan.prefs(getContext()).edit().putInt("cut", cutSec == null ? 0 : cutSec).apply();
         Boolean flip = call.getBoolean("flip", Boolean.TRUE);
         RqAdhan.prefs(getContext()).edit().putBoolean("flip", flip == null || flip).apply();
         Integer lead = call.getInt("lead", 0);
@@ -2020,8 +2050,8 @@ public class RqAdhanPlugin extends Plugin {{
     private static boolean rqFocus = false;
     private static Context rqCtx = null;
 
-    private static void stopRqPlayer() {
-        try {{ RqFlip.stop(); }} catch (Exception e) {{ }}{
+    private static void stopRqPlayer() {{
+        try {{ RqFlip.stop(); }} catch (Exception e) {{ }}
         try {{
             if (rqPlayer != null) {{
                 rqPlayer.stop();
