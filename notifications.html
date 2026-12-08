@@ -106,6 +106,39 @@
 .rqnpact{margin-top:8px;font-size:12px;color:#d8c08a;border:1px solid #3a3a3f;border-radius:10px;padding:5px 12px;display:inline-block}
 .rqnpnote{margin-top:8px;font-size:11px;color:var(--text-muted);text-align:center;line-height:1.6}
 </style>
+<style id="rqVoiceLook">
+/* بطاقات التذكيرات الصوتية: أيقونة داخل مربّع، العنوان والعدّاد، والمفتاح على الطرف */
+.vcard{margin:0 12px 10px;background:var(--silk-black);border:1px solid rgba(var(--gold-rgb),.28);border-radius:18px;padding:12px 14px}
+.vhead{display:flex;align-items:center;gap:10px}
+.vtile{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:none}
+.vtile svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.vt-gold{background:rgba(var(--gold-rgb),.16);border:1px solid rgba(var(--gold-rgb),.5);color:var(--gold-light)}
+.vt-rose{background:rgba(196,120,150,.16);border:1px solid rgba(196,120,150,.45);color:#e8b3c6}
+.vtx{flex:1;min-width:0;text-align:right}
+.vt1{font-size:13.5px;font-weight:800;color:var(--text-cream)}
+.vt2{font-size:11px;color:var(--text-muted);margin-top:4px;line-height:1.7}
+.vacts{display:flex;gap:8px;margin-top:12px}
+.vbtn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:11px 10px;border-radius:12px;border:1px solid var(--gold-main);
+  background:rgba(var(--gold-rgb),.12);color:var(--gold-light);font-family:inherit;
+  font-size:12.5px;font-weight:700;cursor:pointer}
+.vbtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.vbtn.accent{background:linear-gradient(90deg,var(--gold-dark),var(--gold-main));color:var(--silk-black);border-color:var(--gold-light)}
+.vbtn.wide{width:100%}
+.vbtn:active{transform:scale(.98)}
+/* بانر التذكير الصوتي: يظهر أعلى الشاشة كما يظهر إشعار النظام، ويختفي وحده */
+.rqhu{position:fixed;top:8px;left:10px;right:10px;z-index:70;display:none;align-items:flex-start;gap:10px;
+  background:#2a2118;border:1px solid var(--gold-main);border-radius:18px;padding:12px 14px;
+  box-shadow:0 10px 26px rgba(0,0,0,.55);transform:translateY(-130%);transition:transform .28s ease}
+.rqhu.show{display:flex;transform:translateY(0)}
+.rqhu-ic{width:26px;height:26px;flex:none;color:var(--gold-light);margin-top:2px}
+.rqhu-ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.rqhu-tx{flex:1;min-width:0;text-align:right}
+.rqhu-app{font-size:10px;color:var(--gold-main);font-weight:700;margin-bottom:2px}
+.rqhu-t{font-size:13.5px;font-weight:800;color:var(--gold-light)}
+.rqhu-b{font-size:12.5px;color:var(--text-cream);margin-top:3px;line-height:1.7;font-family:'Amiri',serif}
+.rqhu-x{background:none;border:none;color:var(--text-muted);font-size:15px;cursor:pointer;padding:0 2px;flex:none}
+</style>
 </head>
 <body>
 <script src="js/back.js"></script>
@@ -230,26 +263,34 @@
   </div>
 
   <div class="group-title">التذكيرات الصوتية <svg class="ei" viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4H4z"/><path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/></svg></div>
-  <div class="group">
-    <div class="row">
-      <span class="ic"><svg class="ei" viewBox="0 0 24 24"><path d="M7 11V6a2 2 0 014 0v5"/><path d="M11 11V4a2 2 0 014 0v7"/><path d="M15 11V7a2 2 0 014 0v6c0 4-2.5 8-7 8s-7-4-7-8v-1a2 2 0 014 0"/></svg></span>
-      <div class="tx"><div class="t1">تذكير صوتي بذكر الله</div>
-      <div class="count-badge" id="dhikrCount">11 من 11 ذكراً مفعلاً</div></div>
+
+  <div class="vcard">
+    <div class="vhead">
+      <span class="vtile vt-gold"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4H4z"/><path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/></svg></span>
+      <div class="vtx">
+        <div class="vt1">تذكير صوتي بذكر الله</div>
+        <div class="vt2" id="dhikrCount">١١ من ١١ أذكار مفعّلة</div>
+      </div>
       <label class="switch"><input type="checkbox" id="dhikrSw" onchange="saveAll()"><span class="tr"></span></label>
     </div>
-    <div class="sub" style="display:flex;gap:8px">
-      <button class="btn" style="flex:1" onclick="toggleDhikrList()"><svg class="ei" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9L19 19M19 5l-2.1 2.1M7.1 16.9L5 19"/></svg> تخصيص الأذكار</button>
-      <button class="btn" style="flex:1" onclick="testDhikr()">▶️ استماع عشوائي</button>
+    <div class="vacts">
+      <button class="vbtn" onclick="toggleDhikrList()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9L19 19M19 5l-2.1 2.1M7.1 16.9L5 19"/></svg> تخصيص الأذكار (<span id="dhikrN">١١</span>)</button>
+      <button class="vbtn accent" onclick="testDhikr()"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg> استماع عشوائي</button>
     </div>
     <div class="dhikr-list" id="dhikrList"></div>
-    <div class="row">
-      <span class="ic"><svg class="ei" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-9.5A3.8 3.8 0 0112 7a3.8 3.8 0 017 3.5C19 15.5 12 20 12 20z"/></svg></span>
-      <div class="tx"><div class="t1">تذكير صوتي «صلِّ على الحبيب ﷺ»</div>
-      <div class="t2">يُدخِل الصلاة على النبي ﷺ في التذكيرات باستمرار: اللهم صلِّ وسلم وبارك على نبينا محمد ﷺ</div></div>
+  </div>
+
+  <div class="vcard">
+    <div class="vhead">
+      <span class="vtile vt-rose"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-9.5A3.8 3.8 0 0112 7a3.8 3.8 0 017 3.5C19 15.5 12 20 12 20z"/></svg></span>
+      <div class="vtx">
+        <div class="vt1">تذكير صوتي: «صلِّ على الحبيب»</div>
+        <div class="vt2">الصلاة على النبي ﷺ بصوت مسجَّل: اللهم صلِّ وسلم وبارك على نبينا محمد ﷺ</div>
+      </div>
       <label class="switch"><input type="checkbox" id="salawatSw" onchange="saveAll()"><span class="tr"></span></label>
     </div>
-    <div class="sub">
-      <button class="btn" style="width:100%" onclick="testSalawat()">▶️ استماع للتذكير الآن</button>
+    <div class="vacts">
+      <button class="vbtn accent wide" onclick="testSalawat()"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg> استماع للتذكير الصوتي الآن</button>
     </div>
   </div>
 
@@ -378,7 +419,8 @@ function buildDhikrList(){
     return '<label class="dhikr-item"><input type="checkbox" '+(on?'checked':'')+' onchange="toggleDhikr('+i+',this.checked)"><span class="dt">'+d.b+'</span></label>';
   }).join("");
   var n=c.adhkar.length;
-  document.getElementById('dhikrCount').innerText=arNum(n)+" من "+arNum(SakinaReminders.DHIKR_LIST.length)+" ذكراً مفعلاً";
+  document.getElementById('dhikrCount').innerText=arNum(n)+" من "+arNum(SakinaReminders.DHIKR_LIST.length)+" أذكار مفعّلة";
+  var _dn=document.getElementById('dhikrN'); if(_dn)_dn.innerText=arNum(n);
 }
 function toggleDhikrList(){document.getElementById('dhikrList').classList.toggle('open')}
 function toggleDhikr(i,on){
@@ -460,14 +502,44 @@ function testAyah(){
     }).catch(function(){toast("تعذر جلب الآية — تحقق من الاتصال")});
   });
 }
+/* الصوت: المقطع المحفوظ في التطبيق أولًا (يعمل دون إنترنت)، ثم ملف الصفحة، ثم النطق الآلي */
+function rqVoice(file,text){
+  try{var P=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.RqAdhan;
+      if(P&&P.playVoice){P.playVoice({file:file||"",text:text||""});return true}}catch(e){}
+  if(file){try{var a=new Audio(file);a.play().catch(function(){});return true}catch(e){}}
+  try{var u=new SpeechSynthesisUtterance(text||"");u.lang="ar-EG";u.rate=.9;
+      var v=(speechSynthesis.getVoices()||[]).filter(function(x){return x.lang&&x.lang.indexOf("ar")===0})[0];
+      if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u);return true}catch(e){}
+  return false;
+}
+var SALAWAT_TEXT="اللهم صلِّ وزد وبارك على نبينا محمد";
+var SALAWAT_TITLE="صلِّ على الحبيب ﷺ 🌸";
+/* إشعار أعلى الشاشة: في التطبيق إشعار نظام حقيقي، وفي المتصفح بانر داخل الصفحة */
+function rqHeadsUp(title,body){
+  try{var P=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.RqAdhan;
+      if(P&&P.notify)P.notify({title:title,body:body})}catch(e){}
+  var el=document.getElementById('rqHeadsUp');
+  if(!el){el=document.createElement('div');el.id='rqHeadsUp';el.className='rqhu';document.body.appendChild(el)}
+  el.innerHTML='<span class="rqhu-ic"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0112 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2.2 2.2 0 004 0"/></svg></span>'+
+    '<div class="rqhu-tx"><div class="rqhu-app">رَفِيقُ الْقَلْبِ · الآن</div>'+
+    '<div class="rqhu-t">'+title+'</div><div class="rqhu-b">'+body+'</div></div>'+
+    '<button class="rqhu-x" onclick="rqHeadsUpHide()" aria-label="إغلاق">✕</button>';
+  el.classList.add('show');
+  clearTimeout(el._t); el._t=setTimeout(function(){el.classList.remove('show')},8000);
+}
+function rqHeadsUpHide(){var el=document.getElementById('rqHeadsUp');if(el){el.classList.remove('show');clearTimeout(el._t)}}
 function testDhikr(){
   var c=collect();SakinaReminders.save(c);
   var list=c.adhkar.filter(function(i){return SakinaReminders.DHIKR_LIST[i]});
   if(!list.length)list=[0];
   var d=SakinaReminders.DHIKR_LIST[list[Math.floor(Math.random()*list.length)]];
-  SakinaReminders.notify("تذكير بذكر الله ",d.b);
+  rqHeadsUp(d.t,d.b);
+  rqVoice(d.f,d.b);
 }
-function testSalawat(){SakinaReminders.notify("صلِّ على الحبيب ﷺ","اللهم صلِّ وسلم وبارك على نبينا محمد ﷺ")}
+function testSalawat(){
+  rqHeadsUp(SALAWAT_TITLE,SALAWAT_TEXT);
+  rqVoice("audio/voice/salawat-habib.mp3",SALAWAT_TEXT);
+}
 function testAdhanMsg(){
   var m=SakinaReminders.ADHAN_MSGS[Math.floor(Math.random()*SakinaReminders.ADHAN_MSGS.length)];
   SakinaReminders.notify("بعد الأذان ",m);

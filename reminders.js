@@ -8,18 +8,21 @@
   var PT_KEY = "sakinaPrayerTimes";
   var LAST_KEY = "sakinaRemLast";
 
+  /* f = مقطع صوتي مسجَّل داخل التطبيق (audio/voice/…). إن غاب الملف
+     ينطق المحرّك النص بصوت الجهاز بدلًا منه. */
+  var VOICE_DIR = "audio/voice/dhikr/";
   var DHIKR_LIST = [
-    { t: "الصلاة على النبي ﷺ", b: "اللهم صلِّ وسلم وبارك على نبينا محمد ﷺ" },
-    { t: "سبحان الله وبحمده", b: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ" },
-    { t: "لا حول ولا قوة إلا بالله", b: "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ" },
-    { t: "الاستغفار", b: "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ" },
-    { t: "الباقيات الصالحات", b: "سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ" },
-    { t: "دعوة ذي النون", b: "لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ" },
-    { t: "كلمتان خفيفتان", b: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ" },
-    { t: "كلمة التوحيد", b: "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ" },
-    { t: "حسبنا الله ونعم الوكيل", b: "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ" },
-    { t: "العفو والعافية", b: "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ" },
-    { t: "دعاء معاذ", b: "اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ" }
+    { t: "الصلاة على النبي ﷺ", b: "اللهم صلِّ وسلم وبارك على نبينا محمد ﷺ", f: "audio/voice/salawat-habib.mp3" },
+    { t: "سبحان الله وبحمده", b: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", f: VOICE_DIR + "10.mp3" },
+    { t: "لا حول ولا قوة إلا بالله", b: "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ", f: VOICE_DIR + "6.mp3" },
+    { t: "الاستغفار", b: "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ", f: VOICE_DIR + "7.mp3" },
+    { t: "الباقيات الصالحات", b: "سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ", f: VOICE_DIR + "11.mp3" },
+    { t: "دعوة ذي النون", b: "لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ", f: VOICE_DIR + "15.mp3" },
+    { t: "كلمتان خفيفتان", b: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ", f: VOICE_DIR + "5.mp3" },
+    { t: "كلمة التوحيد", b: "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ", f: VOICE_DIR + "9.mp3" },
+    { t: "حسبنا الله ونعم الوكيل", b: "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ", f: VOICE_DIR + "12.mp3" },
+    { t: "العفو والعافية", b: "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ", f: "" },
+    { t: "دعاء معاذ", b: "اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ", f: VOICE_DIR + "17.mp3" }
   ];
   var SALAWAT = DHIKR_LIST[0];
 
@@ -238,6 +241,32 @@
   try { ayahSeq = parseInt(localStorage.getItem("sakinaRemAyahSeq") || "0", 10) || 0; } catch (e) {}
   var periodicKind = "dhikr";
 
+  /* الصوت المسجَّل أولًا (يعمل دون إنترنت داخل التطبيق)، ثم النطق الآلي */
+  function voicePlay(file, text) {
+    try {
+      var P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.RqAdhan;
+      if (P && P.playVoice) { P.playVoice({ file: file || "", text: text || "" }); return true; }
+    } catch (e) {}
+    function tts() {
+      try {
+        var u = new SpeechSynthesisUtterance(text || "");
+        u.lang = "ar-EG"; u.rate = 0.9;
+        var vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
+        var v = vs.filter(function (x) { return x.lang && x.lang.indexOf("ar") === 0; })[0];
+        if (v) u.voice = v;
+        speechSynthesis.cancel(); speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+    if (file) {
+      try {
+        var a = new Audio(file);
+        a.play().then(function () {}).catch(function () { tts(); });
+        return true;
+      } catch (e) {}
+    }
+    tts();
+    return true;
+  }
   function fireDhikr(c) {
     var list = c.adhkar.filter(function (i) { return DHIKR_LIST[i]; });
     if (!list.length) list = DHIKR_LIST.map(function (_, i) { return i; });
@@ -247,6 +276,7 @@
     rotIdx++;
     try { localStorage.setItem("sakinaRemindersIdx", String(rotIdx)); } catch (e) {}
     notify("تذكير بذكر الله 🤲", d.b);
+    voicePlay(d.f, d.b);
   }
   /* نص الآية من داخل التطبيق، فيعمل التذكير بلا إنترنت */
   var rqQuran = null, rqQuranLoad = null;
