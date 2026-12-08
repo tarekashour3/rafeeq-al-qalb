@@ -93,6 +93,15 @@ const setTbH=()=>{const tb=document.querySelector('.topbar');if(tb)document.docu
 setTbH(); window.addEventListener('resize',setTbH);
 let CATS=null;
 const app=document.getElementById('app');
+/* المفضلة: تُخزَّن كـ "id:ix" في الجهاز */
+const FAV=()=>RQ.LS('adhkar_fav')||{};
+const isFav=(id,ix)=>!!FAV()[id+':'+ix];
+function toggleFav(id,ix){const f=FAV();const k=id+':'+ix;if(f[k])delete f[k];else f[k]=1;RQ.LS('adhkar_fav',f);return !!f[k]}
+const ROWATIB=[['morning','أذكار الصباح','من الفجر إلى الضحى — حصن يومك'],
+  ['evening','أذكار المساء','من العصر إلى المغرب — سكينة وحفظ'],
+  ['sleep','أذكار النوم','قبل أن تنام — حفظ الليل'],
+  ['wake','أذكار الاستيقاظ من النوم','أول ما تفتح عينك'],
+  ['after_prayer','الأذكار بعد السلام من الصلاة','دبر كل فريضة']];
 const AUTO={morning:'adhkar_sabah',evening:'adhkar_masaa',after_prayer:'adhkar_after',sleep:'adhkar_nawm'};
 function state(){let s=RQ.LS('adhkar_state');if(!s||s.day!==RQ.dayKey())s={day:RQ.dayKey(),cats:{}};return s}
 function save(s){RQ.LS('adhkar_state',s)}
@@ -179,6 +188,7 @@ function renderReader(){
        <span class="rd-acts">
          <button class="rd-act" id="rdShare" title="مشاركة"><svg viewBox="0 0 24 24">${SHARE_SVG}</svg></button>
          <button class="rd-act" id="rdCopy" title="نسخ"><svg viewBox="0 0 24 24">${COPY_SVG}</svg></button>
+         <button class="rd-act" id="rdFav" title="المفضلة">${isFav(id,ix)?'★':'☆'}</button>
        </span></div>
      <div class="rd-text">${body}</div>
      <span class="rd-src">${it.s||''} ${it.g?`<b class="grade ${it.g==='حسن'?'hasan':''}">${it.g}</b>`:''}</span>
@@ -193,6 +203,8 @@ function renderReader(){
    <div class="rd-foot"><button class="btn rd-next" id="rdNext">${isLast?(cp.complete?'أتممت الورد ✓':'رجوع إلى القائمة ←'):'الذكر التالي ('+RQ.AR(ix+2)+'/'+RQ.AR(n)+') ←'}</button></div>`;
   const q=id2=>el.querySelector('#'+id2);
   q('rdClose').onclick=closeReader;
+  const favB=q('rdFav');
+  if(favB)favB.onclick=()=>{const on=toggleFav(id,ix);favB.textContent=on?'★':'☆'};
   q('rdPrev').onclick=()=>rdGo(-1);
   q('rdNextTop').onclick=()=>rdGo(1);
   q('rdNext').onclick=()=>{ if(isLast)closeReader(); else rdGo(1); };
@@ -234,24 +246,57 @@ function renderReader(){
   })();
 })();
 function flash(btn){if(!btn)return;const old=btn.innerHTML;btn.innerHTML='<b style="color:var(--gold)">✓</b>';setTimeout(()=>{btn.innerHTML=old},1100)}
+function rowatibRows(){
+  return ROWATIB.map(([id,title,sub])=>{
+    const c=CATS.find(x=>x.id===id);
+    if(!c) return '';
+    const p=catProgress(c);
+    return `<a class="card" href="#${id}" style="display:flex;align-items:center;gap:12px;margin:8px 0;text-decoration:none;color:inherit">
+      <span class="ic" style="width:40px;height:40px;flex:none">${RQ.icon(c.icon)}</span>
+      <span style="flex:1;min-width:0"><b style="display:block;font-size:.95rem">${title}</b>
+        <span class="faint" style="display:block;font-size:.76rem;margin-top:2px">${sub}</span></span>
+      <span class="pill${p.complete?' ok':''}" style="flex:none">${p.complete?'تمّ ✓':RQ.AR(p.pct)+'٪'}</span></a>`}).join('');
+}
 function home(){
-  const sc=RQ.smartCard();
   const h=new Date().getHours();
   let banner;
-  if(h>=20||h<4) banner={k:'حان وقت',v:'أذكار النوم — ابدأ بها الآن',link:'#sleep'};
-  else if(h<11) banner={k:'حان وقت',v:'أذكار الصباح — حصّن يومك',link:'#morning'};
-  else if(h<18) banner={k:'حان وقت',v:'أذكار المساء تبدأ مع العصر',link:'#evening'};
-  else banner={k:'حان وقت',v:'أذكار المساء — اختم نهارك بالحصن',link:'#evening'};
-  app.innerHTML=`<div class="banner"><div class="k">${banner.k}</div><div class="v">${banner.v}</div>
+  if(h>=20||h<4) banner={v:'أذكار النوم — ابدأ بها الآن',link:'#sleep'};
+  else if(h<11) banner={v:'أذكار الصباح — حصّن يومك',link:'#morning'};
+  else banner={v:'أذكار المساء — اختم نهارك بالحصن',link:'#evening'};
+  const favN=Object.keys(FAV()).length;
+  app.innerHTML=`<div class="banner"><div class="k">حان وقت</div><div class="v">${banner.v}</div>
     <a class="btn" href="${banner.link}" style="margin:6px 0 0">ابدأ</a></div>
-   <div class="grid">${CATS.map(c=>{
-     const p=catProgress(c);
-     return `<a class="tile ${p.complete?'done':''}" href="#${c.id}">${RQ.icon(c.icon)}
-      <b>${c.title} ${p.complete?'✓':''}</b><span class="sub">${RQ.AR(c.items.filter(i=>i.n!==0).length)} ذكرًا</span>
-      <div class="prog"><i style="width:${p.pct}%"></i></div>
-      <span class="sub">${p.complete?'اكتملت اليوم':RQ.AR(p.pct)+'٪ اليوم'}</span></a>`}).join('')}</div>
+   <div class="group-title">رواتب الذكر اليومية</div>
+   ${rowatibRows()}
+   <div class="group-title">الأقسام الرئيسية للأذكار</div>
+   <div class="grid">
+     <a class="tile" href="#daily">${RQ.icon('sun')}<b>أذكار اليوم والليلة</b><span class="sub">رواتب الصباح والمساء</span></a>
+     <a class="tile" href="azkar.html">${RQ.icon('book')}<b>حصن المسلم</b><span class="sub">${RQ.AR(133)} بابًا موثقًا</span></a>
+     <a class="tile" href="#fav">${RQ.icon('heart')}<b>أذكاري المفضلة</b><span class="sub">${favN?RQ.AR(favN)+' ذكرًا محفوظًا':'لم تحفظ شيئًا بعد'}</span></a>
+     <a class="tile" href="tasbeeh-zakat.html">${RQ.icon('beads')}<b>المسبحة الذكية</b><span class="sub">تسبيح وعداد إلكتروني</span></a>
+   </div>
    <div class="card gold" style="margin-top:14px"><h3><span class="n">✓</span> يُحسب تلقائيًا</h3>
     <div class="muted">إتمام كل قسم يُضيء حلقة <a href="taaat.html" style="color:var(--gold);display:inline-block;padding:8px 0">طاعات اليوم</a>، والتذكيرات الدورية تُحسب في ورد الصلاة على النبي.</div></div>`;
+}
+function daily(){
+  app.innerHTML=`<a href="#" class="faint" style="display:block;margin-bottom:8px">‹ الرئيسية</a>
+    <div class="group-title" style="margin-top:0">أذكار اليوم والليلة</div>
+    ${rowatibRows()}
+    <div class="card" style="margin-top:10px"><div class="muted">أبواب أخرى من حصن المسلم: <a href="azkar.html" style="color:var(--gold)">الفهرس الكامل (١٣٣ بابًا)</a></div></div>`;
+}
+function fav(){
+  const f=FAV(), keys=Object.keys(f);
+  const rows=keys.map(k=>{
+    const [id,ix]=k.split(':'), c=CATS.find(x=>x.id===id);
+    if(!c||!c.items[+ix]) return '';
+    const it=c.items[+ix];
+    return `<a class="card" href="#${id}" style="display:block;text-decoration:none;color:inherit;margin:8px 0">
+      <div class="faint" style="font-size:.72rem;margin-bottom:4px">${c.title}</div>
+      <div style="font-size:.95rem;line-height:1.9">${stripTash(it.t).slice(0,110)}${stripTash(it.t).length>110?'…':''}</div>
+      <span class="src">${it.s||''}</span></a>`}).join('');
+  app.innerHTML=`<a href="#" class="faint" style="display:block;margin-bottom:8px">‹ الرئيسية</a>
+    <div class="group-title" style="margin-top:0">أذكاري المفضلة</div>
+    ${keys.length?rows:'<div class="card"><div class="muted">لا يوجد شيء بعد. افتح أي ذكر واضغط ☆ ليُحفظ هنا.</div></div>'}`;
 }
 function cat(id){
   const c=CATS.find(x=>x.id===id); if(!c){location.hash='';return}
@@ -275,7 +320,8 @@ function cat(id){
      return `<div class="card ${done?'gold':''}" data-card="${ix}" id="${RQ.anchorId('d',it.t)}">
       <div class="quran-text" style="font-size:calc(1.3em * var(--dh-scale,1));line-height:2">${body}</div>
       ${it.f?`<div class="muted" style="margin-top:6px">${it.f}</div>`:''}
-      <span class="src">${it.s||''} ${it.g?`<b class="grade ${it.g==='حسن'?'hasan':''}">${it.g}</b>`:''}</span>
+      <span class="src">${it.s||''} ${it.g?`<b class="grade ${it.g==='حسن'?'hasan':''}">${it.g}</b>`:''}
+        <button class="tbtn" data-favix="${ix}" aria-pressed="${isFav(id,ix)}" title="أضف إلى المفضلة" style="vertical-align:middle">${isFav(id,ix)?'★':'☆'}</button></span>
       ${it.note?`<div class="muted" style="margin-top:6px;font-size:.8rem">${it.note}</div>`:''}
       ${target?`<button class="tapbar" data-ix="${ix}" data-n="${target}" ${done?'disabled':''}>
         <span class="tb-cnt">${RQ.AR(cnt)} / ${RQ.AR(target)}</span>
@@ -292,6 +338,11 @@ function cat(id){
      السبب: إعادة رسم الصفحة كاملة ثم التمرير إلى الزر كانت تحرّك المحتوى
      تحت الإصبع، فالضغطة التالية تقع على بطاقة أخرى — فيبدو أن ضغطة واحدة
      أنهت ذكرًا يحتاج مئة. لا نُعيد الرسم ولا نُمرّر هنا إطلاقًا. */
+  app.querySelectorAll('button[data-favix]').forEach(b=>b.onclick=(e)=>{
+    e.preventDefault(); e.stopPropagation();
+    const ix=+b.dataset.favix, on=toggleFav(id,ix);
+    b.textContent=on?'★':'☆'; b.setAttribute('aria-pressed',on);
+  });
   app.querySelectorAll('button[data-ix]').forEach(b=>b.onclick=()=>{
     const ix=+b.dataset.ix, target=+b.dataset.n||1;
     const st=state(); st.cats[id]=st.cats[id]||{};
@@ -319,7 +370,10 @@ function cat(id){
 }
 function route(){
   const id=location.hash.slice(1);
-  if(!id) home(); else cat(id);
+  if(!id) home();
+  else if(id==='daily') daily();
+  else if(id==='fav') fav();
+  else cat(id);
 }
 (async()=>{CATS=await (await fetch('data/adhkar.json')).json(); route()})();
 window.addEventListener('hashchange',()=>{if(CATS)route()});
