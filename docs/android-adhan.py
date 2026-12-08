@@ -1528,6 +1528,8 @@ import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.location.Address;
+import android.location.Geocoder;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
@@ -1544,6 +1546,8 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.List;
+import java.util.Locale;
 
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
@@ -2156,6 +2160,60 @@ public class RqAdhanPlugin extends Plugin {{
                         r.put("fine", fine);
                         if (fix != best) r.put("cached", false);
                     }}
+                }} catch (Exception e) {{
+                    r.put("ok", false);
+                    r.put("error", String.valueOf(e));
+                }}
+                call.resolve(r);
+            }}
+        }}).start();
+    }}
+
+    static boolean empty(String s) {{ return s == null || s.trim().length() == 0; }}
+
+    static String firstNonEmpty(String... v) {{
+        for (int i = 0; i < v.length; i++) if (!empty(v[i])) return v[i].trim();
+        return "";
+    }}
+
+    /* اسم المكان من الإحداثيات: بلد، محافظة، مدينة.
+       بلغة الجهاز أولًا، ثم العربية، ثم الإنجليزية. لا مكان ثابت في الكود:
+       كل جهاز يحصل على اسم مكانه هو. */
+    @PluginMethod
+    public void geocode(final PluginCall call) {{
+        Double latO = call.getDouble("lat", null);
+        Double lonO = call.getDouble("lon", null);
+        final double lat = latO == null ? 0.0 : latO;
+        final double lon = lonO == null ? 0.0 : lonO;
+        final Context ctx = getContext();
+        new Thread(new Runnable() {{
+            public void run() {{
+                JSObject r = new JSObject();
+                try {{
+                    Locale[] locs = new Locale[] {{ Locale.getDefault(), new Locale("ar"), Locale.ENGLISH }};
+                    for (int i = 0; i < locs.length; i++) {{
+                        List<Address> list = null;
+                        try {{
+                            Geocoder g = new Geocoder(ctx, locs[i]);
+                            list = g.getFromLocation(lat, lon, 1);
+                        }} catch (Exception e) {{ }}
+                        if (list == null || list.isEmpty()) continue;
+                        Address a = list.get(0);
+                        if (a == null) continue;
+                        String country = firstNonEmpty(a.getCountryName());
+                        String gov = firstNonEmpty(a.getAdminArea(), a.getSubAdminArea());
+                        String city = firstNonEmpty(a.getLocality(), a.getSubLocality(), a.getSubAdminArea(), a.getFeatureName());
+                        if (country.length() == 0 && gov.length() == 0 && city.length() == 0) continue;
+                        r.put("ok", true);
+                        r.put("country", country);
+                        r.put("gov", gov);
+                        r.put("city", city);
+                        r.put("lang", locs[i].getLanguage());
+                        call.resolve(r);
+                        return;
+                    }}
+                    r.put("ok", false);
+                    r.put("error", "no-address");
                 }} catch (Exception e) {{
                     r.put("ok", false);
                     r.put("error", String.valueOf(e));

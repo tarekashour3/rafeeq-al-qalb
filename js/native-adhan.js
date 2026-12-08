@@ -326,6 +326,15 @@
     });
   };
   window.rqStopAudio = function () { try { if (P && P.stopAudio) P.stopAudio(); } catch (e) {} };
+  /* اسم المكان من الإحداثيات (بلد، محافظة، مدينة) من مترجم عناوين الهاتف */
+  window.rqGeocode = function (lat, lon) {
+    return new Promise(function (res) {
+      try {
+        if (!P || !P.geocode) { res(null); return; }
+        P.geocode({ lat: Number(lat), lon: Number(lon) }).then(function (r) { res(r || null); }).catch(function () { res(null); });
+      } catch (e) { res(null); }
+    });
+  };
   window.rqLoc = function () {
     return new Promise(function (res) {
       try {

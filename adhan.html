@@ -398,14 +398,30 @@
     try { if (window.rqPushAdhan) window.rqPushAdhan(); } catch (e) {} }
   load();
 
+  function clean(s) { return String(s == null ? "" : s).replace(/\s+/g, " ").trim(); }
+  /* مصدر الموقع كما يُعرض له: من موقعك، أو مدينة اختارها، أو موقع محفوظ */
+  var locSource = "";
+
   // ---------- location ----------
   var loc = { lat: 30.0444, lon: 31.2357, name: "القاهرة (الموقع الافتراضي)" };
   try {
     /* مخزنان للموقع: «loc» هو مخزن التطبيق كله (RQ.loc) و«sakinaLoc» مخزن هذه الصفحة
        القديم. نقرأ الاثنين حتى لا يبقى موقع محفوظ في أحدهما مجهولًا في الآخر. */
-    var sv = JSON.parse(localStorage.getItem("loc") || "null");
-    if (!(sv && typeof sv.lat === "number")) sv = JSON.parse(localStorage.getItem("sakinaLoc") || "null");
-    if (sv && typeof sv.lat === "number") loc = { lat: sv.lat, lon: sv.lon, name: "موقعك المحفوظ" };
+    /* ثلاث مخازن: «loc» و«sakinaLoc» القديمان، و«rq_loc» الذي يكتبه التطبيق.
+       نأخذ أول مخزن فيه إحداثيات، ونفضّل الذي يحمل اسم المكان. */
+    var cands = [];
+    try { cands.push(JSON.parse(localStorage.getItem("loc") || "null")); } catch (e) {}
+    try { cands.push(JSON.parse(localStorage.getItem("sakinaLoc") || "null")); } catch (e) {}
+    try { cands.push(RQ.LS("loc")); } catch (e) {}
+    var pick = null;
+    cands.forEach(function (c) {
+      if (!c || typeof c.lat !== "number") return;
+      if (!pick || (!clean(pick.city) && clean(c.city))) pick = c;
+    });
+    if (pick) {
+      loc = { lat: pick.lat, lon: pick.lon, name: clean(pick.city) || "موقعك المحفوظ" };
+      locSource = clean(pick.city) ? "محفوظ على الجهاز" : "";
+    }
   } catch (e) {}
 
   /* نحفظ الموقع في المخزنين معًا حتى تتبعه المواقيت في كل صفحات التطبيق
@@ -414,6 +430,62 @@
     loc = { lat: lat, lon: lon, name: name || "موقعك الحالي" };
     try { localStorage.setItem("sakinaLoc", JSON.stringify({ lat: lat, lon: lon })); } catch (e) {}
     try { RQ.LS("loc", { lat: lat, lon: lon, city: loc.name }); } catch (e) {}
+  }
+
+  /* ---------- اسم المكان: بلد، محافظة، مدينة ----------
+     لا مكان ثابت في الكود: الاسم يأتي من إحداثيات الجهاز نفسه، أيًّا كان بلده.
+     الترتيب: مترجم عناوين الهاتف، ثم خدمة عكس الإحداثيات، ثم الاسم المحفوظ. */
+  function placeLine(p) {
+    var out = [], seen = {};
+    [p.country, p.gov, p.city].forEach(function (v) {
+      v = clean(v).replace(/^محافظة\s+/, "").replace(/\s+(Governorate|Province)$/i, "");
+      if (!v) return;
+      var k = v.toLowerCase();
+      if (seen[k]) return;
+      seen[k] = 1; out.push(v);
+    });
+    return out.join("، ");
+  }
+  function getJson(url) {
+    if (window.rqHttpGet) {
+      return window.rqHttpGet(url).then(function (r) {
+        if (!r || !r.ok || !r.body) return null;
+        try { return JSON.parse(r.body); } catch (e) { return null; }
+      }).catch(function () { return null; });
+    }
+    if (!window.fetch) return Promise.resolve(null);
+    return fetch(url, { headers: { "Accept": "application/json" } }).then(function (r) { return r.json(); }).catch(function () { return null; });
+  }
+  /* مسافة تقريبية بين إحداثيين: للحكم هل الاسم المحفوظ ما زال يخص نفس المكان */
+  function kmBetween(la1, lo1, la2, lo2) {
+    var R = 6371, dLa = (la2 - la1) * Math.PI / 180, dLo = (lo2 - lo1) * Math.PI / 180;
+    var a = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(la1 * Math.PI / 180) * Math.cos(la2 * Math.PI / 180) * Math.sin(dLo / 2) * Math.sin(dLo / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+  }
+  function geocodeOnline(lat, lon, lang) {
+    var url = "https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=" + lat + "&longitude=" + lon + "&localityLanguage=" + (lang || "ar");
+    return getJson(url).then(function (j) {
+      if (!j) return null;
+      var p = { country: j.countryName || "", gov: j.principalSubdivision || "", city: j.city || j.locality || "" };
+      return placeLine(p) ? p : null;
+    }).catch(function () { return null; });
+  }
+  /* العربية أولًا (واجهة التطبيق عربية)، ثم لغة الجهاز إن لم تُرجع شيئًا */
+  function geocodeAnyLanguage(lat, lon) {
+    return geocodeOnline(lat, lon, "ar").then(function (p) {
+      if (p) return p;
+      var l = "en";
+      try { l = (navigator.language || "en").slice(0, 2) || "en"; } catch (e) {}
+      if (l === "ar") return null;
+      return geocodeOnline(lat, lon, l);
+    });
+  }
+  function geocodePlace(lat, lon) {
+    var native = window.rqGeocode ? window.rqGeocode(lat, lon) : Promise.resolve(null);
+    return native.then(function (p) {
+      if (p && p.ok && placeLine(p)) return p;
+      return geocodeAnyLanguage(lat, lon);
+    }).catch(function () { return geocodeAnyLanguage(lat, lon); });
   }
 
   // ---------- time zone / DST ----------
@@ -633,7 +705,7 @@
       var f = fmt(T.today[k], tzNow);
       return '<div class="t-slot' + (k === "sunrise" ? " sun" : "") + '" data-k="' + k + '"><strong>' + NAMES[k] + '</strong><span class="t">' + f.t + '</span><span class="ap">' + f.ap + "</span></div>";
     }).join("");
-    $("locNote").innerText = " " + loc.name + " · " + $("selMethod").selectedOptions[0].text;
+    $("locNote").innerText = " المواقيت على: " + loc.name + (locSource ? " · " + locSource : "") + " · " + $("selMethod").selectedOptions[0].text;
     renderDates();
   }
 
@@ -961,10 +1033,22 @@
   /* الموقع: الطبقة الأصلية أولًا (تطلب الإذن بنفسها وتُرجع سببًا واضحًا)، ثم المتصفح
      بمهلة محددة. لا انتظار بلا نهاية في أي حالة. */
   function gotFix(lat, lon, how) {
-    saveLoc(lat, lon, "موقعك الحالي");
+    /* المواقيت تُحسب فورًا من الإحداثيات، والاسم يُجلب بعدها فلا يتأخر شيء على الشبكة.
+       الاسم المحفوظ لا يُمحى إذا فشل الجلب ونحن في نفس المكان (حالة انقطاع الشبكة). */
+    var prev = { lat: loc.lat, lon: loc.lon, name: loc.name };
+    var keep = (/^موقعك|الموقع الافتراضي/.test(prev.name || "")) ? "" : prev.name;
+    saveLoc(lat, lon, keep || "موقعك الحالي");
+    locSource = keep ? "اسم محفوظ من آخر مرة" : "من موقعك";
     compute(); pickNext();
-    $("locNote").innerText = " " + loc.name + " · " + how;
-    try { if (window.rqPushAdhan) window.rqPushAdhan(); } catch (e) {}
+    if (!keep) $("locNote").innerText = " المواقيت على: موقعك الحالي · جارٍ تحديد اسم المكان…";
+    geocodePlace(lat, lon).then(function (p) {
+      var line = p ? placeLine(p) : "";
+      if (line) { saveLoc(lat, lon, line); locSource = "من موقعك"; }
+      else if (keep && kmBetween(prev.lat, prev.lon, lat, lon) < 25) { saveLoc(lat, lon, keep); locSource = "اسم محفوظ من آخر مرة"; }
+      else { saveLoc(lat, lon, "إحداثيات موقعك"); locSource = "تعذّر اسم المكان"; }
+      compute(); pickNext();
+      try { if (window.rqPushAdhan) window.rqPushAdhan(); } catch (e) {}
+    });
   }
   /* عند رفض الإذن أو انتهاء المهلة: نتوقف عن الدوران، ونعرض اختيار المدينة
      بدلًا من إبقاء القاهرة بصمت (من يسكن الصعيد ستأتي مواقيته خاطئة). */
@@ -976,14 +1060,15 @@
       picking = false;
       if (!c) return;
       saveLoc(c.lat, c.lon, c.name);
+      locSource = "اخترتها يدويًا";
       compute(); pickNext();
       locFailed = false;
-      $("locNote").innerText = " " + c.name + " · اخترتها يدويًا";
       try { if (window.rqPushAdhan) window.rqPushAdhan(); } catch (e) {}
     }).catch(function () { picking = false; });
   }
   function locFail(msg) {
     locFailed = true;
+    locSource = "موقع محفوظ";
     $("locNote").innerText = " " + loc.name + " · " + msg + " — اضغط لاختيار مدينتك";
     pickCity();
   }
