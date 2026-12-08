@@ -3,7 +3,9 @@
 "use strict";
 const AR=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const ED=[['ar.muyassar','التفسير الميسر'],['ar.jalalayn','الجلالين']];
-const REC=window.RECITERS;
+/* قائمة القراء لها بديل مضمون: لو ملف القراء لم يُحمَّل لأي سبب،
+   لا يسقط الاختيار كله على العفاسي ويختفي الشريط. */
+const REC=(window.RECITERS&&window.RECITERS.length)?window.RECITERS:[['ar.alafasy',128,'مشاري العفاسي']];
 const COLORS=['rgba(52,168,83,.32)','rgba(59,130,246,.30)','rgba(236,72,153,.28)','rgba(245,158,11,.32)',null];
 const LS=(k,v)=>v===undefined?JSON.parse(localStorage.getItem('rq_'+k)||'null'):localStorage.setItem('rq_'+k,JSON.stringify(v));
 let TF={}; /* تفسير محفوظ داخل التطبيق: ed -> {"s:a": text} */
