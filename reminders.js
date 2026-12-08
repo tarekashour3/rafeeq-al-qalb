@@ -58,7 +58,7 @@
 
   function defaults() {
     return {
-      v: 2, on: false, every: 15, style: "sound",
+      v: 2, on: false, every: 60, style: "sound",
       quietOn: false, quietFrom: "22:00", quietTo: "06:00",
       dhikrOn: true, adhkar: DHIKR_LIST.map(function (_, i) { return i; }), salawatOn: true,
       ayahOn: true, ayahMode: "random",
@@ -81,7 +81,7 @@
           if (!Array.isArray(o.adhkar) || !o.adhkar.length) d.adhkar = defaults().adhkar;
         }
         if (!Array.isArray(d.adhkar) || !d.adhkar.length) d.adhkar = defaults().adhkar;
-        if (typeof d.every !== "number" || d.every < 1) d.every = 15;
+        if (typeof d.every !== "number" || d.every < 1) d.every = 60;
       }
     } catch (e) {}
     return d;

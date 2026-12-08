@@ -263,8 +263,15 @@
       <div class="lb" style="text-align:center;margin-bottom:12px">تخصيص الفاصل الزمني بين كل تنبيه وآخر:</div>
       <div class="stepper">
         <button class="stbtn" onclick="stepEvery(1)">+</button>
-        <div class="val" id="everyVal">كل 15 دقيقة</div>
+        <div class="val" id="everyVal">كل ساعة</div>
         <button class="stbtn" onclick="stepEvery(-1)">−</button>
+      </div>
+      <div style="margin-top:14px">
+        <input type="range" id="everyRange" min="1" max="720" step="1" value="60"
+               style="width:100%;accent-color:var(--gold-main)" oninput="sliderEvery(this.value)">
+        <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--text-muted);margin-top:4px">
+          <span>دقيقة واحدة</span><span>١٢ ساعة</span>
+        </div>
       </div>
       <div class="chips" id="everyChips"></div>
     </div>
@@ -434,11 +441,21 @@ function everyLabel(m){
 function buildChips(){
   var c=SakinaReminders.load();
   document.getElementById('everyChips').innerHTML=CHIPS.map(function(p){
-    return '<button class="chip'+(c.every===p[0]?' active':'')+'" onclick="setEvery('+p[0]+')">'+p[1]+'</button>';
+    return '<button class="chip'+(c.every===p[0]?' active':'')+'" data-m="'+p[0]+'" onclick="setEvery('+p[0]+')">'+p[1]+'</button>';
   }).join("");
   document.getElementById('everyVal').innerText=everyLabel(c.every);
+  var _rg=document.getElementById('everyRange');
+  if(_rg&&document.activeElement!==_rg)_rg.value=c.every;
 }
 function setEvery(m){var c=SakinaReminders.load();c.every=m;SakinaReminders.save(c);buildChips();toast("التكرار: "+everyLabel(m))}
+/* المنزلق: من دقيقة إلى ١٢ ساعة، ويحفظ فورًا بلا رسالة في كل حركة */
+function sliderEvery(v){
+  v=parseInt(v,10); if(!(v>=1))v=1; if(v>720)v=720;
+  var c=SakinaReminders.load(); c.every=v; SakinaReminders.save(c);
+  document.getElementById('everyVal').innerText=everyLabel(v);
+  var chips=document.querySelectorAll('#everyChips .chip');
+  for(var i=0;i<chips.length;i++)chips[i].classList.toggle('active',chips[i].getAttribute('data-m')===String(v));
+}
 function stepEvery(d){var c=SakinaReminders.load();var m=c.every+(d*5);if(m<1)m=1;if(m>720)m=720;setEvery(m)}
 function buildDhikrList(){
   var c=SakinaReminders.load();

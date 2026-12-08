@@ -6,7 +6,7 @@
 const DEFAULTS={
  master:true, pattern:'sound_vibrate',
  quiet:{on:false,from:'23:00',to:'04:00'},
- dhikr:{on:true,every:15,adhkar:null},
+ dhikr:{on:true,every:60,adhkar:null},
  ayah:{on:true,every:60,method:'random'},
  voice:{on:false,every:30,adhkar:[8,5,6,7,3,1,2,4,10,12,13]},
  adhanx:{post:true,after:true},
