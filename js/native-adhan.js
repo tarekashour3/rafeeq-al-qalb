@@ -39,6 +39,9 @@
   };
   /* ثواني صامتة في أول الملف تُتخطّى قبل التشغيل */
   var LEAD = { alafasy1: 5.0 };
+  /* نهاية التكبيرات الافتتاحية لكل مؤذن (ثوانٍ) — يستخدمها تثويب الفجر */
+  var STOP = { local: 21, alafasy1: 21, alafasy2: 20, alafasy3: 23, zahrani: 20, nafees: 26,
+    ozcan: 20, abdulbasit: 10, makkah: 12, madinah: 15, shuaisha: 20, refaat: 10, husary: 12, ismail: 20 };
   /* نفس جدول صفحة الأذان بالحرف: أم القرى عشاؤها بعد المغرب بـ٩٠ دقيقة (im)،
      لا بزاوية ١٧٫٥° — الفرق بينهما كان ساعة كاملة في المنبّه. */
   var METHODS = { egypt: { f: 19.5, i: 17.5 }, mwl: { f: 18, i: 17 }, umm: { f: 18.5, im: 90 }, karachi: { f: 18, i: 18 }, isna: { f: 15, i: 15 } };
@@ -95,7 +98,7 @@
       var p = c.pattern || "sound_vibrate";
       var alert = p === "sound" ? "sound" : (p === "vibrate" ? "vibrate" : (p === "silent" ? "silent" : "both"));
       /* الجدولة وعد: أي رفض منه كان يضيع بلا أثر. نسجّله ونعرضه بدل الصمت. */
-      var rqRes = P.schedule({ times: JSON.stringify(list), enabled: !!enabled, audioUrl: url, volume: c.volume || 100, alert: alert, lead: LEAD[c.muezzin] || 0, muezzinName: c.muezzinName || "", flip: (function(){try{return localStorage.getItem("rq_flip") !== "0";}catch(e){return true;}})() });
+      var rqRes = P.schedule({ times: JSON.stringify(list), enabled: !!enabled, audioUrl: url, volume: c.volume || 100, alert: alert, lead: LEAD[c.muezzin] || 0, muezzinName: c.muezzinName || "", stop: STOP[c.muezzin] || 0, flip: (function(){try{return localStorage.getItem("rq_flip") !== "0";}catch(e){return true;}})() });
       window.__rqPushOk = (window.__rqPushOk || 0) + 1;
       if (rqRes && rqRes.then) {
         rqRes.then(function () { window.__rqPushErr = ""; setTimeout(refreshStatus, 600); })

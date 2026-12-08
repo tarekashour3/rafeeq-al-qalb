@@ -518,6 +518,8 @@ public class RqAdhan {{
         }}
         Intent svc = new Intent(c, AdhanService.class);
         svc.putExtra("n", name);
+        svc.putExtra("k", prefs(c).getString("lastK", ""));
+        svc.putExtra("stop", prefs(c).getInt("stop", 0));
         svc.putExtra("volume", prefs(c).getInt("volume", 100));
         svc.putExtra("lead", prefs(c).getInt("lead", 0));
         try {{
@@ -1134,6 +1136,11 @@ public class AdhanAlarmReceiver extends BroadcastReceiver {{
     @Override
     public void onReceive(Context context, Intent intent) {{
         String name = intent == null ? "" : intent.getStringExtra("n");
+        String key = intent == null ? "" : intent.getStringExtra("k");
+        try {{
+            RqAdhan.prefs(context).edit().putString("lastK", key == null ? "" : key).apply();
+        }} catch (Exception e) {{
+        }}
         try {{
             RqAdhan.notifyPrayer(context, name);
         }} catch (Exception e) {{
@@ -1422,7 +1429,52 @@ public class AdhanService extends Service {{
             RqAdhan.note(this, "fgs", String.valueOf(e));
         }}
         play(volume, lead);
+        /* تثويب الفجر: مقطع مشترك «الصلاة خير من النوم» بعد التكبيرات، لكل المؤذنين */
+        try {{
+            String key = intent == null ? "" : intent.getStringExtra("k");
+            int stop = intent == null ? 0 : intent.getIntExtra("stop", 0);
+            if ("fajr".equals(key) && stop > 0) {{
+                new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {{
+                    public void run() {{
+                        playTathweeb();
+                    }}
+                }}, stop * 1000L);
+            }}
+        }} catch (Exception e) {{
+        }}
         return START_NOT_STICKY;
+    }}
+
+    /* مقطع التثويب المشترك من داخل التطبيق؛ لا شبكة ولا انتظار */
+    private void playTathweeb() {{
+        MediaPlayer mp = null;
+        try {{
+            android.content.res.AssetFileDescriptor fd =
+                getAssets().openFd("public/audio/voice/fajr-tathweeb.mp3");
+            mp = new MediaPlayer();
+            mp.setAudioAttributes(new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ALARM)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
+            mp.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength());
+            fd.close();
+            float v = Math.max(0f, Math.min(1f, RqAdhan.prefs(this).getInt("volume", 100) / 100f));
+            mp.setVolume(v, v);
+            final MediaPlayer fin = mp;
+            mp.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {{
+                public void onCompletion(MediaPlayer p) {{
+                    try {{ p.release(); }} catch (Exception e) {{ }}
+                }}
+            }});
+            mp.prepare();
+            mp.start();
+            RqFlip.start(this, new Runnable() {{ public void run() {{
+                try {{ if (fin != null) fin.stop(); }} catch (Exception e) {{ }}
+            }} }});
+            RqAdhan.note(this, "tathweeb", "ok");
+        }} catch (Exception e) {{
+            RqAdhan.note(this, "tathweeb", String.valueOf(e));
+            try {{ if (mp != null) mp.release(); }} catch (Exception e2) {{ }}
+        }}
     }}
 
     private void acquireLock() {{
@@ -1736,6 +1788,8 @@ public class RqAdhanPlugin extends Plugin {{
         String alert = call.getString("alert", null);
         if (alert != null) RqAdhan.setMode(getContext(), alert);
         RqAdhan.prefs(getContext()).edit().putString("mzName", call.getString("muezzinName", "")).apply();
+        Integer stopSec = call.getInt("stop", 0);
+        RqAdhan.prefs(getContext()).edit().putInt("stop", stopSec == null ? 0 : stopSec).apply();
         Boolean flip = call.getBoolean("flip", Boolean.TRUE);
         RqAdhan.prefs(getContext()).edit().putBoolean("flip", flip == null || flip).apply();
         Integer lead = call.getInt("lead", 0);
