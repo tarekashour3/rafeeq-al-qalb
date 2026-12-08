@@ -329,6 +329,26 @@
     });
   };
   window.rqStopAudio = function () { try { if (P && P.stopAudio) P.stopAudio(); } catch (e) {} };
+  /* المشغّل الأصلي لا يرسل حدث «انتهى» إلى الصفحة، فيبقى زر التشغيل على «إيقاف»
+     بلا صوت. نسأله كل ثانية، ونُبلّغ الصفحة عند الانتهاء أو الخطأ. */
+  var watchTimer = null;
+  window.rqWatchPlayback = function (done) {
+    if (watchTimer) { clearInterval(watchTimer); watchTimer = null; }
+    if (!window.rqAudioDiag) return;
+    var t0 = Date.now();
+    watchTimer = setInterval(function () {
+      window.rqAudioDiag().then(function (d) {
+        var st = d && d.state;
+        if (!st) return;
+        var ended = (st === "completed" || st === "stopped" || st === "idle" || st === "error");
+        if (ended || Date.now() - t0 > 900000) {
+          clearInterval(watchTimer); watchTimer = null;
+          try { if (typeof done === "function") done(st); } catch (e) {}
+        }
+      }).catch(function () {});
+    }, 1200);
+  };
+  window.rqWatchStop = function () { if (watchTimer) { clearInterval(watchTimer); watchTimer = null; } };
   /* زر «إيقاف» في إشعار الأذان يوقف الصوت في الطبقة الأصلية، ويُبلّغ الصفحة
      لتوقف أيضًا إن كانت هي التي تشغّل (مسار الويب). */
   try {

@@ -124,6 +124,7 @@ function pickRec(i){
 }
 function stopAyah(){
   nativePlaying=false;
+  try{ if(window.rqWatchStop) window.rqWatchStop(); }catch(e){}
   try{ if(window.rqStopAudio) window.rqStopAudio(); }catch(e){}
   if(audio){try{audio.pause()}catch(e){};audio=null}
   const b=document.getElementById('bListen');
@@ -137,6 +138,12 @@ function playAyah(){
     if(window.rqPlay&&window.rqPlay(src,100)){
       nativePlaying=true;
       b.innerHTML=`<svg viewBox="0 0 24 24">${RQ.I.pause}</svg>إيقاف`;
+      /* انتهاء التلاوة في الطبقة الأصلية يعيد الزر إلى «استماع» */
+      if(window.rqWatchPlayback) window.rqWatchPlayback(function(){
+        nativePlaying=false;
+        const bb=document.getElementById('bListen');
+        if(bb) bb.innerHTML=`<svg viewBox="0 0 24 24">${RQ.I.playtri}</svg>استماع`;
+      });
       return;
     }
     audio=new Audio(src);

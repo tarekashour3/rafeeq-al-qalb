@@ -111,7 +111,7 @@
       padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(var(--gold-rgb),0.45);
       background: rgba(var(--gold-rgb),0.1); color: var(--gold-light); font-size: 11.5px; font-weight: 700;
     }
-    .mini-btn.dl { border-color: rgba(var(--gold-rgb),0.3); background: transparent; color: var(--text-muted); font-size: 10.5px; padding: 6px 9px; min-height: 34px; }
+    .mini-btn.dl { border-color: rgba(var(--gold-rgb),0.3); background: transparent; color: var(--text-muted); font-size: 10.5px; padding: 6px 10px; min-height: 40px; }
     .loc-refresh { display: flex; justify-content: center; margin-top: 10px; }
     .mini-btn:disabled { opacity: .6; }
     .mini-btn.dl.done { color: var(--gold-light); border-color: rgba(var(--gold-rgb),0.55); background: rgba(var(--gold-rgb),0.14); }
@@ -548,6 +548,7 @@
 
   function stopAudio() {
     if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
+    try { if (window.rqWatchStop) window.rqWatchStop(); } catch (e) {}
     if (loadTimer) { clearTimeout(loadTimer); loadTimer = null; }
     loading = false; loadingId = null;
     if (nativeAudio) { nativeAudio = false; try { if (window.rqStopAudio) window.rqStopAudio(); } catch (e) {} }
@@ -573,6 +574,11 @@
         playing = true; playingId = id; nativeAudio = true;
         renderMuezzins();
         setStatus("يُشغّل الأذان المحفوظ على الجهاز — «" + mz.name + "» يعمل دون إنترنت.");
+        if (window.rqWatchPlayback) window.rqWatchPlayback(function () {
+          if (playingId !== id) return;
+          playing = false; playingId = null; nativeAudio = false; renderMuezzins();
+          setStatus("انتهى الأذان.");
+        });
         return;
       }
     }
@@ -585,6 +591,11 @@
         playing = true; playingId = id; nativeAudio = true;
         renderMuezzins();
         setStatus("يُشغّل الأذان الآن — إن لم تسمع صوتًا فارفع صوت الوسائط في الهاتف.");
+        if (window.rqWatchPlayback) window.rqWatchPlayback(function () {
+          if (playingId !== id) return;
+          playing = false; playingId = null; nativeAudio = false; renderMuezzins();
+          setStatus("انتهى الأذان.");
+        });
         /* نتحقق بعد لحظات: هل وصل المشغّل الأصلي إلى started فعلًا؟ */
         setTimeout(function () {
           if (!window.rqAudioDiag) return;

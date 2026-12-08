@@ -107,6 +107,12 @@ function route(){
   (function deepAyah(){
     var q=new URLSearchParams(location.search).get('a'); if(!q) return;
     var pp=q.split(':'), s2=pp[0], a2=pp[1]; if(!s2||!a2) return;
+    /* الرابط يجب أن يفتح صفحة الآية نفسها: كان يعرض «آخر موضع قراءة» أو الفهرس
+       إن كانت الآية في صفحة أخرى، فلا يصل صاحب الرابط إلى ما أُرسل إليه. */
+    try {
+      var sN=parseInt(s2,10), aN=parseInt(a2,10), sur=Q.surahs[sN-1];
+      if(sur&&sur.ayahs&&sur.ayahs[aN-1]&&sur.ayahs[aN-1].p) renderPage(sur.ayahs[aN-1].p);
+    } catch(e) {}
     var tries=0;
     (function look(){
       var el=document.querySelector('.ayah-tap[data-s="'+s2+'"][data-a="'+a2+'"]');
