@@ -145,38 +145,6 @@
     } catch (e) {}
   }
 
-  function card() {
-    if (!/settings\.html$/.test(location.pathname)) return;
-    var page = document.querySelector(".page");
-    if (!page || document.getElementById("rqNativeCard")) return;
-    var el = document.createElement("div");
-    el.className = "card";
-    el.id = "rqNativeCard";
-    el.setAttribute("role", "button");
-    el.innerHTML = '<div class="row"><div><div class="lbl">الأذان في الخلفية</div>' +
-      '<div class="sub" id="rqNativeStatus">جارٍ التهيئة…</div>' +
-      '<div class="faint">يعمل والتطبيق مغلق والشاشة مقفولة. اضغط هنا لتجربة الصوت الآن.</div></div></div>';
-    el.addEventListener("click", function () {
-      var line = document.getElementById("rqNativeStatus");
-      try {
-        var r = P.test();
-        if (r && r.then) r.then(function (res) {
-          if (line) {
-            var msg = [];
-            if (res && res.notifications === false) msg.push("الإشعارات غير مسموحة — اسمح بها للتطبيق من إعدادات الهاتف");
-            msg.push(res && res.audio ? "يُشغّل الصوت الآن" : "الصوت لم يُنزَّل بعد — سيعمل تلقائيًا بعد اكتمال التنزيل");
-            line.textContent = msg.join(" · ");
-          }
-          setTimeout(refreshStatus, 4000);
-        }).catch(function () {});
-      } catch (e) {}
-      setTimeout(refreshStatus, 1200);
-    });
-    page.appendChild(el);
-    refreshStatus();
-  }
-
-
   // في التطبيق: التذكيرات تظهر كإشعار نظام بنفس هوية التطبيق (أيقونة، اسم، لون، نص كامل)
   try {
     if (P.notify) {
@@ -418,5 +386,5 @@
   window.addEventListener("load", push);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) push(); });
   setTimeout(push, 5000);
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", card); else card();
+  /* كارت «الأذان في الخلفية» اتشال بطلب طارق — نفس المعلومات ظاهرة في صف الأذان بالإعدادات */
 })();
