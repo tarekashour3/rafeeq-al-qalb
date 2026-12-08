@@ -95,7 +95,7 @@
       var p = c.pattern || "sound_vibrate";
       var alert = p === "sound" ? "sound" : (p === "vibrate" ? "vibrate" : (p === "silent" ? "silent" : "both"));
       /* الجدولة وعد: أي رفض منه كان يضيع بلا أثر. نسجّله ونعرضه بدل الصمت. */
-      var rqRes = P.schedule({ times: JSON.stringify(list), enabled: !!enabled, audioUrl: url, volume: c.volume || 100, alert: alert, lead: LEAD[c.muezzin] || 0, muezzinName: c.muezzinName || "" });
+      var rqRes = P.schedule({ times: JSON.stringify(list), enabled: !!enabled, audioUrl: url, volume: c.volume || 100, alert: alert, lead: LEAD[c.muezzin] || 0, muezzinName: c.muezzinName || "", flip: (function(){try{return localStorage.getItem("rq_flip") !== "0";}catch(e){return true;}})() });
       window.__rqPushOk = (window.__rqPushOk || 0) + 1;
       if (rqRes && rqRes.then) {
         rqRes.then(function () { window.__rqPushErr = ""; setTimeout(refreshStatus, 600); })
@@ -411,6 +411,7 @@
   };
 
   push();
+  window.rqPushSchedule = push;
   window.addEventListener("load", push);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) push(); });
   setTimeout(push, 5000);

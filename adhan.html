@@ -259,6 +259,13 @@
           <button type="button" data-v="takbeer">تكبيرات</button>
         </div>
       </div>
+      <div class="row">
+        <div>
+          <div class="lbl">إسكات الأذان عند قلب الهاتف للأسفل</div>
+          <div class="sub">اقلب الهاتف على وجهه فيسكت الأذان فورًا. أي زر صوت يوقفه أيضًا.</div>
+        </div>
+        <button class="switch" type="button" id="swFlip" aria-label="إسكات الأذان بقلب الهاتف"></button>
+      </div>
       <div class="row" style="display:block">
         <div class="lbl" style="margin-bottom:6px">مستوى الصوت <span id="volLabel" style="color:var(--gold-light);direction:ltr;display:inline-block"></span></div>
         <input type="range" id="vol" min="0" max="100" step="5" />
@@ -1239,6 +1246,21 @@ try{if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.RqAd
   if (grant) grant.addEventListener("click", function () { if (P && P.silenceGrant) P.silenceGrant(); });
   load();
   document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
+})();
+
+/* إسكات الأذان بقلب الهاتف: التخزين محلي، والطبقة الأصلية تقرأه عند كل جدولة. */
+(function () {
+  var el = document.getElementById("swFlip");
+  if (!el) return;
+  var on = true;
+  try { on = localStorage.getItem("rq_flip") !== "0"; } catch (e) {}
+  el.classList.toggle("on", on);
+  el.addEventListener("click", function () {
+    on = !el.classList.contains("on");
+    el.classList.toggle("on", on);
+    try { localStorage.setItem("rq_flip", on ? "1" : "0"); } catch (e) {}
+    try { if (window.rqPushSchedule) window.rqPushSchedule(); } catch (e) {}
+  });
 })();
 </script>
 </body>

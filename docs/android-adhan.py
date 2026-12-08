@@ -1205,6 +1205,7 @@ public class RqFlip implements SensorEventListener {{
     static void start(Context c, Runnable r) {{
         stop();
         try {{
+            if (!RqAdhan.prefs(c).getBoolean("flip", true)) return;
             RqFlip f = new RqFlip(c, r);
             if (f.sensor == null) return;
             if (f.sm.registerListener(f, f.sensor, SensorManager.SENSOR_DELAY_NORMAL)) cur = f;
@@ -1735,6 +1736,8 @@ public class RqAdhanPlugin extends Plugin {{
         String alert = call.getString("alert", null);
         if (alert != null) RqAdhan.setMode(getContext(), alert);
         RqAdhan.prefs(getContext()).edit().putString("mzName", call.getString("muezzinName", "")).apply();
+        Boolean flip = call.getBoolean("flip", Boolean.TRUE);
+        RqAdhan.prefs(getContext()).edit().putBoolean("flip", flip == null || flip).apply();
         Integer lead = call.getInt("lead", 0);
         RqAdhan.save(getContext(), times, enabled != null && enabled, audioUrl, volume == null ? 100 : volume,
             lead == null ? 0 : (int) (lead * 1000));
