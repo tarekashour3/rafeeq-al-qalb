@@ -177,7 +177,7 @@ public class RqAdhan {{
         if (t.indexOf("قيام") >= 0) return ic(c, "ic_stat_qiyam");
         if (t.indexOf("الجمعة") >= 0) return ic(c, "ic_stat_jumua");
         if (t.indexOf("صيام") >= 0) return ic(c, "ic_stat_siyam");
-        if (t.indexOf("ذكر") >= 0 || t.indexOf("ذِكر") >= 0) return ic(c, "ic_stat_dhikr");
+        if (t.indexOf("ذكر") >= 0 || t.indexOf("ذِكر") >= 0 || t.indexOf("أذكار") >= 0) return ic(c, "ic_stat_dhikr");
         return ic(c, "ic_stat_adhan");
     }}
 
@@ -188,7 +188,7 @@ public class RqAdhan {{
         if (t.indexOf("المساء") >= 0 || t.indexOf("النوم") >= 0) return C_MOON;
         if (t.indexOf("قيام") >= 0) return C_NIGHT;
         if (t.indexOf("الجمعة") >= 0 || t.indexOf("صيام") >= 0) return C_GREEN;
-        if (t.indexOf("ذكر") >= 0 || t.indexOf("ذِكر") >= 0) return C_GREEN;
+        if (t.indexOf("ذكر") >= 0 || t.indexOf("ذِكر") >= 0 || t.indexOf("أذكار") >= 0) return C_GREEN;
         return C_GOLD;
     }}
 
@@ -304,6 +304,12 @@ public class RqAdhan {{
     }}
 
     static Notification build(Context c, String title, String body, String channel, boolean ongoing, String group, int iconRes, int color) {{
+        return build(c, title, body, channel, ongoing, group, iconRes, color, null);
+    }}
+
+    /* sub: السطر الفرعي (الفاصل الزمني أو صلة التذكير بالأذان) يرسمه أندرويد صغيرًا
+       في رأس البطاقة، وفي التذييل بعد فتحها، فلا يزاحم نص الدعاء أو الذكر. */
+    static Notification build(Context c, String title, String body, String channel, boolean ongoing, String group, int iconRes, int color, String sub) {{
         ensureChannel(c);
         String chId = CH_TIMES.equals(channel) ? channel : chan(c, channel);
         Notification.Builder b;
@@ -318,10 +324,17 @@ public class RqAdhan {{
         b.setSmallIcon(iconRes != 0 ? iconRes : ic(c, "ic_stat_adhan"));
         b.setColor(color != 0 ? color : C_GOLD);
         /* اسم التطبيق يرسمه أندرويد في رأس الإشعار، فلا نكرّره في العنوان ولا في النص ولا في السطر الفرعي */
-        b.setContentTitle(title == null || title.length() == 0 ? "تذكير" : title);
+        String head = title == null || title.length() == 0 ? "تذكير" : title;
+        b.setContentTitle(head);
         String text = body == null ? "" : body;
         b.setContentText(text);
-        b.setStyle(new Notification.BigTextStyle().bigText(text));
+        /* النص كاملًا عند فتح الإشعار: العنوان عنوان، والنص هو الدعاء أو الذكر بتمامه */
+        Notification.BigTextStyle big = new Notification.BigTextStyle().bigText(text).setBigContentTitle(head);
+        if (sub != null && sub.length() > 0) {{
+            b.setSubText(sub);
+            big.setSummaryText(sub);
+        }}
+        b.setStyle(big);
         b.setAutoCancel(!ongoing);
         b.setOngoing(ongoing);
         b.setShowWhen(true);
@@ -414,12 +427,16 @@ public class RqAdhan {{
     }}
 
     static void notifyReminder(Context c, String title, String body, int id) {{
+        notifyReminder(c, title, body, id, null);
+    }}
+
+    static void notifyReminder(Context c, String title, String body, int id, String sub) {{
         ensureChannel(c);
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
         try {{
             nm.notify(id, build(c, title, body, CH_REMIND, false, "rq_reminders",
-                iconFor(c, title), colorFor(title)));
+                iconFor(c, title), colorFor(title), sub));
         }} catch (Exception e) {{
         }}
     }}
@@ -2250,6 +2267,17 @@ public class RqReminders {{
         return part(c, kind).optBoolean("on", false) && every(c, kind) > 0;
     }}
 
+    /* السطر الفرعي للتذكير المتكرر: الفاصل نفسه المفعّل في الإعدادات،
+       فلا نكتب رقمًا يخالف ما يصل فعلًا. */
+    static String subFor(Context c, String kind) {{
+        int m = every(c, kind);
+        if (m <= 0) return "";
+        if (m >= 1440) return "كل يوم";
+        if (m == 60) return "كل ساعة";
+        if (m == 120) return "كل ساعتين";
+        return "كل " + arNum(m) + " دقيقة";
+    }}
+
     static JSONArray pool(Context c, String kind) {{
         JSONArray a = part(c, kind).optJSONArray("pool");
         return a == null ? new JSONArray() : a;
@@ -2382,7 +2410,7 @@ public class RqReminders {{
                التذكيرات المجدولة — ومنها قيام الليل — تصل دائمًا. */
             RqAdhan.ensureChannel(c);
             RqAdhan.notifyReminder(c, o.optString("title", "تذكير"), o.optString("body", ""),
-                RqAdhan.smartSlot(id));
+                RqAdhan.smartSlot(id), o.optString("s", ""));
             return;
         }}
     }}
@@ -2452,9 +2480,9 @@ public class RqReminders {{
     static void fireExtra(Context c, String kind) {{
         RqAdhan.ensureChannel(c);
         if ("post".equals(kind)) {{
-            RqAdhan.notifyReminder(c, "بعد الأذان", POST_DUA, RqAdhan.SLOT_POST);
+            RqAdhan.notifyReminder(c, "دعاء بعد الأذان", POST_DUA, RqAdhan.SLOT_POST, "بعد دقيقتين من الأذان");
         }} else {{
-            RqAdhan.notifyReminder(c, "ذكر بعد الصلاة", AFTER_BODY, RqAdhan.SLOT_AFTER);
+            RqAdhan.notifyReminder(c, "أذكار بعد الصلاة", AFTER_BODY, RqAdhan.SLOT_AFTER, "بعد ٢٠ دقيقة من الأذان");
         }}
         armPrayerExtra(c);
     }}
@@ -2492,7 +2520,10 @@ public class RqReminders {{
                 if ("ayah".equals(kind)) slot = RqAdhan.SLOT_AYAH;
                 else if ("memo".equals(kind)) slot = RqAdhan.SLOT_MEMO;
                 else slot = RqAdhan.SLOT_DHIKR;
-                RqAdhan.notifyReminder(c, item.optString("t", "تذكير"), body, slot);
+                String head = item.optString("t", "تذكير");
+                String sub = item.optString("s", "");
+                if (sub.length() == 0) sub = subFor(c, kind);
+                RqAdhan.notifyReminder(c, head, body, slot, sub);
             }}
             prefs(c).edit().putInt("idx_" + kind, (idx + 1) % pool.length()).apply();
         }}
