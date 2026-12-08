@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>رَفِيقُ الْقَلْبِ — صدقة جارية</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png">
+<link rel="stylesheet" href="css/audit-fixes.css">
+<style>
+  .topbar .title{font-size:.92rem;line-height:1.35}
+  .sgroup{padding:0;overflow:hidden}
+  .srow{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 14px;border-bottom:1px solid var(--gold-faint);width:100%;background:none;color:var(--ink);font-family:inherit;font-size:inherit;text-align:right}
+  .srow:last-child{border-bottom:0}
+  .srow .main{flex:1;min-width:0}
+  .srow .main b{font-size:.92rem;display:block}
+  .srow .main .faint{display:block;line-height:1.6}
+  .pad{padding:10px 14px 14px}
+
+  .sj-hero{margin:10px 0 14px;padding:24px 16px 20px;border-radius:20px;text-align:center;
+    background:radial-gradient(120% 120% at 50% 0%,rgba(var(--gold-rgb),.16),transparent 62%),var(--card);
+    border:1px solid var(--gold-faint)}
+  .sj-kicker{font-size:.8rem;color:var(--gold);letter-spacing:.5px}
+  .sj-lead{font-size:.84rem;color:var(--ink-dim);margin-top:6px;line-height:1.8}
+  .sj-name{font-family:"Aref Ruqaa","Amiri",serif;font-weight:700;font-size:2rem;line-height:1.6;
+    color:var(--gold);margin:10px 0 4px;word-break:break-word}
+  .sj-istirja{font-size:.72rem;color:var(--ink-faint);line-height:1.95;margin-top:10px}
+  .sj-istirja div{margin-top:2px}
+
+  .sj-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 12px}
+  .sj-cnt{background:var(--card);border:1px solid var(--gold-faint);border-radius:16px;padding:12px 8px;
+    text-align:center;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+  .sj-cnt:active{transform:scale(.985)}
+  .sj-lab{font-size:.84rem;font-weight:700;color:var(--ink);min-height:2.5em;display:flex;
+    align-items:center;justify-content:center;line-height:1.5}
+  .sj-num{font-size:.76rem;color:var(--gold);margin-top:6px;font-variant-numeric:tabular-nums}
+  .sj-bar{height:4px;border-radius:3px;background:rgba(255,255,255,.10);margin-top:8px;overflow:hidden}
+  .sj-bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
+  .sj-cnt.done{border-color:var(--gold);background:rgba(var(--gold-rgb),.10)}
+
+  .sj-dua{text-align:center;padding:18px 16px}
+  .sj-mini{font-family:"Aref Ruqaa","Amiri",serif;font-weight:700;font-size:1.25rem;color:var(--gold)}
+  .sj-call{font-size:1rem;font-weight:800;margin-top:6px}
+  .sj-text{font-size:1rem;line-height:2.3;text-align:justify;margin:14px 0 10px;color:var(--ink)}
+  .sj-src{font-size:.72rem;color:var(--ink-faint)}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="topbar"></header>
+
+  <section class="sj-hero">
+    <div class="sj-kicker">صدقة جارية</div>
+    <div class="sj-lead">اللهم اجعل ثواب هذه الأذكار وقراءة القرآن للمرحوم</div>
+    <h1 class="sj-name" id="heroName">…</h1>
+    <div class="sj-istirja">
+      <div>إنا لله وإنا إليه راجعون</div>
+      <div>لا حول ولا قوة إلّا باللّه العلي العظيم</div>
+      <div>إنَّ لله ما أخذ، وله ما أعطى، وكلٌّ عنده بأجلٍ مُسمّى، فلتصبر ولتحتسب</div>
+    </div>
+  </section>
+
+  <div class="card sgroup" id="nameCard">
+    <div class="srow"><span class="main"><b>اسم المتوفى</b><span class="faint">اكتب الاسم كما تحب أن يظهر</span></span></div>
+    <div class="pad">
+      <input type="text" id="nm" placeholder="الاسم">
+      <div class="chips" id="gChips" style="margin-top:10px">
+        <button class="chip on" data-g="m">رجل</button>
+        <button class="chip" data-g="f">امرأة</button>
+      </div>
+    </div>
+  </div>
+  <div class="hidden" id="editRow" style="text-align:center;margin:10px 0">
+    <button class="chip" id="editBtn">تغيير الاسم</button>
+  </div>
+
+  <h3 style="margin:18px 0 8px"><span class="n">١</span> إبدأ بالتسبيح</h3>
+  <div class="sj-grid" id="counters"></div>
+  <div style="text-align:center"><button class="chip" id="resetAll">تصفير العدادات</button></div>
+
+  <div class="card sj-dua" style="margin-top:18px">
+    <div class="sj-mini" id="duaName">…</div>
+    <div class="sj-call" id="call1">لا تحرمه الدعاء</div>
+    <div class="faint">ولا تحرم نفسك الأجر</div>
+    <p class="sj-text" id="duaText"></p>
+    <div class="sj-src">صحيح مسلم ٢٢٣٢</div>
+  </div>
+
+  <h3 style="margin:18px 0 8px"><span class="n">٢</span> سور تُقرأ له</h3>
+  <div class="card sgroup" id="surahCards">
+    <div class="srow" data-s="36"><span class="main"><b>سورة يس</b><span class="faint">تُقرأ كاملة</span></span><span class="chip">قراءة</span></div>
+    <div class="srow" data-s="1"><span class="main"><b>سورة الفاتحة</b><span class="faint">سبع آيات</span></span><span class="chip">قراءة</span></div>
+  </div>
+
+  <button class="btn" id="shareBtn" style="margin-top:16px">مشاركة الصفحة</button>
+  <div class="faint" style="text-align:center;margin:8px 0 4px;line-height:1.8">اللينك بيحمل الاسم بعد #، فمش بيوصل لأي سيرفر.</div>
+</div>
+<script src="js/core.js"></script>
+<script src="js/sadaqah-jariya.js"></script>
+<script>RQ.chrome('sections.html','صدقة جارية','يعمل بلا إنترنت');</script>
+</body>
+</html>

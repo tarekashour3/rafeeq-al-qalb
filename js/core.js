@@ -326,6 +326,7 @@ const SECTIONS=[
   ['kids.html','الطفل المسلم','smile','#a855f7'],
   ['mawarith.html','حاسبة المواريث','scale','#14b8a6'],
   ['zakat.html','الزكاة والصدقات','heart','#f59e0b'],
+  ['sadaqah-jariya.html','صدقة جارية','lantern','#d97706'],
   ['khatma.html','مخطط الختمة','bookmark','#22c55e'],
   ['radios.html','إذاعات القرآن','radio','#3b82f6'],
   ['offline.html','الاستماع بدون إنترنت','headphones','#22d3ee'],
