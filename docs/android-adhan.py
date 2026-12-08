@@ -2339,6 +2339,316 @@ public class RqAdhanPlugin extends Plugin {{
         ret.put("armed", armed);
         call.resolve(ret);
     }}
+
+    /* ——— تنزيل التلاوات للاستماع بلا إنترنت ——— */
+
+    @PluginMethod
+    public void dlStart(PluginCall call) {{
+        String reciter = call.getString("reciter", "");
+        Integer bitrate = call.getInt("bitrate", 64);
+        Integer from = call.getInt("from", 1);
+        Integer to = call.getInt("to", 6236);
+        Boolean wifi = call.getBoolean("wifi", Boolean.TRUE);
+        String err = RqOffline.start(getContext(), reciter,
+            bitrate == null ? 64 : bitrate, from == null ? 1 : from, to == null ? 6236 : to,
+            wifi == null || wifi);
+        JSObject ret = new JSObject();
+        ret.put("error", err);
+        call.resolve(ret);
+    }}
+
+    @PluginMethod
+    public void dlStatus(PluginCall call) {{
+        JSObject ret = new JSObject();
+        ret.put("running", RqOffline.running);
+        ret.put("done", RqOffline.done);
+        ret.put("total", RqOffline.total);
+        ret.put("bytes", RqOffline.bytes);
+        ret.put("error", RqOffline.err);
+        ret.put("reciter", RqOffline.rec);
+        ret.put("bitrate", RqOffline.bit);
+        call.resolve(ret);
+    }}
+
+    @PluginMethod
+    public void dlCancel(PluginCall call) {{
+        RqOffline.stop = true;
+        call.resolve();
+    }}
+
+    @PluginMethod
+    public void dlHave(PluginCall call) {{
+        Context c = getContext();
+        String reciter = call.getString("reciter", "");
+        Integer bitrate = call.getInt("bitrate", 64);
+        Integer from = call.getInt("from", 1);
+        Integer to = call.getInt("to", 6236);
+        int b = bitrate == null ? 64 : bitrate;
+        int f0 = from == null ? 1 : from;
+        int t0 = to == null ? 6236 : to;
+        JSObject ret = new JSObject();
+        ret.put("count", RqOffline.haveCount(c, reciter, b, f0, t0));
+        ret.put("bytes", RqOffline.haveBytes(c, reciter, b, f0, t0));
+        call.resolve(ret);
+    }}
+
+    @PluginMethod
+    public void dlPath(PluginCall call) {{
+        Integer bitrate = call.getInt("bitrate", 64);
+        Integer n = call.getInt("n", 0);
+        JSObject ret = new JSObject();
+        ret.put("path", RqOffline.existingPath(getContext(), call.getString("reciter", ""),
+            bitrate == null ? 64 : bitrate, n == null ? 0 : n));
+        call.resolve(ret);
+    }}
+
+    @PluginMethod
+    public void dlDelete(PluginCall call) {{
+        Integer bitrate = call.getInt("bitrate", 64);
+        Integer from = call.getInt("from", 1);
+        Integer to = call.getInt("to", 6236);
+        JSObject ret = new JSObject();
+        ret.put("deleted", RqOffline.delete(getContext(), call.getString("reciter", ""),
+            bitrate == null ? 64 : bitrate, from == null ? 1 : from, to == null ? 6236 : to));
+        call.resolve(ret);
+    }}
+
+    @PluginMethod
+    public void dlList(PluginCall call) {{
+        Integer bitrate = call.getInt("bitrate", 64);
+        JSArray a = new JSArray();
+        org.json.JSONArray src = RqOffline.list(getContext(), call.getString("reciter", ""),
+            bitrate == null ? 64 : bitrate);
+        for (int i = 0; i < src.length(); i++) a.put(src.optInt(i));
+        JSObject ret = new JSObject();
+        ret.put("items", a);
+        call.resolve(ret);
+    }}
+
+    @PluginMethod
+    public void dlSpace(PluginCall call) {{
+        JSObject ret = new JSObject();
+        ret.put("free", RqOffline.freeBytes(getContext()));
+        ret.put("wifi", RqOffline.onWifi(getContext()));
+        call.resolve(ret);
+    }}
+}}
+"""
+
+RQ_OFFLINE = """package {package};
+
+import android.content.Context;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
+import android.os.StatFs;
+
+import org.json.JSONObject;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+
+/* تنزيل التلاوات إلى مساحة التطبيق الخاصة ليُسمَع المصحف بلا إنترنت.
+   لا يحتاج أي صلاحية: الملفات داخل مساحة التطبيق، والحد الحقيقي هو مساحة الهاتف. */
+public class RqOffline {{
+    static final String BASE = "https://cdn.islamic.network/quran/audio/";
+    static final long MIN_FREE = 25L * 1024L * 1024L;
+
+    static File root(Context c) {{
+        return new File(c.getFilesDir(), "quran");
+    }}
+
+    static String safe(String s) {{
+        if (s == null) return "";
+        return s.replaceAll("[^A-Za-z0-9._-]", "");
+    }}
+
+    static File fileFor(Context c, String reciter, int bitrate, int n) {{
+        return new File(new File(new File(root(c), safe(reciter)), String.valueOf(bitrate)), n + ".mp3");
+    }}
+
+    static File existing(Context c, String reciter, int bitrate, int n) {{
+        File f = fileFor(c, reciter, bitrate, n);
+        return f.isFile() && f.length() > 1000L ? f : null;
+    }}
+
+    static String existingPath(Context c, String reciter, int bitrate, int n) {{
+        File f = existing(c, reciter, bitrate, n);
+        return f == null ? "" : f.getAbsolutePath();
+    }}
+
+    static int haveCount(Context c, String reciter, int bitrate, int from, int to) {{
+        int k = 0;
+        for (int n = from; n <= to; n++) if (existing(c, reciter, bitrate, n) != null) k++;
+        return k;
+    }}
+
+    static long haveBytes(Context c, String reciter, int bitrate, int from, int to) {{
+        long s = 0L;
+        for (int n = from; n <= to; n++) {{
+            File f = existing(c, reciter, bitrate, n);
+            if (f != null) s += f.length();
+        }}
+        return s;
+    }}
+
+    static long freeBytes(Context c) {{
+        try {{
+            StatFs st = new StatFs(c.getFilesDir().getAbsolutePath());
+            return st.getAvailableBytes();
+        }} catch (Exception e) {{
+            return -1L;
+        }}
+    }}
+
+    static boolean onWifi(Context c) {{
+        try {{
+            ConnectivityManager cm = (ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return false;
+            NetworkInfo ni = cm.getActiveNetworkInfo();
+            if (ni == null || !ni.isConnected()) return false;
+            int t = ni.getType();
+            return t == ConnectivityManager.TYPE_WIFI || t == ConnectivityManager.TYPE_ETHERNET;
+        }} catch (Exception e) {{
+            return false;
+        }}
+    }}
+
+    /* تنزيل واحد في المرة، والحالة تُقرأ من الواجهة كل ثانية */
+    static volatile boolean running = false;
+    static volatile boolean stop = false;
+    static volatile int done = 0;
+    static volatile int total = 0;
+    static volatile long bytes = 0L;
+    static volatile String err = "";
+    static volatile String rec = "";
+    static volatile int bit = 0;
+
+    static JSONObject status() {{
+        JSONObject o = new JSONObject();
+        try {{
+            o.put("running", running);
+            o.put("done", done);
+            o.put("total", total);
+            o.put("bytes", bytes);
+            o.put("error", err);
+            o.put("reciter", rec);
+            o.put("bitrate", bit);
+        }} catch (Exception e) {{
+        }}
+        return o;
+    }}
+
+    static String start(final Context c, final String reciter, final int bitrate,
+                        final int from, final int to, final boolean wifiOnly) {{
+        if (running) return "running";
+        if (wifiOnly && !onWifi(c)) return "wifi";
+        long free = freeBytes(c);
+        if (free >= 0 && free < MIN_FREE) return "space";
+        running = true;
+        stop = false;
+        err = "";
+        rec = reciter;
+        bit = bitrate;
+        done = 0;
+        bytes = 0L;
+        total = to - from + 1;
+        new Thread(new Runnable() {{
+            public void run() {{
+                try {{
+                    for (int n = from; n <= to; n++) {{
+                        if (stop) break;
+                        if (existing(c, reciter, bitrate, n) != null) {{ done++; continue; }}
+                        long fr = freeBytes(c);
+                        if (fr >= 0 && fr < MIN_FREE) {{ err = "space"; break; }}
+                        if (get(c, reciter, bitrate, n)) {{
+                            File f = fileFor(c, reciter, bitrate, n);
+                            bytes += f.length();
+                            done++;
+                        }}
+                    }}
+                }} catch (Exception e) {{
+                    err = "net";
+                }} finally {{
+                    running = false;
+                }}
+            }}
+        }}).start();
+        return "";
+    }}
+
+    static boolean get(Context c, String reciter, int bitrate, int n) {{
+        HttpURLConnection conn = null;
+        InputStream in = null;
+        FileOutputStream out = null;
+        File tmp = null;
+        try {{
+            URL u = new URL(BASE + bitrate + "/" + safe(reciter) + "/" + n + ".mp3");
+            conn = (HttpURLConnection) u.openConnection();
+            conn.setConnectTimeout(20000);
+            conn.setReadTimeout(60000);
+            conn.setRequestProperty("User-Agent", "rafeeq-al-qalb");
+            if (conn.getResponseCode() != 200) return false;
+            File f = fileFor(c, reciter, bitrate, n);
+            File dir = f.getParentFile();
+            if (dir != null && !dir.isDirectory() && !dir.mkdirs()) return false;
+            tmp = new File(f.getAbsolutePath() + ".part");
+            out = new FileOutputStream(tmp);
+            in = conn.getInputStream();
+            byte[] buf = new byte[16384];
+            int r;
+            while ((r = in.read(buf)) > 0) {{
+                if (stop) break;
+                out.write(buf, 0, r);
+            }}
+            out.flush();
+            out.close();
+            out = null;
+            in.close();
+            in = null;
+            if (stop) {{
+                tmp.delete();
+                return false;
+            }}
+            boolean ok = tmp.renameTo(f);
+            tmp = null;
+            return ok;
+        }} catch (Exception e) {{
+            return false;
+        }} finally {{
+            try {{ if (out != null) out.close(); }} catch (Exception e) {{}}
+            try {{ if (in != null) in.close(); }} catch (Exception e) {{}}
+            try {{ if (conn != null) conn.disconnect(); }} catch (Exception e) {{}}
+            try {{ if (tmp != null && tmp.exists()) tmp.delete(); }} catch (Exception e) {{}}
+        }}
+    }}
+
+    static org.json.JSONArray list(Context c, String reciter, int bitrate) {{
+        org.json.JSONArray a = new org.json.JSONArray();
+        File dir = new File(new File(root(c), safe(reciter)), String.valueOf(bitrate));
+        File[] fs = dir.listFiles();
+        if (fs == null) return a;
+        for (int i = 0; i < fs.length; i++) {{
+            String nm = fs[i].getName();
+            if (!nm.endsWith(".mp3") || fs[i].length() < 1000L) continue;
+            try {{
+                a.put(Integer.parseInt(nm.substring(0, nm.length() - 4)));
+            }} catch (Exception e) {{
+            }}
+        }}
+        return a;
+    }}
+
+    static int delete(Context c, String reciter, int bitrate, int from, int to) {{
+        int k = 0;
+        for (int n = from; n <= to; n++) {{
+            File f = fileFor(c, reciter, bitrate, n);
+            if (f.isFile() && f.delete()) k++;
+        }}
+        return k;
+    }}
 }}
 """
 
@@ -3048,6 +3358,7 @@ def main():
         "AdhanService.java": SERVICE,
         "RqReminders.java": REMINDERS,
         "RqTts.java": TTS,
+        "RqOffline.java": RQ_OFFLINE,
         "ReminderAlarmReceiver.java": REMINDER_RECEIVER,
         "RqSilence.java": RQ_SILENCE,
         "SilenceEndReceiver.java": SILENCE_RECEIVER,

@@ -328,6 +328,7 @@ const SECTIONS=[
   ['zakat.html','الزكاة والصدقات','heart','#f59e0b'],
   ['khatma.html','مخطط الختمة','bookmark','#22c55e'],
   ['radios.html','إذاعات القرآن','radio','#3b82f6'],
+  ['offline.html','الاستماع بدون إنترنت','headphones','#22d3ee'],
   ['library.html','المكتبة الإسلامية','library','#2dd4bf'],
   ['nafha.html','نفحات اليوم','sun','#fbbf24'],
   ['asma.html','أسماء الله الحسنى','star','#facc15'],

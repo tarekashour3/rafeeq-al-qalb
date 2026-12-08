@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>رَفِيقُ الْقَلْبِ — الاستماع بدون إنترنت</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png">
+<link rel="stylesheet" href="css/audit-fixes.css">
+<style>
+  .topbar .title{font-size:.92rem;line-height:1.35}
+  .sgroup{padding:0;overflow:hidden}
+  .srow{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 14px;border-bottom:1px solid var(--gold-faint);width:100%;background:none;color:var(--ink);font-family:inherit;font-size:inherit;text-align:right}
+  .srow:last-child{border-bottom:0}
+  .srow .main{flex:1;min-width:0}
+  .srow .main b{font-size:.92rem;display:block}
+  .srow .main .faint{display:block;line-height:1.6}
+  .pad{padding:8px 14px 12px}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="topbar"></header>
+  <div class="muted" style="margin:8px 0">نزّل تلاوة القارئ مرة واحدة، واسمعها بعدها في أي وقت بلا إنترنت. الملفات تُحفظ داخل التطبيق ولا تحتاج أي صلاحية.</div>
+
+  <div class="card hidden" id="noApp">
+    <h3><span class="n">!</span> التنزيل داخل التطبيق فقط</h3>
+    <div class="faint">هذه الصفحة تنزّل التلاوات إلى ذاكرة الهاتف، وهذا يحتاج تطبيق أندرويد. في المتصفح يعمل الاستماع بالبث مع اتصال بالإنترنت.</div>
+  </div>
+
+  <div class="card gold hidden" id="progCard">
+    <h3><span class="n">↓</span> <span id="progTitle">جارٍ التنزيل</span></h3>
+    <div class="faint" id="progLine">—</div>
+    <div style="height:8px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden;margin:10px 0">
+      <div id="progBar" style="height:100%;width:0%;background:var(--gold);transition:width .3s"></div>
+    </div>
+    <button class="chip" id="progCancel">إيقاف التنزيل</button>
+  </div>
+
+  <div class="card sgroup">
+    <div class="srow"><span class="main"><b>الجودة</b><span class="faint" id="qHint">٦٤ يعطي نصف الحجم — موصى به</span></span></div>
+    <div class="pad chips" id="qChips">
+      <button class="chip on" data-b="64">٦٤</button>
+      <button class="chip" data-b="128">١٢٨</button>
+    </div>
+    <div class="srow"><span class="main"><b>نزّل على الواي فاي فقط</b><span class="faint">حتى لا يستهلك باقة الهاتف</span></span><label class="sw"><input type="checkbox" id="wifiSw" aria-label="الواي فاي فقط"><i></i></label></div>
+    <div class="pad faint" id="spaceTxt"></div>
+  </div>
+
+  <h3 style="margin:16px 0 8px"><span class="n">١</span> اختر القارئ</h3>
+  <div id="recList"></div>
+
+  <h3 style="margin:16px 0 8px"><span class="n">٢</span> أو نزّل سورة واحدة</h3>
+  <input type="text" id="q" placeholder="ابحث باسم السورة" style="margin-bottom:8px">
+  <div class="card sgroup" id="surahList"></div>
+</div>
+<script src="js/core.js"></script>
+<script src="js/reciters.js"></script>
+<script src="js/offline.js"></script>
+<script>RQ.chrome('sections.html','الاستماع بدون إنترنت','نزّل التلاوة مرة واسمعها دائمًا');</script>
+</body>
+</html>

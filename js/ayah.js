@@ -132,17 +132,35 @@ function stopAyah(){
 function playAyah(){
   const b=document.getElementById('bListen');
   const url=audioUrl(cur.s,cur.a);
-  /* داخل التطبيق: مشغّل أندرويد الأصلي، لأن مشغّل الويب فيو قد لا يصدر صوتًا */
-  if(window.rqPlay&&window.rqPlay(url,100)){
-    nativePlaying=true;
+  const go=(src)=>{
+    /* داخل التطبيق: مشغّل أندرويد الأصلي، لأن مشغّل الويب فيو قد لا يصدر صوتًا */
+    if(window.rqPlay&&window.rqPlay(src,100)){
+      nativePlaying=true;
+      b.innerHTML=`<svg viewBox="0 0 24 24">${RQ.I.pause}</svg>إيقاف`;
+      return;
+    }
+    audio=new Audio(src);
     b.innerHTML=`<svg viewBox="0 0 24 24">${RQ.I.pause}</svg>إيقاف`;
+    audio.onended=()=>{b.innerHTML=`<svg viewBox="0 0 24 24">${RQ.I.playtri}</svg>استماع`;audio=null};
+    audio.onerror=()=>{toast('تعذّر تشغيل التلاوة. يتطلب اتصالًا بالإنترنت.');b.innerHTML=`<svg viewBox="0 0 24 24">${RQ.I.playtri}</svg>استماع`;audio=null};
+    audio.play().catch(()=>{toast('تعذّر تشغيل التلاوة');audio=null});
+  };
+  /* الملف المنزَّل أولًا، والبث فقط إذا لا يوجد نسخة على الهاتف */
+  let P=null;
+  try{ P=(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.RqAdhan)||null; }catch(e){ P=null; }
+  if(P&&P.dlPath){
+    const n=globalNo(cur.s,cur.a), r=REC[recIdx()];
+    let dlBit=64;
+    try{ const v=localStorage.getItem('rq_dl_bit'); if(v) dlBit=+v||64; }catch(e){}
+    const ask=(bit)=>P.dlPath({reciter:r[0],bitrate:bit,n:n}).then(x=>(x&&x.path)||'').catch(()=>'');
+    ask(dlBit).then(p=>{
+      if(p){ go(p); return; }
+      if(dlBit===r[1]){ go(url); return; }
+      ask(r[1]).then(p2=>go(p2||url)).catch(()=>go(url));
+    }).catch(()=>go(url));
     return;
   }
-  audio=new Audio(url);
-  b.innerHTML=`<svg viewBox="0 0 24 24">${RQ.I.pause}</svg>إيقاف`;
-  audio.onended=()=>{b.innerHTML=`<svg viewBox="0 0 24 24">${RQ.I.playtri}</svg>استماع`;audio=null};
-  audio.onerror=()=>{toast('تعذّر تشغيل التلاوة. يتطلب اتصالًا بالإنترنت.');b.innerHTML=`<svg viewBox="0 0 24 24">${RQ.I.playtri}</svg>استماع`;audio=null};
-  audio.play().catch(()=>{toast('تعذّر تشغيل التلاوة');audio=null});
+  go(url);
 }
 function listen(){
   const b=document.getElementById('bListen');
