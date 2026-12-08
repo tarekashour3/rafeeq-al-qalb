@@ -2956,6 +2956,36 @@ def fail(msg):
     sys.exit(1)
 
 
+def write_build_info():
+    """رقم البناء داخل النسخة: المفتاح والالتزام والتاريخ، ليُعرف أي نسخة على الهاتف."""
+    try:
+        key = ""
+        try:
+            with open(CONFIG, encoding="utf-8") as fh:
+                key = json.load(fh).get("rqBuild") or ""
+        except Exception:
+            key = ""
+        sha = ""
+        try:
+            import subprocess
+            sha = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT,
+                                          stderr=subprocess.DEVNULL).decode("utf-8").strip()
+        except Exception:
+            sha = ""
+        import datetime
+        info = {"key": key, "sha": sha,
+                "date": datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M")}
+        www = os.path.join(ROOT, "www")
+        if not os.path.isdir(www):
+            print("android-adhan: no www dir, build info skipped")
+            return
+        with open(os.path.join(www, "build.json"), "w", encoding="utf-8") as fh:
+            json.dump(info, fh, ensure_ascii=False)
+        print("android-adhan: build info " + json.dumps(info, ensure_ascii=False))
+    except Exception as e:
+        print("android-adhan: build info skipped (" + str(e) + ")")
+
+
 def main():
     if not os.path.isfile(MANIFEST):
         fail("manifest not found: " + MANIFEST)
@@ -3034,6 +3064,7 @@ def main():
         if perm not in check:
             fail("verification failed, missing " + perm)
     print("android-adhan: verified permissions and components in the generated manifest")
+    write_build_info()
     patch_signing()
 
 

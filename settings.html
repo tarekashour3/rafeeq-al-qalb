@@ -372,8 +372,24 @@ const _b=setInterval(()=>{if(REM.dlist){draw();clearInterval(_b)}},300);
 /* ---- new: reciter, share, feedback, backup, reset, version ---- */
 const SITE='https://tarekashour3.github.io/rafeeq-al-qalb/';
 const CONTACT={name:'رفيق القلب',email:'rafeeqalqalb.app@gmail.com',whatsapp:'201228331367'};  /* one place to change — international form, no plus, no leading zero */
-const APP_VERSION='2.1 — ٥ ديسمبر ٢٠٢٦';
-document.getElementById('verTxt').textContent=APP_VERSION;
+/* رقم البناء الحقيقي: من build.json داخل نسخة التطبيق، وإلا من إصدار كاش الموقع.
+   كان مكتوبًا بيد فلا يُعرف أي نسخة على الهاتف. */
+const APP_VERSION='2.1';
+(function(){
+ const el=document.getElementById('verTxt'); if(!el) return;
+ const ar=n=>(window.RQ&&RQ.AR)?RQ.AR(n):String(n);
+ const put=t=>{el.textContent=t};
+ put(APP_VERSION);
+ fetch('build.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(function(b){
+   if(!b||!b.key) throw new Error('none');
+   put(APP_VERSION+' · بناء '+b.key+(b.sha?' · '+b.sha:'')+(b.date?' · '+b.date:''));
+ }).catch(function(){
+   fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(function(t){
+     const m=/rafeeq-v(\d+)/.exec(t||'');
+     put(APP_VERSION+(m?' · تحديث '+ar(m[1]):''));
+   }).catch(function(){});
+ });
+})();
 (function(){const sel=document.getElementById('reciterSel'),R=window.RECITERS||[];
  R.forEach(r=>{const o=document.createElement('option');o.value=r[0];o.textContent=r[2];sel.appendChild(o)});
  const cur=JSON.parse(localStorage.getItem('rq_reciter')||'null');
