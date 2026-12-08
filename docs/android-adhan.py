@@ -499,6 +499,11 @@ public class RqAdhan {{
 
     static void notifyPrayer(Context c, String name) {{
         ensureChannel(c);
+        /* ختم وقت آخر إشعار في مخزن التذكيرات نفسه، فتعرف جدولة التذكيرات
+           كم مضى على آخر ما وصله. */
+        c.getSharedPreferences("rq_reminders", Context.MODE_PRIVATE).edit()
+            .putLong("lastFire", System.currentTimeMillis()).apply();
+
         /* «تجربة» ليست أذانًا حقيقيًا فلا تكتب فوق سجل آخر أذان انطلق */
         if (name != null && !"تجربة".equals(name)) note(c, "fire", name);
         String body = name == null || name.length() == 0 ? "حان الآن وقت الصلاة" : "حان الآن وقت صلاة " + name;
@@ -710,6 +715,11 @@ public class RqAdhan {{
     static void notifyReminder(Context c, String title, String body, int id, String sub,
                                String type, String emoji, String desc, String page) {{
         ensureChannel(c);
+        /* ختم وقت آخر إشعار في مخزن التذكيرات نفسه، فتعرف جدولة التذكيرات
+           كم مضى على آخر ما وصله. */
+        c.getSharedPreferences("rq_reminders", Context.MODE_PRIVATE).edit()
+            .putLong("lastFire", System.currentTimeMillis()).apply();
+
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
         String t = title == null ? "" : title;
@@ -3561,6 +3571,26 @@ public class RqReminders {{
         return m < 1 ? 0 : m;
     }}
 
+    /* فاصل أدنى بين أي إشعارين: التذكيرات المتكررة لا تصل فوق بعضها.
+       وكانت «ذكر» و«اقرأ ولو آية» تُسلَّح في اللحظة نفسها فتصلان معًا. */
+    static final long GAP_MS = 3 * 60000L;
+
+    static long lastFire(Context c) {{
+        return prefs(c).getLong("lastFire", 0L);
+    }}
+
+    static boolean tooSoon(Context c) {{
+        return System.currentTimeMillis() - lastFire(c) < GAP_MS;
+    }}
+
+    /* كل عائلة متكررة تُزاح عن الأخرى بثلاث دقائق، فلا تتقاطع أبدًا */
+    static long stagger(String kind) {{
+        if ("ayah".equals(kind)) return GAP_MS;
+        if ("memo".equals(kind)) return 2 * GAP_MS;
+        if ("voice".equals(kind)) return 3 * GAP_MS;
+        return 0L;
+    }}
+
     static boolean on(Context c, String kind) {{
         return part(c, kind).optBoolean("on", false) && every(c, kind) > 0;
     }}
@@ -3617,7 +3647,7 @@ public class RqReminders {{
         if (!on(c, kind)) return;
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
-        long at = System.currentTimeMillis() + every(c, kind) * 60000L;
+        long at = System.currentTimeMillis() + every(c, kind) * 60000L + stagger(kind);
         PendingIntent p = pi(c, kind);
         try {{
             boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
@@ -3811,6 +3841,9 @@ public class RqReminders {{
     }}
 
     static void fire(Context c, String kind) {{
+        /* إن وصل إشعار قبل أقل من ثلاث دقائق نؤجّل هذا إلى الدورة القادمة
+           بدل أن يظهر فوقه */
+        if (tooSoon(c)) {{ arm(c, kind); return; }}
         JSONArray pool = pool(c, kind);
         if (pool.length() > 0 && !inQuiet(c)) {{
             int idx = prefs(c).getInt("idx_" + kind, 0) % pool.length();

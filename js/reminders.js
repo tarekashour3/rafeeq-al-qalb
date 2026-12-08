@@ -156,7 +156,15 @@ function subEvery(m){
  if(m===120) return 'كل ساعتين';
  return 'كل '+RQ.AR(m)+' دقيقة';
 }
+/* فاصل ثلاث دقائق بين أي تذكيرين: المتأخر يُترك لدورته القادمة
+   بدل أن يصل فوق الإشعار السابق. */
+function gapBusy(){
+ const GAP=3*60000;
+ let lastN=0; try{lastN=parseInt(localStorage.getItem('rq_lastNotify')||'0',10)||0}catch(e){}
+ return (Date.now()-lastN) < GAP;
+}
 function notify(title,body,sub){
+ try{localStorage.setItem('rq_lastNotify',String(Date.now()))}catch(e){}
  const line=sub?('\n'+sub):'';
  if('Notification' in window && Notification.permission==='granted'){
   try{new Notification(title,{body:body+line});return}catch(e){}
@@ -169,6 +177,7 @@ function alertMode(){const p=cfg().pattern||'sound_vibrate';return p==='sound'?'
 /* --- تذكير نصي بذكر --- */
 function fireDhikr(){
  const c=cfg(); if(!c.master||!c.dhikr.on||!DLIST) return;
+ if(gapBusy()) return;
  const ids=c.dhikr.adhkar||DLIST.map(x=>x.id);
  /* اختيار قديم من القائمة السابقة قد لا يطابق الجديدة: نرجع للقائمة كلها بدل الصمت */
  let pool=DLIST.filter(x=>ids.includes(x.id)); if(!pool.length) pool=DLIST.slice();
@@ -193,6 +202,7 @@ function shortAyahs(){
 }
 function fireAyah(){
  const c=cfg(); if(!c.master||!c.ayah.on||!Q) return;
+ if(gapBusy()) return;
  const pool=shortAyahs(); if(!pool.length) return;
  let pick;
  if(c.ayah.method==='wird'){
@@ -207,6 +217,7 @@ function fireAyah(){
 /* --- تذكير صوتي (TTS) --- */
 function fireVoice(){
  const c=cfg(); if(!c.master||!c.voice.on||!DLIST) return;
+ if(gapBusy()) return;
  let pool=DLIST.filter(x=>c.voice.adhkar.includes(x.id)); if(!pool.length) pool=DLIST.slice();
  rot.voice=(rot.voice+1)%pool.length;
  speak(pool[rot.voice].t, pool[rot.voice].f || "");

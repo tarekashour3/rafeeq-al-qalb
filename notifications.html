@@ -579,11 +579,11 @@ function __rqLocalAyah(ref,cb){
 function testAyah(){
   saveAll();
   __rqLocalAyah(Math.floor(Math.random()*6236)+1,function(loc){
-    if(loc){ SakinaReminders.notify("اقرأ ولو آية ",loc.text+" ﴿"+loc.num+"﴾ — سورة "+loc.name); return; }
+    if(loc){ SakinaReminders.notify("اقرأ ولو آية ",loc.text+" ﴿"+loc.num+"﴾ — سورة "+loc.name,true); return; }
   fetch("https://api.alquran.cloud/v1/ayah/"+(Math.floor(Math.random()*6236)+1)+"/quran-uthmani")
     .then(function(r){return r.json()}).then(function(j){
       if(!j||j.code!==200)throw 0;
-      SakinaReminders.notify("اقرأ ولو آية ",j.data.text+" ﴿"+j.data.numberInSurah+"﴾ — سورة "+j.data.surah.name.replace(/سُورَةُ /,""));
+      SakinaReminders.notify("اقرأ ولو آية ",j.data.text+" ﴿"+j.data.numberInSurah+"﴾ — سورة "+j.data.surah.name.replace(/سُورَةُ /,""),true);
     }).catch(function(){toast("تعذر جلب الآية — تحقق من الاتصال")});
   });
 }
@@ -627,7 +627,7 @@ function testSalawat(){
 }
 function testAdhanMsg(){
   var m=SakinaReminders.ADHAN_MSGS[Math.floor(Math.random()*SakinaReminders.ADHAN_MSGS.length)];
-  SakinaReminders.notify("بعد الأذان ",m);
+  SakinaReminders.notify("بعد الأذان ",m,true);
 }
 paint();
 </script>

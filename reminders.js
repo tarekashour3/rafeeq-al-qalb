@@ -174,7 +174,15 @@
   }
   function wasFired(id) { return firedLog().ids.indexOf(id) !== -1; }
 
+  /* فاصل ثلاث دقائق بين أي إشعارين من التطبيق */
+  function gapBusy() {
+    var GAP = 3 * 60000;
+    var lastN = 0;
+    try { lastN = parseInt(localStorage.getItem("rq_lastNotify") || "0", 10) || 0; } catch (e) {}
+    return (Date.now() - lastN) < GAP;
+  }
   function notify(title, body) {
+    try { localStorage.setItem("rq_lastNotify", String(Date.now())); } catch (e) {}
     var c = load();
     alertStyle(c);
     // داخل تطبيق أندرويد: إشعار نظام حقيقي عبر الجسر الأصلي (WebView لا يدعم Notification)
@@ -293,6 +301,7 @@
     return true;
   }
   function fireDhikr(c) {
+    if (gapBusy()) return;
     var list = c.adhkar.filter(function (i) { return DHIKR_LIST[i]; });
     if (!list.length) list = DHIKR_LIST.map(function (_, i) { return i; });
     var d;
@@ -321,6 +330,7 @@
     rqQuranLoad.then(use);
   }
   function fireAyah(c) {
+    if (gapBusy()) return;
     var ref;
     if (c.ayahMode === "seq") { ref = (ayahSeq % 6236) + 1; ayahSeq++; }
     else ref = Math.floor(Math.random() * 6236) + 1;
@@ -392,7 +402,7 @@
           }
         } catch (e) {}
       }
-      if (mNow >= hm(t)) { markFired(s.id); notify(s.title, s.body); }
+      if (mNow >= hm(t)) { if (gapBusy()) return; markFired(s.id); notify(s.title, s.body); }
     });
 
     // 3) الصيام — تنبيه مغرب الأحد والأربعاء، ومساء ما قبل الأيام البيض
@@ -422,14 +432,14 @@
         PRAYERS.forEach(function (p) {
           if (!pt.times[p]) return;
           var t = hm(pt.times[p]);
-          if (c2.afterAdhanOn && m2 >= t + 5 && !wasFired("adhan-" + p)) {
+          if (c2.afterAdhanOn && m2 >= t + 5 && !wasFired("adhan-" + p) && !gapBusy()) {
             markFired("adhan-" + p);
             var msg = ADHAN_MSGS[adhanMsgIdx % ADHAN_MSGS.length];
             adhanMsgIdx++;
             try { localStorage.setItem("sakinaRemAdhanMsg", String(adhanMsgIdx)); } catch (e) {}
             notify("بعد أذان " + PRAYER_AR[p] + " 🕌", msg);
           }
-          if (c2.afterPrayerOn && m2 >= t + 20 && !wasFired("after-" + p)) {
+          if (c2.afterPrayerOn && m2 >= t + 20 && !wasFired("after-" + p) && !gapBusy()) {
             markFired("after-" + p);
             notify("أذكار ما بعد الصلاة 📿", AFTER_PRAYER_BODY);
           }
@@ -456,6 +466,7 @@
     DHIKR_LIST: DHIKR_LIST,
     ADHAN_MSGS: ADHAN_MSGS,
     load: load, save: save, fire: fire, notify: notify,
+    fireDhikr: fireDhikr, fireAyah: fireAyah,
     requestPermission: requestPermission,
     ensurePrayerTimes: ensurePrayerTimes
   };
