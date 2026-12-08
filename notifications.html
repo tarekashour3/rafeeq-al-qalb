@@ -138,6 +138,34 @@
 .rqhu-t{font-size:13.5px;font-weight:800;color:var(--gold-light)}
 .rqhu-b{font-size:12.5px;color:var(--text-cream);margin-top:3px;line-height:1.7;font-family:'Amiri',serif}
 .rqhu-x{background:none;border:none;color:var(--text-muted);font-size:15px;cursor:pointer;padding:0 2px;flex:none}
+/* ورقة تخصيص الأذكار الصوتية: قائمة قابلة للتمرير، معاينة صوتية لكل ذكر */
+.dsheet{position:fixed;inset:0;z-index:80;display:none}
+.dsheet.open{display:block}
+.dsheet-bg{position:absolute;inset:0;background:rgba(0,0,0,.62)}
+.dsheet-panel{position:absolute;left:0;right:0;bottom:0;max-height:88vh;display:flex;flex-direction:column;
+  background:var(--silk-black);border:1px solid rgba(var(--gold-rgb),.55);border-bottom:none;
+  border-radius:22px 22px 0 0;box-shadow:0 -12px 30px rgba(0,0,0,.6)}
+.dsheet-grab{width:52px;height:4px;border-radius:3px;background:rgba(var(--gold-rgb),.45);margin:8px auto 2px;flex:none}
+.dsheet-head{display:flex;align-items:flex-start;gap:10px;padding:6px 16px 10px;border-bottom:1px solid rgba(var(--gold-rgb),.18);flex:none}
+.dsheet-clear{background:none;border:none;color:var(--gold-main);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;padding:4px 0;flex:none}
+.dsheet-hx{flex:1;text-align:right;min-width:0}
+.dsheet-t{font-size:14px;font-weight:800;color:var(--gold-light)}
+.dsheet-s{font-size:10.5px;color:var(--text-muted);margin-top:3px;line-height:1.7}
+.dsheet-list{overflow:auto;padding:4px 16px 10px;flex:1}
+.dsheet-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px dashed rgba(var(--gold-rgb),.14)}
+.dsheet-row:last-child{border-bottom:none}
+.dsheet-row .dtx{flex:1;min-width:0;text-align:right}
+.dsheet-row .dt1{font-family:'Amiri',serif;font-size:14.5px;line-height:1.85;color:var(--text-cream)}
+.dsheet-row .dcat{font-size:10.5px;color:var(--gold-main);margin-top:3px}
+.dplay{width:34px;height:34px;border-radius:50%;border:none;flex:none;
+  background:linear-gradient(180deg,var(--gold-light),var(--gold-main));color:var(--silk-black);
+  display:flex;align-items:center;justify-content:center;cursor:pointer}
+.dplay svg{width:14px;height:14px;fill:currentColor;stroke:none}
+.dchk{accent-color:var(--gold-main);width:19px;height:19px;flex:none}
+.dsheet-foot{padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid rgba(var(--gold-rgb),.2);flex:none}
+.dsheet-save{width:100%;padding:13px;border-radius:14px;border:none;cursor:pointer;font-family:inherit;
+  font-weight:800;font-size:14.5px;color:var(--silk-black);
+  background:linear-gradient(90deg,var(--gold-dark),var(--gold-main),var(--gold-light))}
 </style>
 </head>
 <body>
@@ -422,7 +450,47 @@ function buildDhikrList(){
   document.getElementById('dhikrCount').innerText=arNum(n)+" من "+arNum(SakinaReminders.DHIKR_LIST.length)+" أذكار مفعّلة";
   var _dn=document.getElementById('dhikrN'); if(_dn)_dn.innerText=arNum(n);
 }
-function toggleDhikrList(){document.getElementById('dhikrList').classList.toggle('open')}
+/* ورقة تخصيص الأذكار: معاينة صوتية لكل ذكر، وتحديد ما يُشغَّل منه */
+var __draft=null;
+function toggleDhikrList(){openDhikrSheet()}
+function openDhikrSheet(){
+  var c=SakinaReminders.load(); __draft=c.adhkar.slice();
+  renderSheet(); document.getElementById('dhikrSheet').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeDhikrSheet(){
+  document.getElementById('dhikrSheet').classList.remove('open');
+  document.body.style.overflow='';
+}
+function renderSheet(){
+  var L=SakinaReminders.DHIKR_LIST;
+  document.getElementById('dsCount').innerText=arNum(L.length);
+  document.getElementById('dsList').innerHTML=L.map(function(d,i){
+    return '<div class="dsheet-row">'+
+      '<input class="dchk" type="checkbox" '+(__draft.indexOf(i)!==-1?'checked':'')+' onchange="sheetToggle('+i+',this.checked)">'+
+      '<div class="dtx"><div class="dt1">'+d.b+'</div><div class="dcat">'+(d.c||"ذكر")+'</div></div>'+
+      '<button class="dplay" onclick="sheetPlay('+i+')" aria-label="استماع"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>'+
+    '</div>';
+  }).join('');
+}
+function sheetToggle(i,on){
+  var k=__draft.indexOf(i);
+  if(on&&k===-1)__draft.push(i);
+  if(!on&&k!==-1)__draft.splice(k,1);
+}
+function sheetClear(){__draft=[];renderSheet()}
+function sheetPlay(i){var d=SakinaReminders.DHIKR_LIST[i];if(d)rqVoice(d.f,d.b)}
+function sheetSave(){
+  if(!__draft.length){toast("اختر ذكرًا واحدًا على الأقل");return}
+  var c=SakinaReminders.load(); c.adhkar=__draft.slice(); SakinaReminders.save(c);
+  buildDhikrList(); closeDhikrSheet(); toast("حُفظت الأذكار: "+arNum(__draft.length));
+}
+/* زر الرجوع في الهاتف يغلق الورقة قبل أن يخرج من الصفحة */
+window.rqBackPage=function(){
+  var sh=document.getElementById('dhikrSheet');
+  if(sh&&sh.classList.contains('open')){closeDhikrSheet();return true}
+  return false;
+};
 function toggleDhikr(i,on){
   var c=SakinaReminders.load();
   var idx=c.adhkar.indexOf(i);
@@ -582,5 +650,21 @@ paint();
 /* إخفاء تنبيه "المتصفح" داخل تطبيق أندرويد، فما فيه لا ينطبق هناك */
 try{if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.RqAdhan){var _wn=document.getElementById('webLimitNote');if(_wn)_wn.style.display='none';}}catch(e){}
 </script>
+
+<div class="dsheet" id="dhikrSheet">
+  <div class="dsheet-bg" onclick="closeDhikrSheet()"></div>
+  <div class="dsheet-panel">
+    <div class="dsheet-grab"></div>
+    <div class="dsheet-head">
+      <button class="dsheet-clear" onclick="sheetClear()">إلغاء التحديد</button>
+      <div class="dsheet-hx">
+        <div class="dsheet-t">الأذكار الصوتية المتاحة (<span id="dsCount">١١</span>)</div>
+        <div class="dsheet-s">حدد الأذكار المراد سماعها، واستمع لكل ذكر بصوته</div>
+      </div>
+    </div>
+    <div class="dsheet-list" id="dsList"></div>
+    <div class="dsheet-foot"><button class="dsheet-save" onclick="sheetSave()">حفظ وإغلاق</button></div>
+  </div>
+</div>
 </body>
 </html>
