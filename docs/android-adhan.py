@@ -62,11 +62,15 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.webkit.ValueCallback;
+import android.webkit.WebView;
+import android.widget.Toast;
 
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {{
     private static final int RQ_PERMS = 4781;
+    private long rqLastBack = 0L;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {{
@@ -115,6 +119,36 @@ public class MainActivity extends BridgeActivity {{
         super.onNewIntent(intent);
         setIntent(intent);
         openPage(intent);
+    }}
+
+    /* زر الرجوع في الهاتف: كان يُغلق التطبيق من أي قسم. الآن يسأل الصفحة أولًا
+       (نافذة مفتوحة أو وجهة داخلية)، ثم يرجع في تاريخ التصفح، ويخرج فقط من
+       الصفحة الرئيسية بضغطتين مع رسالة. */
+    @Override
+    public void onBackPressed() {{
+        WebView wv = null;
+        try {{
+            if (getBridge() != null) wv = getBridge().getWebView();
+        }} catch (Exception e) {{
+        }}
+        if (wv == null) {{ super.onBackPressed(); return; }}
+        final WebView view = wv;
+        view.evaluateJavascript(
+            "(function(){{try{{return (window.rqBack&&window.rqBack())?'h':'p'}}catch(e){{return 'p'}}}})()",
+            new ValueCallback<String>() {{
+                @Override
+                public void onReceiveValue(String v) {{
+                    if (v != null && v.indexOf('h') >= 0) return;
+                    try {{
+                        if (view.canGoBack()) {{ view.goBack(); return; }}
+                    }} catch (Exception e) {{
+                    }}
+                    long now = System.currentTimeMillis();
+                    if (now - rqLastBack < 2500L) {{ finish(); return; }}
+                    rqLastBack = now;
+                    Toast.makeText(MainActivity.this, "اضغط رجوع مرة تانية للخروج", Toast.LENGTH_SHORT).show();
+                }}
+            }});
     }}
 
     /* الضغط على صف في مجموعة التذكيرات يفتح صفحته هو، لا الصفحة الأولى. */
