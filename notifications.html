@@ -313,7 +313,7 @@
       <span class="vtile vt-rose"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-9.5A3.8 3.8 0 0112 7a3.8 3.8 0 017 3.5C19 15.5 12 20 12 20z"/></svg></span>
       <div class="vtx">
         <div class="vt1">تذكير صوتي: «صلِّ على الحبيب»</div>
-        <div class="vt2">الصلاة على النبي ﷺ بصوت مسجَّل: اللهم صلِّ وسلم وبارك على نبينا محمد ﷺ</div>
+        <div class="vt2">الصلاة على النبي ﷺ بصوت مسجَّل: اللهم صلِّ وزد وبارك على نبينا محمد</div>
       </div>
       <label class="switch"><input type="checkbox" id="salawatSw" onchange="saveAll()"><span class="tr"></span></label>
     </div>
@@ -601,7 +601,7 @@ function testDhikr(){
   var list=c.adhkar.filter(function(i){return SakinaReminders.DHIKR_LIST[i]});
   if(!list.length)list=[0];
   var d=SakinaReminders.DHIKR_LIST[list[Math.floor(Math.random()*list.length)]];
-  rqHeadsUp(d.t,d.b);
+  rqHeadsUp("تذكير بذكر الله 🌿",d.b);
   rqVoice(d.f,d.b);
 }
 function testSalawat(){
