@@ -151,6 +151,25 @@ public class MainActivity extends BridgeActivity {{
             }});
     }}
 
+    /* أي زر صوت أثناء الأذان يوقفه (مثل قلب الهاتف). زر الطاقة لا نلمسه:
+       اعتراضه يكسر قفل الشاشة. */
+    @Override
+    public boolean dispatchKeyEvent(android.view.KeyEvent e) {{
+        try {{
+            if (e != null && e.getAction() == android.view.KeyEvent.ACTION_DOWN && RqFlip.active()) {{
+                int code = e.getKeyCode();
+                if (code == android.view.KeyEvent.KEYCODE_VOLUME_UP
+                        || code == android.view.KeyEvent.KEYCODE_VOLUME_DOWN
+                        || code == android.view.KeyEvent.KEYCODE_HEADSETHOOK) {{
+                    RqFlip.byUser();
+                    return true;
+                }}
+            }}
+        }} catch (Exception ex) {{
+        }}
+        return super.dispatchKeyEvent(e);
+    }}
+
     /* الضغط على صف في مجموعة التذكيرات يفتح صفحته هو، لا الصفحة الأولى. */
     private void openPage(Intent it) {{
         if (it == null) return;
@@ -1160,6 +1179,68 @@ public class BootReceiver extends BroadcastReceiver {{
 }}
 """
 
+RQ_FLIP = """package {package};
+
+import android.content.Context;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
+
+/** إسكات الأذان بقلب الهاتف على وجهه: نقرأ مستشعر التسارع أثناء التشغيل فقط،
+ *  وعندما يصبح الوجه لأسفل (z أقل من ‎-8.5) نوقف الصوت. لا صلاحية ولا خدمة دائمة. */
+public class RqFlip implements SensorEventListener {{
+    private static RqFlip cur = null;
+    private final SensorManager sm;
+    private final Sensor sensor;
+    private final Runnable onFlip;
+    private int down = 0;
+
+    private RqFlip(Context c, Runnable r) {{
+        sm = (SensorManager) c.getSystemService(Context.SENSOR_SERVICE);
+        sensor = sm == null ? null : sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+        onFlip = r;
+    }}
+
+    static void start(Context c, Runnable r) {{
+        stop();
+        try {{
+            RqFlip f = new RqFlip(c, r);
+            if (f.sensor == null) return;
+            if (f.sm.registerListener(f, f.sensor, SensorManager.SENSOR_DELAY_NORMAL)) cur = f;
+        }} catch (Exception e) {{
+        }}
+    }}
+
+    static void stop() {{
+        try {{ if (cur != null) cur.sm.unregisterListener(cur); }} catch (Exception e) {{ }}
+        cur = null;
+    }}
+
+    static boolean active() {{ return cur != null; }}
+
+    /** يُنادى من زر الصوت أو من القلب: يوقف المستشعر ثم ينفّذ الإيقاف. */
+    static void byUser() {{
+        RqFlip f = cur;
+        stop();
+        try {{ if (f != null && f.onFlip != null) f.onFlip.run(); }} catch (Exception e) {{ }}
+    }}
+
+    @Override
+    public void onSensorChanged(SensorEvent e) {{
+        try {{
+            float z = e.values[2];
+            if (z < -8.5f) {{ if (++down >= 2) byUser(); }} else down = 0;
+        }} catch (Exception ex) {{
+        }}
+    }}
+
+    @Override
+    public void onAccuracyChanged(Sensor s, int a) {{
+    }}
+}}
+"""
+
 RQ_SILENCE = """package {package};
 
 import android.app.AlarmManager;
@@ -1475,6 +1556,10 @@ public class AdhanService extends Service {{
             }});
             bumpAlarm(this);
             player.start();
+            RqFlip.start(this, new Runnable() {{ public void run() {{
+                try {{ if (player != null) player.stop(); }} catch (Exception e) {{ }}
+                stopSelf();
+            }} }});
             RqNowPlaying.show(this, RqAdhan.prefs(this).getString("mzName", ""));
             RqAdhan.note(this, "play", "ok");
         }} catch (Exception e) {{
@@ -1868,7 +1953,8 @@ public class RqAdhanPlugin extends Plugin {{
     private static boolean rqFocus = false;
     private static Context rqCtx = null;
 
-    private static void stopRqPlayer() {{
+    private static void stopRqPlayer() {
+        try {{ RqFlip.stop(); }} catch (Exception e) {{ }}{
         try {{
             if (rqPlayer != null) {{
                 rqPlayer.stop();
@@ -1941,6 +2027,7 @@ public class RqAdhanPlugin extends Plugin {{
             rqDur = mp.getDuration();
             mp.start();
             rqState = "started";
+            RqFlip.start(ctx, new Runnable() {{ public void run() {{ rqState = "stopped"; stopRqPlayer(); }} }});
             RqNowPlaying.show(ctx, rqName);
             r.put("ok", true);
             r.put("state", "started");
@@ -1991,7 +2078,7 @@ public class RqAdhanPlugin extends Plugin {{
                 public void onPrepared(MediaPlayer p) {{
                     rqState = "prepared";
                     try {{ rqDur = p.getDuration(); }} catch (Exception e) {{ }}
-                    try {{ p.start(); rqState = "started"; RqNowPlaying.show(ctx, rqName); }}
+                    try {{ p.start(); rqState = "started"; RqNowPlaying.show(ctx, rqName); RqFlip.start(ctx, new Runnable() {{ public void run() {{ rqState = "stopped"; stopRqPlayer(); }} }}); }}
                     catch (Exception e) {{ rqState = "error"; rqErr = "start:" + e; }}
                 }}
             }});
@@ -3978,6 +4065,7 @@ def main():
         "RqNowPlaying.java": RQ_NOW_PLAYING,
         "AdhanStopReceiver.java": RQ_ADHAN_STOP,
         "ReminderAlarmReceiver.java": REMINDER_RECEIVER,
+        "RqFlip.java": RQ_FLIP,
         "RqSilence.java": RQ_SILENCE,
         "SilenceEndReceiver.java": SILENCE_RECEIVER,
         "MainActivity.java": MAIN_ACTIVITY,
