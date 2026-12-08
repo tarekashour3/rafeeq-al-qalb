@@ -1706,6 +1706,47 @@ public class RqAdhanPlugin extends Plugin {{
         call.resolve();
     }}
 
+    /* صوت التنبيه من ملف محفوظ داخل التطبيق أولًا (بلا إنترنت وبلا انتظار)،
+       وإن لم يوجد الملف نرجع إلى نطق النص بمحرك أندرويد. */
+    @PluginMethod
+    public void playVoice(final PluginCall call) {{
+        final Context c = getContext();
+        String file = call.getString("file", "");
+        String text = call.getString("text", "");
+        boolean played = false;
+        try {{
+            if (file != null && file.length() > 0) {{
+                android.content.res.AssetFileDescriptor fd =
+                    c.getAssets().openFd("public/" + file);
+                if (fd != null) {{
+                    MediaPlayer mp = new MediaPlayer();
+                    mp.setAudioAttributes(new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
+                    mp.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength());
+                    fd.close();
+                    mp.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {{
+                        public void onCompletion(MediaPlayer p) {{
+                            try {{ p.release(); }} catch (Exception e) {{ }}
+                        }}
+                    }});
+                    mp.prepare();
+                    mp.start();
+                    played = true;
+                }}
+            }}
+        }} catch (Exception e) {{
+            played = false;
+        }}
+        if (!played) {{
+            try {{ RqTts.speak(c, text); }} catch (Exception e) {{ }}
+        }}
+        JSObject r = new JSObject();
+        r.put("ok", true);
+        r.put("played", played ? "file" : "tts");
+        call.resolve(r);
+    }}
+
     @PluginMethod
     public void notify(PluginCall call) {{
         String title = call.getString("title", "رَفِيقُ الْقَلْبِ");

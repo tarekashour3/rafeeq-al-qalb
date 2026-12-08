@@ -182,11 +182,12 @@ function fireVoice(){
  const c=cfg(); if(!c.master||!c.voice.on||!DLIST) return;
  const pool=DLIST.filter(x=>c.voice.adhkar.includes(x.id)); if(!pool.length) return;
  rot.voice=(rot.voice+1)%pool.length;
- speak(pool[rot.voice].t);
+ speak(pool[rot.voice].t, "audio/voice/dhikr/" + pool[rot.voice].id + ".mp3");
 }
-function speak(txt){
+function speak(txt,file){
  const plain=txt.replace(/<[^>]+>/g,'');
- /* WebView لا يدعم speechSynthesis — نستخدم محرك النطق في أندرويد */
+ /* الملف المحفوظ داخل التطبيق أولًا، ثم محرك النطق في أندرويد */
+ try{const P=nativePlugin();if(P&&P.playVoice){P.playVoice({file:file||'',text:plain});return}}catch(e){}
  try{const P=nativePlugin();if(P&&P.speak){P.speak({text:plain});return}}catch(e){}
  try{
   const u=new SpeechSynthesisUtterance(plain);

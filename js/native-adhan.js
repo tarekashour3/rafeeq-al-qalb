@@ -400,6 +400,16 @@
     } catch (e) { return false; }
   };
 
+  /* صوت التنبيه: الملف المحفوظ داخل التطبيق أولًا، ثم النطق الآلي.
+     يعيد false إن لم يكن الجسر موجودًا (متصفح)، فتتكفل الصفحة بالصوت. */
+  window.rqPlayVoice = function (file, text) {
+    try {
+      if (!P || !P.playVoice) return false;
+      P.playVoice({ file: String(file || ""), text: String(text || "") });
+      return true;
+    } catch (e) { return false; }
+  };
+
   push();
   window.addEventListener("load", push);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) push(); });

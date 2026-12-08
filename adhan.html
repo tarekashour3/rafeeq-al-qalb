@@ -711,8 +711,9 @@
   });
 
   // ---------- spoken alerts ----------
-  function speak(text) {
-    /* داخل التطبيق: محرك النطق في أندرويد (WebView لا يدعم speechSynthesis) */
+  function speak(text, file) {
+    /* داخل التطبيق: ملف الصوت المحفوظ أولًا (بلا إنترنت)، ثم محرك النطق */
+    if (window.rqPlayVoice && window.rqPlayVoice(file, text)) return true;
     if (window.rqSpeak && window.rqSpeak(text)) return true;
     if (!("speechSynthesis" in window)) return false;
     try {
@@ -802,8 +803,8 @@
 
   function fireEvent(ev) {
     var e = eff(ev.k);
-    if (ev.type === "pre") speak("اقترب موعد صلاة " + NAMES[ev.k] + " بعد " + S.preMin + " دقيقة");
-    else if (ev.type === "iqama") speak("حان وقت إقامة صلاة " + NAMES[ev.k]);
+    if (ev.type === "pre") speak("اقترب موعد صلاة " + NAMES[ev.k] + " بعد " + S.preMin + " دقيقة", "audio/voice/pre-prayer.mp3");
+    else if (ev.type === "iqama") speak("حان وقت إقامة صلاة " + NAMES[ev.k], "audio/voice/iqama.mp3");
     else { setStatus("حان وقت صلاة " + NAMES[ev.k] + "."); playMuezzin(e.muezzin, e.style, ev.k); }
   }
 
@@ -1058,7 +1059,7 @@
     }
   });
   $("btnTestSpeak").addEventListener("click", function () {
-    var ok = speak("اقترب موعد صلاة العصر بعد " + S.preMin + " دقيقة");
+    var ok = speak("اقترب موعد صلاة العصر بعد " + S.preMin + " دقيقة", "audio/voice/pre-prayer.mp3");
     setStatus(ok ? "تم تشغيل التجربة — إن لم تسمع صوتًا فارفع صوت الوسائط في الهاتف."
                  : "هذا المتصفح لا يدعم النطق الصوتي.");
   });
