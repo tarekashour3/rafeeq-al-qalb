@@ -17,6 +17,8 @@ MANIFEST = os.path.join(MAIN, "AndroidManifest.xml")
 CONFIG = os.path.join(ROOT, "capacitor.config.json")
 
 PERMS = [
+    "android.permission.ACCESS_FINE_LOCATION",
+    "android.permission.ACCESS_COARSE_LOCATION",
     "android.permission.POST_NOTIFICATIONS",
     "android.permission.SCHEDULE_EXACT_ALARM",
     "android.permission.USE_EXACT_ALARM",
@@ -91,6 +93,19 @@ public class MainActivity extends BridgeActivity {{
             if (checkSelfPermission(need[i]) != PackageManager.PERMISSION_GRANTED) {{ missing = true; break; }}
         }}
         if (missing) requestPermissions(need, RQ_PERMS);
+    }}
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {{
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != RQ_PERMS) return;
+        boolean any = false;
+        if (grantResults != null) {{
+            for (int i = 0; i < grantResults.length; i++) {{
+                if (grantResults[i] == PackageManager.PERMISSION_GRANTED) {{ any = true; break; }}
+            }}
+        }}
+        RqAdhanPlugin.notePermission(any);
     }}
 
     @Override
@@ -1561,6 +1576,14 @@ import org.json.JSONArray;
 @CapacitorPlugin(name = "RqAdhan")
 public class RqAdhanPlugin extends Plugin {{
 
+    /* نتيجة آخر طلب إذن: 0 لا نعرف، 1 مُنح، -1 رُفض.
+       بها نعرف الرفض فورًا بدل انتظار ثلاثين ثانية. */
+    public static volatile int permState = 0;
+
+    public static void notePermission(boolean granted) {{
+        permState = granted ? 1 : -1;
+    }}
+
     @PluginMethod
     public void schedule(PluginCall call) {{
         String times = call.getString("times", "[]");
@@ -2071,6 +2094,7 @@ public class RqAdhanPlugin extends Plugin {{
                         granted = ctx.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
                                || ctx.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
                         if (!granted && act != null) {{
+                            permState = 0;
                             final Activity a = act;
                             a.runOnUiThread(new Runnable() {{
                                 public void run() {{
@@ -2084,6 +2108,8 @@ public class RqAdhanPlugin extends Plugin {{
                                 Thread.sleep(500);
                                 granted = ctx.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
                                        || ctx.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+                                /* رفض صريح: نتوقف فورًا بدل انتظار المهلة كاملة */
+                                if (!granted && permState < 0) break;
                             }}
                         }}
                     }}

@@ -112,6 +112,8 @@
       background: rgba(var(--gold-rgb),0.1); color: var(--gold-light); font-size: 11.5px; font-weight: 700;
     }
     .mini-btn.dl { border-color: rgba(var(--gold-rgb),0.3); background: transparent; color: var(--text-muted); font-size: 10.5px; padding: 6px 9px; min-height: 34px; }
+    .loc-refresh { display: flex; justify-content: center; margin-top: 10px; }
+    .mini-btn:disabled { opacity: .6; }
     .mini-btn.dl.done { color: var(--gold-light); border-color: rgba(var(--gold-rgb),0.55); background: rgba(var(--gold-rgb),0.14); }
     .seg { display: flex; border: 1px solid rgba(var(--gold-rgb),.45); border-radius: 10px; overflow: hidden; flex-shrink: 0; }
     .seg button {
@@ -210,6 +212,7 @@
       <div class="hero-sub" id="heroSub">&nbsp;</div>
       <div class="times" id="timesGrid"></div>
       <div class="loc-note" id="locNote">جارٍ تحديد الموقع…</div>
+      <div class="loc-refresh"><button class="mini-btn" type="button" id="btnLoc">تحديث موقعي</button></div>
     </div>
 
     <!-- What a website cannot do (browser only; hidden inside the Android app) -->
@@ -1047,6 +1050,7 @@
       else if (keep && kmBetween(prev.lat, prev.lon, lat, lon) < 25) { saveLoc(lat, lon, keep); locSource = "اسم محفوظ من آخر مرة"; }
       else { saveLoc(lat, lon, "إحداثيات موقعك"); locSource = "تعذّر اسم المكان"; }
       compute(); pickNext();
+      locDone();
       try { if (window.rqPushAdhan) window.rqPushAdhan(); } catch (e) {}
     });
   }
@@ -1069,6 +1073,7 @@
   function locFail(msg) {
     locFailed = true;
     locSource = "موقع محفوظ";
+    locDone();
     $("locNote").innerText = " " + loc.name + " · " + msg + " — اضغط لاختيار مدينتك";
     pickCity();
   }
@@ -1093,7 +1098,24 @@
       locFail((err && err.code === 1) ? "اسمح بالموقع للتطبيق من إعدادات الهاتف" : "تعذّر تحديد الموقع");
     }, { timeout: 12000, maximumAge: 600000 });
   }
+  /* زر «تحديث موقعي»: يعيد تحديد الإحداثيات ويجلب الاسم من جديد */
+  var locTimer = null;
+  function setLocBtn(txt, busy) {
+    var b = $("btnLoc");
+    if (!b) return;
+    b.innerText = txt;
+    b.disabled = !!busy;
+    b.classList.toggle("loading", !!busy);
+  }
+  function locDone() {
+    if (locTimer) { clearTimeout(locTimer); locTimer = null; }
+    setLocBtn("تحديث موقعي", false);
+  }
   function locate() {
+    setLocBtn("جارٍ تحديد موقعك…", true);
+    if (locTimer) clearTimeout(locTimer);
+    /* حرس: لا يبقى الزر معلقًا على «جارٍ» لو لم يصل شيء */
+    locTimer = setTimeout(function () { locTimer = null; setLocBtn("تحديث موقعي", false); }, 26000);
     if (window.rqLoc) {
       window.rqLoc().then(function (r) {
         if (r && r.ok && typeof r.lat === "number") gotFix(r.lat, r.lon, "تم تحديد موقعك");
@@ -1102,6 +1124,10 @@
       }).catch(askBrowserLocation);
     } else askBrowserLocation();
   }
+  $("btnLoc").addEventListener("click", function () {
+    if (locTimer) return;                 // طلب جارٍ بالفعل
+    locate();
+  });
   $("locNote").style.cursor = "pointer";
   $("locNote").addEventListener("click", function () { if (locFailed) pickCity(); else locate(); });
   /* الجسر الأصلي (js/native-adhan.js) يُحمَّل بعد هذا السكربت، فننتظر لحظة
