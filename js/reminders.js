@@ -10,7 +10,7 @@ const DEFAULTS={
  ayah:{on:true,every:60,method:'random'},
  voice:{on:false,every:30,adhkar:[1,2,3,4,5,6,7,8,9,10,11]},
  adhanx:{post:true,after:true},
- smart:{sabah:false,duha:false,masa:false,noom:false,qiyam:false,jumua:false,istijaba:false,siyam:false}
+ smart:{sabah:true,duha:true,masa:true,noom:true,qiyam:true,jumua:true,istijaba:true,siyam:true}
 };
 /* القائمة النهائية للتذكيرات الصوتية (١١ ذكرًا) كما اعتمدها طارق:
    t = النص كما ورد، c = التصنيف، f = المقطع المسجَّل داخل التطبيق. */
@@ -37,7 +37,7 @@ const SMART_ITEMS=[
  {id:'qiyam',third:true,title:'قيام الليل والتهجد',body:'دخل الثلث الأخير من الليل — وقت النزول الإلهي واستجابة الدعاء'},
  {id:'jumua',time:'09:00',days:[5],title:'سنن الجمعة وسورة الكهف',body:'قراءة الكهف، الغسل، التبكير، والإكثار من الصلاة على النبي ﷺ'},
  {id:'istijaba',rel:'maghrib',offset:-60,days:[5],title:'ساعة الاستجابة يوم الجمعة',body:'آخر ساعة قبل المغرب — أكثر من الدعاء فهي ساعة إجابة'},
- {id:'siyam',time:'20:00',days:[0,3],title:'صيام الإثنين والخميس والأيام البيض',body:'ذكّر نفسك بصيام الغد — الإثنين والخميس والأيام البيض'}
+ {id:'siyam',rel:'maghrib',days:[0,3],title:'تذكير صيام الإثنين والخميس',body:'غداً صوم مستحب — لا تنسَ نية الصيام'}
 ];
 /* اسم قصير ورمز وصفحة لكل تذكير ذكي: يستخدمها الإشعار في التطبيق
    ليعرض الصف كما في المرجع، وليفتح صفحته عند الضغط. */
@@ -59,6 +59,17 @@ function smartPlan(c){
  for(let d=0;d<7;d++){
   const day=new Date(base.getTime()+d*86400000);
   let pt=null, ptOk=false;
+  /* الأيام البيض: تنبيه مساء اليوم السابق لها (١٢ و١٣ و١٤ هجريًا) */
+  if(c.smart.siyam){
+   let hd=0; try{hd=parseInt(new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"numeric"}).format(day),10)||0}catch(e){}
+   if(hd===12||hd===13||hd===14){
+    let ptm=null; try{ptm=RQ.prayerTimes(day)}catch(e){}
+    if(ptm&&typeof ptm.maghrib==="number"){
+     const atW=day.getTime()+Math.round(ptm.maghrib*3600000);
+     if(atW>now+60000) out.push({id:'siyam',t:atW,title:'الأيام البيض',body:'غداً من الأيام البيض (١٣، ١٤، ١٥ هجرياً) — تُسنّ صيامتها',n:'الأيام البيض',e:'🌕',d:'صيام البيض',pg:'taqweem.html'});
+    }
+   }
+  }
   for(const s of SMART_ITEMS){
    if(!c.smart[s.id]) continue;
    if(s.days&&s.days.indexOf(day.getDay())<0) continue;

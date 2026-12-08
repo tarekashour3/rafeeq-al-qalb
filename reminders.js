@@ -62,10 +62,33 @@
       quietOn: false, quietFrom: "22:00", quietTo: "06:00",
       dhikrOn: true, adhkar: DHIKR_LIST.map(function (_, i) { return i; }), salawatOn: true,
       ayahOn: true, ayahMode: "random",
-      smart: { sabah: false, duha: false, masa: false, noom: false, qiyam: false, jumua: false, istijaba: false, siyam: false },
-      afterAdhanOn: false, afterPrayerOn: false
+      smart: { sabah: true, duha: true, masa: true, noom: true, qiyam: true, jumua: true, istijaba: true, siyam: true },
+      afterAdhanOn: true, afterPrayerOn: true
     };
   }
+  /* طلب طارق: كل مفاتيح التذكيرات معلّمة من البدء. نفتحها مرة واحدة فقط
+     (علامة sv) حتى لا نُلغي أي اختيار يعمله بعد ذلك. */
+  (function migrateSmartOn() {
+    try {
+      var KEYS = ["sabah", "duha", "masa", "noom", "qiyam", "jumua", "istijaba", "siyam"];
+      var c = JSON.parse(localStorage.getItem(CFG_KEY) || "null");
+      if (!c || c.sv !== 2) {
+        var d = c || {};
+        d.smart = d.smart || {};
+        for (var i = 0; i < KEYS.length; i++) d.smart[KEYS[i]] = true;
+        d.afterAdhanOn = true; d.afterPrayerOn = true; d.sv = 2;
+        localStorage.setItem(CFG_KEY, JSON.stringify(d));
+      }
+      /* مخزن المحرك الثاني — صفحة الإعدادات تقرأ منه */
+      var r = JSON.parse(localStorage.getItem("rq_reminders2") || "{}");
+      if (r.sv !== 2) {
+        r.smart = r.smart || {};
+        for (var j = 0; j < KEYS.length; j++) r.smart[KEYS[j]] = true;
+        r.sv = 2; r.v = r.v || 2;
+        localStorage.setItem("rq_reminders2", JSON.stringify(r));
+      }
+    } catch (e) {}
+  })();
   function load() {
     var d = defaults();
     try {
@@ -349,6 +372,17 @@
       if (!c.smart[s.id] || wasFired(s.id)) return;
       if (s.days && s.days.indexOf(now.getDay()) === -1) return;
       var t = s.time;
+      /* الثلث الأخير محسوب من مواقيت اليوم: مغرب اليوم إلى فجر الغد */
+      if (s.id === "qiyam") {
+        try {
+          var ptq = JSON.parse(localStorage.getItem(PT_KEY) || "null");
+          if (ptq && ptq.times && ptq.times.Maghrib && ptq.times.Fajr) {
+            var mq = hm(ptq.times.Maghrib), fq = hm(ptq.times.Fajr) + 1440;
+            var tq = mq + Math.round((fq - mq) * 2 / 3);
+            t = ("0" + (Math.floor(tq / 60) % 24)).slice(-2) + ":" + ("0" + (tq % 60)).slice(-2);
+          }
+        } catch (e) {}
+      }
       if (s.id === "istijaba") {
         try {
           var pt = JSON.parse(localStorage.getItem(PT_KEY) || "null");
@@ -361,29 +395,26 @@
       if (mNow >= hm(t)) { markFired(s.id); notify(s.title, s.body); }
     });
 
-    // 3) الصيام — إثنين/خميس صباحاً، وتذكير الليلة السابقة، والأيام البيض
+    // 3) الصيام — تنبيه مغرب الأحد والأربعاء، ومساء ما قبل الأيام البيض
     if (c.smart.siyam) {
       var dow = now.getDay();
-      if ((dow === 1 || dow === 4) && mNow >= hm("08:00") && !wasFired("siyam-today")) {
-        markFired("siyam-today");
-        notify("تذكير صيام مستحب 🌙", "اليوم " + (dow === 1 ? "الإثنين" : "الخميس") + " — يوم صيام مستحب");
-      }
-      if (mNow >= hm("20:00") && !wasFired("siyam-eve")) {
-        var tm = new Date(now.getTime() + 86400000).getDay();
-        var pt2 = null;
-        try { pt2 = JSON.parse(localStorage.getItem(PT_KEY) || "null"); } catch (e) {}
-        if (tm === 1 || tm === 4) {
-          markFired("siyam-eve");
-          notify("تذكير صيام مستحب 🌙", "غداً " + (tm === 1 ? "الإثنين" : "الخميس") + " — لا تنسَ نية الصيام");
-        } else if (pt2 && [12, 14, 15].indexOf(pt2.hijriDay) !== -1) {
-          markFired("siyam-eve");
-          notify("الأيام البيض 🌕", "غداً من الأيام البيض (١٣، ١٤، ١٥ هجرياً) — تُسنّ صيامتها");
+      var ptS = null;
+      try { ptS = JSON.parse(localStorage.getItem(PT_KEY) || "null"); } catch (e) {}
+      var mag = (ptS && ptS.times && ptS.times.Maghrib) ? hm(ptS.times.Maghrib) : hm("19:00");
+      if (mNow >= mag) {
+        if ((dow === 0 || dow === 3) && !wasFired("siyam-" + dow)) {
+          markFired("siyam-" + dow);
+          notify("تذكير صيام مستحب 🌙", "غداً " + (dow === 0 ? "الإثنين" : "الخميس") + " — لا تنسَ نية الصيام");
+        }
+        if (ptS && [12, 13, 14].indexOf(ptS.hijriDay) !== -1 && !wasFired("siyam-white")) {
+          markFired("siyam-white");
+          notify("الأيام البيض 🌕", "غداً من الأيام البيضاء (١٣، ١٤، ١٥ هجرياً) — تُسنّ صيامتها");
         }
       }
     }
 
     // 4) بعد الأذان وبعد الصلاة — تحتاج مواقيت اليوم
-    if (c.afterAdhanOn || c.afterPrayerOn || (c.smart.istijaba && now.getDay() === 5)) {
+    if (c.afterAdhanOn || c.afterPrayerOn || c.smart.siyam || (c.smart.istijaba && now.getDay() === 5)) {
       ensurePrayerTimes(function (pt) {
         if (!pt || !pt.times) return;
         var c2 = load(); if (!c2.on) return;
