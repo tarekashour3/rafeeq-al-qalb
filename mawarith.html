@@ -48,7 +48,7 @@ function fpct(f){const v=f.n/f.d*100;return RQ.AR(Math.round(v*100)/100)+'٪'}
 function fmoney(f,amount){const v=Math.round(amount*f.n/f.d*100)/100;return RQ.AR(v.toLocaleString('en-US'))}
 
 /* ---------- inputs ---------- */
-let S={spouse:'none',wives:1,father:false,mother:false,sons:0,daughters:0,brothers:0,sisters:0,other:false,amount:''};
+let S={spouse:'none',wives:1,father:true,mother:true,sons:0,daughters:0,brothers:0,sisters:0,other:false,amount:''};
 const H={
   husband:{name:'الزوج',note:'الربع مع الولد، والنصف بدونه'},
   wife:{name:'الزوجة',note:'الثمن مع الولد، والربع بدونه'},
@@ -177,9 +177,15 @@ function render(){
 
   <div class="card"><h3><span class="n">٢</span> الأصول والفروع</h3>
    <div class="mrow"><span class="main"><b>الأب</b><div class="faint">${H.father.note}</div></span>
-     <button type="button" class="chip ${S.father?'on':''}" data-tog="father">${S.father?'موجود':'غير موجود'}</button></div>
+     <span class="chips" style="margin:0;flex:none;gap:6px">
+       <button type="button" class="chip ${S.father?'on':''}" data-set="father:1">موجود</button>
+       <button type="button" class="chip ${S.father?'':'on'}" data-set="father:0">متوفى</button>
+     </span></div>
    <div class="mrow"><span class="main"><b>الأم</b><div class="faint">${H.mother.note}</div></span>
-     <button type="button" class="chip ${S.mother?'on':''}" data-tog="mother">${S.mother?'موجودة':'غير موجودة'}</button></div>
+     <span class="chips" style="margin:0;flex:none;gap:6px">
+       <button type="button" class="chip ${S.mother?'on':''}" data-set="mother:1">موجودة</button>
+       <button type="button" class="chip ${S.mother?'':'on'}" data-set="mother:0">متوفاة</button>
+     </span></div>
    ${stepper('sons','الأبناء','الذكر ضعف الأنثى',0,20)}
    ${stepper('daughters','البنات','',0,20)}
   </div>
@@ -219,6 +225,7 @@ function render(){
 function bind(){
   document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{S.spouse=b.dataset.sp;if(S.spouse==='husband')S.wives=0;if(S.spouse==='wife'&&!S.wives)S.wives=1;render()});
   document.querySelectorAll('[data-tog]').forEach(b=>b.onclick=()=>{const k=b.dataset.tog;S[k]=!S[k];render()});
+  document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{const a=b.dataset.set.split(':');S[a[0]]=a[1]==='1';render()});
   document.querySelectorAll('[data-inc]').forEach(b=>b.onclick=()=>{const k=b.dataset.inc;S[k]=Math.min(20,S[k]+1);render()});
   document.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{const k=b.dataset.dec;S[k]=Math.max(k==='wives'?1:0,S[k]-1);render()});
   const a=document.getElementById('amount');

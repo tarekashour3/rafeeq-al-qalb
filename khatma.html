@@ -76,7 +76,8 @@ function render(){
 }
 function renderState(){
   const k=RQ.LS('khatma'); const el=document.getElementById('stateCard');
-  if(!k){el.innerHTML=`<h3><span class="n">!</span> لا خطة بعد</h3><div class="muted">اختر مدة من الأسفل وابدأ وردك اليومي</div>`;return}
+  if(!k){el.classList.add('hidden');el.innerHTML='';return}
+  el.classList.remove('hidden');
   const done=(k.read||[]).length, per=k.per;
   const todayDone=RQ.taaatDone('wird')?per:0;
   const pct=Math.round(done/604*100);
