@@ -1191,12 +1191,12 @@ public class RqSilence {{
     }}
 
     static int minutes(Context c) {{
-        int m = p(c).getInt("minutes", 15);
-        return (m == 10 || m == 15 || m == 20) ? m : 15;
+        int m = p(c).getInt("minutes", 20);
+        return (m == 10 || m == 15 || m == 20 || m == 30 || m == 45) ? m : 20;
     }}
 
     static void setMinutes(Context c, int m) {{
-        if (m != 10 && m != 15 && m != 20) m = 15;
+        if (m != 10 && m != 15 && m != 20 && m != 30 && m != 45) m = 20;
         p(c).edit().putInt("minutes", m).apply();
     }}
 
@@ -1685,9 +1685,9 @@ public class RqAdhanPlugin extends Plugin {{
     public void silenceSet(PluginCall call) {{
         Context c = getContext();
         Boolean on = call.getBoolean("on", Boolean.FALSE);
-        Integer mins = call.getInt("minutes", 15);
+        Integer mins = call.getInt("minutes", 20);
         RqSilence.setOn(c, on != null && on);
-        RqSilence.setMinutes(c, mins == null ? 15 : mins);
+        RqSilence.setMinutes(c, mins == null ? 20 : mins);
         JSObject ret = new JSObject();
         ret.put("on", RqSilence.on(c));
         ret.put("minutes", RqSilence.minutes(c));

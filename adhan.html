@@ -266,6 +266,33 @@
       </div>
     </div>
 
+    <!-- Silent mode during prayer -->
+    <div class="group-title"><svg class="ei" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0112 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M3 3l18 18"/></svg> الوضع الصامت التلقائي أثناء الصلاة</div>
+    <div class="card">
+      <div class="row">
+        <div>
+          <div class="lbl">تفعيل الكتم التلقائي وقت الصلاة</div>
+          <div class="sub">يُسكت رنين الهاتف عند دخول وقت الصلاة، ثم يعيده كما كان بعد المدة المختارة.</div>
+        </div>
+        <button class="switch" type="button" id="silSw" aria-label="الكتم التلقائي وقت الصلاة"></button>
+      </div>
+      <div class="row" id="silDurRow">
+        <div>
+          <div class="lbl">مدة الكتم</div>
+          <div class="sub">افتراضيًا ٢٠ دقيقة.</div>
+        </div>
+        <select id="silMin">
+          <option value="10">١٠ دقائق</option>
+          <option value="15">١٥ دقيقة</option>
+          <option value="20">٢٠ دقيقة</option>
+          <option value="30">٣٠ دقيقة</option>
+          <option value="45">٤٥ دقيقة</option>
+        </select>
+      </div>
+      <div class="status" id="silState">هذا الخيار يعمل داخل تطبيق أندرويد فقط.</div>
+      <button class="mini-btn" type="button" id="silGrant" style="display:none">السماح بالوصول إلى «عدم الإزعاج»</button>
+    </div>
+
     <!-- Alerts -->
     <div class="group-title"><svg class="ei" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0112 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2.2 2.2 0 004 0"/></svg> التنبيهات (صوتي منطوق)</div>
     <div class="card">
@@ -1169,6 +1196,48 @@
 <script>
 /* إخفاء تنبيه "المتصفح" داخل تطبيق أندرويد، فما فيه لا ينطبق هناك */
 try{if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.RqAdhan){var _wn=document.getElementById('webNotice');if(_wn)_wn.style.display='none';}}catch(e){}
+
+/* الوضع الصامت التلقائي أثناء الصلاة — نفس الطريقة الأصلية: AudioManager ringer mode.
+   إذن «الوصول لعدم الإزعاج» مطلوب من أندرويد ٦ لتغيير وضع الرنين، فنطلبه مرة واحدة
+   ونُظهر الملاحظة فقط عند الحاجة إليه فعلًا. */
+(function () {
+  var P = null;
+  try { P = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.RqAdhan) || null; } catch (e) {}
+  var g = function (id) { return document.getElementById(id); };
+  var swEl = g("silSw"), sel = g("silMin"), st = g("silState"), grant = g("silGrant"), row = g("silDurRow");
+  if (!swEl) return;
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
+  function paint(s) {
+    if (!s) {
+      st.textContent = "هذا الخيار يعمل داخل تطبيق أندرويد فقط.";
+      if (grant) grant.style.display = "none";
+      swEl.classList.remove("on");
+      return;
+    }
+    swEl.classList.toggle("on", !!s.on);
+    sel.value = String(s.minutes || 20);
+    if (row) row.style.display = s.on ? "" : "none";
+    if (!s.on) { st.textContent = "غير مفعّل — لن يُسكت الهاتف إلا إذا شغّلته أنت."; if (grant) grant.style.display = "none"; return; }
+    if (!s.granted) {
+      st.textContent = "يحتاج إذن «الوصول لعدم الإزعاج» من إعدادات الهاتف، مرة واحدة فقط.";
+      if (grant) grant.style.display = "";
+    } else {
+      st.textContent = s.active ? "مفعّل — الهاتف صامت الآن، ويعود تلقائيًا كما كان."
+        : "مفعّل — يُسكت الهاتف من الأذان " + ar(s.minutes || 20) + " دقيقة ثم يعود كما كان.";
+      if (grant) grant.style.display = "none";
+    }
+  }
+  function load() { if (!P || !P.silence) { paint(null); return; } P.silence().then(paint).catch(function () { paint(null); }); }
+  function save() {
+    if (!P || !P.silenceSet) { paint(null); return; }
+    P.silenceSet({ on: !!swEl.classList.contains("on"), minutes: parseInt(sel.value, 10) || 20 }).then(paint).catch(function () {});
+  }
+  swEl.addEventListener("click", function () { swEl.classList.toggle("on"); save(); });
+  sel.addEventListener("change", save);
+  if (grant) grant.addEventListener("click", function () { if (P && P.silenceGrant) P.silenceGrant(); });
+  load();
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
+})();
 </script>
 </body>
 </html>
