@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>رَفِيقُ الْقَلْبِ — الأذان والصلاة</title>
+  <link rel="preconnect" href="https://cdn.aladhan.com" crossorigin>
+  <link rel="dns-prefetch" href="https://cdn.aladhan.com">
+  <link rel="dns-prefetch" href="https://dl2.islamweb.net">
   <style>
     :root {
       --silk-black: var(--silk-black);
@@ -168,6 +171,8 @@
     }
     .banner.show { display: block; }
 
+      .mini-btn.loading { opacity: .75; animation: rqPulse 1s ease-in-out infinite; }
+    @keyframes rqPulse { 0%,100% { opacity: .55 } 50% { opacity: 1 } }
   </style>
 <link rel="stylesheet" href="css/legacy.css">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -455,8 +460,11 @@
 
   // ---------- audio ----------
   var audio = new Audio();
-  audio.preload = "none";
+  audio.preload = "auto";
   var playing = false, playingId = null, stopAt = 0, fadeTimer = null, unlocked = false, nativeAudio = false;
+  /* حالة تحميل ظاهرة: الزر لا يقول «إيقاف» قبل أن يخرج صوت فعلًا */
+  var loading = false, loadingId = null, loadTimer = null, curSrc = "", curId = null;
+  var LOAD_MS = 8000;
   var bannerKey = null;
 
   function mzById(id) { for (var i = 0; i < MUEZZINS.length; i++) if (MUEZZINS[i].id === id) return MUEZZINS[i]; return MUEZZINS[0]; }
@@ -464,6 +472,8 @@
 
   function stopAudio() {
     if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
+    if (loadTimer) { clearTimeout(loadTimer); loadTimer = null; }
+    loading = false; loadingId = null;
     if (nativeAudio) { nativeAudio = false; try { if (window.rqStopAudio) window.rqStopAudio(); } catch (e) {} }
     try { audio.pause(); } catch (e) {}
     audio.volume = S.volume / 100;
@@ -517,7 +527,10 @@
       }
     }
     nativeAudio = false;
-    audio.src = full;
+    var fullAbs;
+    try { fullAbs = new URL(full, location.href).href; } catch (e2) { fullAbs = full; }
+    /* لا نعيد تحميل نفس الملف عند الضغط مرة ثانية: نفس المصدر يبقى محمّلًا */
+    if (curSrc !== fullAbs) { curSrc = fullAbs; audio.src = fullAbs; }
     audio.volume = S.volume / 100;
     /* بعض الملفات تبدأ بثوانٍ صامتة (العفاسي: ٥ ثوانٍ). نقفز إلى أول صوت حقيقي
        حتى يبدأ الأذان على التكبيرة مباشرة. */
@@ -526,10 +539,28 @@
       if (lead && audio.currentTime < lead) audio.currentTime = lead;
     };
     stopAt = style === "takbeer" ? mz.stop + lead : 0;
-    var p = audio.play();
-    playing = true; playingId = id;
+    curId = id;
+    loading = true; loadingId = id; playing = false; playingId = null;
     renderMuezzins();
+    setStatus("جارٍ تحميل صوت «" + mz.name + "»…");
+    if (loadTimer) { clearTimeout(loadTimer); loadTimer = null; }
+    /* مهلة: لو ما خرج صوت خلال ٨ ثوانٍ لا نترك الزر عالقًا على «إيقاف» بلا صوت */
+    loadTimer = setTimeout(function () {
+      if (!loading || loadingId !== id) return;
+      loadTimer = null; loading = false; loadingId = null;
+      try { audio.pause(); } catch (e3) {}
+      if (id !== "local") {
+        setStatus("صوت «" + mz.name + "» لم يبدأ خلال " + (LOAD_MS / 1000) + " ثوانٍ — نشغّل الأذان المحفوظ داخل التطبيق.");
+        playMuezzin("local", style, label);
+      } else {
+        renderMuezzins();
+        setStatus("تعذّر تشغيل الصوت. تأكد من الاتصال ثم أعد المحاولة.");
+      }
+    }, LOAD_MS);
+    var p = audio.play();
     if (p && p.catch) p.catch(function () {
+      if (loadTimer) { clearTimeout(loadTimer); loadTimer = null; }
+      loading = false; loadingId = null;
       playing = false; playingId = null; renderMuezzins();
       if (label) {
         bannerKey = { id: id, style: style };
@@ -550,7 +581,17 @@
     }
   });
   audio.addEventListener("ended", stopAudio);
+  audio.addEventListener("playing", function () {
+    if (loadTimer) { clearTimeout(loadTimer); loadTimer = null; }
+    loading = false; loadingId = null;
+    if (nativeAudio) return;
+    playing = true; playingId = curId;
+    renderMuezzins();
+    setStatus("يُشغّل الأذان الآن.");
+  });
   audio.addEventListener("error", function () {
+    if (loadTimer) { clearTimeout(loadTimer); loadTimer = null; }
+    loading = false; loadingId = null;
     if (audio.getAttribute("src")) { playing = false; playingId = null; renderMuezzins(); setStatus("تعذر تحميل الأذان. يحتاج اتصالًا بالإنترنت."); }
   });
 
@@ -669,9 +710,10 @@
   function renderMuezzins() {
     $("mzList").innerHTML = MUEZZINS.map(function (m) {
       var isPlay = playing && playingId === m.id;
+      var isLoad = loading && loadingId === m.id;
       return '<div class="mz' + (S.muezzin === m.id ? " sel" : "") + '" data-id="' + m.id + '">' +
         '<div class="radio"></div><div class="mz-info"><div class="mz-name">' + m.name + '</div><div class="mz-sub">' + (m.sub || "AlAdhan.com") + '</div></div>' +
-        '<button class="mini-btn" type="button" data-prev="' + m.id + '">' + (isPlay ? "■ إيقاف" : "▶ تجربة") + "</button></div>";
+        '<button class="mini-btn' + (isLoad ? " loading" : "") + '" type="button" data-prev="' + m.id + '">' + (isLoad ? "… جارٍ" : isPlay ? "■ إيقاف" : "▶ تجربة") + "</button></div>";
     }).join("");
     $("mzNote").innerText = (window.rqPlayAsset
       ? "الصوت المحفوظ داخل التطبيق يعمل دون إنترنت. أصوات المؤذنين الأخرى تحتاج اتصالًا، وإن لم يتصل تُشغّل الأذان المحفوظ."
@@ -786,6 +828,7 @@
     var pv = e.target.closest("[data-prev]");
     if (pv) {
       var id = pv.getAttribute("data-prev");
+      if (loading && loadingId === id) { stopAudio(); return; }
       if (playing && playingId === id) stopAudio(); else playMuezzin(id, S.style, null);
       return;
     }
