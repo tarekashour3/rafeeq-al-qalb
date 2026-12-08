@@ -156,6 +156,12 @@ function render(){
   if(view.tab==='daily'){ensureSharh();document.querySelectorAll('.expander').forEach(d=>d.addEventListener('toggle',fillSharh));}
   if(view.hl)setTimeout(()=>{const e=document.getElementById(view.hl);if(e)e.scrollIntoView({block:'start'})},700);
 }
+/* زر الرجوع في الهاتف: خطوة داخل المكتبة (حديث ← باب ← كتاب ← المكتبة) بدل الخروج منها */
+window.rqBackPage = function () {
+  if (view.sec !== null && view.book && view.book !== 'nawawi') { view.sec = null; view.hl = null; render(); return true; }
+  if (view.book) { view = { tab: 'lib', book: null, sec: null, hl: null }; render(); return true; }
+  return false;
+};
 function openBook(id){view={tab:'lib',book:id,sec:id==='nawawi'?0:null,hl:null};render()}
 function vLib(){
   return DATA.books.map(b=>`
