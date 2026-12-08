@@ -6,6 +6,19 @@
   try { P = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.RqAdhan) || null; } catch (e) { P = null; }
   if (!P) return;
 
+  /* ضغط صف في مجموعة التذكيرات يفتح صفحته. إن كان التطبيق باردًا وقت
+     الضغط، تحتفظ النسخة الأصلية بالصفحة ويأخذها هذا الجسر عند أول تحميل. */
+  try {
+    setTimeout(function () {
+      try {
+        if (!P.takePage) return;
+        P.takePage().then(function (r) {
+          if (r && r.page) location.href = r.page;
+        }).catch(function () {});
+      } catch (e) {}
+    }, 300);
+  } catch (e) {}
+
   var ALADHAN = "https://cdn.aladhan.com/audio/adhans/";
   var ISLAMWEB = "https://dl2.islamweb.net/Audio3/Adan/";
   var MESHKA = "https://dl2.meshkatsound.com/Azan-Mesri/Azan-Nasredin_Toobar.mp3";
@@ -165,7 +178,17 @@
   try {
     if (P.notify) {
       var NativeNotification = function (title, opts) {
-        try { P.notify({ title: String(title || ""), body: String((opts && opts.body) || "") }); } catch (e) {}
+        var o = opts || {};
+        try {
+          P.notify({
+            title: String(title || ""),
+            body: String(o.body || ""),
+            type: String(o.type || o.tag || ""),
+            emoji: String(o.emoji || ""),
+            desc: String(o.desc || ""),
+            page: String(o.page || "")
+          });
+        } catch (e) {}
         this.close = function () {};
       };
       NativeNotification.permission = "granted";

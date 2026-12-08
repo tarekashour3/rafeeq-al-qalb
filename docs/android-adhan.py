@@ -54,6 +54,7 @@ APP_CHILDREN = """
 MAIN_ACTIVITY = """package {package};
 
 import android.Manifest;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -70,6 +71,7 @@ public class MainActivity extends BridgeActivity {{
         RqAdhan.ensureChannel(this);
         RqAdhan.scheduleAll(this);
         RqSilence.restoreIfExpired(this);
+        openPage(getIntent());
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return;
         String[] need;
         if (Build.VERSION.SDK_INT >= 33) {{
@@ -89,6 +91,34 @@ public class MainActivity extends BridgeActivity {{
             if (checkSelfPermission(need[i]) != PackageManager.PERMISSION_GRANTED) {{ missing = true; break; }}
         }}
         if (missing) requestPermissions(need, RQ_PERMS);
+    }}
+
+    @Override
+    protected void onNewIntent(Intent intent) {{
+        super.onNewIntent(intent);
+        setIntent(intent);
+        openPage(intent);
+    }}
+
+    /* الضغط على صف في مجموعة التذكيرات يفتح صفحته هو، لا الصفحة الأولى. */
+    private void openPage(Intent it) {{
+        if (it == null) return;
+        String page = it.getStringExtra("rqPage");
+        if (page == null || page.length() == 0) return;
+        it.removeExtra("rqPage");
+        RqAdhan.setPendingPage(this, page);
+        String url = null;
+        try {{
+            if (getBridge() != null && getBridge().getWebView() != null) {{
+                url = getBridge().getWebView().getUrl();
+            }}
+        }} catch (Exception e) {{
+        }}
+        if (url == null || url.length() == 0 || url.startsWith("about:")) return;
+        try {{
+            getBridge().getWebView().loadUrl("javascript:location.href=" + org.json.JSONObject.quote(page));
+        }} catch (Exception e) {{
+        }}
     }}
 }}
 """
@@ -295,6 +325,38 @@ public class RqAdhan {{
         return i;
     }}
 
+    /* فتح التطبيق على صفحة معيّنة: الصف الذي يضغطه في مجموعة التذكيرات
+       يوصله إلى الصفحة نفسها، لا إلى الصفحة الأولى فقط. */
+    static Intent openApp(Context c, String page) {{
+        Intent i = openApp(c);
+        i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        if (page != null && page.length() > 0) i.putExtra("rqPage", page);
+        return i;
+    }}
+
+    /* صفحة يطلبها الإشعار حين لا تكون الواجهة جاهزة بعد: تُحفظ لحظة الضغط
+       ويأخذها التطبيق عند أول تحميل. تنتهي صلاحيتها بعد ٣٠ ثانية حتى لا
+       تقفز النسخة التالية إلى صفحة قديمة. */
+    static void setPendingPage(Context c, String page) {{
+        prefs(c).edit().putString("rq_page", page + "|" + System.currentTimeMillis()).apply();
+    }}
+
+    static String takePendingPage(Context c) {{
+        String v = prefs(c).getString("rq_page", "");
+        prefs(c).edit().remove("rq_page").apply();
+        if (v == null || v.length() == 0) return "";
+        int bar = v.lastIndexOf('|');
+        if (bar <= 0) return "";
+        long at = 0L;
+        try {{
+            at = Long.parseLong(v.substring(bar + 1));
+        }} catch (Exception e) {{
+            return "";
+        }}
+        if (System.currentTimeMillis() - at > 30000L) return "";
+        return v.substring(0, bar);
+    }}
+
     static Notification build(Context c, String title, String body, String channel, boolean ongoing) {{
         return build(c, title, body, channel, ongoing, null, 0, 0);
     }}
@@ -307,9 +369,14 @@ public class RqAdhan {{
         return build(c, title, body, channel, ongoing, group, iconRes, color, null);
     }}
 
-    /* sub: السطر الفرعي (الفاصل الزمني أو صلة التذكير بالأذان) يرسمه أندرويد صغيرًا
-       في رأس البطاقة، وفي التذييل بعد فتحها، فلا يزاحم نص الدعاء أو الذكر. */
     static Notification build(Context c, String title, String body, String channel, boolean ongoing, String group, int iconRes, int color, String sub) {{
+        return build(c, title, body, channel, ongoing, group, iconRes, color, sub, 0, null);
+    }}
+
+    /* sub: السطر الفرعي (الفاصل الزمني أو صلة التذكير بالأذان) يرسمه أندرويد صغيرًا
+       في رأس البطاقة، وفي التذييل بعد فتحها، فلا يزاحم نص الدعاء أو الذكر.
+       sortKey يرتب الصفوف داخل المجموعة بترتيب ثابت، وpage تفتح الصفحة عند الضغط. */
+    static Notification build(Context c, String title, String body, String channel, boolean ongoing, String group, int iconRes, int color, String sub, int sortKey, String page) {{
         ensureChannel(c);
         String chId = CH_TIMES.equals(channel) ? channel : chan(c, channel);
         Notification.Builder b;
@@ -342,7 +409,7 @@ public class RqAdhan {{
         b.setCategory(channel.startsWith(CH_ADHAN) ? Notification.CATEGORY_ALARM : Notification.CATEGORY_REMINDER);
         b.setVisibility(Notification.VISIBILITY_PUBLIC);
         b.setVibrate(new long[] {{ 0, 400, 250, 400, 250, 600 }});
-        PendingIntent open = PendingIntent.getActivity(c, 11, openApp(c),
+        PendingIntent open = PendingIntent.getActivity(c, 11 + (sortKey > 0 ? sortKey : 0), openApp(c, page),
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         b.setContentIntent(open);
         b.addAction(0, "افتح", open);
@@ -352,6 +419,10 @@ public class RqAdhan {{
         if (group != null) {{
             b.setGroup(group);
             b.setGroupSummary(false);
+            /* الأحدث لا يمحو غيره: كل نوع في مقعده، والترتيب من sortKey */
+            if (Build.VERSION.SDK_INT >= 20 && sortKey > 0) {{
+                b.setSortKey(String.format(java.util.Locale.US, "%02d", sortKey));
+            }}
         }}
         return b.build();
     }}
@@ -431,14 +502,155 @@ public class RqAdhan {{
     }}
 
     static void notifyReminder(Context c, String title, String body, int id, String sub) {{
+        notifyReminder(c, title, body, id, sub, null, null, null, null);
+    }}
+
+    /* مجموعة واحدة للتذكيرات: لكل نوع إشعاره المستقل بمقعده الثابت، وفوقها
+       بطاقة تجميع تسردها بترتيب ثابت. الجديد لا يمحو غيره، والنوع نفسه
+       يجدد بطاقته فقط. */
+    static final String GROUP_REMIND = "rq_reminders";
+    static final int SUMMARY_ID = REMIND_ID + 40;
+    static final String SET_KEY = "rqset";
+    static final String[] ORDER = {{ "siyam", "qiyam", "noom", "masa", "sabah", "duha",
+                                    "jumua", "istijaba", "post", "after", "dhikr", "ayah", "memo" }};
+
+    static int orderOf(String type) {{
+        if (type == null) return 60;
+        for (int i = 0; i < ORDER.length; i++) {{
+            if (ORDER[i].equals(type)) return i + 1;
+        }}
+        return 60;
+    }}
+
+    static String ar(int n) {{
+        String v = String.valueOf(n);
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < v.length(); i++) {{
+            char ch = v.charAt(i);
+            b.append(ch >= '0' && ch <= '9' ? (char) ('٠' + (ch - '0')) : ch);
+        }}
+        return b.toString();
+    }}
+
+    static String clip(String s, int n) {{
+        String t = s == null ? "" : s.replace('\\n', ' ').replace('\\r', ' ').trim();
+        if (t.length() <= n) return t;
+        return t.substring(0, n - 1) + "…";
+    }}
+
+    static JSONArray setOf(Context c) {{
+        try {{
+            return new JSONArray(prefs(c).getString(SET_KEY, "[]"));
+        }} catch (Exception e) {{
+            return new JSONArray();
+        }}
+    }}
+
+    /* نُبقي آخر ستة صفوف حتى لا تتضخم البطاقة */
+    static void remember(Context c, String type, String emoji, String name, String desc, String body) {{
+        JSONArray a = setOf(c);
+        JSONArray out = new JSONArray();
+        for (int i = 0; i < a.length(); i++) {{
+            JSONObject o = a.optJSONObject(i);
+            if (o == null) continue;
+            if (type.equals(o.optString("type"))) continue;
+            out.put(o);
+        }}
+        try {{
+            JSONObject n = new JSONObject();
+            n.put("type", type);
+            n.put("emoji", emoji == null ? "" : emoji);
+            n.put("name", name == null ? "" : name);
+            n.put("desc", desc == null ? "" : desc);
+            n.put("body", body == null ? "" : body);
+            n.put("at", System.currentTimeMillis());
+            out.put(n);
+        }} catch (Exception e) {{
+        }}
+        while (out.length() > 6) {{
+            JSONArray t = new JSONArray();
+            for (int i = 1; i < out.length(); i++) t.put(out.opt(i));
+            out = t;
+        }}
+        prefs(c).edit().putString(SET_KEY, out.toString()).apply();
+    }}
+
+    /* البطاقة المجمّعة: في الوضع المطوي قائمة مرتبة، وفي المفتوح كل صف إشعاره */
+    static void postSummary(Context c) {{
+        try {{
+            ensureChannel(c);
+            NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) return;
+            JSONArray a = setOf(c);
+            if (a.length() == 0) {{
+                nm.cancel(SUMMARY_ID);
+                return;
+            }}
+            java.util.ArrayList<JSONObject> list = new java.util.ArrayList<JSONObject>();
+            for (int i = 0; i < a.length(); i++) {{
+                JSONObject o = a.optJSONObject(i);
+                if (o != null) list.add(o);
+            }}
+            java.util.Collections.sort(list, new java.util.Comparator<JSONObject>() {{
+                public int compare(JSONObject x, JSONObject y) {{
+                    int d = orderOf(x.optString("type")) - orderOf(y.optString("type"));
+                    if (d != 0) return d;
+                    return x.optLong("at") < y.optLong("at") ? -1 : 1;
+                }}
+            }});
+            Notification.InboxStyle st = new Notification.InboxStyle();
+            st.setBigContentTitle("تذكيرات رَفِيقُ الْقَلْبِ");
+            for (int i = 0; i < list.size(); i++) {{
+                JSONObject o = list.get(i);
+                String line = (o.optString("emoji", "") + " " + o.optString("name", "") + " • " + o.optString("desc", "")).trim();
+                st.addLine(line + " — " + clip(o.optString("body", ""), 44));
+            }}
+            st.setSummaryText(ar(list.size()) + " تذكيرات");
+            Notification.Builder b;
+            if (Build.VERSION.SDK_INT >= 26) {{
+                b = new Notification.Builder(c, chan(c, CH_REMIND));
+            }} else {{
+                b = new Notification.Builder(c);
+                b.setPriority(Notification.PRIORITY_DEFAULT);
+            }}
+            b.setSmallIcon(ic(c, "ic_stat_dhikr"));
+            b.setColor(C_GOLD);
+            b.setContentTitle("تذكيرات رَفِيقُ الْقَلْبِ");
+            b.setContentText(clip(list.get(0).optString("body", ""), 60));
+            b.setStyle(st);
+            b.setGroup(GROUP_REMIND);
+            b.setGroupSummary(true);
+            b.setAutoCancel(true);
+            b.setOnlyAlertOnce(true);
+            b.setShowWhen(false);
+            b.setVisibility(Notification.VISIBILITY_PUBLIC);
+            if (Build.VERSION.SDK_INT >= 26) {{
+                b.setGroupAlertBehavior(Notification.GROUP_ALERT_CHILDREN);
+            }}
+            PendingIntent open = PendingIntent.getActivity(c, 12, openApp(c),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            b.setContentIntent(open);
+            nm.notify(SUMMARY_ID, b.build());
+        }} catch (Exception e) {{
+        }}
+    }}
+
+    static void notifyReminder(Context c, String title, String body, int id, String sub,
+                               String type, String emoji, String desc, String page) {{
         ensureChannel(c);
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
+        String t = title == null ? "" : title;
+        String head = (emoji == null || emoji.length() == 0 ? "" : emoji + " ") + t
+            + (desc == null || desc.length() == 0 ? "" : " • " + desc);
         try {{
-            nm.notify(id, build(c, title, body, CH_REMIND, false, "rq_reminders",
-                iconFor(c, title), colorFor(title), sub));
+            nm.notify(id, build(c, head, body, CH_REMIND, false, GROUP_REMIND,
+                iconFor(c, t), colorFor(t), sub, orderOf(type), page));
         }} catch (Exception e) {{
+            return;
         }}
+        remember(c, type == null ? "other" : type, emoji, t, desc, body);
+        postSummary(c);
     }}
 
     static String timesText(Context c) {{
@@ -1404,8 +1616,24 @@ public class RqAdhanPlugin extends Plugin {{
     public void notify(PluginCall call) {{
         String title = call.getString("title", "رَفِيقُ الْقَلْبِ");
         String body = call.getString("body", "");
-        RqAdhan.notifyReminder(getContext(), title, body);
+        String type = call.getString("type", "");
+        String emoji = call.getString("emoji", "");
+        String desc = call.getString("desc", "");
+        String page = call.getString("page", "");
+        if (type == null || type.length() == 0) {{
+            RqAdhan.notifyReminder(getContext(), title, body);
+        }} else {{
+            RqAdhan.notifyReminder(getContext(), title, body, RqAdhan.REMIND_ID + 60 + RqAdhan.orderOf(type),
+                null, type, emoji, desc, page);
+        }}
         call.resolve();
+    }}
+
+    @PluginMethod
+    public void takePage(PluginCall call) {{
+        JSObject ret = new JSObject();
+        ret.put("page", RqAdhan.takePendingPage(getContext()));
+        call.resolve(ret);
     }}
 
     @PluginMethod
@@ -2409,8 +2637,11 @@ public class RqReminders {{
             /* ساعات الهدوء تُلغي التذكيرات المتكررة فقط.
                التذكيرات المجدولة — ومنها قيام الليل — تصل دائمًا. */
             RqAdhan.ensureChannel(c);
-            RqAdhan.notifyReminder(c, o.optString("title", "تذكير"), o.optString("body", ""),
-                RqAdhan.smartSlot(id), o.optString("s", ""));
+            String nm = o.optString("n", "");
+            if (nm.length() == 0) nm = o.optString("title", "تذكير");
+            RqAdhan.notifyReminder(c, nm, o.optString("body", ""),
+                RqAdhan.smartSlot(id), o.optString("s", ""), id,
+                o.optString("e", ""), o.optString("d", ""), o.optString("pg", ""));
             return;
         }}
     }}
@@ -2480,9 +2711,11 @@ public class RqReminders {{
     static void fireExtra(Context c, String kind) {{
         RqAdhan.ensureChannel(c);
         if ("post".equals(kind)) {{
-            RqAdhan.notifyReminder(c, "دعاء بعد الأذان", POST_DUA, RqAdhan.SLOT_POST, "بعد دقيقتين من الأذان");
+            RqAdhan.notifyReminder(c, "دعاء بعد الأذان", POST_DUA, RqAdhan.SLOT_POST, "بعد دقيقتين من الأذان",
+                "post", "🤲", "سنّة بعد الأذان", "dua.html");
         }} else {{
-            RqAdhan.notifyReminder(c, "أذكار بعد الصلاة", AFTER_BODY, RqAdhan.SLOT_AFTER, "بعد ٢٠ دقيقة من الأذان");
+            RqAdhan.notifyReminder(c, "أذكار بعد الصلاة", AFTER_BODY, RqAdhan.SLOT_AFTER, "بعد ٢٠ دقيقة من الأذان",
+                "after", "📿", "أذكار بعد الصلاة", "adhkar.html#after_prayer");
         }}
         armPrayerExtra(c);
     }}
@@ -2520,10 +2753,11 @@ public class RqReminders {{
                 if ("ayah".equals(kind)) slot = RqAdhan.SLOT_AYAH;
                 else if ("memo".equals(kind)) slot = RqAdhan.SLOT_MEMO;
                 else slot = RqAdhan.SLOT_DHIKR;
-                String head = item.optString("t", "تذكير");
+                String head = item.optString("n", item.optString("t", "تذكير"));
                 String sub = item.optString("s", "");
                 if (sub.length() == 0) sub = subFor(c, kind);
-                RqAdhan.notifyReminder(c, head, body, slot, sub);
+                RqAdhan.notifyReminder(c, head, body, slot, sub, kind,
+                    item.optString("e", ""), item.optString("d", ""), item.optString("pg", ""));
             }}
             prefs(c).edit().putInt("idx_" + kind, (idx + 1) % pool.length()).apply();
         }}

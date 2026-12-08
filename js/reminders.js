@@ -24,6 +24,18 @@ const SMART_ITEMS=[
  {id:'istijaba',rel:'maghrib',offset:-60,days:[5],title:'ساعة الاستجابة يوم الجمعة',body:'آخر ساعة قبل المغرب — أكثر من الدعاء فهي ساعة إجابة'},
  {id:'siyam',time:'20:00',days:[0,3],title:'صيام الإثنين والخميس والأيام البيض',body:'ذكّر نفسك بصيام الغد — الإثنين والخميس والأيام البيض'}
 ];
+/* اسم قصير ورمز وصفحة لكل تذكير ذكي: يستخدمها الإشعار في التطبيق
+   ليعرض الصف كما في المرجع، وليفتح صفحته عند الضغط. */
+const SMETA={
+ sabah:{n:'أذكار الصباح',e:'\u2600\ufe0f',d:'حصّن يومك',pg:'adhkar.html#morning'},
+ duha:{n:'صلاة الضحى',e:'\u2600\ufe0f',d:'ركعتان تجزئان',pg:'index.html'},
+ masa:{n:'أذكار المساء',e:'🌙',d:'اختم نهارك بالذكر',pg:'adhkar.html#evening'},
+ noom:{n:'أذكار النوم',e:'🌙',d:'حصنك قبل النوم',pg:'adhkar.html#sleep'},
+ qiyam:{n:'قيام الليل',e:'🌌',d:'الثلث الأخير',pg:'dua.html'},
+ jumua:{n:'سنن الجمعة',e:'🕌',d:'الكهف والصلاة على النبي',pg:'mushaf.html'},
+ istijaba:{n:'ساعة الاستجابة',e:'\u23f0',d:'آخر ساعة قبل المغرب',pg:'dua.html'},
+ siyam:{n:'صيام الغد',e:'🌿',d:'الإثنين والخميس والبيض',pg:'taqweem.html'}
+};
 function smartPlan(c){
  const out=[];
  if(!c.smart) return out;
@@ -57,7 +69,8 @@ function smartPlan(c){
     at=day.getTime()+(+p[0])*3600000+(+p[1])*60000;
    }
    if(at<=now+60000) continue;
-   out.push({id:s.id,t:at,title:s.title,body:s.body});
+   const M=SMETA[s.id]||{};
+   out.push({id:s.id,t:at,title:s.title,body:s.body,n:M.n||s.title,e:M.e||'',d:M.d||'',pg:M.pg||''});
   }
  }
  return out;
@@ -246,12 +259,15 @@ function dhikrPool(c){
  return DLIST.filter(x=>ids.includes(x.id)).map(d=>({
   t:'ذِكرٌ وَتَسْبِيح',
   s:per,
+  e:'📿',
+  d:'ورد اليوم',
+  pg:'adhkar.html#tasbeeh',
   b:d.t.replace(/<[^>]+>/g,'')+' — ورد '+RQ.AR(d.n)+' · اليوم {c}'
  }));
 }
 function ayahItem(p,sub){
  const ref=RQ.plainName(p.name)+' · آية '+RQ.AR(p.a);
- return {t:'اقرأ ولو آية', s:sub||'', b:'﴿'+p.t+'﴾ — '+ref};
+ return {t:'اقرأ ولو آية', s:sub||'', e:'📖', d:'آية اليوم', pg:'mushaf.html', b:'﴿'+p.t+'﴾ — '+ref};
 }
 function ayahPool(c,n){
  if(!Q) return [];
@@ -275,7 +291,7 @@ function pushNative(){
  const plan={extra:{post:x.post!==false,after:x.after!==false},
              dhikr:{on:!!(c.master&&c.dhikr.on),every:c.dhikr.every,pool:dhikrPool(c)},
              ayah:{on:!!(c.master&&c.ayah.on),every:c.ayah.every,pool:ayahPool(c,40)},
-             memo:{on:!!m.on,every:m.every||1440,pool:[{t:'المذكرة',s:subEvery(m.every||1440),b:'افتح المذكرة'}]},
+             memo:{on:!!m.on,every:m.every||1440,pool:[{t:'المذكرة',s:subEvery(m.every||1440),e:'📝',d:'مذكرة اليوم',pg:'mizkira.html',b:'افتح المذكرة'}]},
              smart:smartPlan(c),
              quiet:c.quiet};
  try{P.reminders({plan:JSON.stringify(plan),alert:alertMode()}).then(()=>{NATIVE=true}).catch(()=>{NATIVE=false})}catch(e){}
