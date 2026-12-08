@@ -818,7 +818,7 @@
   function fireEvent(ev) {
     var e = eff(ev.k);
     if (ev.type === "pre") speak("اقترب موعد صلاة " + NAMES[ev.k] + " بعد " + S.preMin + " دقيقة", "audio/voice/pre-prayer.mp3");
-    else if (ev.type === "iqama") speak("حان وقت إقامة صلاة " + NAMES[ev.k], "audio/voice/iqama.mp3");
+    else if (ev.type === "iqama") speak("حان وقت إقامة صلاة " + NAMES[ev.k], "audio/voice/iqama-mid.mp3");
     else { setStatus("حان وقت صلاة " + NAMES[ev.k] + "."); playMuezzin(e.muezzin, e.style, ev.k); }
   }
 
