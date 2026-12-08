@@ -381,7 +381,8 @@
     var per = {};
     PR.forEach(function (k) { per[k] = { on: true, style: "", muezzin: "", pre: "", iqama: "", adj: 0 }; });
     return { enabled: true, muezzin: "local", style: "full", volume: 100, pre: false, preMin: 10,
-             iqama: false, iqamaMin: 10, method: "egypt", asr: "standard", dst: "auto", hijriAdj: 0, per: per };
+             iqama: false, iqamaMin: 10, method: "egypt", asr: "standard", dst: "auto", hijriAdj: 0,
+             muezzinName: "أذان محفوظ في التطبيق", per: per };
   }
   var S = defaults();
   function load() {
@@ -568,7 +569,7 @@
     if (localKey && window.rqPlayAsset) {
       try { audio.pause(); } catch (e) {}
       stopAt = 0;
-      if (window.rqPlayAsset(S.volume, localKey)) {
+      if (window.rqPlayAsset(S.volume, localKey, mz.name)) {
         playing = true; playingId = id; nativeAudio = true;
         renderMuezzins();
         setStatus("يُشغّل الأذان المحفوظ على الجهاز — «" + mz.name + "» يعمل دون إنترنت.");
@@ -580,7 +581,7 @@
     if (window.rqPlay) {
       try { audio.pause(); } catch (e) {}
       stopAt = 0;
-      if (window.rqPlay(full, S.volume)) {
+      if (window.rqPlay(full, S.volume, mz.name)) {
         playing = true; playingId = id; nativeAudio = true;
         renderMuezzins();
         setStatus("يُشغّل الأذان الآن — إن لم تسمع صوتًا فارفع صوت الوسائط في الهاتف.");
@@ -996,7 +997,13 @@
     }
     // muezzin select
     var mz = e.target.closest(".mz");
-    if (mz) { S.muezzin = mz.getAttribute("data-id"); save(); renderMuezzins(); renderPer(); return; }
+    if (mz) {
+      var _m = mzById(mz.getAttribute("data-id"));
+      S.muezzin = _m.id;
+      /* الاسم يُحفظ مع الاختيار ليظهر في إشعار «الأذان يُشغَّل الآن» على الهاتف */
+      S.muezzinName = _m.name;
+      save(); renderMuezzins(); renderPer(); return;
+    }
   });
   document.addEventListener("change", function (e) {
     var s = e.target.closest("select[data-per]");
@@ -1136,6 +1143,9 @@
   /* الجسر الأصلي يُحمَّل بعد هذا السكربت، فنعيد رسم المكتبة ليقول المسار الصحيح */
   setTimeout(function () { try { renderMuezzins(); } catch (e) {} }, 80);
   window.__sakina = { fire: function (k, t) { fireEvent({ k: k, type: t || "adhan" }); } };
+  /* إشعار الأذان في الهاتف فيه زر «إيقاف»: يوقف هذا الصوت أيضًا إن كان هو الذي يعمل */
+  window.__rqStopAudio = stopAudio;
+  try { if (!S.muezzinName) { S.muezzinName = mzById(S.muezzin).name; save(); } } catch (e) {}
 })();
 </script>
 <script src="reminders.js"></script>

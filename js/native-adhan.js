@@ -95,7 +95,7 @@
       var p = c.pattern || "sound_vibrate";
       var alert = p === "sound" ? "sound" : (p === "vibrate" ? "vibrate" : (p === "silent" ? "silent" : "both"));
       /* الجدولة وعد: أي رفض منه كان يضيع بلا أثر. نسجّله ونعرضه بدل الصمت. */
-      var rqRes = P.schedule({ times: JSON.stringify(list), enabled: !!enabled, audioUrl: url, volume: c.volume || 100, alert: alert, lead: LEAD[c.muezzin] || 0 });
+      var rqRes = P.schedule({ times: JSON.stringify(list), enabled: !!enabled, audioUrl: url, volume: c.volume || 100, alert: alert, lead: LEAD[c.muezzin] || 0, muezzinName: c.muezzinName || "" });
       window.__rqPushOk = (window.__rqPushOk || 0) + 1;
       if (rqRes && rqRes.then) {
         rqRes.then(function () { window.__rqPushErr = ""; setTimeout(refreshStatus, 600); })
@@ -242,11 +242,13 @@
       } catch (e) { res(null); }
     });
   };
-  window.rqPlay = function (url, volume) {
+  window.rqPlay = function (url, volume, name) {
     try {
       if (!P || !P.playUrl) return false;
-      window.__rqLastPlay = { url: String(url), volume: Math.round(volume || 100), at: Date.now(), result: null };
-      P.playUrl({ url: String(url), volume: Math.round(volume || 100) }).then(function (r) {
+      var args = { url: String(url), volume: Math.round(volume || 100) };
+      if (name) args.name = String(name);
+      window.__rqLastPlay = { url: String(url), volume: args.volume, at: Date.now(), result: null };
+      P.playUrl(args).then(function (r) {
         window.__rqLastPlay.result = r || null;
       }).catch(function (e) {
         window.__rqLastPlay.result = { ok: false, error: String(e) };
@@ -256,11 +258,12 @@
   };
   /* تشغيل الأذان المحفوظ على الجهاز (مدمج أو مُنزَّل): لا شبكة ولا انتظار.
      key = معرّف المؤذن؛ بدونه يُشغَّل الأذان المدمج الافتراضي. */
-  window.rqPlayAsset = function (volume, key) {
+  window.rqPlayAsset = function (volume, key, name) {
     try {
       if (!P || !P.playAsset) return false;
       var args = { volume: Math.round(volume || 100) };
       if (key) args.key = String(key);
+      if (name) args.name = String(name);
       window.__rqLastPlay = { url: "local:" + (key || "adhan-default"), volume: args.volume, at: Date.now(), result: null };
       P.playAsset(args).then(function (r) {
         window.__rqLastPlay.result = r || null;
@@ -326,6 +329,13 @@
     });
   };
   window.rqStopAudio = function () { try { if (P && P.stopAudio) P.stopAudio(); } catch (e) {} };
+  /* زر «إيقاف» في إشعار الأذان يوقف الصوت في الطبقة الأصلية، ويُبلّغ الصفحة
+     لتوقف أيضًا إن كانت هي التي تشغّل (مسار الويب). */
+  try {
+    if (P && P.addListener) P.addListener("adhanStopped", function () {
+      try { if (window.__rqStopAudio) window.__rqStopAudio(); } catch (e) {}
+    });
+  } catch (e) {}
   /* اسم المكان من الإحداثيات (بلد، محافظة، مدينة) من مترجم عناوين الهاتف */
   window.rqGeocode = function (lat, lon) {
     return new Promise(function (res) {

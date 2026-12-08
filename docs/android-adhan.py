@@ -34,6 +34,8 @@ PERMS = [
 APP_CHILDREN = """
         <receiver android:name=".AdhanAlarmReceiver" android:exported="false" />
 
+        <receiver android:name=".AdhanStopReceiver" android:exported="false" />
+
         <receiver android:name=".ReminderAlarmReceiver" android:exported="false" />
 
         <receiver android:name=".SilenceEndReceiver" android:exported="false" />
@@ -1295,9 +1297,10 @@ public class AdhanService extends Service {{
         int lead = intent == null ? 0 : intent.getIntExtra("lead", 0);
         acquireLock();
         try {{
-            startForeground(RqAdhan.NOTIF_ID, RqAdhan.build(this, "الأذان",
-                (name == null || name.length() == 0) ? "حان الآن وقت الصلاة" : "حان الآن وقت صلاة " + name,
-                RqAdhan.CH_ADHAN, true));
+            /* إشعار التشغيل نفسه (٧٤٠٢) لا إشعار مواعيد الصلاة (٧٤٠١):
+               كانا يتشاركان المعرّف فيمحو أحدهما الآخر ولا يظهر للأذان إشعار ولا زر إيقاف. */
+            startForeground(RqNowPlaying.ID, RqNowPlaying.build(this,
+                RqAdhan.prefs(this).getString("mzName", "")));
         }} catch (Exception e) {{
             /* فشل الإشعار الأمامي لا يمنع الصوت: نكمل التشغيل */
             RqAdhan.note(this, "fgs", String.valueOf(e));
@@ -1438,6 +1441,7 @@ public class AdhanService extends Service {{
             }});
             bumpAlarm(this);
             player.start();
+            RqNowPlaying.show(this, RqAdhan.prefs(this).getString("mzName", ""));
             RqAdhan.note(this, "play", "ok");
         }} catch (Exception e) {{
             RqAdhan.note(this, "play", String.valueOf(e));
@@ -1465,6 +1469,7 @@ public class AdhanService extends Service {{
             }});
             bumpAlarm(c);
             direct.start();
+            RqNowPlaying.show(c, RqAdhan.prefs(c).getString("mzName", ""));
             RqAdhan.note(c, "play", "direct");
         }} catch (Exception e) {{
             RqAdhan.note(c, "play", "direct-fail:" + e);
@@ -1473,6 +1478,7 @@ public class AdhanService extends Service {{
     }}
 
     static void releaseDirect(Context c) {{
+        RqNowPlaying.hide(c);
         try {{
             if (direct != null) {{
                 direct.stop();
@@ -1504,6 +1510,7 @@ public class AdhanService extends Service {{
         }} catch (Exception e) {{
         }}
         lock = null;
+        RqNowPlaying.hide(this);
         restoreAlarm(this);
         try {{
             stopForeground(true);
@@ -1584,6 +1591,22 @@ public class RqAdhanPlugin extends Plugin {{
         permState = granted ? 1 : -1;
     }}
 
+    /* نسخة حيّة من الإضافة، ليتصل بها زر «إيقاف» في الإشعار */
+    static RqAdhanPlugin inst = null;
+
+    @Override
+    public void load() {{
+        inst = this;
+    }}
+
+    /* إيقاف كل صوت أذان: مشغّل المعاينة، وإبلاغ الصفحة إن كانت هي التي تشغّل */
+    public static void stopAll(Context c) {{
+        try {{ stopRqPlayer(); }} catch (Exception e) {{ }}
+        try {{
+            if (inst != null) inst.notifyListeners("adhanStopped", new JSObject());
+        }} catch (Exception e) {{ }}
+    }}
+
     @PluginMethod
     public void schedule(PluginCall call) {{
         String times = call.getString("times", "[]");
@@ -1592,6 +1615,7 @@ public class RqAdhanPlugin extends Plugin {{
         Integer volume = call.getInt("volume", 100);
         String alert = call.getString("alert", null);
         if (alert != null) RqAdhan.setMode(getContext(), alert);
+        RqAdhan.prefs(getContext()).edit().putString("mzName", call.getString("muezzinName", "")).apply();
         Integer lead = call.getInt("lead", 0);
         RqAdhan.save(getContext(), times, enabled != null && enabled, audioUrl, volume == null ? 100 : volume,
             lead == null ? 0 : (int) (lead * 1000));
@@ -1764,6 +1788,8 @@ public class RqAdhanPlugin extends Plugin {{
     private static String rqUrl = "";
     private static int rqDur = 0;
     private static int rqVol = 100;
+    /* اسم المؤذن الذي يُعرض في إشعار «الأذان يُشغَّل الآن» */
+    private static String rqName = "";
     private static boolean rqFocus = false;
     private static Context rqCtx = null;
 
@@ -1781,6 +1807,7 @@ public class RqAdhanPlugin extends Plugin {{
             if (am != null && rqFocus) am.abandonAudioFocus(null);
         }} catch (Exception e) {{ }}
         rqFocus = false;
+        RqNowPlaying.hide(rqCtx);
     }}
 
     /* تشغيل الملف المحفوظ داخل التطبيق (معاينة أو أذان) بلا شبكة */
@@ -1792,6 +1819,7 @@ public class RqAdhanPlugin extends Plugin {{
         try {{
             stopRqPlayer();
             rqVol = (vol == null ? 100 : vol);
+            rqName = call.getString("name", "");
             rqCtx = ctx;
             rqUrl = "asset:public/audio/adhan-default.mp3";
             rqState = "preparing";
@@ -1838,6 +1866,7 @@ public class RqAdhanPlugin extends Plugin {{
             rqDur = mp.getDuration();
             mp.start();
             rqState = "started";
+            RqNowPlaying.show(ctx, rqName);
             r.put("ok", true);
             r.put("state", "started");
             r.put("dur", rqDur);
@@ -1865,6 +1894,7 @@ public class RqAdhanPlugin extends Plugin {{
             rqInfo = "";
             rqDur = 0;
             rqVol = (vol == null ? 100 : vol);
+            rqName = call.getString("name", "");
             rqCtx = ctx;
             /* نطلب تركيز الصوت على مسار الوسائط، حتى لا يبقى الصوت مكتومًا لأن
                تطبيقًا آخر يملك التركيز، ونضمن أن المشغّل على STREAM_MUSIC. */
@@ -1886,7 +1916,7 @@ public class RqAdhanPlugin extends Plugin {{
                 public void onPrepared(MediaPlayer p) {{
                     rqState = "prepared";
                     try {{ rqDur = p.getDuration(); }} catch (Exception e) {{ }}
-                    try {{ p.start(); rqState = "started"; }}
+                    try {{ p.start(); rqState = "started"; RqNowPlaying.show(ctx, rqName); }}
                     catch (Exception e) {{ rqState = "error"; rqErr = "start:" + e; }}
                 }}
             }});
@@ -1945,6 +1975,7 @@ public class RqAdhanPlugin extends Plugin {{
                             rqDur = mp2.getDuration();
                             mp2.start();
                             rqState = "fallback";
+                            RqNowPlaying.show(fctx, rqName);
                         }} else {{
                             rqState = "error";
                             rqErr = "timeout-no-asset";
@@ -2581,6 +2612,108 @@ public class RqAdhanPlugin extends Plugin {{
         JSObject ret = new JSObject();
         ret.put("deleted", RqAdhanFiles.del(getContext(), call.getString("key", "")));
         call.resolve(ret);
+    }}
+}}
+"""
+
+RQ_NOW_PLAYING = """package {package};
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Build;
+
+/* إشعار «الأذان يُشغَّل الآن»: يظهر في لوحة الإشعارات ما دام الصوت يعمل، وفيه زر إيقاف.
+   له معرّف وقناة خاصان حتى لا يمحو إشعارَ مواعيد الصلاة ولا يمحوه. */
+public class RqNowPlaying {{
+    static final int ID = 7402;
+    static final String CH = "rq_playing";
+
+    static void ensureChannel(Context c) {{
+        if (Build.VERSION.SDK_INT < 26) return;
+        try {{
+            NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null || nm.getNotificationChannel(CH) != null) return;
+            NotificationChannel ch = new NotificationChannel(CH, "الأذان قيد التشغيل", NotificationManager.IMPORTANCE_LOW);
+            ch.setDescription("يظهر ما دام الأذان يعمل، وفيه زر إيقاف");
+            ch.setSound(null, null);
+            ch.enableVibration(false);
+            ch.setShowBadge(false);
+            ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+            nm.createNotificationChannel(ch);
+        }} catch (Exception e) {{
+        }}
+    }}
+
+    /* نفس الإشعار يُستعمل إشعارًا أماميًا للخدمة (startForeground) وللإشعار العادي،
+       فمعرّفه واحد ولا يزاحم إشعار مواعيد الصلاة (7401). */
+    static Notification build(Context c, String muezzin) {{
+        ensureChannel(c);
+        Intent stop = new Intent(c, AdhanStopReceiver.class);
+        stop.setAction("rq.adhan.stop");
+        PendingIntent sp = PendingIntent.getBroadcast(c, 4783, stop,
+            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        Notification.Builder b;
+        if (Build.VERSION.SDK_INT >= 26) {{
+            b = new Notification.Builder(c, CH);
+        }} else {{
+            b = new Notification.Builder(c);
+            b.setPriority(Notification.PRIORITY_LOW);
+        }}
+        b.setSmallIcon(RqAdhan.ic(c, "ic_stat_adhan"));
+        b.setColor(RqAdhan.C_GOLD);
+        b.setContentTitle("الأذان يُشغَّل الآن");
+        String t = muezzin == null ? "" : muezzin.trim();
+        if (t.length() == 0) t = "اضغط «إيقاف» لإنهاء الأذان";
+        b.setContentText(t);
+        b.setOngoing(true);
+        b.setOnlyAlertOnce(true);
+        b.setShowWhen(false);
+        b.setVisibility(Notification.VISIBILITY_PUBLIC);
+        b.addAction(new Notification.Action.Builder(android.R.drawable.ic_media_pause, "إيقاف", sp).build());
+        PendingIntent open = PendingIntent.getActivity(c, 13, RqAdhan.openApp(c, "adhan.html"),
+            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        b.setContentIntent(open);
+        return b.build();
+    }}
+
+    static void show(Context c, String muezzin) {{
+        try {{
+            NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) return;
+            nm.notify(ID, build(c, muezzin));
+        }} catch (Exception e) {{
+            try {{ RqAdhan.note(c, "nowplay", String.valueOf(e)); }} catch (Exception e2) {{ }}
+        }}
+    }}
+
+    static void hide(Context c) {{
+        try {{
+            NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) nm.cancel(ID);
+        }} catch (Exception e) {{
+        }}
+    }}
+}}
+"""
+
+RQ_ADHAN_STOP = """package {package};
+
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+
+/* زر «إيقاف» في إشعار الأذان: يوقف كل مسارات الصوت ويُخفي الإشعار. */
+public class AdhanStopReceiver extends BroadcastReceiver {{
+    @Override
+    public void onReceive(Context context, Intent intent) {{
+        try {{ RqAdhanPlugin.stopAll(context); }} catch (Exception e) {{ }}
+        try {{ context.stopService(new Intent(context, AdhanService.class)); }} catch (Exception e) {{ }}
+        try {{ RqNowPlaying.hide(context); }} catch (Exception e) {{ }}
+        try {{ RqAdhan.note(context, "stop", "notification"); }} catch (Exception e) {{ }}
     }}
 }}
 """
@@ -3761,6 +3894,8 @@ def main():
         "RqTts.java": TTS,
         "RqOffline.java": RQ_OFFLINE,
         "RqAdhanFiles.java": RQ_ADHAN_FILES,
+        "RqNowPlaying.java": RQ_NOW_PLAYING,
+        "AdhanStopReceiver.java": RQ_ADHAN_STOP,
         "ReminderAlarmReceiver.java": REMINDER_RECEIVER,
         "RqSilence.java": RQ_SILENCE,
         "SilenceEndReceiver.java": SILENCE_RECEIVER,
