@@ -2747,11 +2747,17 @@ public class RqAdhanFiles {{
         {{"shuaisha", "1024.mp3"}},
         {{"refaat", "1027.mp3"}},
         {{"husary", "1030.mp3"}},
-        {{"ismail", "4035.mp3"}}
+        {{"ismail", "4035.mp3"}},
+        {{"alafasy1", "alafasy1.mp3"}},
+        {{"alafasy2", "alafasy2.mp3"}},
+        {{"alafasy3", "alafasy3.mp3"}},
+        {{"zahrani", "zahrani.mp3"}},
+        {{"nafees", "nafees.mp3"}},
+        {{"ozcan", "ozcan.mp3"}}
     }};
 
     /* المؤذنون الذين تُنزَّل أصواتهم عند الطلب */
-    static final String[] ON_DEMAND = {{ "alafasy1", "alafasy2", "alafasy3", "zahrani", "nafees", "ozcan" }};
+    static final String[] ON_DEMAND = {{ }};
 
     static String safe(String s) {{
         if (s == null) return "";

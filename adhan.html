@@ -351,12 +351,12 @@
   // Verified sources only: AlAdhan.com (Islamic Network) and islamweb.net audio. stop = approx. end of the opening takbeers (seconds).
   var MUEZZINS = [
     { id: "local", name: "أذان محفوظ في التطبيق", file: "audio/adhan-default.mp3", local: true, sub: "يعمل دون إنترنت — العفاسي", stop: 21, lead: 0, bundled: true },
-    { id: "alafasy1", name: "مشاري راشد العفاسي (١)", file: "a7.mp3", stop: 21, lead: 5.0, size: 3881483 },
-    { id: "alafasy2", name: "مشاري راشد العفاسي (٢)", file: "a9.mp3", stop: 19.6, size: 4114842 },
-    { id: "alafasy3", name: "مشاري راشد العفاسي (دبي)", file: "a4.mp3", stop: 22.5, size: 5375044 },
-    { id: "zahrani", name: "منصور الزهراني", file: "a11-mansour-al-zahrani.mp3", stop: 20, size: 3358625 },
-    { id: "nafees", name: "أحمد النفيس", file: "a1.mp3", stop: 26, size: 3418938 },
-    { id: "ozcan", name: "الحافظ مصطفى أوزجان (تركيا)", file: "a2.mp3", stop: 20.4, size: 3805132 },
+    { id: "alafasy1", name: "مشاري راشد العفاسي (١)", file: "audio/adhans/alafasy1.mp3", local: true, bundled: true, stop: 21, lead: 5.0 },
+    { id: "alafasy2", name: "مشاري راشد العفاسي (٢)", file: "audio/adhans/alafasy2.mp3", local: true, bundled: true, stop: 19.6 },
+    { id: "alafasy3", name: "مشاري راشد العفاسي (دبي)", file: "audio/adhans/alafasy3.mp3", local: true, bundled: true, stop: 22.5 },
+    { id: "zahrani", name: "منصور الزهراني", file: "audio/adhans/zahrani.mp3", local: true, bundled: true, stop: 20 },
+    { id: "nafees", name: "أحمد النفيس", file: "audio/adhans/nafees.mp3", local: true, bundled: true, stop: 26 },
+    { id: "ozcan", name: "الحافظ مصطفى أوزجان (تركيا)", file: "audio/adhans/ozcan.mp3", local: true, bundled: true, stop: 20.4 },
     { id: "abdulbasit", name: "أذان القاهرة — عبد الباسط عبد الصمد", file: "https://dl2.islamweb.net/Audio3/Adan/1026.mp3?download=1", stop: 10.3, bundled: true },
     { id: "makkah", name: "أذان الحرم المكي — علي بن أحمد ملا", file: "https://dl2.islamweb.net/Audio3/Adan/4003.mp3?download=1", stop: 11.6, bundled: true },
     { id: "madinah", name: "أذان المسجد النبوي — عصام البخاري", file: "https://dl2.islamweb.net/Audio3/Adan/4005.mp3?download=1", stop: 15, bundled: true },
@@ -800,7 +800,10 @@
   function dlHave(id) { return !!(DL[id] && DL[id].have); }
   function mzLocal(m) { return !!(m.local || m.bundled || dlHave(m.id)); }
   function mzUrl(m) {
-    try { return new URL(/^https?:/i.test(m.file) ? m.file : BASE + m.file, location.href).href; } catch (e) { return m.file; }
+    try {
+      if (/^https?:/i.test(m.file) || /^(audio\/|\.\/|\/)/.test(m.file)) return new URL(m.file, location.href).href;
+      return new URL(BASE + m.file, location.href).href;
+    } catch (e) { return m.file; }
   }
   function loadDlState() {
     if (!window.rqAdhanState) return;
@@ -870,7 +873,7 @@
       else if (m.size && window.rqAdhanDl) sub = fmtMB(m.size) + " — يحتاج تنزيلًا مرة واحدة أو اتصالًا";
       else if (m.size) sub = fmtMB(m.size) + " — يُشغَّل من الإنترنت هنا، ويُنزَّل داخل التطبيق";
       var dlBtn = "";
-      if (m.size && window.rqAdhanDl) {
+      if (m.size && window.rqAdhanDl && !mzLocal(m)) {
         if (dlNow === m.id) {
           var pct = dlTotal > 0 ? Math.min(99, Math.round(dlGot * 100 / dlTotal)) : 0;
           dlBtn = '<button class="mini-btn dl" type="button" data-dlstop="' + m.id + '">' + RQ.AR(pct) + "٪ ✕</button>";
@@ -885,8 +888,8 @@
         '<button class="mini-btn' + (isLoad ? " loading" : "") + '" type="button" data-prev="' + m.id + '">' + (isLoad ? "… جارٍ" : isPlay ? "■ إيقاف" : "▶ تجربة") + "</button></div>";
     }).join("");
     $("mzNote").innerText = (window.rqPlayAsset
-      ? "سبعة أذانات محفوظة داخل التطبيق تعمل دون إنترنت من أول فتح. الستة الكبيرة تُنزَّل مرة واحدة بضغطة «⬇» ثم تعمل دون إنترنت كذلك، ويظهر حجمها قبل التنزيل."
-      : "كل الأصوات من AlAdhan.com وislamweb.net. اضغط أي مؤذن للاستماع.");
+      ? "الأذانات الأربعة عشر كلها محفوظة داخل التطبيق، تعمل دون إنترنت من أول فتح، ولا تحتاج أي تنزيل."
+      : "الأذانات كلها محفوظة مع الموقع وتعمل دون إنترنت بعد أول فتح. اضغط أي مؤذن للاستماع.");
   }
 
   function lblStyle(v) { return v === "takbeer" ? "تكبيرات" : "كامل"; }
