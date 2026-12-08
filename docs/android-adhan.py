@@ -546,7 +546,7 @@ public class RqAdhan {{
         }}
     }}
 
-    /* نُبقي آخر ستة صفوف حتى لا تتضخم البطاقة */
+    /* نُبقي آخر ثمانية صفوف حتى لا تتضخم البطاقة */
     static void remember(Context c, String type, String emoji, String name, String desc, String body) {{
         JSONArray a = setOf(c);
         JSONArray out = new JSONArray();
@@ -567,7 +567,7 @@ public class RqAdhan {{
             out.put(n);
         }} catch (Exception e) {{
         }}
-        while (out.length() > 6) {{
+        while (out.length() > 8) {{
             JSONArray t = new JSONArray();
             for (int i = 1; i < out.length(); i++) t.put(out.opt(i));
             out = t;
