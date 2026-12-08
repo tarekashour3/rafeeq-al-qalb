@@ -103,6 +103,7 @@
 <link rel="stylesheet" href="css/audit-fixes.css">
 </head>
 <body>
+<script src="js/share.js"></script>
 <script src="js/legacy.js" data-title="الحديث الشريف" data-active="sections.html"></script>
 <div class="app" id="app"><div class="loading">جارٍ التحميل…</div></div>
 <div class="toast" id="toast"></div>
@@ -306,7 +307,7 @@ function hText(bId,num){
 function shareLink(bId,num){
   const b=bookOf(bId);
   let sec=b.id==='nawawi'?0:(b.id==='muslim'&&MM?secOf(b,num):findSec(b,num));
-  return location.origin+location.pathname+'?b='+encodeURIComponent(bId)+'&n='+num+(sec!=null?'&s='+sec:'');
+  return (window.RQ_PAGE?RQ_PAGE():location.origin+location.pathname)+'?b='+encodeURIComponent(bId)+'&n='+num+(sec!=null?'&s='+sec:'');
 }
 function shareText(bId,num){
   const b=bookOf(bId);const t=hText(bId,num);

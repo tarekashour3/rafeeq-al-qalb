@@ -228,6 +228,7 @@
 <link rel="stylesheet" href="css/audit-fixes.css">
 </head>
 <body>
+<script src="js/share.js"></script>
 <script src="js/legacy.js" data-title="الأذكار الشاملة" data-active="sections.html"></script>
 <div class="app" id="app"><div class="empty">جارٍ التحميل…</div></div>
 <div class="sheet-bg" id="sheetBg" onclick="closeSheet()"></div>
@@ -575,7 +576,7 @@ function favDh(cat,i){
 function dhShareText(cat,i){
   const it=DATA.categories[cat].items[i];
   return it.t+(it.f?'\n\n '+it.f:'')+(it.s?'\n\n '+it.s:'')+'\n\n— رَفِيقُ الْقَلْبِ\n'+
-    location.origin+location.pathname+'?d='+RQAnchor.id('d',it.t)+'#/dhikr/'+cat;
+    (window.RQ_PAGE?RQ_PAGE():location.origin+location.pathname)+'?d='+RQAnchor.id('d',it.t)+'#/dhikr/'+cat;
 }
 async function shareDh(cat,i){
   const t=dhShareText(cat,i);

@@ -83,6 +83,7 @@
   <header class="topbar"></header>
   <div id="app"></div>
 </div>
+<script src="js/share.js"></script>
 <script src="js/core.js"></script>
 <script src="js/reminders.js"></script>
 <script>
@@ -213,12 +214,12 @@ function renderReader(){
   if(zer)zer.onclick=()=>{const st=state();st.cats[id]=st.cats[id]||{};st.cats[id][ix]=0;save(st);renderReader()};
   const shareId=RQ.anchorId('d',it.t);
   q('rdShare').onclick=async()=>{
-    const t=body+(it.s?'\n\n '+it.s:'')+'\n\n— رَفِيقُ الْقَلْبِ\n'+location.origin+location.pathname+'?d='+shareId+'#'+id;
+    const t=body+(it.s?'\n\n '+it.s:'')+'\n\n— رَفِيقُ الْقَلْبِ\n'+(window.RQ_PAGE?RQ_PAGE():location.origin+location.pathname)+'?d='+shareId+'#'+id;
     if(navigator.share){try{await navigator.share({text:t})}catch(e){}}
     else{try{await navigator.clipboard.writeText(t);flash(q('rdShare'))}catch(e){}}
   };
   q('rdCopy').onclick=async()=>{
-    const t=body+(it.s?'\n\n '+it.s:'')+'\n\n— رَفِيقُ الْقَلْبِ\n'+location.origin+location.pathname+'?d='+shareId+'#'+id;
+    const t=body+(it.s?'\n\n '+it.s:'')+'\n\n— رَفِيقُ الْقَلْبِ\n'+(window.RQ_PAGE?RQ_PAGE():location.origin+location.pathname)+'?d='+shareId+'#'+id;
     try{await navigator.clipboard.writeText(t);flash(q('rdCopy'))}catch(e){}
   };
 }

@@ -125,7 +125,7 @@
   }
 
   function shareLink() {
-    var base = location.origin + location.pathname.replace(/[^/]*$/, "") + "sadaqah-jariya.html";
+    var base = (window.RQ_BASE ? RQ_BASE() : location.origin + location.pathname.replace(/[^/]*$/, "")) + "sadaqah-jariya.html";
     return base + "#n=" + encodeURIComponent(name.trim()) + "&g=" + g;
   }
 

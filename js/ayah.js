@@ -177,7 +177,7 @@ function listen(){
 }
 function save(){const k=cur.s+':'+cur.a;let l=LS('saved')||[];if(l.includes(k)){l=l.filter(x=>x!==k);toast('أُزيلت من المحفوظات')}else{l.push(k);toast('تم حفظ الآية')}LS('saved',l);refresh()}
 function ayahLink(){
-  const base=location.origin+location.pathname.replace(/[^/]*$/,'')+'mushaf.html';
+  const base=(window.RQ_BASE?RQ_BASE():location.origin+location.pathname.replace(/[^/]*$/,''))+'mushaf.html';
   return base+'?a='+cur.s+':'+cur.a+(cur.page?'#p'+cur.page:'');
 }
 async function copy(){const t='﴿'+cur.text+'﴾ ['+RQ.plainName(cur.name)+': '+cur.a+']\n'+ayahLink();
