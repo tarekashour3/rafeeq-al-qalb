@@ -349,7 +349,13 @@ document.getElementById('afterPrayerSw').onchange=e=>{const c=REM.cfg();c.adhanx
 document.getElementById('postTest').onclick=()=>REM.firePostAdhan();
 // theme & font
 RQ.setSw(document.getElementById('themeSw'),RQ.theme()!=='light');
-document.getElementById('themeSw').onchange=()=>{RQ.toggleTheme();RQ.setSw(document.getElementById('themeSw'),RQ.theme()!=='light')};
+/* مفتاح «الوضع الليلي»: تشغيل/إيقاف حقيقي. بقية الثيمات تُختار من قائمة الثيمات. */
+document.getElementById('themeSw').onchange=()=>{
+ const on=document.getElementById('themeSw').checked;
+ if(on){RQ.setTheme(RQ.LS('theme_last')||'dark')}
+ else{const cur=RQ.theme();if(cur!=='light')RQ.LS('theme_last',cur);RQ.setTheme('light')}
+ RQ.setSw(document.getElementById('themeSw'),RQ.theme()!=='light');
+};
 const FS=[[0.85,'صغير'],[1,'وسط'],[1.2,'كبير'],[1.4,'أكبر']];
 function drawFont(){document.getElementById('fontChips').innerHTML=FS.map(([v,l])=>
  `<button class="chip ${RQ.fontScale()===v?'on':''}" data-v="${v}">${l}</button>`).join('');

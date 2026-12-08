@@ -581,6 +581,11 @@
 
   function mzById(id) { for (var i = 0; i < MUEZZINS.length; i++) if (MUEZZINS[i].id === id) return MUEZZINS[i]; return MUEZZINS[0]; }
   function setStatus(t) { $("statusLine").innerText = t; }
+  /* نص الحالة حين لا صوت يعمل: لا نترك «يُشغّل الأذان الآن» بعد الإيقاف */
+  function restingStatus() {
+    var _nat = false; try { _nat = !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.RqAdhan); } catch (e) {}
+    return S.enabled ? (_nat ? "الأذان مفعّل — يعمل والتطبيق مغلق والشاشة مقفولة." : "الأذان مفعّل. اضغط أي مؤذن للاستماع، واترك الصفحة مفتوحة ليعمل في وقته.") : "الأذان متوقف.";
+  }
 
   function stopAudio() {
     if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
@@ -593,6 +598,7 @@
     playing = false; playingId = null; stopAt = 0;
     $("banner").classList.remove("show");
     renderMuezzins();
+    setStatus(restingStatus());
   }
 
   function playMuezzin(id, style, label) {
@@ -703,7 +709,7 @@
       }, 100);
     }
   });
-  audio.addEventListener("ended", stopAudio);
+  audio.addEventListener("ended", function () { stopAudio(); setStatus("انتهى الأذان."); });
   audio.addEventListener("playing", function () {
     if (loadTimer) { clearTimeout(loadTimer); loadTimer = null; }
     loading = false; loadingId = null;
@@ -974,7 +980,7 @@
     $("vol").value = S.volume; $("volLabel").innerText = S.volume + "%";
     $("selMethod").value = S.method;
     var _nat = false; try { _nat = !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.RqAdhan); } catch (e) {}
-    $("statusLine").innerText = S.enabled ? (_nat ? "الأذان مفعّل — يعمل والتطبيق مغلق والشاشة مقفولة." : "الأذان مفعّل. اترك الصفحة مفتوحة والجهاز غير مقفول.") : "الأذان متوقف.";
+    $("statusLine").innerText = restingStatus();
     renderSteppers(); renderMuezzins(); renderPer();
   }
 
