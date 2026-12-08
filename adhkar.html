@@ -275,7 +275,7 @@ function cat(id){
       ${it.f?`<div class="muted" style="margin-top:6px">${it.f}</div>`:''}
       <span class="src">${it.s||''} ${it.g?`<b class="grade ${it.g==='حسن'?'hasan':''}">${it.g}</b>`:''}</span>
       ${it.note?`<div class="muted" style="margin-top:6px;font-size:.8rem">${it.note}</div>`:''}
-      ${target?`<button class="tapbar" data-ix="${ix}" ${done?'disabled':''}>
+      ${target?`<button class="tapbar" data-ix="${ix}" data-n="${target}" ${done?'disabled':''}>
         <span class="tb-cnt">${RQ.AR(cnt)} / ${RQ.AR(target)}</span>
         <span class="tb-lbl">${done?'تم ✓':'اضغط للتسبيح (متبقي '+RQ.AR(target-cnt)+')'}</span>
         <span class="tb-ic"><svg viewBox="0 0 24 24">${RQ.I.beads}</svg></span>
@@ -286,21 +286,33 @@ function cat(id){
   const tT=document.getElementById('tTash'); if(tT)tT.onclick=()=>{RQ.LS('adhkar_tash',!tashOn());rerender(id)};
   const tS=document.getElementById('tSize'); if(tS)tS.onclick=()=>{RQ.LS('adhkar_scale',(scaleIdx()+1)%SCALES.length);rerender(id)};
   const tR=document.getElementById('tReset'); if(tR)tR.onclick=()=>askReset(id,c);
+  /* ضغطة واحدة = زيادة واحدة، وتُحدَّث البطاقة في مكانها.
+     السبب: إعادة رسم الصفحة كاملة ثم التمرير إلى الزر كانت تحرّك المحتوى
+     تحت الإصبع، فالضغطة التالية تقع على بطاقة أخرى — فيبدو أن ضغطة واحدة
+     أنهت ذكرًا يحتاج مئة. لا نُعيد الرسم ولا نُمرّر هنا إطلاقًا. */
   app.querySelectorAll('button[data-ix]').forEach(b=>b.onclick=()=>{
-    const ix=+b.dataset.ix, items=CATS.find(x=>x.id===id).items, target=items[ix].n||1;
-    const st=state(); st.cats[id]=st.cats[id]||{}; st.cats[id][ix]=Math.min(target,(st.cats[id][ix]||0)+1); save(st);
+    const ix=+b.dataset.ix, target=+b.dataset.n||1;
+    const st=state(); st.cats[id]=st.cats[id]||{};
+    const cur=st.cats[id][ix]||0;
+    if(cur>=target) return;                 /* لا اكتمال إلا ببلوغ العدد */
+    st.cats[id][ix]=cur+1; save(st);
     if(id==='salawat'){RQ.taaatBump('salawat'); if(RQ.taaatCounter('salawat')>=100) RQ.taaatSet('salawat',1)}
-    const cp=catProgress(CATS.find(x=>x.id===id));
+    const c0=CATS.find(x=>x.id===id), cp=catProgress(c0);
     if(cp.complete&&AUTO[id]) RQ.taaatSet(AUTO[id],1);
-    const becameDone=st.cats[id][ix]>=target;
-    cat(id);
-    if(becameDone){
-      const nxt=app.querySelector('.card[data-card="'+(ix+1)+'"]');
-      if(nxt){nxt.scrollIntoView({behavior:'smooth',block:'center'});}
-      return;
+    const cnt=st.cats[id][ix], done=cnt>=target;
+    const card=app.querySelector('.card[data-card="'+ix+'"]');
+    if(card){
+      card.classList.toggle('gold',done);
+      const cb=card.querySelector('button[data-ix]');
+      if(cb){
+        const cEl=cb.querySelector('.tb-cnt'), lEl=cb.querySelector('.tb-lbl');
+        if(cEl) cEl.innerText=RQ.AR(cnt)+' / '+RQ.AR(target);
+        if(lEl) lEl.innerText=done?'تم ✓':'اضغط للتسبيح (متبقي '+RQ.AR(target-cnt)+')';
+        if(done) cb.disabled=true;
+      }
     }
-    const nb=app.querySelector('button[data-ix="'+ix+'"]');
-    if(nb) window.scrollTo(0, nb.getBoundingClientRect().top+window.scrollY-90);
+    const bar=app.querySelector('.dh-bar');
+    if(bar){ bar.classList.toggle('done',cp.complete); const i=bar.querySelector('i'); if(i) i.style.width=cp.pctItems+'%'; }
   });
 }
 function route(){
