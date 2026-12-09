@@ -564,6 +564,18 @@ public class RqAdhan {{
             note(c, "start", "silent-mode");
             return;
         }}
+        /* نفس الصلاة مرتين: منبّه مكرر كان يقطع الصوت ويعيده من أوله.
+           نمنع تشغيل الصوت لنفس الصلاة داخل عشر دقائق، ويبقى الإشعار. */
+        String pk = prefs(c).getString("lastK", "");
+        long nowP = System.currentTimeMillis();
+        boolean dup = name != null && !"تجربة".equals(name) && pk.length() > 0
+            && pk.equals(prefs(c).getString("lastPlayK", ""))
+            && (nowP - prefs(c).getLong("lastPlayAt", 0L)) < 10 * 60000L;
+        if (dup) {{
+            note(c, "start", "dup:" + pk);
+            return;
+        }}
+        prefs(c).edit().putString("lastPlayK", pk).putLong("lastPlayAt", nowP).apply();
         Intent svc = new Intent(c, AdhanService.class);
         svc.putExtra("n", name);
         svc.putExtra("k", prefs(c).getString("lastK", ""));
@@ -1067,13 +1079,40 @@ public class RqAdhan {{
         }}
     }}
 
+    /* الأكواد التي سلّحناها فعليًا في آخر جدولة. كان cancelAll يلغي أكواد
+       المصفوفة الحالية فقط، فإذا تغيّرت المواقيت (تحديث موقع أو طريقة حساب
+       أو تعديل دقائق صلاة) صارت أكواد المصفوفة القديمة غير معروفة ولا تُلغى،
+       فتبقى مسلَّحة وتنطلق مع الجديدة: أذانان لنفس الصلاة، والثاني يقطع
+       الأول ويعيده من أوله. */
+    static void cancelStored(Context c) {{
+        try {{
+            AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+            if (am == null) return;
+            JSONArray prev = new JSONArray(prefs(c).getString("adhanCodes", "[]"));
+            for (int i = 0; i < prev.length(); i++) {{
+                int code = prev.optInt(i, 0);
+                if (code == 0) continue;
+                Intent oi = new Intent(c, AdhanAlarmReceiver.class);
+                try {{
+                    am.cancel(PendingIntent.getBroadcast(c, code, oi,
+                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+                }} catch (Exception e) {{
+                }}
+            }}
+            prefs(c).edit().putString("adhanCodes", "[]").apply();
+        }} catch (Exception e) {{
+        }}
+    }}
+
     static int scheduleAll(Context c) {{
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return 0;
         notifyTimes(c);
         scheduleRollover(c);
         cancelAll(c);
+        cancelStored(c);
         int count = 0;
+        JSONArray codes = new JSONArray();
         if (!prefs(c).getBoolean("enabled", false)) {{
             prefs(c).edit().putInt("scheduled", 0).apply();
             note(c, "arm", "off");
@@ -1098,9 +1137,10 @@ public class RqAdhan {{
             }} catch (SecurityException e) {{
                 am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi);
             }}
+            codes.put((int) ((t / 1000L) % 2000000000L));
             count++;
         }}
-        prefs(c).edit().putInt("scheduled", count).apply();
+        prefs(c).edit().putInt("scheduled", count).putString("adhanCodes", codes.toString()).apply();
         note(c, "arm", count + "/" + (canExact(c) ? "exact" : "inexact"));
         scheduleBarRefresh(c);
         return count;
