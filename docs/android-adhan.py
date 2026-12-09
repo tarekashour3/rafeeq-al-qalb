@@ -78,6 +78,10 @@ public class MainActivity extends BridgeActivity {{
         super.onCreate(savedInstanceState);
         RqAdhan.ensureChannel(this);
         RqAdhan.scheduleAll(this);
+        /* الأذان يُعاد تسليحه عند كل فتح، أما التذكيرات فكانت تُسلَّح فقط حين تنجح
+           الصفحة في دفع خطتها — فأي فشل في الدفع يعني صفر منبّهات بلا رسالة.
+           الآن تُعاد من الخطة المحفوظة على الهاتف كما يفعل الأذان. */
+        try {{ RqReminders.armAll(this); }} catch (Exception e) {{ }}
         RqSilence.restoreIfExpired(this);
         openPage(getIntent());
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return;

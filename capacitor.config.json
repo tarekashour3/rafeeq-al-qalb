@@ -9,6 +9,6 @@
   "server": {
     "androidScheme": "https"
   },
-  "rqBuild": "apk-46b-reminders-visible"
+  "rqBuild": "apk-48-arm-on-launch"
 }
 

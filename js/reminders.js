@@ -485,11 +485,14 @@ function tick(){
 async function boot(){
  /* الأذكار صارت قائمة ثابتة داخل الكود (١١ ذكرًا) فلا تحتاج ملفًا ولا شبكة */
  DLIST=DHIKR11.slice();
- try{Q=await (await fetch('data/quran.json')).json()}catch(e){Q=null}
- window.dispatchEvent(new CustomEvent('rem:ready'));
- try{syncTally()}catch(e){}
+ /* الخطة تُدفع قبل انتظار ملف القرآن: كانت بعده، فلو تعطّل الملف أو تأخر
+    لا تُسلَّح منبّهات الذكر أبدًا ولا يبدأ مؤقّت الصفحة — صمت تام بلا رسالة. */
  try{pushNative()}catch(e){}
  if(!window.__rqPlanOnly) setInterval(tick,20000);
+ window.dispatchEvent(new CustomEvent('rem:ready'));
+ try{syncTally()}catch(e){}
+ try{Q=await (await fetch('data/quran.json')).json()}catch(e){Q=null}
+ try{pushNative()}catch(e){}   /* بعد وصول الآيات: نضيف مخزون الآية إلى الخطة */
 }
 window.REM={cfg,save,beep,speak,inQuiet,fireDhikr,fireAyah,fireVoice,firePostAdhan,fireAfterPrayer,push:pushNative,masterSet,testNow,sysState,whyOff,
  get dlist(){return DLIST}, get q(){return Q}};
