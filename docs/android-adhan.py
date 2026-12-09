@@ -4381,8 +4381,10 @@ public class RqReminders {{
                 else if ("voice".equals(kind)) slot = RqAdhan.SLOT_VOICE;
                 else slot = RqAdhan.SLOT_DHIKR;
                 String head = item.optString("n", item.optString("t", "تذكير"));
-                String sub = item.optString("s", "");
-                if (sub.length() == 0) sub = subFor(c, kind);
+                /* الإشعار يعرض الذكر نفسه فقط: بلا سطر «كل كذا دقيقة».
+                   كانت الخطة تحمل النص جاهزًا، فظهر «كل ٠ دقيقة» من قيمة
+                   قديمة تالفة. الجدولة نفسها ما تغيّرتش. */
+                String sub = "";
                 RqAdhan.notifyReminder(c, head, body, slot, sub, kind,
                     item.optString("e", ""), item.optString("d", ""), item.optString("pg", ""));
                 /* «التذكير الصوتي»: الإشعار + المقطع المسموع، والتطبيق مقفول */

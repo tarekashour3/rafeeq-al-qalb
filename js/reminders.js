@@ -102,13 +102,39 @@ function smartPlan(c){
  return out;
 }
 function cfg(){
- const c=RQ.LS('reminders2');
- if(!c) return JSON.parse(JSON.stringify(DEFAULTS));
- const m=Object.assign({},DEFAULTS,c);
- m.quiet=Object.assign({},DEFAULTS.quiet,c.quiet||{});
- m.smart=Object.assign({},DEFAULTS.smart,c.smart||{});
+ const raw=RQ.LS('reminders2');
+ if(!raw) return JSON.parse(JSON.stringify(DEFAULTS));
+ const m=Object.assign({},DEFAULTS,raw);
+ /* دمج عميق للفروع: الدمج السطحي كان يستبدل {on,every} بكائن ناقص،
+    فيبقى every غير معرّف أو صفرًا. */
+ m.quiet=Object.assign({},DEFAULTS.quiet,raw.quiet||{});
+ m.smart=Object.assign({},DEFAULTS.smart,raw.smart||{});
+ m.dhikr=Object.assign({},DEFAULTS.dhikr,raw.dhikr||{});
+ m.ayah=Object.assign({},DEFAULTS.ayah,raw.ayah||{});
+ m.voice=Object.assign({},DEFAULTS.voice,raw.voice||{});
+ m.adhanx=Object.assign({},DEFAULTS.adhanx,raw.adhanx||{});
+ /* صفر أو ناقص = قيمة تالفة، نرجّعها للافتراضي. لا نغيّر أي فاصل صحيح. */
+ const heal=(o,k,def)=>{ if(!(Number(o[k])>=1)) o[k]=def; };
+ heal(m.dhikr,'every',DEFAULTS.dhikr.every);
+ heal(m.ayah,'every',DEFAULTS.ayah.every);
+ heal(m.voice,'every',DEFAULTS.voice.every);
  return m;
 }
+/* نكتب القيمة المشفاة مرة واحدة، فلا يبقى صفر في المخزن. */
+(function healStore(){
+ try{
+  const raw=RQ.LS('reminders2'); if(!raw) return;
+  const c=cfg(); let dirty=false;
+  const chk=(a,b,k)=>{ if(a&&b&&a[k]!==b[k]){ a[k]=b[k]; dirty=true; } };
+  if(!raw.dhikr) { raw.dhikr={on:DEFAULTS.dhikr.on,every:DEFAULTS.dhikr.every}; dirty=true; }
+  if(!raw.ayah) { raw.ayah={on:DEFAULTS.ayah.on,every:DEFAULTS.ayah.every,method:DEFAULTS.ayah.method}; dirty=true; }
+  if(!raw.voice) { raw.voice={on:DEFAULTS.voice.on,every:DEFAULTS.voice.every,adhkar:DEFAULTS.voice.adhkar}; dirty=true; }
+  if(raw.dhikr) chk(raw.dhikr,c.dhikr,'every');
+  if(raw.ayah) chk(raw.ayah,c.ayah,'every');
+  if(raw.voice) chk(raw.voice,c.voice,'every');
+  if(dirty) RQ.LS('reminders2',raw);
+ }catch(e){}
+})();
 /* ساعات الهدوء كانت مفتوحة افتراضيًا في النسخ الأولى. نغلقها مرة واحدة فقط،
    ولمن لم يغيّر نطاقها بنفسه، ثم نضع علامة حتى لا تتكرر مع اختياره لاحقًا. */
 (function migrateQuiet(){
@@ -258,7 +284,7 @@ function fireDhikr(manual){
  if((d.c||'').indexOf('صلاة على النبي')!==-1){RQ.taaatBump('salawat'); if(RQ.taaatCounter('salawat')>=100)RQ.taaatSet('salawat',1)}
  const sub=(d.c||'ذكر')+' · اليوم '+AR(RQ.taaatCounter('dhikr_reminders'));
  toast('<b style="color:var(--gold)">رَفِيقُ الْقَلْبِ · ذِكر</b><br><span class="quran-text" style="font-size:1.05em">'+txt+'</span><br><span class="faint">'+sub+'</span>','adhkar.html#tasbeeh');
- notify('ذِكرٌ وَتَسْبِيح',txt+' — '+sub,subEvery(c.dhikr.every));
+ notify('ذِكرٌ وَتَسْبِيح',txt+' — '+sub);
  feedback();
 }
 /* --- اقرأ ولو آية --- */
@@ -283,7 +309,7 @@ function fireAyah(manual){
  } else { pick=pool[Math.floor(Math.random()*pool.length)]; }
  const ref=PN(pick.name)+' · آية '+AR(pick.a);
  toast('<b style="color:var(--gold)">رَفِيقُ الْقَلْبِ · اقرأ ولو آية</b><br><span class="quran-text" style="font-size:1.1em">﴿'+pick.t+'﴾</span><br><span class="faint">'+ref+'</span>','mushaf.html#p'+pick.p);
- notify('اقرأ ولو آية','﴿'+pick.t+'﴾ — '+ref,subEvery(cfg().ayah.every));
+ notify('اقرأ ولو آية','﴿'+pick.t+'﴾ — '+ref);
  feedback();
 }
 /* --- تذكير صوتي (TTS) --- */
@@ -366,11 +392,11 @@ function nativePlugin(){
 function dhikrPool(c){
  if(!DLIST) return [];
  const ids=c.dhikr.adhkar||DLIST.map(x=>x.id);
- const per=subEvery(c.dhikr.every);
  let pool=DLIST.filter(x=>ids.includes(x.id)); if(!pool.length) pool=DLIST.slice();
  return pool.map(d=>({
   t:'ذِكرٌ وَتَسْبِيح',
-  s:per,
+  /* الإشعار يعرض الذكر نفسه فقط، بلا سطر «كل كذا دقيقة» */
+  s:'',
   e:'📿',
   d:'ورد اليوم',
   pg:'adhkar.html#tasbeeh',
@@ -383,11 +409,10 @@ function voicePool(c){
  if(!DLIST) return [];
  const vc=c.voice||{};
  const ids=vc.adhkar||DLIST.map(x=>x.id);
- const per=subEvery(vc.every>0?vc.every:30);
  let pool=DLIST.filter(x=>ids.includes(x.id)); if(!pool.length) pool=DLIST.slice();
  return pool.map(d=>({
   t:'ذِكرٌ مَسموع',
-  s:per,
+  s:'',
   e:'\u{1F50A}',
   d:'تذكير صوتي بذكر الله',
   pg:'settings.html',
@@ -404,7 +429,7 @@ function ayahPool(c,n){
  if(!Q) return [];
  const pool=shortAyahs(); if(!pool.length) return [];
  const out=[], N=Math.min(n,pool.length);
- const per=subEvery(c.ayah.every);
+ const per='';
  if(c.ayah.method==='wird'){
   const k=LS('khatma'); const page=k?(k.read||[]).length+1:1;
   const one=pool.find(x=>x.p===page)||pool[0];
@@ -473,7 +498,7 @@ function pushNative(){
        if(prev&&prev.ayah&&prev.ayah.pool&&prev.ayah.pool.length) ayahPart=prev.ayah; }catch(e){}
  }
  const prevPlan=(function(){ try{ return JSON.parse(localStorage.getItem("rq_planPrev")||"null"); }catch(e){ return null; } })();
- let memoPart={on:!!m.on,every:m.every||1440,pool:[{t:'المذكرة',s:subEvery(m.every||1440),e:'📝',d:'مذكرة اليوم',pg:'mizkira.html',b:'افتح المذكرة'}]};
+ let memoPart={on:!!m.on,every:m.every||1440,pool:[{t:'المذكرة',s:'',e:'📝',d:'مذكرة اليوم',pg:'mizkira.html',b:'افتح المذكرة'}]};
  if(window.__rqPlanOnly && prevPlan && prevPlan.memo) memoPart=prevPlan.memo;
  const plan={extra:{post:post,after:after},
              dhikr:{on:!!(master&&dOn),every:every,pool:dhikrPool(c)},

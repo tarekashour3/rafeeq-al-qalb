@@ -22,7 +22,6 @@
     <div class="loc">
       <span class="lp" id="locPill"></span>
       <a class="lp" href="qibla.html" id="qiblaPill"></a>
-      <button type="button" class="lp" id="quickThemeBtn" style="cursor:pointer"></button>
     </div>
     <span class="nextlbl" id="nextLbl">—</span>
     <div class="count" id="pCount">--:--:--</div>
@@ -90,8 +89,6 @@ const svg=n=>`<svg viewBox="0 0 24 24">${RQ.I[n]}</svg>`;
 (()=>{const L=RQ.loc();const eg=typeof L.lat==='number'&&L.lat>=22&&L.lat<=31.7&&L.lon>=24.7&&L.lon<=36.9;
 document.getElementById('locPill').innerHTML=svg('pin')+L.city+(eg?'، مصر':'');})();
 document.getElementById('qiblaPill').innerHTML=svg('compass')+'القبلة '+AR(Math.round(RQ.qiblaBearing()))+'°';
-const qt=document.getElementById('quickThemeBtn');
-if(qt){RQ.syncThemeUI(); qt.onclick=e=>{e.stopPropagation();RQ.openThemeMenu(e.currentTarget);};}
 document.getElementById('hijri').textContent=RQ.hijri();
 document.getElementById('prow').innerHTML=RQ.PRAYERS.map(([k,n])=>`<div class="pc" data-k="${k}"><div class="pn">${svg(picon[k])}${n}</div><div class="pt">${RQ.fmtTime(t[k]).replace(/ [صم]$/,'')}</div></div>`).join('');
 function tick(){
