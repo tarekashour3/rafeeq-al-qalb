@@ -2353,11 +2353,20 @@ public class RqAdhanPlugin extends Plugin {{
             /* مهلة قصيرة: الشبكة على بعض البلدان تُعلّق الطلب بلا خطأ ولا نتيجة،
                فلا نترك المستخدم أمام زر يقول «يعمل» وصوت لا يصل. بعد المهلة
                ننتقل تلقائيًا إلى الملف المحفوظ داخل التطبيق. */
+            Boolean fbFlag = call.getBoolean("fallback", Boolean.TRUE);
+            final boolean allowFb = fbFlag == null || fbFlag;
             final int ms = call.getInt("timeoutMs", 7000);
             final Context fctx = ctx;
             new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {{
                 public void run() {{
                     if (!"preparing".equals(rqState)) return;
+                    /* التلاوة لا تُستبدل بمقطع آخر عند البطء: نُبلّغ بالفشل فقط */
+                    if (!allowFb) {{
+                        rqState = "error";
+                        rqErr = "timeout";
+                        stopRqPlayer();
+                        return;
+                    }}
                     rqState = "fallback";
                     rqErr = "timeout";
                     RqAdhan.note(fctx, "preview", "timeout-fallback");
@@ -2516,6 +2525,170 @@ public class RqAdhanPlugin extends Plugin {{
     public void stopAudio(PluginCall call) {{
         stopRqPlayer();
         call.resolve();
+    }}
+
+    /* ——— تحكّم مشغّل التلاوة: تقديم/إيقاف مؤقت/استكمال ——— */
+    @PluginMethod
+    public void audioSeek(PluginCall call) {{
+        Integer ms = call.getInt("ms", 0);
+        try {{
+            if (rqPlayer != null) rqPlayer.seekTo(ms == null ? 0 : ms);
+            call.resolve();
+        }} catch (Exception e) {{
+            call.reject(String.valueOf(e));
+        }}
+    }}
+
+    @PluginMethod
+    public void audioPause(PluginCall call) {{
+        try {{
+            if (rqPlayer != null && rqPlayer.isPlaying()) {{ rqPlayer.pause(); rqState = "paused"; }}
+            call.resolve();
+        }} catch (Exception e) {{
+            call.reject(String.valueOf(e));
+        }}
+    }}
+
+    @PluginMethod
+    public void audioResume(PluginCall call) {{
+        try {{
+            if (rqPlayer != null) {{ rqPlayer.start(); rqState = "started"; }}
+            call.resolve();
+        }} catch (Exception e) {{
+            call.reject(String.valueOf(e));
+        }}
+    }}
+
+    /* ——— تنزيل التلاوات: ملف mp3 لكل سورة في مساحة التطبيق الخاصة ——— */
+    static volatile boolean dlRun = false;
+    static volatile String dlKey = "";
+    static volatile long dlDone = 0L, dlTotal = 0L;
+    static volatile String dlErr = "";
+
+    static File tilawaDir(Context c) {{
+        File d = new File(c.getFilesDir(), "tilawa");
+        if (!d.isDirectory()) d.mkdirs();
+        return d;
+    }}
+
+    static File tilawaFile(Context c, String key) {{
+        String k = key == null ? "" : key.replaceAll("[^A-Za-z0-9._-]", "");
+        return new File(tilawaDir(c), k + ".mp3");
+    }}
+
+    @PluginMethod
+    public void dlAudio(final PluginCall call) {{
+        final Context ctx = getContext();
+        final String url = call.getString("url", "");
+        final String key = call.getString("key", "");
+        JSObject r = new JSObject();
+        if (dlRun) {{ r.put("error", "running"); call.resolve(r); return; }}
+        if (url == null || url.length() == 0 || key == null || key.length() == 0) {{
+            r.put("error", "args"); call.resolve(r); return;
+        }}
+        dlRun = true; dlKey = key; dlDone = 0; dlTotal = 0; dlErr = "";
+        final File out = tilawaFile(ctx, key);
+        final File tmp = new File(out.getAbsolutePath() + ".part");
+        new Thread(new Runnable() {{
+            public void run() {{
+                HttpURLConnection cn = null;
+                InputStream in = null;
+                FileOutputStream fo = null;
+                try {{
+                    URL u = new URL(url);
+                    cn = (HttpURLConnection) u.openConnection();
+                    cn.setConnectTimeout(20000);
+                    cn.setReadTimeout(30000);
+                    cn.setRequestProperty("User-Agent", "rafeeq-al-qalb");
+                    cn.connect();
+                    int code = cn.getResponseCode();
+                    if (code != 200) throw new Exception("http " + code);
+                    long len = cn.getContentLength();
+                    if (len > 0) dlTotal = len;
+                    in = cn.getInputStream();
+                    fo = new FileOutputStream(tmp);
+                    byte[] buf = new byte[32768];
+                    int n;
+                    while ((n = in.read(buf)) > 0) {{
+                        fo.write(buf, 0, n);
+                        dlDone += n;
+                        if (!dlRun) {{ dlErr = "cancel"; break; }}
+                    }}
+                    fo.flush(); fo.close(); fo = null;
+                    in.close(); in = null;
+                    if ("cancel".equals(dlErr)) {{
+                        tmp.delete();
+                    }} else {{
+                        if (out.exists()) out.delete();
+                        if (!tmp.renameTo(out)) {{ tmp.delete(); throw new Exception("rename"); }}
+                    }}
+                }} catch (Exception e) {{
+                    dlErr = String.valueOf(e);
+                    try {{ if (fo != null) fo.close(); }} catch (Exception e2) {{ }}
+                    try {{ if (in != null) in.close(); }} catch (Exception e2) {{ }}
+                    try {{ tmp.delete(); }} catch (Exception e2) {{ }}
+                }} finally {{
+                    try {{ if (cn != null) cn.disconnect(); }} catch (Exception e2) {{ }}
+                    dlRun = false;
+                }}
+            }}
+        }}).start();
+        r.put("ok", true);
+        call.resolve(r);
+    }}
+
+    @PluginMethod
+    public void dlAudioStatus(PluginCall call) {{
+        JSObject r = new JSObject();
+        r.put("running", dlRun);
+        r.put("key", dlKey);
+        r.put("done", dlDone);
+        r.put("total", dlTotal);
+        r.put("err", dlErr);
+        call.resolve(r);
+    }}
+
+    @PluginMethod
+    public void dlAudioCancel(PluginCall call) {{
+        dlRun = false;
+        call.resolve();
+    }}
+
+    @PluginMethod
+    public void dlAudioList(PluginCall call) {{
+        JSObject r = new JSObject();
+        JSArray arr = new JSArray();
+        try {{
+            File[] fs = tilawaDir(getContext()).listFiles();
+            if (fs != null) {{
+                for (int i = 0; i < fs.length; i++) {{
+                    File f = fs[i];
+                    if (!f.isFile() || !f.getName().endsWith(".mp3")) continue;
+                    JSObject o = new JSObject();
+                    o.put("key", f.getName().substring(0, f.getName().length() - 4));
+                    o.put("size", f.length());
+                    arr.put(o);
+                }}
+            }}
+        }} catch (Exception e) {{ }}
+        r.put("items", arr);
+        call.resolve(r);
+    }}
+
+    @PluginMethod
+    public void dlAudioPath(PluginCall call) {{
+        JSObject r = new JSObject();
+        File f = tilawaFile(getContext(), call.getString("key", ""));
+        r.put("path", f.isFile() && f.length() > 100000L ? f.getAbsolutePath() : "");
+        call.resolve(r);
+    }}
+
+    @PluginMethod
+    public void dlAudioDelete(PluginCall call) {{
+        JSObject r = new JSObject();
+        File f = tilawaFile(getContext(), call.getString("key", ""));
+        r.put("deleted", f.isFile() && f.delete());
+        call.resolve(r);
     }}
 
     @PluginMethod
