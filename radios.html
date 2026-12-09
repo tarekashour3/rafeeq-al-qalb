@@ -36,43 +36,75 @@
 RQ.chrome('sections.html','الإذاعات القرآنية','');
 const audio=document.getElementById('audio');
 let stations=[], playing=null;
+/* حالة كل إذاعة: '' = لم تُجرَّب، 'ok' = تعمل، 'bad' = تعذّر تشغيلها الآن */
+let stState={};
+let rqRetry=0, rqTimer=null, rqWatch=null;
+const PLAY_MS=12000; /* لو ما بدأش الصوت خلال ١٢ ثانية نعتبرها غير متاحة */
 async function load(){
   stations=await (await fetch('data/radios.json')).json();
   draw();
 }
+function pill(i){
+  return stState[i]==='bad'
+    ? '<span class="pill" style="background:rgba(255,110,110,.16);color:#ff9b9b;border-color:rgba(255,110,110,.4)">غير متاحة الآن</span>'
+    : '<span class="pill ok">بث مباشر</span>';
+}
 function draw(){
   document.getElementById('list').innerHTML=stations.map((s,i)=>
    `<div class="card" style="display:flex;align-items:center;gap:12px">
-     <button class="iconbtn" data-i="${i}" style="flex:none"><svg viewBox="0 0 24 24">${playing===i?RQ.I.pause:RQ.I.play}</svg></button>
-     <span class="main" style="flex:1"><b>${s.name}</b></span>
-     <span class="pill ok">بث مباشر</span></div>`).join('');
+     <button class="iconbtn" data-i="${i}" style="flex:none"><svg viewBox="0 0 24 24">${playing===i&&stState[i]!=='bad'?RQ.I.pause:RQ.I.play}</svg></button>
+     <span class="main" style="flex:1"><b>${s.name}</b>${stState[i]==='bad'?'<span class="faint" style="display:block;font-size:12px">تعذّر تشغيلها الآن — اضغط للمحاولة مرة أخرى</span>':''}</span>
+     ${pill(i)}</div>`).join('');
   document.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>toggle(+b.dataset.i));
+}
+function clearWatch(){ if(rqWatch){clearTimeout(rqWatch);rqWatch=null} }
+function fail(i,name){
+  clearWatch();
+  if(playing!==i) return;
+  const online=navigator.onLine;
+  if(!online){ stState[i]=''; showOff(true); return; }
+  stState[i]='bad'; playing=null; rqRetry=0;
+  try{audio.pause(); audio.removeAttribute('src'); audio.load();}catch(e){}
+  document.getElementById('playerCard').classList.add('hidden');
+  showOff(true,'تعذّر تشغيل «'+name+'»','هذه الإذاعة غير متاحة الآن. جرّب إذاعة أخرى، أو اضغط «إعادة المحاولة».');
+  draw();
 }
 function toggle(i){
   const s=stations[i];
-  if(playing===i&&!audio.paused){audio.pause();playing=i;draw();return}
-  playing=i; rqRetry=0; audio.src=s.url; document.getElementById('offCard').classList.add('hidden');
-  audio.play().catch(()=>{ if(!navigator.onLine) showOff(true);
-    else showOff(true,'تعذّر التشغيل، اضغط مرة أخرى','قد يكون البث مشغولًا الآن أو الشبكة بطيئة. اضغط إعادة المحاولة.'); });
+  if(playing===i&&!audio.paused&&stState[i]!=='bad'){audio.pause();draw();return}
+  playing=i; rqRetry=0; clearWatch();
+  stState[i]='';
+  showOff(false);
+  audio.src=s.url;
   document.getElementById('playerCard').classList.remove('hidden');
   document.getElementById('plName').textContent=s.name;
+  audio.play().catch(()=>{ if(!navigator.onLine) showOff(true); });
+  rqWatch=setTimeout(()=>{ if(playing===i && audio.currentTime===0) fail(i,s.name); }, PLAY_MS);
   draw();
 }
-document.getElementById('playBtn').onclick=()=>{audio.paused?audio.play():audio.pause()};
-document.getElementById('stopBtn').onclick=()=>{audio.pause();audio.src='';playing=null;document.getElementById('playerCard').classList.add('hidden');draw()};
+document.getElementById('playBtn').onclick=()=>{
+  if(playing===null){ showOff(true,'اختر إذاعة من القائمة','اضغط زر التشغيل جنب اسم الإذاعة.'); return; }
+  audio.paused?audio.play():audio.pause();
+};
+document.getElementById('stopBtn').onclick=()=>{clearWatch();audio.pause();audio.src='';playing=null;document.getElementById('playerCard').classList.add('hidden');draw()};
 audio.onpause=()=>draw(); audio.onplay=()=>draw();
-function showOff(on,msg,sub){const c=document.getElementById('offCard');c.classList.toggle('hidden',!on);if(on){document.getElementById('offT').textContent=msg||'لا يوجد اتصال بالإنترنت';document.getElementById('offS').textContent=sub||'الإذاعات بث مباشر ولا تعمل دون إنترنت. ستعمل فور عودة الاتصال.'}}
+function showOff(on,msg,sub){const c=document.getElementById('offCard');c.classList.toggle('hidden',!on);if(on){
+  document.getElementById('offT').textContent=msg||'لا يوجد اتصال بالإنترنت';
+  document.getElementById('offS').textContent=sub||'الإذاعات بث مباشر ولا تعمل دون إنترنت. ستعمل فور عودة الاتصال.'}}
 document.getElementById('offIc').innerHTML=RQ.I.wifioff;
-document.getElementById('offRetry').onclick=()=>{if(playing!==null){const i=playing;playing=null;toggle(i)}else showOff(!navigator.onLine)};
-let rqRetry=0;
+document.getElementById('offRetry').onclick=()=>{ if(playing!==null){const i=playing;toggle(i);return}
+  const bad=Object.keys(stState).find(k=>stState[k]==='bad');
+  if(bad!==undefined){toggle(+bad);return}
+  showOff(!navigator.onLine); };
 audio.onerror=()=>{ if(playing===null) return;
   /* محاولة ثانية تلقائية: بعض خوادم البث تردّ 500 مرة واحدة ثم تعمل */
   if(navigator.onLine && rqRetry<1){ rqRetry++; const i=playing;
     setTimeout(()=>{ if(playing===i){ audio.load(); audio.play().catch(()=>{}); } },900); return; }
-  rqRetry=0; showOff(true, navigator.onLine?'تعذّر تشغيل هذه الإذاعة الآن':'لا يوجد اتصال بالإنترنت') };
-audio.onplaying=()=>{rqRetry=0;showOff(false)};
+  fail(playing, (stations[playing]||{}).name||'هذه الإذاعة');
+};
+audio.onplaying=()=>{rqRetry=0;clearWatch();if(playing!==null){stState[playing]='ok'}showOff(false);draw()};
 window.addEventListener('offline',()=>{ if(playing!==null) showOff(true) });
-window.addEventListener('online',()=>showOff(false));
+window.addEventListener('online',()=>{ if(playing===null) showOff(false) });
 if(!navigator.onLine) showOff(true);
 load();
 </script>
