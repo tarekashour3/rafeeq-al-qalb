@@ -58,7 +58,6 @@ select.mini{width:auto;max-width:46%;min-height:40px;padding:6px 8px;font-size:.
     <div class="srow"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span class="main"><b id="locName">—</b><span class="faint" id="locCoords"></span></span>
       <button class="chip" id="gpsBtn" type="button">حدّث موقعي</button></div>
     <a class="srow" href="adhan.html" ><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="main"><b>إعدادات الأذان</b><span class="faint">صوت الأذان وتنبيهات الصلاة ومواقيتها</span></span><span class="chev">‹</span></a>
-    <a class="srow" href="notifications.html"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0112 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2.2 2.2 0 004 0"/></svg></span><span class="main"><b>التذكيرات والإشعارات</b><span class="faint">أنواع التذكيرات ومعدل تكرارها والسكوت وقت الصلاة</span></span><span class="chev">‹</span></a>
     <div class="faint pad">طريقة الحساب: الهيئة المصرية العامة للمساحة (الفجر ١٩٫٥°، العشاء ١٧٫٥°) — تُحسب المواقيت على جهازك دون إنترنت.</div>
     <div class="srow"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 2l1 4M12 22v-4"/><circle cx="12" cy="12" r="5"/></svg></span><span class="main"><b>تنبيه وقت الصلاة</b><span class="faint">إشعار عند دخول كل وقت (والتطبيق مفتوح)</span></span>
       <label class="sw"><input type="checkbox" id="adhanSw"><i></i></label></div>
@@ -159,6 +158,26 @@ select.mini{width:auto;max-width:46%;min-height:40px;padding:6px 8px;font-size:.
     <div class="faint" id="sysState" style="margin-top:8px;font-size:.78rem"></div>
   </div>
 
+  <div class="section-kicker">التذكيرات الذكية والسنن</div>
+  <div class="card" id="smartCard">
+    <div class="row"><span class="main"><b>أذكار الصباح</b><span class="faint">يومياً ٦:٣٠ صباحاً — لبدء يومك ببركة وحفظ</span></span>
+      <label class="sw"><input type="checkbox" class="smartSw" data-k="sabah"><i></i></label></div>
+    <div class="row"><span class="main"><b>صلاة الضحى</b><span class="faint">يومياً ٩:٣٠ صباحاً — صدقة عن كل مفصل في جسدك</span></span>
+      <label class="sw"><input type="checkbox" class="smartSw" data-k="duha"><i></i></label></div>
+    <div class="row"><span class="main"><b>أذكار المساء</b><span class="faint">يومياً ٤:٤٥ عصراً — لحفظ المساء وانشراح الصدر</span></span>
+      <label class="sw"><input type="checkbox" class="smartSw" data-k="masa"><i></i></label></div>
+    <div class="row"><span class="main"><b>أذكار النوم وسورة الملك</b><span class="faint">يومياً ١٠:٣٠ مساءً — حصن المسلم قبل النوم والمنجية من عذاب القبر</span></span>
+      <label class="sw"><input type="checkbox" class="smartSw" data-k="noom"><i></i></label></div>
+    <div class="row"><span class="main"><b>قيام الليل والتهجد</b><span class="faint">في الثلث الأخير من الليل — وقت النزول الإلهي واستجابة الدعاء</span></span>
+      <label class="sw"><input type="checkbox" class="smartSw" data-k="qiyam"><i></i></label></div>
+    <div class="row"><span class="main"><b>سنن الجمعة وسورة الكهف</b><span class="faint">كل جمعة صباحاً: الكهف، الغسل، التبكير، والصلاة على النبي ﷺ</span></span>
+      <label class="sw"><input type="checkbox" class="smartSw" data-k="jumua"><i></i></label></div>
+    <div class="row"><span class="main"><b>ساعة الاستجابة يوم الجمعة</b><span class="faint">كل جمعة قبل المغرب بساعة — التماس آخر ساعة مستجابة</span></span>
+      <label class="sw"><input type="checkbox" class="smartSw" data-k="istijaba"><i></i></label></div>
+    <div class="row"><span class="main"><b>صيام الإثنين والخميس والأيام البيض</b><span class="faint">تذكير مغرب الأحد والأربعاء وقبل الأيام البيض (١٣، ١٤، ١٥ هجري)</span></span>
+      <label class="sw"><input type="checkbox" class="smartSw" data-k="siyam"><i></i></label></div>
+  </div>
+
   <div class="section-kicker grp">المشاركة والدعم</div>
   <div class="card sgroup">
     <button class="srow" id="shareBtn" type="button"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/></svg></span><span class="main"><b>مشاركة التطبيق</b><span class="faint">انشر التطبيق بين أهلك وأصحابك — والدال على الخير كفاعله</span></span><span class="chev">‹</span></button>
@@ -234,17 +253,18 @@ function paintSys(){
    if(!r) return;
    /* إذن التطبيق شيء، وقناة التذكيرات شيء آخر: القناة تُقفل من إعدادات الهاتف
       وحدها، وتبقى مقفلة بعد تحديث التطبيق وبعد منح الإذن. كانت هذه أخفى بوابة. */
+   /* الإذن مذكور في صف «إشعارات النظام» فوق، فلا نكرّره هنا. الناقص هو:
+      هل المنبّهات مسلَّحة فعلًا، وهل قناة التذكيرات نفسها مقفلة من الهاتف. */
    var chOff = (typeof r.importance==='number' && r.importance===0);
-   if(!r.allowed){
-     el.textContent='الإشعارات ممنوعة من الهاتف ✗ — اضغط هنا لفتح إعدادات الإشعارات';
-     el.style.color='#ffb4a2';
-     el.onclick=function(){ try{P.openNotifSettings()}catch(e){} };
-   } else if(chOff){
+   if(chOff){
      el.textContent='قناة «التذكيرات» مقفلة من إعدادات الهاتف ✗ — اضغط هنا لفتحها · '+line;
      el.style.color='#ffb4a2';
      el.onclick=function(){ try{P.openNotifSettings()}catch(e){} };
+   } else if(r.allowed===false){
+     el.textContent='الإشعارات مقفلة من الهاتف ✗ — من صف «إشعارات النظام» فوق · '+line;
+     el.style.color='#ffb4a2';
    } else {
-     el.textContent='الإشعارات مسموحة ✓ · '+line;
+     el.textContent=line;
    }
  }).catch(function(){})}catch(e){} }
 }
@@ -261,6 +281,11 @@ function draw(){
  RQ.setSw(document.getElementById('voiceSw'),c.voice.on);
  chips('voiceEvery',c.voice.every,m=>{const c2=REM.cfg();c2.voice.every=m;REM.save(c2);draw()});
  RQ.setSw(document.getElementById('dhikrSw'),c.dhikr.on);
+ document.querySelectorAll('#smartCard .smartSw').forEach(el=>{
+   const on=(c.smart||{})[el.dataset.k]!==false;
+   RQ.setSw(el,on);
+   el.onchange=()=>{const c2=REM.cfg(); c2.smart=Object.assign({},c2.smart); c2.smart[el.dataset.k]=el.checked; REM.save(c2)};
+ });
  RQ.setSw(document.getElementById('postAdhanSw'),(c.adhanx||{}).post!==false);
  RQ.setSw(document.getElementById('afterPrayerSw'),(c.adhanx||{}).after!==false);
  chips('dhikrEvery',c.dhikr.every,m=>{const c2=REM.cfg();c2.dhikr.every=m;REM.save(c2);draw()});
@@ -375,7 +400,7 @@ document.getElementById('adhanSw').onchange=e=>RQ.LS('adhan_alerts',e.target.che
 })();
 document.getElementById('postAdhanSw').onchange=e=>{const c=REM.cfg();c.adhanx=Object.assign({post:true,after:true},c.adhanx);c.adhanx.post=e.target.checked;REM.save(c)};
 document.getElementById('afterPrayerSw').onchange=e=>{const c=REM.cfg();c.adhanx=Object.assign({post:true,after:true},c.adhanx);c.adhanx.after=e.target.checked;REM.save(c)};
-document.getElementById('postTest').onclick=()=>REM.firePostAdhan();
+document.getElementById('postTest').onclick=()=>REM.testNative('دعاء بعد الأذان','اللهم رب هذه الدعوة التامة والصلاة القائمة، آتِ محمداً الوسيلة والفضيلة','post','🤲');
 // theme & font
 RQ.setSw(document.getElementById('themeSw'),RQ.theme()!=='light');
 /* مفتاح «الوضع الليلي»: تشغيل/إيقاف حقيقي. بقية الثيمات تُختار من قائمة الثيمات. */

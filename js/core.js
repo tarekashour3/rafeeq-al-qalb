@@ -160,9 +160,7 @@ function chrome(active,title,sub){
     const curObj=getThemeObj();
     tb.innerHTML=`<div class="title${title.indexOf('رَفِيقُ')===0?' wm':''}">${title}${sub?`<small>${sub}</small>`:''}</div>`+
       `<button type="button" class="iconbtn" id="themeBtn" title="اختيار المظهر"><svg viewBox="0 0 24 24">${I[curObj.ic]||I.moon}</svg></button>`+
-      `<a class="iconbtn" href="qibla.html" title="القبلة"><svg viewBox="0 0 24 24">${I.compass}</svg></a>`+
-      `<a class="iconbtn" href="settings.html" title="الإعدادات"><svg viewBox="0 0 24 24">${I.gear}</svg></a>`+
-      `<a class="iconbtn" href="settings.html#reminders" title="التذكيرات"><svg viewBox="0 0 24 24">${I.bell}</svg></a>`;
+      `<a class="iconbtn" href="settings.html" title="الإعدادات"><svg viewBox="0 0 24 24">${I.gear}</svg></a>`;
     tb.querySelector('#themeBtn').onclick=e=>{e.stopPropagation();openThemeMenu(e.currentTarget);};
   }
 }

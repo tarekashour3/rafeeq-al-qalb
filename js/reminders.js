@@ -126,19 +126,14 @@ function save(c){RQ.LS('reminders2',c);try{pushNative()}catch(e){}}
  try{
   const c=RQ.LS('reminders2')||{};
   if(c.mm===1) return;
-  let s=null; try{s=JSON.parse(localStorage.getItem('sakinaReminders')||'null')}catch(e){}
-  /* تعارضٌ بين مخزنين يعني false كُتب بالخطأ في بناء قديم، فنفتحها مرة واحدة */
-  const on = !(c.master===false && s && s.on===false);
-  c.master=on; c.mm=1; RQ.LS('reminders2',c);
-  const s2=s||{}; s2.on=on; s2.migOn=1;
-  try{localStorage.setItem('sakinaReminders',JSON.stringify(s2))}catch(e){}
+  /* المفتاح كان يبدأ مغلقًا في بناء قديم، وكل تعديل يكتب الحالة كاملة،
+     فكان يُطفئ كل التذكيرات بلا قصد. نفتحها مرة واحدة ثم يحكم اختياره. */
+  c.master=true; c.mm=1; RQ.LS('reminders2',c);
  }catch(e){}
 })();
 function masterSet(v){
  const on=!!v;
- const c=cfg(); c.master=on; c.mm=1; LS('reminders2',c);
- const s=settingsStore(); s.on=on; s.migOn=1;
- try{localStorage.setItem('sakinaReminders',JSON.stringify(s))}catch(e){}
+ const c=cfg(); c.master=on; c.mm=1; c.fold1=1; LS('reminders2',c);
  try{pushNative()}catch(e){}
  return on;
 }
@@ -201,7 +196,7 @@ function notify(title,body,sub){
   try{new Notification(title,{body:body+line});return}catch(e){}
  }
  /* في المتصفح دون إذن إشعارات: نعرض التنبيه على الصفحة ونطلب الإذن بدل الصمت */
- try{toast('<b style="color:var(--gold)">'+title+'</b><br><span class="quran-text" style="font-size:1.05em">'+body+'</span>'+(sub?'<br><span class="faint">'+sub+'</span>':''),'notifications.html')}catch(e){}
+ try{toast('<b style="color:var(--gold)">'+title+'</b><br><span class="quran-text" style="font-size:1.05em">'+body+'</span>'+(sub?'<br><span class="faint">'+sub+'</span>':''),'settings.html#reminders')}catch(e){}
  try{if('Notification' in window && Notification.permission==='default')Notification.requestPermission()}catch(e){}
 }
 function alertMode(){const p=cfg().pattern||'sound_vibrate';return p==='sound'?'sound':(p==='vibrate'?'vibrate':(p==='silent'?'silent':'both'))}
@@ -223,24 +218,30 @@ function sysState(){
 /* زر التجربة: يُرسل إشعار نظام حقيقيًا عبر الطبقة الأصلية، ويقول لماذا لم يصل
    إن لم يصل. كان يعرض تنبيه الصفحة فقط، وفي أندرويد لا يوجد Notification في
    صفحة الويب أصلًا، فكان «تجربة» لا يجرّب المسار الذي يصل إليه التذكير فعلًا. */
-function testNow(kind){
+function testNative(title,body,type,emoji){
  const P=nativePlugin();
+ if(!P||!P.notify){
+  toast('<b style="color:var(--gold)">تنبيه الصفحة فقط</b><br><span class="faint">إشعارات النظام تعمل داخل التطبيق</span>','settings.html#reminders');
+  return false;
+ }
+ try{
+  P.notify({title:title,body:body,type:type||'dhikr',emoji:emoji||'📿'})
+   .then(function(){ toast('<b style="color:var(--gold)">أُرسل إشعار تجريبي من النظام</b><br><span class="faint">إن لم يظهر في شريط الإشعارات فالإشعارات ممنوعة من إعدادات الهاتف</span>','settings.html#reminders'); })
+   .catch(function(e){ toast('<b style="color:var(--gold)">تعذّر إرسال الإشعار</b><br><span class="faint">'+String((e&&(e.message||e.error))||e).slice(0,90)+'</span>','settings.html#reminders'); });
+ }catch(e){
+  toast('<b style="color:var(--gold)">تعذّر إرسال الإشعار</b><br><span class="faint">'+String(e&&e.message||e).slice(0,90)+'</span>','settings.html#reminders');
+  return false;
+ }
+ return true;
+}
+function testNow(kind){
  const why=whyOff(kind);
  if(why){ toast('<b style="color:var(--gold)">لم يُرسل شيء</b><br>'+why,''); return; }
  const txt = kind==='ayah'
    ? '﴿فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ﴾ — إشعار تجريبي'
    : 'سبحان الله وبحمده، سبحان الله العظيم — إشعار تجريبي';
- if(P&&P.notify){
-  try{
-   P.notify({title:'رَفِيقُ الْقَلْبِ · تجربة',body:txt,type:(kind==='ayah'?'ayah':'dhikr'),emoji:(kind==='ayah'?'📖':'📿')})
-    .then(function(){ toast('<b style="color:var(--gold)">أُرسل إشعار تجريبي من النظام</b><br><span class="faint">إن لم يظهر في شريط الإشعارات فالإشعارات ممنوعة من إعدادات الهاتف</span>','notifications.html'); })
-    .catch(function(e){ toast('<b style="color:var(--gold)">تعذّر إرسال الإشعار</b><br><span class="faint">'+String((e&&(e.message||e.error))||e).slice(0,90)+'</span>','notifications.html'); });
-  }catch(e){
-   toast('<b style="color:var(--gold)">تعذّر إرسال الإشعار</b><br><span class="faint">'+String(e&&e.message||e).slice(0,90)+'</span>','notifications.html');
-  }
- }else{
+ if(!testNative('رَفِيقُ الْقَلْبِ · تجربة',txt,(kind==='ayah'?'ayah':'dhikr'),(kind==='ayah'?'📖':'📿'))){
   if(kind==='ayah') fireAyah(true); else fireDhikr(true);
-  toast('<b style="color:var(--gold)">تنبيه الصفحة فقط</b><br><span class="faint">إشعارات النظام تعمل داخل التطبيق</span>','notifications.html');
  }
 }
 /* --- تذكير نصي بذكر --- */
@@ -394,18 +395,33 @@ function ayahPool(c,n){
  }
  return out;
 }
-/* صفحة «إعدادات التذكير والإشعارات» تكتب في مخزن آخر (sakinaReminders)،
-   وكانت الخطة تُبنى من مخزن هذا المحرك وحده، فتصل للمنبّه بقيم المصنع لا بقيم
-   المستخدم: الفاصل ٦٠ دقيقة مهما اختار، وساعات الهدوء مغلقة، والنمط «صوت واهتزاز»
-   مهما اختار. هنا نقرأ إعداداته أولًا ونبني الخطة منها. */
-function settingsStore(){
- try{ return JSON.parse(localStorage.getItem("sakinaReminders")||"null")||{}; }catch(e){ return {}; }
-}
-function alertFromSettings(s){
- if(!s || s.style===undefined) return null;
- if(s.style==="silent"||s.style==="vibrate"||s.style==="sound"||s.style==="both") return s.style;
- return null;
-}
+/* مخزن واحد للتذكيرات. كان للمحرك القديم مخزن ثانٍ (sakinaReminders) يكتبه
+   المحرك الآخر، فكان مفتاحٌ في صفحة يقرّر ما تراه صفحة أخرى. نطوي القديم في
+   الجديد مرة واحدة حتى لا تضيع أي قيمة اختارها المستخدم، ثم لا نقرأه أبدًا. */
+(function foldOldStore(){
+ try{
+  const c=RQ.LS('reminders2')||{};
+  if(c.fold1===1) return;
+  let o=null; try{o=JSON.parse(localStorage.getItem('sakinaReminders')||'null')}catch(e){}
+  if(o&&typeof o==='object'){
+   if(c.master===undefined && typeof o.on==='boolean') c.master=o.on;
+   c.dhikr=Object.assign({},c.dhikr);
+   if(c.dhikr.on===undefined && typeof o.dhikrOn==='boolean') c.dhikr.on=o.dhikrOn;
+   if(c.dhikr.every===undefined && typeof o.every==='number' && o.every>0) c.dhikr.every=o.every;
+   c.ayah=Object.assign({},c.ayah);
+   if(c.ayah.on===undefined && typeof o.ayahOn==='boolean') c.ayah.on=o.ayahOn;
+   if(c.ayah.method===undefined && typeof o.ayahMode==='string') c.ayah.method=o.ayahMode;
+   if(c.quiet===undefined && typeof o.quietOn==='boolean') c.quiet={on:!!o.quietOn,from:o.quietFrom||'22:00',to:o.quietTo||'06:00'};
+   if(c.pattern===undefined && typeof o.style==='string') c.pattern=o.style;
+   if(c.smart===undefined && o.smart && typeof o.smart==='object') c.smart=o.smart;
+   c.adhanx=Object.assign({},c.adhanx);
+   if(c.adhanx.post===undefined && typeof o.afterAdhanOn==='boolean') c.adhanx.post=o.afterAdhanOn;
+   if(c.adhanx.after===undefined && typeof o.afterPrayerOn==='boolean') c.adhanx.after=o.afterPrayerOn;
+   if(typeof o.salawatOn==='boolean') c.voice=Object.assign({},c.voice,{on:!!o.salawatOn});
+  }
+  c.fold1=1; RQ.LS('reminders2',c);
+ }catch(e){}
+})();
 function safeCfg(){
  /* صفحة الإعدادات لا تحمّل core.js، فلا يوجد RQ. نبني افتراضًا آمنًا بدل أن يفشل الدفع. */
  try{ return cfg(); }catch(e){
@@ -419,20 +435,18 @@ function safeCfg(){
 function pushNative(){
  const P=nativePlugin(); if(!P||!P.reminders) return;
  const c=safeCfg();
- const s=settingsStore();
- const master = (s.on!==undefined) ? !!s.on : !!c.master;
- const every = (typeof s.every==="number" && s.every>0) ? s.every : c.dhikr.every;
- const dOn = (s.dhikrOn!==undefined) ? !!s.dhikrOn : !!c.dhikr.on;
- const aOn = (s.ayahOn!==undefined) ? !!s.ayahOn : !!c.ayah.on;
- const quiet = (s.quietOn!==undefined)
-   ? {on:!!s.quietOn, from:s.quietFrom||"22:00", to:s.quietTo||"06:00"}
-   : c.quiet;
- const smart = (s.smart && typeof s.smart==="object") ? Object.assign({}, c.smart, s.smart) : c.smart;
- const cc = Object.assign({}, c, {smart:smart});
+ /* مخزن واحد ومفتاح رئيسي واحد: لا شيء يُقرأ من مكان آخر */
+ const master = !!c.master;
+ const every = (c.dhikr && c.dhikr.every>0) ? c.dhikr.every : 60;
+ const dOn = !!(c.dhikr && c.dhikr.on);
+ const aOn = !!(c.ayah && c.ayah.on);
+ const quiet = c.quiet;
+ const smart = c.smart;
+ const cc = c;
  const m=c.memo||{};
  const x=c.adhanx||{post:true,after:true};
- const post = (s.afterAdhanOn!==undefined) ? !!s.afterAdhanOn : x.post!==false;
- const after = (s.afterPrayerOn!==undefined) ? !!s.afterPrayerOn : x.after!==false;
+ const post = x.post!==false;
+ const after = x.after!==false;
  let ayahPart={on:!!(master&&aOn),every:every,pool:ayahPool(c,40)};
  if(!ayahPart.pool.length){
   /* quran.json لم يصل بعد: لا نرسل خطة بمخزون آيات فارغ فتلغي منبّهات الآية */
@@ -449,7 +463,7 @@ function pushNative(){
              smart:(master?smartPlan(cc):[]),
              quiet:quiet};
  try{
-  P.reminders({plan:JSON.stringify(plan),alert:(alertFromSettings(s)||(function(){try{return alertMode()}catch(e){return 'both'}})())})
+  P.reminders({plan:JSON.stringify(plan),alert:(function(){try{return alertMode()}catch(e){return 'both'}})()})
    .then(function(r){ NATIVE=true;
      try{ localStorage.setItem("rq_planPrev", JSON.stringify(plan)); }catch(e){}
      try{ localStorage.setItem("rq_planLast", JSON.stringify({at:Date.now(),armed:(r&&r.armed)||0,err:""})); }catch(e){}
@@ -494,7 +508,7 @@ async function boot(){
  try{Q=await (await fetch('data/quran.json')).json()}catch(e){Q=null}
  try{pushNative()}catch(e){}   /* بعد وصول الآيات: نضيف مخزون الآية إلى الخطة */
 }
-window.REM={cfg,save,beep,speak,inQuiet,fireDhikr,fireAyah,fireVoice,firePostAdhan,fireAfterPrayer,push:pushNative,masterSet,testNow,sysState,whyOff,
+window.REM={cfg,save,beep,speak,inQuiet,fireDhikr,fireAyah,fireVoice,firePostAdhan,fireAfterPrayer,push:pushNative,masterSet,testNow,testNative,sysState,whyOff,
  get dlist(){return DLIST}, get q(){return Q}};
 document.addEventListener('DOMContentLoaded',boot);
 document.addEventListener('visibilitychange',function(){if(!document.hidden){try{pushNative()}catch(e){}}});
