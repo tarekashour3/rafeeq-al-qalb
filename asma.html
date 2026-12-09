@@ -31,6 +31,7 @@
   <header class="topbar"></header>
   <div id="view"></div>
 </div>
+<script src="js/norm.js"></script>
 <script src="js/back.js"></script>
 <script src="js/core.js"></script>
 <script src="js/reminders.js"></script>
@@ -39,7 +40,7 @@ RQ.chrome('sections.html','أسماء الله الحسنى','');
 const V=document.getElementById('view');
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const mean=m=>esc(m).replace(/﴿([^﴾]*)﴾/g,'<span class="quran-text" style="color:var(--gold)">﴿$1﴾</span>');
-const norm=s=>String(s).replace(/[\u064b-\u065f\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
+const norm=s=>window.RQnorm?RQnorm(s):String(s).replace(/[\u064b-\u065f\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
 let NAMES=null,SIF=null;
 const BANNER=`<div class="banner"><div class="quran-text" style="font-size:1.15em;line-height:2">﴿وَلِلَّهِ ٱلْأَسْمَآءُ ٱلْحُسْنَىٰ فَٱدْعُوهُ بِهَا﴾</div>
 <span class="src">سورة الأعراف — آية 180</span>

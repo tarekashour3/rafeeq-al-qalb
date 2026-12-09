@@ -315,6 +315,9 @@ async function shareText(t){ if(navigator.share){try{await navigator.share({text
 
 function setSw(el,on){el.checked=!!on;el.toggleAttribute('checked',!!on)}
 function plainName(n){return String(n).replace(/[ؐ-ًؚ-ٰٟۖ-ۭ࣓-ࣣ࣡-ࣿ]/g,'').replace(/ٱ/g,'ا').replace(/ى/g,'ي')}
+/* norm: للمقارنة والبحث فقط، مش للعرض. بيوحّد التشكيل والهمزات والتاء المربوطة
+   والألف المقصورة والتطويل والأرقام العربية، فاللي بيكتب «يوسف» يلاقي «يُوسُف» */
+function norm(s){return window.RQnorm?window.RQnorm(s):plainName(String(s==null?'':s))}
 
 const SECTIONS=[
   ['adhkar.html','الأذكار','beads','#c98a2e'],
@@ -352,7 +355,7 @@ window.RQ={
   SECTIONS,THEMES,hexA,gridHtml,LS,AR,ARD,I,icon,chrome,
   theme,getThemeObj,setTheme,applyTheme,toggleTheme,openThemeMenu,closeThemeMenu,syncThemeUI,
   fontScale,applyFontScale,prayerTimes,PT,PRAYERS,nextPrayer,fmtTime,hijri,loc,qiblaBearing,
-  TAAAT,taaatState,taaatSave,taaatDone,taaatSet,taaatCount,taaatCounter,taaatBump,smartCard,shareText,anchorId,anchorLink,anchorReveal,dayKey,setSw,plainName
+  TAAAT,taaatState,taaatSave,taaatDone,taaatSet,taaatCount,taaatCounter,taaatBump,smartCard,shareText,anchorId,anchorLink,anchorReveal,dayKey,setSw,plainName,norm
 };
 })();
 

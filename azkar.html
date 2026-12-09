@@ -228,6 +228,7 @@
 <link rel="stylesheet" href="css/audit-fixes.css">
 </head>
 <body>
+<script src="js/norm.js"></script>
 <script src="js/back.js"></script>
 <script src="js/share.js"></script>
 <script src="js/legacy.js" data-title="الأذكار الشاملة" data-active="sections.html"></script>
@@ -353,7 +354,7 @@ function viewHisn(filterIdx=-1,q=''){
 function hisnRender(){
   const q=($('#hq').value||'').trim();
   const f=parseInt($('#hf').value);
-  const norm=s=>s.replace(TASH_RE,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ـ/g,'');
+  const norm=s=>window.RQnorm?RQnorm(s):String(s).replace(TASH_RE,'');
   const nq=norm(q);
   let list=DATA.categories;
   if(f>=0){const g=DATA.indexes.find(x=>x.id===f);list=list.filter(c=>g.cats.includes(c.id))}

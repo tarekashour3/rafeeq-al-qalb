@@ -103,6 +103,7 @@
 <link rel="stylesheet" href="css/audit-fixes.css">
 </head>
 <body>
+<script src="js/norm.js"></script>
 <script src="js/back.js"></script>
 <script src="js/share.js"></script>
 <script src="js/legacy.js" data-title="الحديث الشريف" data-active="sections.html"></script>
@@ -118,7 +119,7 @@ let font=LS.get('hFont',17), fav=LS.get('hFav',[]);
 let secCache={}, bookCache={};
 let view={tab:'lib',book:null,sec:null,hl:null};
 const TASH_RE=/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
-const norm=s=>(s||'').replace(TASH_RE,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ئ/g,'ي').replace(/ؤ/g,'و').replace(/ة/g,'ه');
+const norm=s=>window.RQnorm?RQnorm(s):(s||'').replace(TASH_RE,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ئ/g,'ي').replace(/ؤ/g,'و').replace(/ة/g,'ه');
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._x);t._x=setTimeout(()=>t.style.display='none',1600)}
 function bookOf(id){return DATA.books.find(b=>b.id===id)}
 function secRange(b,n){const s=b.sections[String(n)];return s?`${s.first}–${s.last}`:''}

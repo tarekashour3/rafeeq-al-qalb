@@ -18,6 +18,7 @@
   <div id="khatmaStrip"></div>
   <div id="view"></div>
 </div>
+<script src="js/norm.js"></script>
 <script src="js/back.js"></script>
 <script src="js/share.js"></script>
 <script src="js/core.js"></script>
@@ -45,7 +46,8 @@ function renderIndex(){
    <input type="text" id="srch" placeholder="ابحث باسم السورة…">
    <div id="slist" style="margin-top:10px;max-height:70vh;overflow:auto"></div></div>`;
   const draw=f=>{
-    document.getElementById('slist').innerHTML=Q.surahs.filter(s=>!f||s.name.includes(f)).map(s=>
+    const nq=window.RQnorm?RQnorm(f||'').replace(/^سوره\s+/,''):(f||'');
+    document.getElementById('slist').innerHTML=Q.surahs.filter(s=>!nq||(window.RQnorm?RQnorm(s.name):s.name).includes(nq)||String(s.n)===nq).map(s=>
      `<a class="row" href="#s${s.n}"><span class="main"><b class="quran-text">${RQ.AR(s.n)}. سورة ${s.name}</b>
       <span class="faint">${s.type} · ${RQ.AR(s.count)} آية · صفحة ${RQ.AR(s.ayahs[0].p)}</span></span></a>`).join('');
   };

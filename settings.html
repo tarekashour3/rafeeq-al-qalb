@@ -185,14 +185,6 @@ select.mini{width:auto;max-width:46%;min-height:40px;padding:6px 8px;font-size:.
     <button class="srow" id="resetBtn" type="button"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span><span class="main"><b>مسح كل بيانات التطبيق</b><span class="faint">يعيد التطبيق كما كان أول مرة — لا يمكن التراجع</span></span><span class="chev">‹</span></button>
     <div class="faint pad" id="dataMsg"></div>
   </div>
-  <div class="section-kicker grp">التخزين والعمل دون إنترنت</div>
-  <div class="card">
-    <h3><span class="n">⇓</span> العمل دون إنترنت</h3>
-    <div class="muted">المصحف كاملًا (٦٠٤ صفحات) وكل المحتوى محفوظ مع التطبيق؛ فعّل التخزين ليعمل كل شيء بلا اتصال.</div>
-    <button class="btn ghost" id="offlineBtn" style="margin-top:8px">تجهيز العمل دون إنترنت</button>
-    <div class="faint" id="offlineState"></div>
-  </div>
-
   <div class="card sgroup">
     <a class="srow" href="https://www.facebook.com/share/1CUxqvJU9a/" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></span><span class="main"><b>تابعنا على فيسبوك</b><span class="faint">وشاركنا الأجر — صفحتنا الرسمية</span></span><span class="chev">‹</span></a>
   </div>
@@ -414,18 +406,6 @@ function drawFont(){document.getElementById('fontChips').innerHTML=FS.map(([v,l]
  `<button class="chip ${RQ.fontScale()===v?'on':''}" data-v="${v}">${l}</button>`).join('');
  document.querySelectorAll('#fontChips .chip').forEach(b=>b.onclick=()=>{RQ.LS('fontscale',+b.dataset.v);RQ.applyFontScale();drawFont()});}
 drawFont();
-// offline
-document.getElementById('offlineBtn').onclick=async()=>{
- const st=document.getElementById('offlineState');
- st.textContent='جارٍ تجهيز الملفات…';
- try{
-   const files=['data/quran.json','data/adhkar.json','data/dhikr25.json','data/dua.json','data/qisas.json','data/nafhat.json','data/asma.json','data/sifat.json','data/radios.json'];
-   for(const f of files) await fetch(f);
-   if('caches' in window){const c=await caches.open('rafeeq-v1'); await c.addAll(files.concat(['index.html','mushaf.html','css/style.css','js/core.js','js/reminders.js']));}
-   RQ.LS('offline_ready',1); st.textContent='تم — التطبيق جاهز للعمل دون إنترنت ✓';
- }catch(e){st.textContent='تعذّر التجهيز — حاول وأنت متصل';}
-};
-if(RQ.LS('offline_ready'))document.getElementById('offlineState').textContent='جاهز للعمل دون إنترنت ✓';
 window.addEventListener('rem:ready',()=>draw());
 const _b=setInterval(()=>{if(REM.dlist){draw();clearInterval(_b)}},300);
 

@@ -379,6 +379,7 @@
 <link rel="stylesheet" href="css/audit-fixes.css">
 </head>
 <body>
+<script src="js/norm.js"></script>
 <script src="js/back.js"></script>
 <script src="js/legacy.js" data-title="مكتبة القرآن والتلاوات" data-active="mushaf.html"></script>
 
@@ -802,8 +803,10 @@
   function filterSurahs() {
     const q = document.getElementById("surahSearch").value.trim();
     const juz = document.getElementById("juzFilter").value;
+    const nq = window.RQnorm ? RQnorm(q).replace(/^سوره\s+/, "") : q;
+    const nm = x => window.RQnorm ? RQnorm(x) : x;
     const list = surahsMeta.filter(s => {
-      const matchName = !q || s.name.includes(q) || String(s.num) === q;
+      const matchName = !nq || nm(s.name).includes(nq) || String(s.num) === nq;
       const matchJuz = juz === "all" || String(s.juz) === juz;
       return matchName && matchJuz;
     });

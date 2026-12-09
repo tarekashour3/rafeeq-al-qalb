@@ -429,6 +429,7 @@
 <link rel="stylesheet" href="css/audit-fixes.css">
 </head>
 <body>
+<script src="js/norm.js"></script>
 <script src="js/back.js"></script>
 <script src="js/legacy.js" data-title="الأذكار والمسبحة والزكاة" data-active="sections.html"></script>
 
@@ -776,8 +777,10 @@
   }
 
   function filterCurrentAdhkar() {
-    const q = document.getElementById("adhkarSearchInput").value.trim();
-    const list = !q ? activeRoutineItems : activeRoutineItems.filter(i => i.text.includes(q));
+    const raw = document.getElementById("adhkarSearchInput").value.trim();
+    const q = window.RQnorm ? RQnorm(raw) : raw;
+    const nm = x => window.RQnorm ? RQnorm(x) : x;
+    const list = !q ? activeRoutineItems : activeRoutineItems.filter(i => nm(i.text).includes(q));
     renderAdhkarCards(list);
   }
 
