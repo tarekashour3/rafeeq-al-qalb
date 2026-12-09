@@ -525,7 +525,7 @@ function toggleDhikr(i,on){
   SakinaReminders.save(c);buildDhikrList();
 }
 function toggleMain(on){
-  var c=SakinaReminders.load();c.on=on;c.onExplicit=1;SakinaReminders.save(c);pushSystemPlan();
+  var c=SakinaReminders.load();c.on=on;c.migOn=1;SakinaReminders.save(c);pushSystemPlan();
   if(!on){toast("توقفت كل التذكيرات");return}
   SakinaReminders.requestPermission(function(r){
     if(r==='granted')toast("التذكيرات مفعّلة ");

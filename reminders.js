@@ -58,7 +58,7 @@
 
   function defaults() {
     return {
-      v: 2, on: true, every: 60, style: "sound",
+      v: 2, on: true, migOn: 0, every: 60, style: "sound",
       quietOn: false, quietFrom: "22:00", quietTo: "06:00",
       dhikrOn: true, adhkar: DHIKR_LIST.map(function (_, i) { return i; }), salawatOn: true,
       ayahOn: true, ayahMode: "random",
@@ -68,13 +68,16 @@
   }
   /* المفتاح الرئيسي كان يبدأ مغلقًا (on:false)، وهذه الصفحة تكتب الحالة كاملة
      عند أي تعديل، فكان تغيير ساعات الهدوء أو النمط يُطفئ كل التذكيرات بلا قصد.
-     نفتحه مرة واحدة؛ ومن يغلقه بنفسه (onExplicit) يبقى مغلقًا كما اختار. */
+     لا يمكن التمييز بين إغلاق مقصود وبين false كتبه الخطأ، فنفتحها مرة واحدة
+     (migOn) لأن الخطأ كتب false مع كل تعديل. بعدها أي إغلاق من المستخدم يبقى
+     مغلقًا، وسطر «هل تعمل منبّهات النظام؟» يُظهر الحالة فورًا. */
   (function migrateMasterOn() {
     try {
       var c = JSON.parse(localStorage.getItem(CFG_KEY) || "null");
-      if (c && c.on === false && !c.onExplicit) {
-        c.on = true; localStorage.setItem(CFG_KEY, JSON.stringify(c));
-      }
+      if (!c || c.migOn) return;
+      if (c.on === false) c.on = true;
+      c.migOn = 1;
+      localStorage.setItem(CFG_KEY, JSON.stringify(c));
     } catch (e) {}
   })();
   /* طلب طارق: كل مفاتيح التذكيرات معلّمة من البدء. نفتحها مرة واحدة فقط

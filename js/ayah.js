@@ -25,6 +25,7 @@ function build(){
  <div class="sbody" id="shBody"></div>
  <div id="shNoteBox" class="hidden" style="margin-top:8px"><input type="text" id="shNote" placeholder="اكتب ملاحظتك على الآية"><button class="btn" id="shNoteSave" style="margin:6px 0 0">حفظ الملاحظة</button></div>
  <div id="shMsg" class="faint" style="display:none;margin:6px 0;line-height:1.8"></div>
+ <div id="shCache" class="faint" style="display:none;margin:6px 0;line-height:1.8"></div>
  <div class="bar">
   <button id="bListen">${ic('playtri')}استماع</button>
   <button id="bRec" aria-haspopup="dialog">${ic('users')}القارئ</button>
@@ -102,6 +103,82 @@ async function load(){
 }
 function refresh(){const sv=(LS('saved')||[]).includes(cur.s+':'+cur.a);document.getElementById('bSave').classList.toggle('on',sv);
  const n=(LS('notes')||{})[cur.s+':'+cur.a]||'';document.getElementById('shNote').value=n}
+/* ---------- حفظ تلاوة السورة للاستماع بلا إنترنت ----------
+   طلب طارق: «أول ما أفتح السورة تنزل، وبعدها تشتغل بدون نت».
+   نفعلها على الواي فاي تلقائيًا وبسطر ظاهر مع زر إيقاف، والسور الكبيرة نسأله
+   أولًا بدل أن نستهلك بياناته بلا علمه. */
+const AVG_B={64:130134,128:258705};
+function plugin(){try{return (window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.RqAdhan)||null}catch(e){return null}}
+function dlBit(){try{const v=localStorage.getItem('rq_dl_bit');if(v)return +v||64}catch(e){}return 64}
+function wifiOnlyPref(){try{const v=localStorage.getItem('rq_dl_wifi');return v===null?true:JSON.parse(v)!==false}catch(e){return true}}
+function estMB(cnt,bit){const b=(AVG_B[bit]||AVG_B[64])*cnt/1048576;return b>=10?Math.round(b):Math.round(b*10)/10}
+function cacheLine(html){const c=document.getElementById('shCache');if(!c)return;if(!html){c.style.display='none';c.innerHTML='';return}c.innerHTML=html;c.style.display='block'}
+let cacheWatch=null;
+function stopWatch(){if(cacheWatch){clearInterval(cacheWatch);cacheWatch=null}}
+function watchCache(s,r,bit,cnt){
+  stopWatch();
+  const P=plugin(); if(!P||!P.dlStatus) return;
+  cacheWatch=setInterval(()=>{
+    P.dlStatus().then(st=>{
+      if(!st||!st.running){
+        stopWatch();
+        let done='';
+        if(st&&st.error==='space') done='الذاكرة لا تكفي لحفظ السورة. الفراغ أقل من ٢٥ ميجا.';
+        else if(st&&st.error==='net') done='انقطع الحفظ. سيُستأنف عند أول اتصال.';
+        else done='سورة '+RQ.plainName(Q.surahs[s-1].name)+' محفوظة للاستماع بلا إنترنت ✓';
+        cacheLine(done);
+        const mine=done;
+        setTimeout(()=>{const c=document.getElementById('shCache');if(c&&c.innerText===mine)cacheLine('')},6000);
+        return;
+      }
+      cacheLine('يُحفظ للاستماع بلا إنترنت: '+AR(st.done||0)+'/'+AR(st.total||cnt)+
+        ' <button class="chip" style="padding:2px 10px;margin-inline-start:6px" onclick="AyahSheet.stopCache()">إيقاف</button>');
+    }).catch(()=>{});
+  },1500);
+}
+function startCache(s,from,to,cnt,auto){
+  const P=plugin(); if(!P||!P.dlStart) return;
+  const r=REC[recIdx()], bit=dlBit();
+  P.dlStart({reciter:r[0],bitrate:bit,from:from,to:to,wifi:auto?wifiOnlyPref():false}).then(res=>{
+    const e=(res&&res.error)||'';
+    if(e==='wifi'){ if(auto) cacheLine('السورة كاملة تحتاج واي فاي (حوالي '+AR(estMB(cnt,bit))+' ميجا). شغّل الواي فاي أو نزّلها من صفحة «الاستماع بدون إنترنت».'); return; }
+    if(e==='running'){ return; }
+    if(e==='space'){ cacheLine('الذاكرة لا تكفي لحفظ السورة.'); return; }
+    if(e){ return; }
+    watchCache(s,r,bit,cnt);
+  }).catch(()=>{});
+}
+function cacheSurah(s){
+  const P=plugin(); if(!P||!P.dlHave||!P.dlStart) return;
+  if(!Q||!Q.surahs||!Q.surahs[s-1]) return;
+  if(navigator.onLine===false) return;
+  const r=REC[recIdx()], bit=dlBit();
+  const cnt=Q.surahs[s-1].count||0; if(!cnt) return;
+  const from=globalNo(s,1), to=from+cnt-1;
+  P.dlHave({reciter:r[0],bitrate:bit,from:from,to:to}).then(h=>{
+    if(h&&h.count>=cnt) return;                       /* محفوظة كاملة */
+    const mb=estMB(cnt,bit);
+    if(mb>15){
+      cacheLine('سورة '+RQ.plainName(Q.surahs[s-1].name)+' غير محفوظة للاستماع بلا إنترنت (حوالي '+AR(mb)+' ميجا). '+
+        '<button class="chip" style="padding:2px 10px;margin-inline-start:6px" onclick="AyahSheet.cacheNow('+s+')">احفظها</button>');
+      return;
+    }
+    startCache(s,from,to,cnt,true);
+  }).catch(()=>{});
+}
+/* على بيانات الموبايل: نحفظ الآية التي سمعها فقط، بلا أي تنزيل إضافي للسورة */
+function keepOne(s,a){
+  const P=plugin(); if(!P||!P.dlStart||!P.dlHave) return;
+  const r=REC[recIdx()], bit=dlBit(), n=globalNo(s,a);
+  P.dlHave({reciter:r[0],bitrate:bit,from:n,to:n}).then(h=>{
+    if(h&&h.count>0) return;
+    P.dlStart({reciter:r[0],bitrate:bit,from:n,to:n,wifi:false}).catch(()=>{});
+  }).catch(()=>{});
+}
+function cacheNow(s){
+  const cnt=Q.surahs[s-1].count||0, from=globalNo(s,1);
+  startCache(s,from,from+cnt-1,cnt,false);
+}
 function open(o){ // o:{s,a,text,name,page,juz,el}
   if(!Q){ fetch('data/quran.json').then(r=>r.json()).then(q=>{Q=q;open(o)}); return }
   build(); cur=o;
@@ -113,6 +190,7 @@ function open(o){ // o:{s,a,text,name,page,juz,el}
   updateRec();
   stopAyah();
   refresh(); load();
+  cacheLine(''); try{ cacheSurah(o.s) }catch(e){}
   document.getElementById('shBack').classList.add('open'); document.getElementById('sheet').classList.add('open');
 }
 function close(){document.getElementById('sheet').classList.remove('open');document.getElementById('shBack').classList.remove('open');closeRec();stopAyah()}
@@ -146,6 +224,7 @@ function playAyah(){
   const go=(src)=>{
     const remote=/^https?:/i.test(String(src));
     if(remote&&navigator.onLine===false){ say(NEED_NET,true); return; }
+    if(remote) try{ keepOne(cur.s,cur.a) }catch(e){}
     /* داخل التطبيق: مشغّل أندرويد الأصلي، لأن مشغّل الويب فيو قد لا يصدر صوتًا */
     if(window.rqPlay&&window.rqPlay(src,100)){
       nativePlaying=true; say('');
@@ -209,5 +288,5 @@ function color(){const k=cur.s+':'+cur.a;const m=LS('colors')||{};const i=COLORS
  if(nx)m[k]=nx;else delete m[k];LS('colors',m);applyColors();toast(nx?'تم تلوين الآية':'أُزيل التلوين')}
 async function share(){const t='﴿'+cur.text+'﴾ ['+RQ.plainName(cur.name)+': '+cur.a+']\n— رَفِيقُ الْقَلْبِ\n'+ayahLink();const r=await RQ.shareText(t);toast(r==='copied'?'تم نسخ النص للمشاركة':r?'تمت المشاركة':'تعذّرت المشاركة')}
 function applyColors(){const m=LS('colors')||{};document.querySelectorAll('.ayah-tap').forEach(e=>{const c=m[e.dataset.s+':'+e.dataset.a];e.style.background=e.classList.contains('sel')&&!c?'':(c||'')})}
-window.AyahSheet={open,close,applyColors,globalNo:(s,a)=>Q?globalNo(s,a):0};
+window.AyahSheet={open,close,applyColors,cacheNow,stopCache:()=>{try{plugin().dlCancel()}catch(e){}stopWatch();cacheLine('')},globalNo:(s,a)=>Q?globalNo(s,a):0};
 })();
