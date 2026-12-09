@@ -7,6 +7,7 @@ const ARD=s=>String(s).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 
 /* ---------- icons (inline svg) ---------- */
 const I={
+ appearance:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" stroke="none"/>',
  home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
  volume:'<path d="M4 10v4h3l5 4V6l-5 4H4z"/><path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/>',
  headphones:'<path d="M4 14a8 8 0 0116 0"/><rect x="3" y="14" width="4" height="6" rx="2"/><rect x="17" y="14" width="4" height="6" rx="2"/>',
@@ -87,8 +88,9 @@ function syncThemeUI(){
   }
   const topbtn=document.getElementById('themeBtn');
   if(topbtn){
-    const obj=getThemeObj(cur);
-    topbtn.innerHTML=`<svg viewBox="0 0 24 24">${I[obj.ic]||I.moon}</svg>`;
+    /* أيقونة المظهر نصف دائرة، لا مسجد: كانت تشبه اللوجو المجاور لها */
+    const ap=(window.RQTB&&RQTB.ICON&&RQTB.ICON.appearance)||'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" stroke="none"/>';
+    topbtn.innerHTML=`<svg viewBox="0 0 24 24">${ap}</svg>`;
   }
 }
 function setTheme(nextId){
@@ -96,6 +98,7 @@ function setTheme(nextId){
   LS('theme',valid);
   applyTheme();
   closeThemeMenu();
+  if(window.RQTB&&RQTB.close) RQTB.close();
   window.dispatchEvent(new CustomEvent('rq:themechange',{detail:{theme:valid}}));
 }
 function applyTheme(){
@@ -119,6 +122,8 @@ function onDocClick(e){
   closeThemeMenu();
 }
 function openThemeMenu(anchor){
+  /* نسخة واحدة من القائمة في كل الصفحات: التي في back.js */
+  if(window.RQTB&&RQTB.menu) return RQTB.menu(anchor);
   if(menuEl){closeThemeMenu();return;}
   const cur=theme();
   menuEl=document.createElement('div');
@@ -157,9 +162,13 @@ function chrome(active,title,sub){
   document.body.insertAdjacentHTML('beforeend',`<nav class="bottomnav">${nav}</nav>`);
   const tb=document.querySelector('.topbar');
   if(tb){
-    const curObj=getThemeObj();
+    if(window.RQTB&&RQTB.bar){
+      tb.innerHTML=RQTB.bar(title,sub,{titleClass:'title'});
+      RQTB.wire(tb);
+      return;
+    }
     tb.innerHTML=`<div class="title${title.indexOf('رَفِيقُ')===0?' wm':''}">${title}${sub?`<small>${sub}</small>`:''}</div>`+
-      `<button type="button" class="iconbtn" id="themeBtn" title="اختيار المظهر"><svg viewBox="0 0 24 24">${I[curObj.ic]||I.moon}</svg></button>`+
+      `<button type="button" class="iconbtn" id="themeBtn" title="اختيار المظهر"><svg viewBox="0 0 24 24">${I.appearance||I.moon}</svg></button>`+
       `<a class="iconbtn" href="settings.html" title="الإعدادات"><svg viewBox="0 0 24 24">${I.gear}</svg></a>`;
     tb.querySelector('#themeBtn').onclick=e=>{e.stopPropagation();openThemeMenu(e.currentTarget);};
   }
@@ -337,7 +346,8 @@ const SECTIONS=[
   ['qibla.html','القبلة','compass','#f59e0b']
 ];
 function hexA(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
-function gridHtml(){return SECTIONS.map(([h,t,ic,c])=>`<a class="g3" href="${h}"><span class="gic" style="background:${hexA(c,.14)};border-color:${hexA(c,.45)};color:${c}"><svg viewBox="0 0 24 24">${I[ic]||''}</svg></span><b>${t}</b></a>`).join('')}
+/* لون واحد لكل الأقسام: الذهبي. كانت عشرين لونًا (أرجواني/وردي/أزرق/سماوي/ليموني) بعيدة عن هوية التطبيق */
+function gridHtml(){return SECTIONS.map(([h,t,ic])=>`<a class="g3" href="${h}"><span class="gic" style="background:var(--gold-faint);border-color:var(--gold-line);color:var(--gold)"><svg viewBox="0 0 24 24">${I[ic]||''}</svg></span><b>${t}</b></a>`).join('')}
 window.RQ={
   SECTIONS,THEMES,hexA,gridHtml,LS,AR,ARD,I,icon,chrome,
   theme,getThemeObj,setTheme,applyTheme,toggleTheme,openThemeMenu,closeThemeMenu,syncThemeUI,

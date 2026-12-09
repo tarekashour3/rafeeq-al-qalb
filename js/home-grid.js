@@ -16,10 +16,11 @@
     ['seerah.html', 'السيرة', 'flag', '#e5484d'],
     ['taaat.html', 'الإنجاز اليومي', 'cal', '#22d3ee']
   ];
+  /* لون واحد لكل الأقسام: الذهبي (مثل صفحة الأقسام) */
   function html() {
     return HOME.map(function (t) {
-      return '<a class="g3" href="' + t[0] + '"><span class="gic" style="background:' + RQ.hexA(t[3], .14) +
-        ';border-color:' + RQ.hexA(t[3], .45) + ';color:' + t[3] + '"><svg viewBox="0 0 24 24">' +
+      return '<a class="g3" href="' + t[0] + '"><span class="gic" style="background:var(--gold-faint)' +
+        ';border-color:var(--gold-line);color:var(--gold)"><svg viewBox="0 0 24 24">' +
         (RQ.I[t[2]] || '') + '</svg></span><b>' + t[1] + '</b></a>';
     }).join('');
   }

@@ -22,9 +22,8 @@
 <script src="js/reminders.js"></script>
 <script>
 RQ.chrome('sections.html','الأقسام','كل أبواب رَفِيقُ الْقَلْبِ');
-const TILES=RQ.SECTIONS;
-document.getElementById('tiles').innerHTML=TILES.map(([h,t,ic,c])=>
- `<a class="g3" href="${h}"><span class="gic" style="background:${RQ.hexA(c,.14)};border-color:${RQ.hexA(c,.45)};color:${c}"><svg viewBox="0 0 24 24">${RQ.I[ic]||''}</svg></span><b>${t}</b></a>`).join('');
+/* الرسم من الدالة المشتركة في core.js: لون ذهبي واحد بدل عشرين لونًا */
+document.getElementById('tiles').innerHTML=RQ.gridHtml();
 </script>
 </body>
 </html>

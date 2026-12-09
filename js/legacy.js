@@ -31,9 +31,15 @@
 const s=document.currentScript;const title=s.dataset.title||'';const active=s.dataset.active||'sections.html';
 const I={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',book:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',ring:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',grid:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/>'};
 const nav=[['index.html','الرئيسية','home'],['mushaf.html','المصحف','book'],['taaat.html','الطاعات','ring'],['sections.html','الأقسام','grid'],['settings.html','الإعدادات','gear']];
+/* الشريط العلوي: نفس نسخة core.js (عنوان + مظهر + ترس).
+   كان هنا جرس التذكيرات وزر الرئيسية، وهما مكرران: الشريط السفلي فيه الرئيسية،
+   وصفحة الإعدادات صارت المكان الوحيد للتذكيرات. */
 const top=document.createElement('div');top.className='rqtop';
-top.innerHTML=`<div class="ttl">رَفِيقُ الْقَلْبِ<small>${title}</small></div><a href="settings.html#reminders" title="التذكيرات"><svg viewBox="0 0 24 24">${I.bell}</svg></a><a href="index.html" title="الرئيسية"><svg viewBox="0 0 24 24">${I.home}</svg></a>`;
+top.innerHTML=(window.RQTB&&RQTB.bar)
+  ? RQTB.bar('رَفِيقُ الْقَلْبِ',title,{titleClass:'ttl',btnClass:'rqbtn'})
+  : '<div class="ttl">رَفِيقُ الْقَلْبِ<small>'+title+'</small></div><a class="rqbtn" href="settings.html" title="الإعدادات"><svg viewBox="0 0 24 24">'+I.gear+'</svg></a>';
 document.body.insertBefore(top,document.body.firstChild);
+if(window.RQTB&&RQTB.wire) RQTB.wire(top);
 const n=document.createElement('nav');n.className='rqnav';
 n.innerHTML=nav.map(x=>`<a href="${x[0]}" class="${x[0]===active?'active':''}"><svg viewBox="0 0 24 24">${I[x[2]]}</svg>${x[1]}</a>`).join('');
 document.body.appendChild(n);
