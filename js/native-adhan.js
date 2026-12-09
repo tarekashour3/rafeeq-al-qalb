@@ -78,6 +78,18 @@
         adj = (p.adj || 0) * 60000;
         at = day.getTime() + Math.round(t[k] * 3600000) + adj;
         if (at > now + 120000) out.push({ t: at, k: k, n: NAMES[k] });
+        /* «اقترب موعد الصلاة» والإقامة: منبّهات نظام مثل الأذان نفسه،
+           فتعمل والتطبيق مقفول ولا تنتظر صفحة مفتوحة */
+        var preOn = (p.pre === undefined || p.pre === "") ? !!c.pre : !!p.pre;
+        var iqOn = (p.iqama === undefined || p.iqama === "") ? !!c.iqama : !!p.iqama;
+        if (preOn) {
+          var tp = at - (parseInt(c.preMin, 10) || 10) * 60000;
+          if (tp > now + 60000) out.push({ t: tp, k: k, n: NAMES[k], ty: "pre" });
+        }
+        if (iqOn) {
+          var ti = at + (parseInt(c.iqamaMin, 10) || 10) * 60000;
+          if (ti > now + 60000) out.push({ t: ti, k: k, n: NAMES[k], ty: "iqama" });
+        }
       }
     }
     out.sort(function (a, b) { return a.t - b.t; });

@@ -232,7 +232,7 @@ public class RqAdhan {{
     static final int TIMES_ID = 7490;
     static final int NOTIF_ID = 7401;
     static final int REMIND_ID = 7402;
-    static final int MAX_ALARMS = 12;
+    static final int MAX_ALARMS = 24;
     static final int C_GOLD = 0xFFC8A24A;
     static final int C_GREEN = 0xFF5CC46F;
     static final int C_SUN = 0xFFE8B04B;
@@ -495,6 +495,45 @@ public class RqAdhan {{
             }}
         }}
         return b.build();
+    }}
+
+    /* «اقترب موعد الصلاة» و«الإقامة»: منبّه نظام مستقل، يعمل والتطبيق مقفول.
+       يشغّل المقطع المدمج نفسه الذي تشغّله الصفحة، ويُنشئ إشعارًا مثله. */
+    static void notifyClip(Context c, String ty, String name) {{
+        boolean pre = "pre".equals(ty);
+        String pn = name == null ? "" : name;
+        String title = pre ? "اقترب موعد الصلاة" : "حان وقت الإقامة";
+        String body = pre ? ("اقترب موعد صلاة " + pn) : ("حان وقت إقامة صلاة " + pn);
+        try {{ notifyReminder(c, title, body); }} catch (Exception e) {{ }}
+        if ("silent".equals(mode(c))) {{
+            note(c, "clip", ty + ":silent");
+            return;
+        }}
+        String asset = pre ? "public/audio/voice/pre-prayer.mp3" : "public/audio/voice/iqama-mid.mp3";
+        android.media.MediaPlayer mp = null;
+        try {{
+            android.content.res.AssetFileDescriptor fd = c.getAssets().openFd(asset);
+            mp = new android.media.MediaPlayer();
+            mp.setAudioAttributes(new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
+            mp.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength());
+            fd.close();
+            final android.media.MediaPlayer fin = mp;
+            mp.setOnCompletionListener(new android.media.MediaPlayer.OnCompletionListener() {{
+                public void onCompletion(android.media.MediaPlayer p) {{
+                    try {{ p.release(); }} catch (Exception e) {{ }}
+                }}
+            }});
+            float v = Math.max(0f, Math.min(1f, prefs(c).getInt("volume", 100) / 100f));
+            mp.setVolume(v, v);
+            mp.prepare();
+            mp.start();
+            note(c, "clip", ty + ":ok");
+        }} catch (Exception e) {{
+            note(c, "clip", ty + ":" + e);
+            try {{ if (mp != null) mp.release(); }} catch (Exception e2) {{ }}
+        }}
     }}
 
     static void notifyPrayer(Context c, String name) {{
@@ -802,6 +841,8 @@ public class RqAdhan {{
                 JSONObject o = a.optJSONObject(i);
                 if (o == null) continue;
                 long t = o.optLong("t");
+                /* تنبيه ما قبل الصلاة والإقامة ليسا صلاة: لا يظهران في «الصلاة القادمة» */
+                if (o.optString("ty", "").length() > 0) continue;
                 if (t <= now) continue;
                 return o.optString("n", "") + " — " + f.format(new Date(t));
             }}
@@ -822,6 +863,8 @@ public class RqAdhan {{
             for (int i = 0; i < a.length(); i++) {{
                 JSONObject o = a.optJSONObject(i);
                 if (o == null) continue;
+                /* تنبيه ما قبل الصلاة والإقامة ليسا صلاة: لا يظهران في «الصلاة القادمة» */
+                if (o.optString("ty", "").length() > 0) continue;
                 long t = o.optLong("t");
                 if (t <= 0) continue;
                 if (t <= now) {{
@@ -998,10 +1041,11 @@ public class RqAdhan {{
         }}
     }}
 
-    static PendingIntent alarmIntent(Context c, long t, String k, String n) {{
+    static PendingIntent alarmIntent(Context c, long t, String k, String n, String ty) {{
         Intent i = new Intent(c, AdhanAlarmReceiver.class);
         i.putExtra("k", k);
         i.putExtra("n", n);
+        i.putExtra("ty", ty == null ? "" : ty);
         int code = (int) ((t / 1000L) % 2000000000L);
         return PendingIntent.getBroadcast(c, code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }}
@@ -1015,7 +1059,7 @@ public class RqAdhan {{
             if (o == null) continue;
             long t = o.optLong("t");
             if (t <= 0) continue;
-            am.cancel(alarmIntent(c, t, o.optString("k"), o.optString("n")));
+            am.cancel(alarmIntent(c, t, o.optString("k"), o.optString("n"), o.optString("ty")));
         }}
     }}
 
@@ -1039,7 +1083,7 @@ public class RqAdhan {{
             if (o == null) continue;
             long t = o.optLong("t");
             if (t <= now + 5000L) continue;
-            PendingIntent pi = alarmIntent(c, t, o.optString("k"), o.optString("n"));
+            PendingIntent pi = alarmIntent(c, t, o.optString("k"), o.optString("n"), o.optString("ty"));
             try {{
                 boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
                 if (exact) {{
@@ -1072,6 +1116,8 @@ public class RqAdhan {{
                 JSONObject o = a.optJSONObject(i);
                 if (o == null) continue;
                 long t = o.optLong("t");
+                /* تنبيه ما قبل الصلاة والإقامة ليسا صلاة: لا يظهران في «الصلاة القادمة» */
+                if (o.optString("ty", "").length() > 0) continue;
                 if (t <= now + 30000L) continue;
                 if (t + 5000L < at) at = t + 5000L;
                 break;
@@ -1148,6 +1194,20 @@ public class AdhanAlarmReceiver extends BroadcastReceiver {{
     public void onReceive(Context context, Intent intent) {{
         String name = intent == null ? "" : intent.getStringExtra("n");
         String key = intent == null ? "" : intent.getStringExtra("k");
+        String ty = intent == null ? "" : intent.getStringExtra("ty");
+        /* تنبيه ما قبل الصلاة والإقامة: مقطع + إشعار فقط، ولا أذان ولا كتم للهاتف */
+        if ("pre".equals(ty) || "iqama".equals(ty)) {{
+            try {{
+                RqAdhan.notifyClip(context, ty, name);
+            }} catch (Exception e) {{
+                try {{ RqAdhan.note(context, "clip", String.valueOf(e)); }} catch (Exception e2) {{ }}
+            }}
+            try {{
+                RqAdhan.scheduleAll(context);
+            }} catch (Exception e) {{
+            }}
+            return;
+        }}
         try {{
             RqAdhan.prefs(context).edit().putString("lastK", key == null ? "" : key).apply();
         }} catch (Exception e) {{
