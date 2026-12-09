@@ -55,6 +55,18 @@ APP_CHILDREN = """
             android:foregroundServiceType="mediaPlayback" />
 """
 
+# البث الصوتي للإذاعات: خوادم radiojar بتحوّل الرابط إلى http، وأندرويد بيرفض
+# الاتصال غير المشفّر افتراضيًا من targetSdk 28. هنا بنسمح به لـradiojar وحدها
+# (وكل نطاقاتها الفرعية لأن السيرفر بيرجّع اسم نود مختلف كل مرة) — مش سماح عام.
+NETWORK_CONFIG = """<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">radiojar.com</domain>
+    </domain-config>
+</network-security-config>
+"""
+
 MAIN_ACTIVITY = """package {package};
 
 import android.Manifest;
@@ -76,6 +88,32 @@ public class MainActivity extends BridgeActivity {{
     protected void onCreate(Bundle savedInstanceState) {{
         registerPlugin(RqAdhanPlugin.class);
         super.onCreate(savedInstanceState);
+        /* الإذاعات: خوادم البث بتحوّل إلى http، والـWebView بيمنع المحتوى المختلط
+           افتراضيًا (allowMixedContent=false) فيقف الصوت. السماح هنا للـWebView
+           كله لأن WebView مالهاش إعداد لكل نطاق، لكن الاتصال غير المشفّر نفسه
+           مسموح لـradiojar وحدها في network_security_config، وباقي الصفحات
+           والدومينات بتحمّل https عادي. وكمان بنشغّل الصوت من غير لمسة أولى. */
+        try {{
+            Runnable rqAudio = new Runnable() {{
+                @Override
+                public void run() {{
+                    try {{
+                        if (getBridge() == null) return;
+                        WebView v = getBridge().getWebView();
+                        if (v == null) return;
+                        android.webkit.WebSettings ws = v.getSettings();
+                        ws.setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+                        ws.setMediaPlaybackRequiresUserGesture(false);
+                    }} catch (Exception e) {{
+                    }}
+                }}
+            }};
+            /* مرة فورًا ومرة بعد ما الـWebView يبقى جاهز، لأن getWebView() ممكن
+               تكون null في أول لحظة من onCreate */
+            rqAudio.run();
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(rqAudio, 400);
+        }} catch (Exception e) {{
+        }}
         RqAdhan.ensureChannel(this);
         RqAdhan.scheduleAll(this);
         /* الأذان يُعاد تسليحه عند كل فتح، أما التذكيرات فكانت تُسلَّح فقط حين تنجح
@@ -4649,6 +4687,19 @@ def main():
         if "</application>" not in manifest:
             fail("no </application> in manifest")
         manifest = manifest.replace("</application>", APP_CHILDREN + "    </application>")
+
+    # إذاعات: سماح ضيّق بالبث غير المشفّر لـradiojar وحدها عبر network security config
+    xml_dir = os.path.join(MAIN, "res", "xml")
+    os.makedirs(xml_dir, exist_ok=True)
+    with open(os.path.join(xml_dir, "network_security_config.xml"), "w", encoding="utf-8") as fh:
+        fh.write(NETWORK_CONFIG)
+    if "android:networkSecurityConfig" not in manifest:
+        if "<application" not in manifest:
+            fail("no <application> in manifest")
+        manifest = re.sub(r"<application\b",
+                          '<application\n        android:networkSecurityConfig="@xml/network_security_config"',
+                          manifest, count=1)
+    print("android-adhan: network security config written (cleartext: radiojar.com only)")
 
     with open(MANIFEST, "w", encoding="utf-8") as fh:
         fh.write(manifest)
