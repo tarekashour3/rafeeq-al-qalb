@@ -126,7 +126,7 @@ select.mini{width:auto;max-width:46%;min-height:40px;padding:6px 8px;font-size:.
   <div class="card">
     <div class="row"><span class="main"><b>تذكير صوتي بذكر الله</b><span class="faint" id="voiceCount">—</span></span>
       <label class="sw"><input type="checkbox" id="voiceSw"><i></i></label></div>
-    <div class="faint" style="margin:4px 0 8px">يُنطق الذكر بصوت الجهاز (نطق آلي عربي) في النسخة الحالية، وتُستبدل بمقاطع صوتية مرخّصة في نسخة أندرويد إن توفرت.</div>
+    <div class="faint" style="margin:4px 0 8px">بيتسمّع بصوت مسجّل — والتطبيق مقفول كمان. نفس آلية «اقترب موعد الصلاة» اللي بتشتغل من غير ما تفتح التطبيق.</div>
     <label class="f">التكرار</label>
     <div class="chips" id="voiceEvery"></div>
     <div class="chips" style="margin-top:8px">
@@ -134,6 +134,11 @@ select.mini{width:auto;max-width:46%;min-height:40px;padding:6px 8px;font-size:.
       <button class="chip" id="voiceCustom">تخصيص الأذكار (١١)</button>
     </div>
     <div id="voiceList" class="hidden" style="max-height:260px;overflow:auto;border:1px solid var(--gold-faint);border-radius:12px;padding:4px 12px;margin-top:8px"></div>
+    <div id="permBox" class="hidden" style="margin-top:12px;border-top:1px solid var(--gold-faint);padding-top:6px">
+      <div class="faint" style="margin:2px 0 6px">عشان التذكير الصوتي يوصل والتطبيق مقفول، محتاجين حاجتين من إعدادات الموبايل:</div>
+      <div class="srow col"><span class="main"><b>المنبهات والتذكيرات الدقيقة</b><span class="faint" id="permExactTxt">—</span></span><button class="chip" id="permExactBtn">فتح الإعداد</button></div>
+      <div class="srow col"><span class="main"><b>التشغيل في الخلفية (البطارية)</b><span class="faint" id="permBattTxt">—</span></span><button class="chip" id="permBattBtn">فتح الإعداد</button></div>
+    </div>
   </div>
 
   <div class="section-kicker">التذكيرات النصية بالأذكار</div>
@@ -294,7 +299,7 @@ function draw(){
    c3.dhikr.adhkar=[...set]; REM.save(c3); draw();
  });
  const VL=list.filter(x=>c.voice.adhkar.includes(x.id));
- document.getElementById('voiceCount').textContent=RQ.AR(VL.length)+' من '+RQ.AR(11)+' أذكار مفعّلة — تعمل والتطبيق مفتوح';
+ document.getElementById('voiceCount').textContent=RQ.AR(VL.length)+' من '+RQ.AR(11)+' أذكار مفعّلة — تشتغل والتطبيق مقفول';
  document.getElementById('voiceList').innerHTML=list.filter(x=>[1,2,3,4,5,6,7,8,9,10,11].includes(x.id)).map(d=>
   `<div class="row"><span class="main"><b style="font-size:.85rem">${d.t}</b></span>
     <label class="sw"><input type="checkbox" data-vk="${d.id}" ${c.voice.adhkar.includes(d.id)?'checked':''}><i></i></label></div>`).join('');
@@ -407,6 +412,28 @@ function drawFont(){document.getElementById('fontChips').innerHTML=FS.map(([v,l]
  document.querySelectorAll('#fontChips .chip').forEach(b=>b.onclick=()=>{RQ.LS('fontscale',+b.dataset.v);RQ.applyFontScale();drawFont()});}
 drawFont();
 window.addEventListener('rem:ready',()=>draw());
+/* صلاحيات التذكير الصوتي في أندرويد: نورّيها جوه التطبيق ونفتح الشاشة الصح
+   بدل ما المستخدم يدوّر عليها في إعدادات الموبايل */
+(function(){
+ const P=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.RqAdhan;
+ if(!P||!P.perms) return;
+ const box=document.getElementById('permBox'); if(!box) return;
+ box.classList.remove('hidden');
+ const exT=document.getElementById('permExactTxt'), btT=document.getElementById('permBattTxt');
+ function paint(){
+  P.perms().then(function(r){
+   if(!r) return;
+   if(exT) exT.textContent = r.exact ? 'مفعّلة ✓ — التذكير بيجي في وقته' : 'مقفولة — من غيرها التذكير بيتأخر أو مبيجيش';
+   if(btT) btT.textContent = r.battery ? 'التطبيق غير مقيّد ✓' : 'مقيّد — بعض الأجهزة بتوقفه في الخلفية';
+  }).catch(function(){});
+ }
+ const eb=document.getElementById('permExactBtn'), bb=document.getElementById('permBattBtn');
+ if(eb) eb.onclick=function(){ try{P.openPerms({what:'exact'})}catch(e){} };
+ if(bb) bb.onclick=function(){ try{P.openPerms({what:'battery'})}catch(e){} };
+ paint();
+ window.addEventListener('focus',paint);
+ document.addEventListener('visibilitychange',function(){ if(!document.hidden) paint(); });
+})();
 const _b=setInterval(()=>{if(REM.dlist){draw();clearInterval(_b)}},300);
 
 /* ---- new: reciter, share, feedback, backup, reset, version ---- */

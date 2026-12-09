@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>mock — استماع</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  body{padding:0 0 90px}
+  .scr{min-height:100vh;padding:0 0 20px;position:relative}
+  .wrap{padding:0 14px}
+  .kicker{display:flex;align-items:center;gap:6px;font-size:.95rem;font-weight:800;color:var(--gold);margin:18px 2px 8px}
+  .rec{display:flex;align-items:center;gap:12px;padding:12px 14px}
+  .rec .av{width:44px;height:44px;border-radius:14px;flex:none;display:grid;place-items:center;
+    background:var(--gold-faint);border:1px solid var(--gold-line);color:var(--gold)}
+  .rec .av svg{width:22px;height:22px}
+  .rec .t{flex:1;min-width:0}
+  .rec .t b{display:block;font-size:.95rem}
+  .rec .t span{display:block;font-size:.72rem;color:var(--ink-faint);margin-top:2px}
+  .pill{font-size:.68rem;padding:5px 10px;border-radius:20px;border:1px solid var(--gold-line);color:var(--gold);white-space:nowrap}
+  .pill.on{background:var(--gold-faint)}
+  .pill.dim{color:var(--ink-faint);border-color:rgba(255,255,255,.10)}
+  .stack{display:flex;flex-direction:column;gap:8px}
+  .card.pad{padding:14px}
+  .hero{display:flex;align-items:center;gap:12px}
+  .hero .big{flex:1}
+  .hero .big b{font-size:1rem}
+  .hero .big span{display:block;font-size:.72rem;color:var(--ink-faint);margin-top:3px}
+  .playbtn{width:56px;height:56px;border-radius:50%;border:0;background:var(--gold);color:#0a1410;display:grid;place-items:center;flex:none}
+  .playbtn svg{width:24px;height:24px}
+  .playbtn.sm{width:44px;height:44px}
+  .playbtn.sm svg{width:18px;height:18px}
+  .playbtn.ghost{background:transparent;border:1px solid var(--gold-line);color:var(--gold)}
+  .surahTitle{font-family:'Amiri',serif;font-size:2rem;color:var(--gold);text-align:center;margin:6px 0 2px}
+  .surahSub{text-align:center;font-size:.8rem;color:var(--ink-faint);margin-bottom:14px}
+  .bar{height:6px;border-radius:6px;background:rgba(255,255,255,.10);overflow:hidden;margin:14px 0 6px}
+  .bar i{display:block;height:100%;background:var(--gold);border-radius:6px}
+  .times{display:flex;justify-content:space-between;font-size:.7rem;color:var(--ink-faint)}
+  .controls{display:flex;align-items:center;justify-content:center;gap:22px;margin:16px 0 6px}
+  .ctrl{width:44px;height:44px;border-radius:50%;border:1px solid var(--gold-line);background:transparent;color:var(--gold);display:grid;place-items:center}
+  .ctrl svg{width:20px;height:20px}
+  .row2{display:flex;gap:8px;margin-top:12px}
+  .row2 .btn{flex:1;margin:0;font-size:.85rem;padding:11px 8px}
+  .srow2{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid var(--gold-faint)}
+  .srow2:last-child{border-bottom:0}
+  .srow2 .num{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;
+    border:1px solid var(--gold-line);color:var(--gold);font-size:.78rem}
+  .srow2 .m{flex:1;min-width:0}
+  .srow2 .m b{display:block;font-size:.9rem}
+  .srow2 .m span{display:block;font-size:.7rem;color:var(--ink-faint);margin-top:2px}
+  .srow2 .act{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none;
+    border:1px solid var(--gold-line);color:var(--gold);background:transparent}
+  .srow2 .act svg{width:17px;height:17px}
+  .srow2 .act.done{background:var(--gold-faint)}
+  .note{font-size:.7rem;color:var(--ink-faint);line-height:1.8;padding:0 4px}
+  .foot{display:flex;justify-content:space-between;font-size:.7rem;color:var(--ink-faint);padding:10px 14px 0}
+</style>
+</head>
+<body>
+<script src="js/back.js"></script>
+<script src="js/core.js"></script>
+
+<!-- 1) entry + reciter picker -->
+<section class="scr" id="s1">
+  <div id="h1"></div>
+  <div class="wrap">
+    <div class="kicker">اختر القارئ</div>
+    <div class="stack">
+      <div class="card rec">
+        <div class="av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5.2c2.6-1.1 5.2-1.1 8 .6 2.8-1.7 5.4-1.7 8-.6v12.4c-2.6-1.1-5.2-1.1-8 .6-2.8-1.7-5.4-1.7-8-.6z"/><path d="M12 5.8v12.6"/></svg></div>
+        <div class="t"><b>المصحف كامل</b><span>١١٤ سورة · ١.٦ جيجا على أعلى جودة</span></div>
+        <span class="pill">تنزيل الكل</span>
+      </div>
+      <div class="card rec">
+        <div class="av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/></svg></div>
+        <div class="t"><b>محمد صديق المنشاوي</b><span>مرتل · حفص عن عاصم</span></div>
+        <span class="pill on">مُنزَّل ١١٤</span>
+      </div>
+      <div class="card rec">
+        <div class="av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/></svg></div>
+        <div class="t"><b>عبد الباسط عبد الصمد</b><span>مرتل · حفص عن عاصم</span></div>
+        <span class="pill on">مُنزَّل ٣٢</span>
+      </div>
+      <div class="card rec">
+        <div class="av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/></svg></div>
+        <div class="t"><b>محمود خليل الحصري</b><span>مرتل · حفص عن عاصم</span></div>
+        <span class="pill dim">بث</span>
+      </div>
+      <div class="card rec">
+        <div class="av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/></svg></div>
+        <div class="t"><b>مشاري راشد العفاسي</b><span>مرتل · حفص عن عاصم</span></div>
+        <span class="pill dim">بث</span>
+      </div>
+      <div class="card rec">
+        <div class="av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/></svg></div>
+        <div class="t"><b>ماهر المعيقلي</b><span>مرتل · حفص عن عاصم</span></div>
+        <span class="pill dim">بث</span>
+      </div>
+      <div class="card rec">
+        <div class="av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/></svg></div>
+        <div class="t"><b>ياسر الدوسري</b><span>مرتل · حفص عن عاصم</span></div>
+        <span class="pill dim">بث</span>
+      </div>
+      <div class="card rec">
+        <div class="av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/></svg></div>
+        <div class="t"><b>أحمد بن علي العجمي</b><span>مرتل · حفص عن عاصم</span></div>
+        <span class="pill dim">بث</span>
+      </div>
+      <div class="card rec">
+        <div class="av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/></svg></div>
+        <div class="t"><b>محمد محمود الطبلاوي</b><span>مرتل · حفص عن عاصم</span></div>
+        <span class="pill dim">بث</span>
+      </div>
+      <div class="card rec">
+        <div class="av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/></svg></div>
+        <div class="t"><b>عبد الرحمن السديس</b><span>مرتل · حفص عن عاصم</span></div>
+        <span class="pill dim">بث</span>
+      </div>
+    </div>
+    <div class="note" style="margin-top:12px">البث يحتاج إنترنت. اللي بتنزّله يشتغل بدون إنترنت خالص، ولو قفلت التطبيق يكمّل من حيث وقف.</div>
+  </div>
+</section>
+
+<!-- 2) player -->
+<section class="scr" id="s2">
+  <div id="h2"></div>
+  <div class="wrap">
+    <div class="card pad">
+      <div class="surahTitle">سُورَةُ يُوسُف</div>
+      <div class="surahSub">مشاري راشد العفاسي · مرتل · ١١١ آية</div>
+      <div class="bar"><i style="width:18%"></i></div>
+      <div class="times"><span>٣:٢٠</span><span>١٨:٢٠</span></div>
+      <div class="controls">
+        <button class="ctrl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 5l10 7-10 7z" fill="currentColor" stroke="none"/><path d="M5 5v14"/></svg></button>
+        <button class="playbtn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button>
+        <button class="ctrl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 5L7 12l10 7z" fill="currentColor" stroke="none"/><path d="M19 5v14"/></svg></button>
+      </div>
+      <div class="row2">
+        <button class="btn ghost">تنزيل السورة · ٤.٢ ميجا</button>
+        <button class="btn ghost" style="flex:0 0 44%">سرعة ١×</button>
+      </div>
+    </div>
+    <div class="kicker">التالي في القائمة</div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div class="srow2"><span class="num">١٣</span><div class="m"><b>الرعد</b><span>٤٣ آية · ٣.١ ميجا</span></div><span class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4v10"/><path d="M8 11l4 4 4-4"/><path d="M5 19h14"/></svg></span></div>
+      <div class="srow2"><span class="num">١٤</span><div class="m"><b>إبراهيم</b><span>٥٢ آية · ٣.٤ ميجا</span></div><span class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4v10"/><path d="M8 11l4 4 4-4"/><path d="M5 19h14"/></svg></span></div>
+      <div class="srow2"><span class="num">١٥</span><div class="m"><b>الحجر</b><span>٩٩ آية · ٣.٨ ميجا</span></div><span class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4v10"/><path d="M8 11l4 4 4-4"/><path d="M5 19h14"/></svg></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3) surah rows: downloaded vs streaming -->
+<section class="scr" id="s3">
+  <div id="h3"></div>
+  <div class="wrap">
+    <div class="kicker">سور المصحف — العفاسي</div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div class="srow2"><span class="num">١٠</span><div class="m"><b>يونس</b><span>١٠٩ آية · ٤.١ ميجا</span></div><span class="act done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span></div>
+      <div class="srow2"><span class="num">١١</span><div class="m"><b>هود</b><span>١٢٣ آية · ٤.٤ ميجا</span></div><span class="act done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span></div>
+      <div class="srow2"><span class="num">١٢</span><div class="m"><b>يوسف</b><span>١١١ آية · ٤.٢ ميجا</span></div><span class="act done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span></div>
+      <div class="srow2"><span class="num">١٣</span><div class="m"><b>الرعد</b><span>٤٣ آية · ٣.١ ميجا · بث</span></div><span class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4v10"/><path d="M8 11l4 4 4-4"/><path d="M5 19h14"/></svg></span></div>
+      <div class="srow2"><span class="num">١٤</span><div class="m"><b>إبراهيم</b><span>٥٢ آية · ٣.٤ ميجا · بث</span></div><span class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4v10"/><path d="M8 11l4 4 4-4"/><path d="M5 19h14"/></svg></span></div>
+      <div class="srow2"><span class="num">١٥</span><div class="m"><b>الحجر</b><span>٩٩ آية · ٣.٨ ميجا · بث</span></div><span class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4v10"/><path d="M8 11l4 4 4-4"/><path d="M5 19h14"/></svg></span></div>
+    </div>
+    <div class="note" style="margin-top:10px">علامة ✓ يعني السورة على الجهاز وتشتغل بدون إنترنت. علامة ↓ يعني تنزيلها لو عايزها أوفلاين.</div>
+    <div class="foot"><span>مُنزَّل: ٣ سور · ١١.٧ ميجا</span><span>المساحة المتاحة: ٣.٢ جيجا</span></div>
+  </div>
+</section>
+
+<!-- 4) download in progress -->
+<section class="scr" id="s4">
+  <div id="h4"></div>
+  <div class="wrap">
+    <div class="kicker">التنزيل</div>
+    <div class="card pad">
+      <div class="hero">
+        <div class="big"><b>جارٍ تنزيل سورة البقرة</b><span>العفاسي · ١٢٠ من ٢٨٦ آية · ١٢٠ ميجا من ٢٨٦ ميجا</span></div>
+        <span class="pill on">٤٢٪</span>
+      </div>
+      <div class="bar" style="margin:12px 0 8px"><i style="width:42%"></i></div>
+      <div class="row2">
+        <button class="btn ghost">إيقاف مؤقت</button>
+        <button class="btn ghost" style="flex:0 0 40%">إلغاء</button>
+      </div>
+    </div>
+    <div class="kicker">في الانتظار</div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div class="srow2"><span class="num">٣</span><div class="m"><b>آل عمران</b><span>٢٠٠ آية · ٢٠١ ميجا</span></div><span class="pill dim">في الانتظار</span></div>
+      <div class="srow2"><span class="num">٤</span><div class="m"><b>النساء</b><span>١٧٦ آية · ١٧٦ ميجا</span></div><span class="pill dim">في الانتظار</span></div>
+    </div>
+    <div class="note" style="margin-top:10px">التنزيل بيكمّل من حيث وقف لو قفلت التطبيق أو فصلت النت. «واي فاي فقط» مفعّل، فمش هينزل على باقة الموبايل.</div>
+  </div>
+</section>
+
+<script>
+  function bar(id,title,sub){
+    document.getElementById(id).innerHTML = (window.RQTB? RQTB.bar(title, sub, {titleClass:'title'}) : '<div class="topbar"><div class="title">'+title+'</div></div>');
+    if(window.RQTB) try{RQTB.wire(document.getElementById(id))}catch(e){}
+  }
+  bar('h1','استماع القرآن الكريم','تسع تلاوات كاملة — بث وتنزيل');
+  bar('h2','سورة يوسف','مشاري راشد العفاسي');
+  bar('h3','العفاسي','سور المصحف');
+  bar('h4','تنزيل التلاوات','التقدم والمساحة');
+</script>
+</body>
+</html>

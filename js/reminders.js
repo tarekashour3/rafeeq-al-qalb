@@ -377,6 +377,25 @@ function dhikrPool(c){
   b:d.t.replace(/<[^>]+>/g,'')+' — '+(d.c||'ذكر')+' · اليوم {c}'
  }));
 }
+/* التذكير الصوتي: نفس المقاطع المدمجة اللي بتشتغل في الصفحة، بتروح للمنبّه
+   الأصلي مع ملفها، فيشغّلها والتطبيق مقفول. */
+function voicePool(c){
+ if(!DLIST) return [];
+ const vc=c.voice||{};
+ const ids=vc.adhkar||DLIST.map(x=>x.id);
+ const per=subEvery(vc.every>0?vc.every:30);
+ let pool=DLIST.filter(x=>ids.includes(x.id)); if(!pool.length) pool=DLIST.slice();
+ return pool.map(d=>({
+  t:'ذِكرٌ مَسموع',
+  s:per,
+  e:'\u{1F50A}',
+  d:'تذكير صوتي بذكر الله',
+  pg:'settings.html',
+  n:(d.c||'ذكر'),
+  b:d.t.replace(/<[^>]+>/g,''),
+  f:d.f||''
+ }));
+}
 function ayahItem(p,sub){
  const ref=PN(p.name)+' · آية '+AR(p.a);
  return {t:'اقرأ ولو آية', s:sub||'', e:'📖', d:'آية اليوم', pg:'mushaf.html', b:'﴿'+p.t+'﴾ — '+ref};
@@ -460,6 +479,7 @@ function pushNative(){
              dhikr:{on:!!(master&&dOn),every:every,pool:dhikrPool(c)},
              ayah:ayahPart,
              memo:(master?memoPart:{on:false,every:1440,pool:[]}),
+             voice:{on:!!(master&&c.voice&&c.voice.on),every:(c.voice&&c.voice.every>0?c.voice.every:30),pool:voicePool(c)},
              smart:(master?smartPlan(cc):[]),
              quiet:quiet};
  try{

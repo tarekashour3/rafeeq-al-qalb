@@ -540,6 +540,38 @@ public class RqAdhan {{
         }}
     }}
 
+    /* التذكير الصوتي بذكر الله: يشغّل المقطع المدمج من منبّه النظام والتطبيق مقفول،
+       على نفس مسار «اقترب موعد الصلاة» المُجرَّب. */
+    static void playAsset(Context c, String rel, String tag) {{
+        if (rel == null || rel.length() == 0) return;
+        if ("silent".equals(mode(c))) {{ note(c, tag, "silent"); return; }}
+        String asset = rel.startsWith("public/") ? rel : ("public/" + rel);
+        android.media.MediaPlayer mp = null;
+        try {{
+            android.content.res.AssetFileDescriptor fd = c.getAssets().openFd(asset);
+            mp = new android.media.MediaPlayer();
+            mp.setAudioAttributes(new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
+            mp.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength());
+            fd.close();
+            final android.media.MediaPlayer fin = mp;
+            mp.setOnCompletionListener(new android.media.MediaPlayer.OnCompletionListener() {{
+                public void onCompletion(android.media.MediaPlayer p) {{
+                    try {{ p.release(); }} catch (Exception e) {{ }}
+                }}
+            }});
+            float v = Math.max(0f, Math.min(1f, prefs(c).getInt("volume", 100) / 100f));
+            mp.setVolume(v, v);
+            mp.prepare();
+            mp.start();
+            note(c, tag, "ok:" + asset);
+        }} catch (Exception e) {{
+            note(c, tag, "fail:" + e);
+            try {{ if (mp != null) mp.release(); }} catch (Exception e2) {{ }}
+        }}
+    }}
+
     static void notifyPrayer(Context c, String name) {{
         ensureChannel(c);
         /* ختم وقت آخر إشعار في مخزن التذكيرات نفسه، فتعرف جدولة التذكيرات
@@ -608,6 +640,7 @@ public class RqAdhan {{
     static final int SLOT_OTHER = REMIND_ID + 3;
     static final int SLOT_POST = REMIND_ID + 4;
     static final int SLOT_AFTER = REMIND_ID + 5;
+    static final int SLOT_VOICE = REMIND_ID + 6;
     static final int SLOT_SMART = REMIND_ID + 20;
     static final String[] SMART_IDS = {{ "sabah", "duha", "masa", "noom", "qiyam", "jumua", "istijaba", "siyam" }};
 
@@ -2832,6 +2865,66 @@ public class RqAdhanPlugin extends Plugin {{
         call.resolve(ret);
     }}
 
+    /* حالة الصلاحيات اللي التذكير الصوتي محتاجها، عشان التطبيق يوريها ويوصّل
+       المستخدم للشاشة الصح بدل ما يدوّر عليها بنفسه. */
+    @PluginMethod
+    public void perms(PluginCall call) {{
+        Context c = getContext();
+        JSObject r = new JSObject();
+        boolean exact = true;
+        try {{
+            if (Build.VERSION.SDK_INT >= 31) {{
+                AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+                exact = am != null && am.canScheduleExactAlarms();
+            }}
+        }} catch (Exception e) {{ }}
+        boolean battery = true;
+        try {{
+            android.os.PowerManager pm = (android.os.PowerManager) c.getSystemService(Context.POWER_SERVICE);
+            battery = pm != null && pm.isIgnoringBatteryOptimizations(c.getPackageName());
+        }} catch (Exception e) {{ }}
+        boolean notif = true;
+        try {{
+            if (Build.VERSION.SDK_INT >= 33) {{
+                notif = c.checkSelfPermission("android.permission.POST_NOTIFICATIONS")
+                    == android.content.pm.PackageManager.PERMISSION_GRANTED;
+            }}
+        }} catch (Exception e) {{ }}
+        r.put("exact", exact);
+        r.put("battery", battery);
+        r.put("notif", notif);
+        r.put("sdk", Build.VERSION.SDK_INT);
+        call.resolve(r);
+    }}
+
+    @PluginMethod
+    public void openPerms(PluginCall call) {{
+        String what = call.getString("what", "exact");
+        Context c = getContext();
+        try {{
+            android.content.Intent i;
+            if ("battery".equals(what)) {{
+                i = new android.content.Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
+            }} else {{
+                i = new android.content.Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM);
+            }}
+            i.setData(android.net.Uri.parse("package:" + c.getPackageName()));
+            i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+            c.startActivity(i);
+            call.resolve();
+        }} catch (Exception e) {{
+            try {{
+                android.content.Intent j = new android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                j.setData(android.net.Uri.parse("package:" + c.getPackageName()));
+                j.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                c.startActivity(j);
+                call.resolve();
+            }} catch (Exception e2) {{
+                call.reject("no-settings");
+            }}
+        }}
+    }}
+
     @PluginMethod
     public void reminders(PluginCall call) {{
         String plan = call.getString("plan", "{{}}");
@@ -3638,6 +3731,7 @@ public class RqReminders {{
     static final int ID_DHIKR = 1;
     static final int ID_AYAH = 2;
     static final int ID_MEMO = 3;
+    static final int ID_VOICE = 4;
 
     /* رسالة ما بعد الأذان وذكر ما بعد الصلاة: نفس النص الذي في الصفحة */
     static final String POST_DUA = "«اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلَاةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ» — رواه البخاري ٦١٤";
@@ -3651,11 +3745,11 @@ public class RqReminders {{
     }}
 
     static String[] kinds() {{
-        return new String[] {{ "dhikr", "ayah", "memo" }};
+        return new String[] {{ "dhikr", "ayah", "memo", "voice" }};
     }}
 
     static int kindId(String k) {{
-        return "ayah".equals(k) ? ID_AYAH : ("memo".equals(k) ? ID_MEMO : ID_DHIKR);
+        return "ayah".equals(k) ? ID_AYAH : ("memo".equals(k) ? ID_MEMO : ("voice".equals(k) ? ID_VOICE : ID_DHIKR));
     }}
 
     /* عدّاد اليوم يُكتب من الجهاز نفسه لحظة الإشعار، لا من الصفحة،
@@ -4014,12 +4108,15 @@ public class RqReminders {{
                 int slot = RqAdhan.REMIND_ID;
                 if ("ayah".equals(kind)) slot = RqAdhan.SLOT_AYAH;
                 else if ("memo".equals(kind)) slot = RqAdhan.SLOT_MEMO;
+                else if ("voice".equals(kind)) slot = RqAdhan.SLOT_VOICE;
                 else slot = RqAdhan.SLOT_DHIKR;
                 String head = item.optString("n", item.optString("t", "تذكير"));
                 String sub = item.optString("s", "");
                 if (sub.length() == 0) sub = subFor(c, kind);
                 RqAdhan.notifyReminder(c, head, body, slot, sub, kind,
                     item.optString("e", ""), item.optString("d", ""), item.optString("pg", ""));
+                /* «التذكير الصوتي»: الإشعار + المقطع المسموع، والتطبيق مقفول */
+                if ("voice".equals(kind)) RqAdhan.playAsset(c, item.optString("f", ""), "voice");
             }}
             prefs(c).edit().putInt("idx_" + kind, (idx + 1) % pool.length()).apply();
         }}
