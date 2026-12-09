@@ -187,6 +187,40 @@ def main():
         print("android-patch: running docs/android-adhan.py")
         subprocess.check_call([sys.executable, second])
 
+    stamp_build()
+
+
+def stamp_build():
+    """رقم النسخة ومفتاح التوقيع الثابت.
+
+    رقم النسخة بقي ١ في كل بناء، فأندرويد يرى كل نسخة كأنها نفس النسخة. ومفتاح
+    التوقيع في المُشغّل يُولَّد جديدًا كل مرة، فيرفض الهاتف التثبيت فوق النسخة
+    القديمة. هنا نضبط الرقم من docs/apk-version.txt وننسخ المفتاح المحفوظ في
+    المستودع إلى مكانه قبل البناء.
+    """
+    ver_file = os.path.join(ROOT, "docs", "apk-version.txt")
+    n = "0"
+    if os.path.isfile(ver_file):
+        with open(ver_file, encoding="utf-8") as fh:
+            n = fh.read().strip() or "0"
+    gradle = os.path.join(ROOT, "android", "app", "build.gradle")
+    if os.path.isfile(gradle):
+        import re
+        with open(gradle, encoding="utf-8") as fh:
+            src = fh.read()
+        src = re.sub(r"versionCode\s+\d+", "versionCode " + n, src)
+        src = re.sub(r'versionName\s+"[^"]*"', 'versionName "%s.0"' % n, src)
+        with open(gradle, "w", encoding="utf-8") as fh:
+            fh.write(src)
+        print("android-patch: versionCode " + n + ", versionName " + n + ".0")
+    ks = os.path.join(ROOT, "docs", "debug.keystore")
+    if os.path.isfile(ks):
+        import shutil
+        dst_dir = os.path.join(os.path.expanduser("~"), ".android")
+        os.makedirs(dst_dir, exist_ok=True)
+        shutil.copyfile(ks, os.path.join(dst_dir, "debug.keystore"))
+        print("android-patch: installed the repository debug keystore")
+
 
 if __name__ == "__main__":
     main()
