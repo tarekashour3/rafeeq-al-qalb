@@ -24,6 +24,7 @@ function build(){
  <button class="recpill" id="shRec" aria-haspopup="dialog"><span>القارئ: <b id="shRecName"></b></span><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></button>
  <div class="sbody" id="shBody"></div>
  <div id="shNoteBox" class="hidden" style="margin-top:8px"><input type="text" id="shNote" placeholder="اكتب ملاحظتك على الآية"><button class="btn" id="shNoteSave" style="margin:6px 0 0">حفظ الملاحظة</button></div>
+ <div id="shMsg" class="faint" style="display:none;margin:6px 0;line-height:1.8"></div>
  <div class="bar">
   <button id="bListen">${ic('playtri')}استماع</button>
   <button id="bRec" aria-haspopup="dialog">${ic('users')}القارئ</button>
@@ -46,6 +47,15 @@ function build(){
   $('shRec').onclick=openRec; $('recBack').onclick=closeRec;
   $('bListen').onclick=listen; $('bRec').onclick=openRec; $('bSave').onclick=save; $('bCopy').onclick=copy; $('bColor').onclick=color; $('bNote').onclick=()=>{$('shNoteBox').classList.toggle('hidden')}; $('bShare').onclick=share;
   $('shNoteSave').onclick=()=>{const n=LS('notes')||{};n[cur.s+':'+cur.a]=$('shNote').value;LS('notes',n);toast('تم حفظ الملاحظة');$('shNoteBox').classList.add('hidden')};
+}
+/* التلاوة تُبثّ من الإنترنت: إن لم يوجد اتصال ولا نسخة منزَّلة فلا بد أن نقولها
+   بوضوح بدل أن يبقى الزر على «إيقاف» بلا صوت. */
+const NEED_NET='التلاوة تحتاج اتصالًا بالإنترنت، ولا توجد نسخة منزَّلة على هذا الجهاز.';
+function say(t,withLink){
+  const m=document.getElementById('shMsg'); if(!m) return;
+  if(!t){ m.style.display='none'; m.innerHTML=''; return; }
+  m.innerHTML=t+(withLink?' <a href="offline.html" style="color:var(--gold);text-decoration:underline">نزّل التلاوات لتعمل بلا إنترنت</a>':'');
+  m.style.display='block';
 }
 function toast(m){let el=document.querySelector('.toast');if(!el){el=document.createElement('div');el.className='toast';document.body.appendChild(el)}
  el.textContent=m;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),1800)}
@@ -134,23 +144,36 @@ function playAyah(){
   const b=document.getElementById('bListen');
   const url=audioUrl(cur.s,cur.a);
   const go=(src)=>{
+    const remote=/^https?:/i.test(String(src));
+    if(remote&&navigator.onLine===false){ say(NEED_NET,true); return; }
     /* داخل التطبيق: مشغّل أندرويد الأصلي، لأن مشغّل الويب فيو قد لا يصدر صوتًا */
     if(window.rqPlay&&window.rqPlay(src,100)){
-      nativePlaying=true;
+      nativePlaying=true; say('');
       b.innerHTML=`<svg viewBox="0 0 24 24">${RQ.I.pause}</svg>إيقاف`;
+      /* الطبقة الأصلية قد تفشل بصمت (لا شبكة، أو ملف تالف)، فنسألها عن النتيجة */
+      setTimeout(function(){
+        const r=window.__rqLastPlay&&window.__rqLastPlay.result;
+        if(r&&r.ok===false){
+          nativePlaying=false;
+          const bb=document.getElementById('bListen');
+          if(bb) bb.innerHTML=`<svg viewBox="0 0 24 24">${RQ.I.playtri}</svg>استماع`;
+          say(NEED_NET,true);
+        }
+      },2200);
       /* انتهاء التلاوة في الطبقة الأصلية يعيد الزر إلى «استماع» */
-      if(window.rqWatchPlayback) window.rqWatchPlayback(function(){
+      if(window.rqWatchPlayback) window.rqWatchPlayback(function(st){
         nativePlaying=false;
         const bb=document.getElementById('bListen');
         if(bb) bb.innerHTML=`<svg viewBox="0 0 24 24">${RQ.I.playtri}</svg>استماع`;
+        if(st==='error') say(NEED_NET,true);
       });
       return;
     }
     audio=new Audio(src);
     b.innerHTML=`<svg viewBox="0 0 24 24">${RQ.I.pause}</svg>إيقاف`;
     audio.onended=()=>{b.innerHTML=`<svg viewBox="0 0 24 24">${RQ.I.playtri}</svg>استماع`;audio=null};
-    audio.onerror=()=>{toast('تعذّر تشغيل التلاوة. يتطلب اتصالًا بالإنترنت.');b.innerHTML=`<svg viewBox="0 0 24 24">${RQ.I.playtri}</svg>استماع`;audio=null};
-    audio.play().catch(()=>{toast('تعذّر تشغيل التلاوة');audio=null});
+    audio.onerror=()=>{b.innerHTML=`<svg viewBox="0 0 24 24">${RQ.I.playtri}</svg>استماع`;audio=null;say(NEED_NET,true)};
+    audio.play().then(()=>say('')).catch(()=>{b.innerHTML=`<svg viewBox="0 0 24 24">${RQ.I.playtri}</svg>استماع`;audio=null;say(NEED_NET,true)});
   };
   /* الملف المنزَّل أولًا، والبث فقط إذا لا يوجد نسخة على الهاتف */
   let P=null;
