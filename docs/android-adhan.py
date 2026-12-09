@@ -2717,15 +2717,6 @@ public class RqAdhanPlugin extends Plugin {{
         call.resolve();
     }}
 
-    /* حالة الإشعارات بلا أي أثر جانبي: تقرأها الصفحة وتقولها للمستخدم */
-    @PluginMethod
-    public void notifState(PluginCall call) {{
-        JSObject ret = new JSObject();
-        ret.put("allowed", RqAdhan.notificationsAllowed(getContext()));
-        ret.put("sdk", android.os.Build.VERSION.SDK_INT);
-        call.resolve(ret);
-    }}
-
     @PluginMethod
     public void notifPerm(PluginCall call) {{
         Context c = getContext();
