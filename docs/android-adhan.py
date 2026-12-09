@@ -1407,6 +1407,75 @@ public class RqFlip implements SensorEventListener {{
 }}
 """
 
+RQ_COMPASS = """package {package};
+
+import android.content.Context;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
+
+/** بوصلة القبلة: حسّاس الاتجاه (TYPE_ROTATION_VECTOR = مغناطيس + جيروسكوب).
+ *  الـWebView مش بيوصّل deviceorientation للصفحة، فبنقرأ هنا ونبعت الزاوية للصفحة.
+ *  الزاوية من الشمال المغناطيسي، باتجاه عقارب الساعة، من 0 لـ360. */
+public class RqCompass implements SensorEventListener {{
+    public interface Cb {{
+        void onHeading(double heading, int accuracy);
+    }}
+
+    private static RqCompass cur = null;
+    private final SensorManager sm;
+    private final Sensor sensor;
+    private final Cb cb;
+    private final float[] rot = new float[9];
+    private final float[] ori = new float[3];
+
+    private RqCompass(Context c, Cb cb) {{
+        sm = (SensorManager) c.getSystemService(Context.SENSOR_SERVICE);
+        sensor = sm == null ? null : sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
+        this.cb = cb;
+    }}
+
+    static boolean start(Context c, Cb cb) {{
+        stop();
+        try {{
+            RqCompass k = new RqCompass(c, cb);
+            if (k.sm == null || k.sensor == null) return false;
+            if (!k.sm.registerListener(k, k.sensor, SensorManager.SENSOR_DELAY_UI)) return false;
+            cur = k;
+            return true;
+        }} catch (Exception e) {{
+            return false;
+        }}
+    }}
+
+    static void stop() {{
+        try {{ if (cur != null) cur.sm.unregisterListener(cur); }} catch (Exception e) {{ }}
+        cur = null;
+    }}
+
+    static boolean active() {{
+        return cur != null;
+    }}
+
+    @Override
+    public void onSensorChanged(SensorEvent e) {{
+        try {{
+            SensorManager.getRotationMatrixFromVector(rot, e.values);
+            SensorManager.getOrientation(rot, ori);
+            double az = Math.toDegrees(ori[0]);
+            if (az < 0) az += 360;
+            if (cb != null) cb.onHeading(az, e.accuracy);
+        }} catch (Exception ex) {{
+        }}
+    }}
+
+    @Override
+    public void onAccuracyChanged(Sensor s, int a) {{
+    }}
+}}
+"""
+
 RQ_SILENCE = """package {package};
 
 import android.app.AlarmManager;
@@ -3070,6 +3139,34 @@ public class RqAdhanPlugin extends Plugin {{
         call.resolve(r);
     }}
 
+    /* بوصلة القبلة: الـWebView مش بيوصّل حسّاس الاتجاه للصفحة، فبنقرأ الزاوية
+       في RqCompass ونبعتها للصفحة على حدث compass. */
+    @PluginMethod
+    public void compassStart(PluginCall call) {{
+        JSObject r = new JSObject();
+        boolean ok = RqCompass.start(getContext(), new RqCompass.Cb() {{
+            public void onHeading(double h, int acc) {{
+                try {{
+                    JSObject d = new JSObject();
+                    d.put("heading", h);
+                    d.put("acc", acc);
+                    notifyListeners("compass", d);
+                }} catch (Exception e) {{
+                }}
+            }}
+        }});
+        r.put("ok", ok);
+        call.resolve(r);
+    }}
+
+    @PluginMethod
+    public void compassStop(PluginCall call) {{
+        RqCompass.stop();
+        JSObject r = new JSObject();
+        r.put("ok", true);
+        call.resolve(r);
+    }}
+
     @PluginMethod
     public void openPerms(PluginCall call) {{
         String what = call.getString("what", "exact");
@@ -4586,6 +4683,7 @@ def main():
         "AdhanStopReceiver.java": RQ_ADHAN_STOP,
         "ReminderAlarmReceiver.java": REMINDER_RECEIVER,
         "RqFlip.java": RQ_FLIP,
+        "RqCompass.java": RQ_COMPASS,
         "RqSilence.java": RQ_SILENCE,
         "SilenceEndReceiver.java": SILENCE_RECEIVER,
         "MainActivity.java": MAIN_ACTIVITY,

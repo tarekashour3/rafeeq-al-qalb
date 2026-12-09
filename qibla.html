@@ -27,13 +27,14 @@
     <div class="faint">درجة من الشمال باتجاه عقارب الساعة</div>
   </div>
   <div class="dialw" id="dialW"><span class="fix"></span>
-    <svg viewBox="0 0 300 300"><defs><radialGradient id="dg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="rgba(224,190,82,.10)"/><stop offset="1" stop-color="rgba(20,16,6,.9)"/></radialGradient></defs>
-     <circle cx="150" cy="150" r="146" fill="url(#dg)" stroke="rgba(224,190,82,.55)" stroke-width="2"/>
+    <svg viewBox="0 0 300 300"><defs><radialGradient id="dg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="rgba(224,190,82,.06)"/><stop offset="1" stop-color="rgba(224,190,82,0)"/></radialGradient></defs>
+     <circle cx="150" cy="150" r="146" fill="#0a1210" stroke="rgba(224,190,82,.55)" stroke-width="2"/>
+     <circle cx="150" cy="150" r="146" fill="url(#dg)"/>
      <g id="dialG"><g id="ticks"></g>
-      <text x="150" y="42" text-anchor="middle" fill="#d4af37" font-size="14" font-weight="700" font-family="Tajawal,sans-serif">شمال</text>
-      <text x="150" y="266" text-anchor="middle" fill="#d4af37" font-size="14" font-weight="700" font-family="Tajawal,sans-serif">جنوب</text>
-      <text x="262" y="155" text-anchor="middle" fill="#d4af37" font-size="14" font-weight="700" font-family="Tajawal,sans-serif">شرق</text>
-      <text x="38" y="155" text-anchor="middle" fill="#d4af37" font-size="14" font-weight="700" font-family="Tajawal,sans-serif">غرب</text>
+      <text x="150" y="42" text-anchor="middle" fill="#e6c766" font-size="15" font-weight="700" font-family="Tajawal,sans-serif">شمال</text>
+      <text x="150" y="266" text-anchor="middle" fill="#e6c766" font-size="15" font-weight="700" font-family="Tajawal,sans-serif">جنوب</text>
+      <text x="262" y="155" text-anchor="middle" fill="#e6c766" font-size="15" font-weight="700" font-family="Tajawal,sans-serif">شرق</text>
+      <text x="38" y="155" text-anchor="middle" fill="#e6c766" font-size="15" font-weight="700" font-family="Tajawal,sans-serif">غرب</text>
       <g id="qG"><path d="M150 150 L143 150 L150 40 L157 150Z" fill="#d4af37" opacity=".92"/>
        <circle cx="150" cy="28" r="20" fill="#14100a" stroke="#d4af37" stroke-width="2"/>
        <g transform="translate(138 16)" fill="none" stroke="#d4af37" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" id="kaabaG"></g></g>
@@ -55,34 +56,101 @@ RQ.chrome('sections.html','القبلة','');
 document.getElementById('kaabaG').innerHTML='<svg viewBox="0 0 24 24" width="24" height="24">'+RQ.I.kaaba+'</svg>';
 (function(){let t='';for(let i=0;i<72;i++){const m=i%9===0,l=i%3===0;const a=i*5;t+=`<line x1="150" y1="${m?8:l?10:12}" x2="150" y2="${m?24:l?20:18}" stroke="#d4af37" stroke-width="${m?3:l?2:1}" opacity="${m?1:.7}" transform="rotate(${a} 150 150)"/>`}document.getElementById('ticks').innerHTML=t})();
 let bearing=RQ.qiblaBearing();
+const dialG=document.getElementById('dialG'), dialW=document.getElementById('dialW');
+const compState=document.getElementById('compState'), compBtn=document.getElementById('compBtn');
+const NOCOMPASS='البوصلة مش متاحة على الجهاز ده. خلّي أعلى الموبايل ناحية الشمال، والسهم بيقول اتجاه القبلة من مكانك.';
+let heading=null, live=false, started=false, watchT=null;
+const HAS_PERM=(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function');
+
 function draw(){
  document.getElementById('deg').textContent=RQ.AR(Math.round(bearing))+'°';
  document.getElementById('qG').setAttribute('transform','rotate('+bearing+' 150 150)');
  const l=RQ.loc();
  document.getElementById('locNote').textContent='المحسوب من: '+l.city+' ('+RQ.AR(l.lat.toFixed(2))+', '+RQ.AR(l.lon.toFixed(2))+') — غيّره من الإعدادات';
 }
-draw();
-document.getElementById('gpsBtn').onclick=()=>{
- if(!navigator.geolocation){document.getElementById('locNote').textContent='المتصفح لا يدعم تحديد الموقع';return}
- document.getElementById('locNote').textContent='جارٍ تحديد موقعك…';
- navigator.geolocation.getCurrentPosition(p=>{RQ.LS('loc',{lat:p.coords.latitude,lon:p.coords.longitude,city:'موقعي الحالي'});bearing=RQ.qiblaBearing();draw()},
-  ()=>{document.getElementById('locNote').textContent='لم يُسمح بتحديد الموقع. نستخدم القاهرة، ويمكنك تغيير الموقع من الإعدادات.'},{timeout:10000});
-};
-document.getElementById('compBtn').onclick=async()=>{
- if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){
-   try{const p=await DeviceOrientationEvent.requestPermission();if(p!=='granted'){document.getElementById('compState').textContent='لم يُسمح بالحساسات';return}}catch(e){}
+
+/* h = اتجاه أعلى الموبايل من الشمال، بالدرجات */
+function face(h){
+ h=((h%360)+360)%360;
+ if(heading!=null){ const d=((h-heading+540)%360)-180; h=heading+d; } /* ما يقفزش من ٣٥٩ لـ٠ */
+ heading=h;
+ dialG.style.transform='rotate('+(-h)+'deg)';
+ const d=((bearing-h)%360+540)%360-180;
+ dialW.classList.toggle('aligned',Math.abs(d)<4);
+ if(!live){
+   live=true;
+   compState.textContent='شغّالة — لف الموبايل لحد ما السهم يطلع فوق';
+   compBtn.style.display='none';
  }
+}
+function staticMode(msg){
+ dialG.style.transform='rotate(0deg)';
+ dialW.classList.remove('aligned');
+ compState.textContent=msg;
+ /* لو المتصفح بيطلب إذن، نسيبلها زرار تجربه تاني بدل ما نقفله */
+ if(HAS_PERM){ compBtn.style.display=''; compBtn.textContent='فعّل البوصلة'; }
+ else compBtn.style.display='none';
+}
+function onOrient(e){
+ let h=null;
+ if(e.webkitCompassHeading!=null&&!isNaN(e.webkitCompassHeading)) h=e.webkitCompassHeading;
+ else if(e.alpha!=null&&(e.type==='deviceorientationabsolute'||e.absolute===true)) h=(360-e.alpha)%360;
+ if(h==null) return;                 /* اتجاه نسبي مش مطلق: ما ينفعش لبوصلة */
+ face(h);
+}
+function nativeStart(){
+ const P=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.RqAdhan;
+ if(!P||typeof P.compassStart!=='function') return false;
+ try{
+   P.compassStart({}).then(function(r){ if(r&&r.ok===false) staticMode(NOCOMPASS); }).catch(function(){ staticMode(NOCOMPASS); });
+   P.addListener('compass',function(d){ if(d&&d.heading!=null) face(d.heading); });
+ }catch(e){ return false; }
+ return true;
+}
+function webStart(){
  window.addEventListener('deviceorientationabsolute',onOrient,true);
  window.addEventListener('deviceorientation',onOrient,true);
- document.getElementById('compState').textContent='مفعّلة — أدر الموبايل';
- document.getElementById('compBtn').textContent='تعمل ✓';
-};
-function onOrient(e){
- let heading=e.webkitCompassHeading!=null?e.webkitCompassHeading:(e.alpha!=null?(360-e.alpha):null);
- if(heading==null)return;
- document.getElementById('dialG').style.transform='rotate('+(-heading)+'deg)';
- let d=((bearing-heading)%360+540)%360-180; document.getElementById('dialW').classList.toggle('aligned',Math.abs(d)<4);
+ clearTimeout(watchT);
+ watchT=setTimeout(function(){ if(!live) staticMode(NOCOMPASS); },3000);
 }
+function start(){
+ if(started) return; started=true;
+ if(nativeStart()){
+   compState.textContent='بنجهّز البوصلة…';
+   clearTimeout(watchT);
+   watchT=setTimeout(function(){ if(!live) staticMode(NOCOMPASS); },3000);
+   return;
+ }
+ if(typeof DeviceOrientationEvent==='undefined'){ staticMode(NOCOMPASS); return; }
+ /* بنسمع على طول من غير ما نستنى ضغطة: كتير من المتصفحات بتبعت الاتجاه
+    المطلق بدون إذن. والزرار بيفضل ظاهر للمتصفحات اللي بتطلب إذن (iOS). */
+ webStart();
+ if(HAS_PERM){
+   compBtn.style.display='';
+   compBtn.textContent='فعّل البوصلة';
+   compState.textContent='لو البوصلة مش شغّالة اضغط تفعيل';
+ }
+}
+compBtn.onclick=async function(){
+ try{
+   const p=await DeviceOrientationEvent.requestPermission();
+   if(p!=='granted'){ compState.textContent='لم يُسمح بالحساسات'; return; }
+ }catch(e){}
+ compState.textContent='بنجهّز البوصلة…';
+ webStart();
+};
+document.getElementById('gpsBtn').onclick=function(){
+ if(!navigator.geolocation){document.getElementById('locNote').textContent='المتصفح لا يدعم تحديد الموقع';return}
+ document.getElementById('locNote').textContent='جارٍ تحديد موقعك…';
+ navigator.geolocation.getCurrentPosition(function(p){RQ.LS('loc',{lat:p.coords.latitude,lon:p.coords.longitude,city:'موقعي الحالي'});bearing=RQ.qiblaBearing();draw()},
+  function(){document.getElementById('locNote').textContent='لم يُسمح بتحديد الموقع. نستخدم القاهرة، ويمكنك تغيير الموقع من الإعدادات.'},{timeout:10000});
+};
+document.addEventListener('visibilitychange',function(){
+ const P=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.RqAdhan;
+ if(P&&typeof P.compassStop==='function'&&document.hidden){ try{P.compassStop()}catch(e){} }
+});
+draw();
+start();
 </script>
 </body>
 </html>
