@@ -8,6 +8,11 @@
   try { P = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.RqAdhan) || null; } catch (e) { P = null; }
   var NATIVE = !!(P && P.playUrl);
   var CAN_DL = !!(P && P.dlAudio);
+  /* في المتصفح: التنزيل بكاش المتصفح (Cache Storage) بدل ذاكرة التطبيق */
+  var WEB_DL = !CAN_DL && typeof caches !== "undefined" && typeof fetch === "function" && typeof Blob === "function";
+  var DL_OK = CAN_DL || WEB_DL;
+  var TIL_CACHE = "rafeeq-tilawa-v1", TIL_IDX = "rq_tilawa_index";
+  var webJob = null, webAbort = null, objUrl = null;
 
   var AR = function (n) { return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; }); };
   var NM = function (x) { return window.RQnorm ? RQnorm(x) : String(x == null ? "" : x); };
@@ -52,9 +57,9 @@
       '<input id="lq" placeholder="ابحث باسم السورة أو رقمها…" value="' + q.replace(/"/g, "&quot;") + '"></div>';
     html += '<div class="lt-wrap"><div class="card" style="padding:0;overflow:hidden" id="rows"></div>' +
       '<div class="lt-head"><span id="dlSum">—</span><span id="recSum">—</span></div>' +
-      '<div class="lt-note">' + (CAN_DL
+      '<div class="lt-note">' + (DL_OK
         ? "علامة ↓ تنزّل السورة كاملة على الجهاز فتُسمع بدون إنترنت. علامة ✓ معناها السورة محفوظة (اضغطها للحذف). لو التنزيل انقطع، اضغط ↓ تاني."
-        : "التنزيل داخل تطبيق أندرويد فقط. هنا الاستماع بالبث.") + "</div></div>";
+        : "") + "</div></div>";
     document.getElementById("app").innerHTML = html;
 
     document.querySelectorAll(".lt-reciters button").forEach(function (b) {
@@ -76,7 +81,7 @@
     if (!list.length) { document.getElementById("rows").innerHTML = '<div class="faint" style="padding:16px">لا سورة بهذا الاسم</div>'; return; }
     document.getElementById("rows").innerHTML = list.map(function (s) {
       var k = keyOf(REC, s.n), got = !!DL[k], busy = dl && dl.key === k;
-      var btn = !CAN_DL ? "" :
+      var btn = !DL_OK ? "" :
         got ? '<button class="dl done" data-del="' + s.n + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button>' :
           busy ? '<button class="dl busy">' + AR(dlPct()) + "٪</button>" :
             '<button class="dl" data-dl="' + s.n + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 4v10"/><path d="M8 11l4 4 4-4"/><path d="M5 19h14"/></svg></button>';
@@ -100,8 +105,8 @@
     var bytes = 0, n = 0;
     Object.keys(DL).forEach(function (k) { bytes += DL[k] || 0; n++; });
     var el = document.getElementById("dlSum"), el2 = document.getElementById("recSum");
-    if (el) el.textContent = n ? "محفوظ: " + AR(n) + " سورة · " + mb(bytes) : "مفيش سور محفوظة";
-    if (el2) el2.textContent = "المصحف كامل: " + mb(recs[REC].sizes.reduce(function (a, b) { return a + b; }, 0));
+    if (el) el.textContent = n ? "محفوظ على الجهاز: " + AR(n) + (n === 1 ? " سورة" : " سور") + " · " + mb(bytes) : "";
+    if (el2) el2.textContent = "";
   }
 
   /* ——— التشغيل ——— */
@@ -122,6 +127,7 @@
         startTick();
       } else {
         try { if (webAudio) { webAudio.pause(); webAudio = null; } } catch (e) { }
+        if (objUrl && src !== objUrl) { try { URL.revokeObjectURL(objUrl); } catch (e) { } objUrl = null; }
         webAudio = new Audio(src);
         webAudio.onloadedmetadata = function () { if (cur) { cur.dur = webAudio.duration * 1000; paintTime(); } };
         webAudio.ontimeupdate = function () { if (cur) { cur.pos = webAudio.currentTime * 1000; paintTime(); } };
@@ -134,6 +140,8 @@
       P.dlAudioPath({ key: keyOf(REC, n) }).then(function (x) {
         start(x && x.path ? x.path : urlOf(REC, n));
       }).catch(function () { start(urlOf(REC, n)); });
+    } else if (WEB_DL) {
+      webSrc(urlOf(REC, n), start);
     } else start(urlOf(REC, n));
   }
 
@@ -206,7 +214,7 @@
   function dlPct() { return dl && dl.total ? Math.round(dl.done * 100 / dl.total) : 0; }
 
   function dlSurah(n) {
-    if (!CAN_DL) { toast("التنزيل داخل التطبيق فقط"); return; }
+    if (!DL_OK) { toast("التنزيل مش متاح على المتصفح ده"); return; }
     var k = keyOf(REC, n), u = urlOf(REC, n);
     if (dl) { toast("فيه تنزيل شغال بالفعل"); return; }
     dl = { key: k, n: n, done: 0, total: sizeOf(REC, n), rec: REC };
@@ -219,6 +227,7 @@
     $("#progTitle").textContent = "جارٍ تنزيل سورة " + (Q ? Q.surahs[n - 1].name : "");
     paintProg();
     drawRows();
+    if (WEB_DL) { webStart(n, k, u); return; }
     P.dlAudio({ url: u, key: k }).then(function (r) {
       if (r && r.error) { dl = null; $("#prog").classList.add("hidden"); document.body.classList.remove("dling"); drawRows(); toast("تعذّر بدء التنزيل"); return; }
       startDlTick();
@@ -229,7 +238,7 @@
     if (dlTick) clearInterval(dlTick);
     dlTick = setInterval(function () {
       if (!dl) { clearInterval(dlTick); dlTick = null; return; }
-      P.dlAudioStatus().then(function (s) {
+      dlStatus().then(function (s) {
         if (!s) return;
         dl.done = s.done || 0;
         if (s.total) dl.total = s.total;
@@ -237,13 +246,13 @@
         if (!s.running) {
           clearInterval(dlTick); dlTick = null;
           var k = dl.key, err = s.err || "";
-          dl = null;
+          dl = null; webJob = null;
           $("#prog").classList.add("hidden");
           document.body.classList.remove("dling");
-          if (err && err !== "cancel") toast("توقّف التنزيل: " + err);
+          if (err && err !== "cancel") toast("توقّف التنزيل: " + (/quota/i.test(err) ? "المساحة على الجهاز مش كافية" : err));
           else if (err === "cancel") toast("أُلغي التنزيل");
           else toast("تم التنزيل");
-          refreshDL(); drawRows();
+          refreshDL().then(function () { drawRows(); });
         }
       }).catch(function () { });
     }, 900);
@@ -257,22 +266,98 @@
     $("#progLine").textContent = mb(dl.done) + " من " + mb(dl.total || sizeOf(dl.rec, dl.n));
   }
   $("#progCancel").onclick = function () {
+    if (WEB_DL) { if (webAbort) { try { webAbort.abort(); } catch (e) { } } if (webJob) webJob.err = "cancel"; return; }
     try { P.dlAudioCancel(); } catch (e) { }
   };
 
   function delSurah(n) {
-    if (!CAN_DL) return;
+    if (!DL_OK) return;
     var k = keyOf(REC, n);
     if (!confirm("حذف سورة " + (Q ? Q.surahs[n - 1].name : "") + " من الجهاز؟")) return;
-    P.dlAudioDelete({ key: k }).then(function () { refreshDL(); drawRows(); }).catch(function () { });
+    if (WEB_DL) { webDelete(k).then(function () { return refreshDL(); }).then(function () { drawRows(); }); return; }
+    P.dlAudioDelete({ key: k }).then(function () { return refreshDL(); }).then(function () { drawRows(); }).catch(function () { });
   }
 
   function refreshDL() {
-    if (!CAN_DL) return Promise.resolve();
-    return P.dlAudioList().then(function (r) {
+    if (CAN_DL) return P.dlAudioList().then(function (r) {
       DL = {};
       ((r && r.items) || []).forEach(function (it) { DL[it.key] = it.size || 1; });
       paintSums();
+    }).catch(function () { });
+    if (!WEB_DL) return Promise.resolve();
+    var ix = wIdx(), keys = Object.keys(ix);
+    if (!keys.length) { DL = {}; paintSums(); return Promise.resolve(); }
+    return caches.open(TIL_CACHE).then(function (c) {
+      return Promise.all(keys.map(function (k) {
+        return c.match(ix[k].u).then(function (h) { return h ? [k, ix[k].s || 1] : null; });
+      }));
+    }).then(function (rows) {
+      DL = {};
+      rows.forEach(function (r) { if (r) DL[r[0]] = r[1]; });
+      paintSums();
+    }).catch(function () { });
+  }
+
+  /* ——— التنزيل في المتصفح: كاش المتصفح ——— */
+  function wIdx() { try { return JSON.parse(localStorage.getItem(TIL_IDX) || "{}") || {}; } catch (e) { return {}; } }
+  function wIdxSave(o) { try { localStorage.setItem(TIL_IDX, JSON.stringify(o)); } catch (e) { } }
+
+  function dlStatus() {
+    if (CAN_DL) return P.dlAudioStatus();
+    if (!webJob) return Promise.resolve({ running: false, key: "", done: 0, total: 0, err: "" });
+    return Promise.resolve({ running: webJob.running !== false, key: webJob.key, done: webJob.done || 0, total: webJob.total || 0, err: webJob.err || "" });
+  }
+
+  function webSrc(u, cb) {
+    caches.match(u).then(function (hit) {
+      if (!hit) { cb(u); return; }
+      return hit.blob().then(function (b) { objUrl = URL.createObjectURL(b); cb(objUrl); });
+    }).catch(function () { cb(u); });
+  }
+
+  function webStart(n, k, u) {
+    webJob = { key: k, done: 0, total: sizeOf(REC, n), running: true, err: "" };
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { }
+    webAbort = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    fetch(u, webAbort ? { signal: webAbort.signal } : {}).then(function (res) {
+      if (!res.ok) throw new Error("http " + res.status);
+      var len = +(res.headers.get("content-length") || 0);
+      if (len) webJob.total = len;
+      if (!res.body || !res.body.getReader) {
+        return res.blob().then(function (b) { webJob.done = b.size; return storeWeb(u, k, b); });
+      }
+      var rd = res.body.getReader(), chunks = [];
+      function pump() {
+        return rd.read().then(function (r) {
+          if (r.done) return;
+          chunks.push(r.value); webJob.done += r.value.length;
+          return pump();
+        });
+      }
+      return pump().then(function () { return storeWeb(u, k, new Blob(chunks, { type: "audio/mpeg" })); });
+    }).then(function () {
+      if (webJob.total) webJob.done = webJob.total;
+      webJob.running = false;
+    }).catch(function (e) {
+      webJob.err = (e && e.name === "AbortError") ? "cancel" : String((e && e.message) || e);
+      webJob.running = false;
+    }).then(function () { webAbort = null; });
+    startDlTick();
+  }
+
+  function storeWeb(u, k, blob) {
+    return caches.open(TIL_CACHE).then(function (c) {
+      return c.put(u, new Response(blob, { headers: { "Content-Type": "audio/mpeg" } }));
+    }).then(function () {
+      var ix = wIdx(); ix[k] = { u: u, s: blob.size }; wIdxSave(ix);
+    });
+  }
+
+  function webDelete(k) {
+    var ix = wIdx(), it = ix[k];
+    if (!it) return Promise.resolve();
+    return caches.open(TIL_CACHE).then(function (c) { return c.delete(it.u); }).then(function () {
+      delete ix[k]; wIdxSave(ix);
     }).catch(function () { });
   }
 
