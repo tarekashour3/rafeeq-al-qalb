@@ -232,11 +232,19 @@ function paintSys(){
  const P=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.RqAdhan;
  if(P&&P.notifState){ try{P.notifState().then(function(r){
    if(!r) return;
-   if(r.allowed){ el.textContent='الإشعارات مسموحة ✓ · '+line; }
-   else{
+   /* إذن التطبيق شيء، وقناة التذكيرات شيء آخر: القناة تُقفل من إعدادات الهاتف
+      وحدها، وتبقى مقفلة بعد تحديث التطبيق وبعد منح الإذن. كانت هذه أخفى بوابة. */
+   var chOff = (typeof r.importance==='number' && r.importance===0);
+   if(!r.allowed){
      el.textContent='الإشعارات ممنوعة من الهاتف ✗ — اضغط هنا لفتح إعدادات الإشعارات';
      el.style.color='#ffb4a2';
      el.onclick=function(){ try{P.openNotifSettings()}catch(e){} };
+   } else if(chOff){
+     el.textContent='قناة «التذكيرات» مقفلة من إعدادات الهاتف ✗ — اضغط هنا لفتحها · '+line;
+     el.style.color='#ffb4a2';
+     el.onclick=function(){ try{P.openNotifSettings()}catch(e){} };
+   } else {
+     el.textContent='الإشعارات مسموحة ✓ · '+line;
    }
  }).catch(function(){})}catch(e){} }
 }
