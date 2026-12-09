@@ -525,7 +525,10 @@ function toggleDhikr(i,on){
   SakinaReminders.save(c);buildDhikrList();
 }
 function toggleMain(on){
-  var c=SakinaReminders.load();c.on=on;c.migOn=1;SakinaReminders.save(c);pushSystemPlan();
+  var c=SakinaReminders.load();c.on=on;c.migOn=1;SakinaReminders.save(c);
+  /* المفتاح الرئيسي في مخزنين: نكتبه في مخزن المحرك الآخر أيضًا فلا يفترقان */
+  try{ if(window.REM&&REM.masterSet) REM.masterSet(on); }catch(e){}
+  pushSystemPlan();
   if(!on){toast("توقفت كل التذكيرات");return}
   SakinaReminders.requestPermission(function(r){
     if(r==='granted')toast("التذكيرات مفعّلة ");

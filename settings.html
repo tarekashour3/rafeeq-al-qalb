@@ -156,6 +156,7 @@ select.mini{width:auto;max-width:46%;min-height:40px;padding:6px 8px;font-size:.
     <div class="chips" style="margin-bottom:6px"><button class="chip" id="allBtn">تحديد الكل</button><button class="chip" id="noneBtn">إلغاء الكل</button></div>
     <div id="dhikrList" style="max-height:300px;overflow:auto;border:1px solid var(--gold-faint);border-radius:12px;padding:4px 12px"></div>
     <button class="btn ghost" id="dhikrTest">تجربة تذكير الآن</button>
+    <div class="faint" id="sysState" style="margin-top:8px;font-size:.78rem"></div>
   </div>
 
   <div class="section-kicker grp">المشاركة والدعم</div>
@@ -217,10 +218,30 @@ function headCards(){
   <label class="sw"><input type="checkbox" class="hc-sw" data-k="${d[0]}" ${d[6].on?'checked':''}><i></i></label></div>`).join('')+
   '<div class="faint" style="margin:-2px 4px 10px">تصلك هذه التذكيرات والموقع مفتوح. للوصول إليك والتطبيق مغلق يلزم تطبيق الأندرويد.</div>';
  document.querySelectorAll('.hc-sw').forEach(e=>e.onchange=()=>{const k=e.dataset.k,c2=REM.cfg();c2[k].on=e.checked;REM.save(c2);draw()});
- document.querySelectorAll('.hc-test').forEach(e=>e.onclick=()=>{e.dataset.k==='ayah'?REM.fireAyah(true):REM.fireDhikr(true)});
+ document.querySelectorAll('.hc-test').forEach(e=>e.onclick=()=>REM.testNow(e.dataset.k));
+}
+/* حالة المسار الحقيقي: هل جدول التطبيق المنبّهات، وهل الإشعارات مسموحة من الهاتف.
+   بلا هذا السطر لا يعرف هو ولا نحن أين توقّف التذكير. */
+function paintSys(){
+ const el=document.getElementById('sysState'); if(!el) return;
+ const st=REM.sysState();
+ const line = st.at
+   ? ('منبّهات النظام المفعّلة: '+RQ.AR(st.armed)+(st.err?(' · آخر محاولة فشلت: '+st.err):''))
+   : 'لم تُجدول المنبّهات على هذا الهاتف بعد';
+ el.textContent=line; el.style.color=''; el.onclick=null;
+ const P=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.RqAdhan;
+ if(P&&P.notifState){ try{P.notifState().then(function(r){
+   if(!r) return;
+   if(r.allowed){ el.textContent='الإشعارات مسموحة ✓ · '+line; }
+   else{
+     el.textContent='الإشعارات ممنوعة من الهاتف ✗ — اضغط هنا لفتح إعدادات الإشعارات';
+     el.style.color='#ffb4a2';
+     el.onclick=function(){ try{P.openNotifSettings()}catch(e){} };
+   }
+ }).catch(function(){})}catch(e){} }
 }
 function draw(){
- const c=REM.cfg(); headCards();
+ const c=REM.cfg(); headCards(); paintSys();
  RQ.setSw(document.getElementById('masterSw'),c.master);
  document.getElementById('patternSel').value=c.pattern;
  RQ.setSw(document.getElementById('quietSw'),c.quiet.on);
@@ -259,7 +280,7 @@ function draw(){
    c4.voice.adhkar=[...set]; REM.save(c4); draw();
  });
 }
-document.getElementById('masterSw').onchange=e=>{const c=REM.cfg();c.master=e.target.checked;REM.save(c);draw()};
+document.getElementById('masterSw').onchange=e=>{REM.masterSet(e.target.checked);draw()};
 document.getElementById('patternSel').onchange=e=>{const c=REM.cfg();c.pattern=e.target.value;REM.save(c)};
 document.getElementById('quietSw').onchange=e=>{const c=REM.cfg();c.quiet.on=e.target.checked;REM.save(c);draw()};
 document.getElementById('ayahSw').onchange=e=>{const c=REM.cfg();c.ayah.on=e.target.checked;REM.save(c);draw()};
@@ -273,7 +294,7 @@ document.getElementById('voiceRandom').onclick=()=>{
 };
 document.getElementById('voiceCustom').onclick=()=>document.getElementById('voiceList').classList.toggle('hidden');
 document.getElementById('dhikrSw').onchange=e=>{const c=REM.cfg();c.dhikr.on=e.target.checked;REM.save(c);draw()};
-document.getElementById('dhikrTest').onclick=()=>REM.fireDhikr();
+document.getElementById('dhikrTest').onclick=()=>REM.testNow('dhikr');
 document.getElementById('allBtn').onclick=()=>{const c=REM.cfg();c.dhikr.adhkar=(REM.dlist||[]).map(x=>x.id);REM.save(c);draw()};
 document.getElementById('noneBtn').onclick=()=>{const c=REM.cfg();c.dhikr.adhkar=[];REM.save(c);draw()};
 // location & adhan

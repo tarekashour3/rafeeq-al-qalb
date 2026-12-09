@@ -119,6 +119,29 @@ function cfg(){
  }catch(e){}
 })();
 function save(c){RQ.LS('reminders2',c);try{pushNative()}catch(e){}}
+/* مفتاح رئيسي واحد لا اثنان: صفحة الإعدادات تكتب rq_reminders2، وصفحة الإشعارات
+   تكتب sakinaReminders، فكانا يفترقان فيُطفئ أحدهما كل التذكيرات بلا أن يظهر
+   ذلك في الصفحة الأخرى. نوحّدهما مرة واحدة (mm)، وبعدها أي تغيير يكتب في الاثنين. */
+(function migMaster(){
+ try{
+  const c=RQ.LS('reminders2')||{};
+  if(c.mm===1) return;
+  let s=null; try{s=JSON.parse(localStorage.getItem('sakinaReminders')||'null')}catch(e){}
+  /* تعارضٌ بين مخزنين يعني false كُتب بالخطأ في بناء قديم، فنفتحها مرة واحدة */
+  const on = !(c.master===false && s && s.on===false);
+  c.master=on; c.mm=1; RQ.LS('reminders2',c);
+  const s2=s||{}; s2.on=on; s2.migOn=1;
+  try{localStorage.setItem('sakinaReminders',JSON.stringify(s2))}catch(e){}
+ }catch(e){}
+})();
+function masterSet(v){
+ const on=!!v;
+ const c=cfg(); c.master=on; c.mm=1; LS('reminders2',c);
+ const s=settingsStore(); s.on=on; s.migOn=1;
+ try{localStorage.setItem('sakinaReminders',JSON.stringify(s))}catch(e){}
+ try{pushNative()}catch(e){}
+ return on;
+}
 let DLIST=null, Q=null, rot={dhikr:-1,voice:-1};
 /* صفحة الإعدادات لا تحمّل core.js، فلا يوجد RQ. بدائل آمنة حتى تُبنى الخطة وتُدفع. */
 function AR(n){ try{ if(window.RQ&&RQ.AR) return AR(n); }catch(e){}
@@ -182,10 +205,49 @@ function notify(title,body,sub){
  try{if('Notification' in window && Notification.permission==='default')Notification.requestPermission()}catch(e){}
 }
 function alertMode(){const p=cfg().pattern||'sound_vibrate';return p==='sound'?'sound':(p==='vibrate'?'vibrate':(p==='silent'?'silent':'both'))}
+/* سبب امتناع التذكير — يُقال صراحة بدل أن يُبتلع. زر «تجربة» كان لا يقول شيئًا
+   لأن كل بوابة هنا كانت return صامتًا. */
+function whyOff(kind){
+ const c=cfg();
+ if(!c.master) return '«التذكيرات العامة» متوقفة — شغّلها من أعلى الصفحة';
+ if(kind==='ayah'){ if(!c.ayah.on) return '«اقرأ ولو آية» متوقف — شغّله'; if(!Q) return 'ملف القرآن لم يُحمَّل بعد — أعد فتح الصفحة'; }
+ else { if(!c.dhikr.on) return '«ذِكر على الشاشة» متوقف — شغّله'; if(!DLIST) return 'قائمة الأذكار لم تُحمَّل بعد — أعد فتح الصفحة'; }
+ return '';
+}
+function sysState(){
+ const st={armed:0,at:0,err:''};
+ try{ const r=JSON.parse(localStorage.getItem('rq_planLast')||'null');
+      if(r){ st.armed=r.armed||0; st.at=r.at||0; st.err=r.err||''; } }catch(e){}
+ return st;
+}
+/* زر التجربة: يُرسل إشعار نظام حقيقيًا عبر الطبقة الأصلية، ويقول لماذا لم يصل
+   إن لم يصل. كان يعرض تنبيه الصفحة فقط، وفي أندرويد لا يوجد Notification في
+   صفحة الويب أصلًا، فكان «تجربة» لا يجرّب المسار الذي يصل إليه التذكير فعلًا. */
+function testNow(kind){
+ const P=nativePlugin();
+ const why=whyOff(kind);
+ if(why){ toast('<b style="color:var(--gold)">لم يُرسل شيء</b><br>'+why,''); return; }
+ const txt = kind==='ayah'
+   ? '﴿فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ﴾ — إشعار تجريبي'
+   : 'سبحان الله وبحمده، سبحان الله العظيم — إشعار تجريبي';
+ if(P&&P.notify){
+  try{
+   P.notify({title:'رَفِيقُ الْقَلْبِ · تجربة',body:txt,type:(kind==='ayah'?'ayah':'dhikr'),emoji:(kind==='ayah'?'📖':'📿')})
+    .then(function(){ toast('<b style="color:var(--gold)">أُرسل إشعار تجريبي من النظام</b><br><span class="faint">إن لم يظهر في شريط الإشعارات فالإشعارات ممنوعة من إعدادات الهاتف</span>','notifications.html'); })
+    .catch(function(e){ toast('<b style="color:var(--gold)">تعذّر إرسال الإشعار</b><br><span class="faint">'+String((e&&(e.message||e.error))||e).slice(0,90)+'</span>','notifications.html'); });
+  }catch(e){
+   toast('<b style="color:var(--gold)">تعذّر إرسال الإشعار</b><br><span class="faint">'+String(e&&e.message||e).slice(0,90)+'</span>','notifications.html');
+  }
+ }else{
+  if(kind==='ayah') fireAyah(true); else fireDhikr(true);
+  toast('<b style="color:var(--gold)">تنبيه الصفحة فقط</b><br><span class="faint">إشعارات النظام تعمل داخل التطبيق</span>','notifications.html');
+ }
+}
 /* --- تذكير نصي بذكر --- */
-function fireDhikr(){
- const c=cfg(); if(!c.master||!c.dhikr.on||!DLIST) return;
- if(gapBusy()) return;
+function fireDhikr(manual){
+ const c=cfg();
+ if(!c.master||!c.dhikr.on||!DLIST){ if(manual){const w=whyOff('dhikr'); if(w) toast('<b style="color:var(--gold)">لم يصل التذكير</b><br>'+w,'')} return; }
+ if(!manual&&gapBusy()) return;
  const ids=c.dhikr.adhkar||DLIST.map(x=>x.id);
  /* اختيار قديم من القائمة السابقة قد لا يطابق الجديدة: نرجع للقائمة كلها بدل الصمت */
  let pool=DLIST.filter(x=>ids.includes(x.id)); if(!pool.length) pool=DLIST.slice();
@@ -208,9 +270,10 @@ function shortAyahs(){
  }
  return out;
 }
-function fireAyah(){
- const c=cfg(); if(!c.master||!c.ayah.on||!Q) return;
- if(gapBusy()) return;
+function fireAyah(manual){
+ const c=cfg();
+ if(!c.master||!c.ayah.on||!Q){ if(manual){const w=whyOff('ayah'); if(w) toast('<b style="color:var(--gold)">لم يصل التذكير</b><br>'+w,'')} return; }
+ if(!manual&&gapBusy()) return;
  const pool=shortAyahs(); if(!pool.length) return;
  let pick;
  if(c.ayah.method==='wird'){
@@ -428,7 +491,7 @@ async function boot(){
  try{pushNative()}catch(e){}
  if(!window.__rqPlanOnly) setInterval(tick,20000);
 }
-window.REM={cfg,save,beep,speak,inQuiet,fireDhikr,fireAyah,fireVoice,firePostAdhan,fireAfterPrayer,push:pushNative,
+window.REM={cfg,save,beep,speak,inQuiet,fireDhikr,fireAyah,fireVoice,firePostAdhan,fireAfterPrayer,push:pushNative,masterSet,testNow,sysState,whyOff,
  get dlist(){return DLIST}, get q(){return Q}};
 document.addEventListener('DOMContentLoaded',boot);
 document.addEventListener('visibilitychange',function(){if(!document.hidden){try{pushNative()}catch(e){}}});

@@ -2717,6 +2717,15 @@ public class RqAdhanPlugin extends Plugin {{
         call.resolve();
     }}
 
+    /* حالة الإشعارات بلا أي أثر جانبي: تقرأها الصفحة وتقولها للمستخدم */
+    @PluginMethod
+    public void notifState(PluginCall call) {{
+        JSObject ret = new JSObject();
+        ret.put("allowed", RqAdhan.notificationsAllowed(getContext()));
+        ret.put("sdk", android.os.Build.VERSION.SDK_INT);
+        call.resolve(ret);
+    }}
+
     @PluginMethod
     public void notifPerm(PluginCall call) {{
         Context c = getContext();
@@ -3734,10 +3743,18 @@ public class RqReminders {{
     }}
 
     static void arm(Context c, String kind) {{
+        armIn(c, kind, every(c, kind));
+    }}
+
+    /* تأجيل قصير بدل دورة كاملة: إن جاء التذكير في نافذة الثلاث دقائق بعد
+       إشعار آخر كان يُؤجَّل ساعة كاملة (أو خمس دقائق في أفضل الأحوال) فيضيع.
+       الآن يُعاد بعد ثلاث دقائق فقط. */
+    static void armIn(Context c, String kind, int minutes) {{
         if (!on(c, kind)) return;
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
-        long at = System.currentTimeMillis() + every(c, kind) * 60000L + stagger(kind);
+        if (minutes < 1) minutes = 1;
+        long at = System.currentTimeMillis() + minutes * 60000L + stagger(kind);
         PendingIntent p = pi(c, kind);
         try {{
             boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
@@ -3933,8 +3950,15 @@ public class RqReminders {{
     static void fire(Context c, String kind) {{
         /* إن وصل إشعار قبل أقل من ثلاث دقائق نؤجّل هذا إلى الدورة القادمة
            بدل أن يظهر فوقه */
-        if (tooSoon(c)) {{ arm(c, kind); return; }}
+        if (tooSoon(c)) {{ armIn(c, kind, 3); return; }}
         JSONArray pool = pool(c, kind);
+        if (pool.length() == 0 && !inQuiet(c)) {{
+            /* خطة وصلت بلا مخزون (نقل ناقص أو بناء قديم) كانت تعني صمتًا أبديًا:
+               نُظهر تذكيرًا عامًا بدل لا شيء. */
+            RqAdhan.ensureChannel(c);
+            RqAdhan.notifyReminder(c, "تذكير", "سبحان الله وبحمده، سبحان الله العظيم",
+                RqAdhan.SLOT_DHIKR, "", kind, "📿", "ورد اليوم", "adhkar.html#tasbeeh");
+        }}
         if (pool.length() > 0 && !inQuiet(c)) {{
             int idx = prefs(c).getInt("idx_" + kind, 0) % pool.length();
             JSONObject item = pool.optJSONObject(idx);
