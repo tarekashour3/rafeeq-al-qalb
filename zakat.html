@@ -7,69 +7,172 @@
 <link rel="stylesheet" href="css/style.css">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="css/audit-fixes.css">
+<style>
+  .zrow{display:flex;align-items:center;gap:10px;margin:11px 0}
+  .zrow .zl{flex:1;font-size:14px;line-height:1.55}
+  .zrow input{width:120px;flex:none;text-align:left}
+  .zline{font-size:12px;color:var(--gold);margin:-6px 0 10px}
+  .zsep{height:1px;background:rgba(212,175,55,.16);margin:10px 0}
+  .big{font-size:26px;font-weight:800;color:var(--gold);letter-spacing:.5px;margin-top:2px}
+  .ni{display:flex;gap:8px;justify-content:space-between;font-size:13px;margin-top:7px}
+  .ni b{color:var(--gold);white-space:nowrap}
+</style>
 </head>
 <body>
 <div class="page">
   <header class="topbar"></header>
-  <div class="banner">
-    <div class="quran-text" style="font-size:1.15em;line-height:2">﴿خُذْ مِنْ أَمْوَٰلِهِمْ صَدَقَةًۭ تُطَهِّرُهُمْ وَتُزَكِّيهِم بِهَا﴾</div>
-    <span class="src">سورة التوبة — آية 103</span>
+  <div class="muted" style="margin:8px 0">زكاة المال — ٢٫٥٪ إذا بلغ المال النصاب وحال عليه الحول</div>
+
+  <div class="card">
+    <h3><span class="n">١</span> أسعار اليوم</h3>
+    <div class="zrow"><span class="zl">سعر جرام الذهب (عيار ٢٤)</span><input type="number" id="goldPrice" inputmode="decimal" placeholder="٠"></div>
+    <div class="zrow"><span class="zl">سعر جرام الفضة</span><input type="number" id="silverPrice" inputmode="decimal" placeholder="٠"></div>
+    <div class="faint">الأسعار مش ثابتة — اكتب سعر اليوم من أي مصدر تثق فيه.</div>
   </div>
+
   <div class="card gold">
-    <h3><span class="n">٪</span> زكاة المال</h3>
-    <label class="f">سعر جرام الذهب عيار ٢٤ بالجنيه (اكتب سعر اليوم من الصاغة أو من تطبيق موثوق)</label>
-    <input type="number" id="goldPrice" inputmode="decimal" placeholder="مثال: ٦٠٠٠">
-    <label class="f">النقد المدّخر (حال عليه الحول)</label>
-    <input type="number" id="cash" placeholder="٠">
-    <label class="f">ذهب معد للادخار (بالجرام)</label>
-    <input type="number" id="gold" placeholder="٠">
-    <label class="f">قيمة الفضة المملوكة (بالجنيه)</label>
-    <input type="number" id="silver" placeholder="٠">
-    <label class="f">ديون مستحقة عليك تُخصم الآن</label>
-    <input type="number" id="debt" placeholder="٠">
-    <button class="btn" id="calcBtn">احسب الزكاة</button>
+    <h3><span class="n">٢</span> النصاب</h3>
+    <div class="ni"><span>نصاب الذهب (٨٥ جم)</span><b id="nGold">—</b></div>
+    <div class="ni"><span>نصاب الفضة (٥٩٥ جم)</span><b id="nSilver">—</b></div>
+    <div class="chips" style="margin-top:10px" id="nisabChips">
+      <button class="chip on" data-n="min">الأقل (أحوط)</button>
+      <button class="chip" data-n="gold">الذهب</button>
+      <button class="chip" data-n="silver">الفضة</button>
+    </div>
+    <div class="faint" id="nisabNote" style="margin-top:8px"></div>
   </div>
-  <div id="result"></div>
-  <details class="acc"><summary>ما النصاب؟</summary><div class="body">
-    النصاب ما تبلغ عنده الزكاة: عشرون مثقالًا من الذهب = ٨٥ جرامًا من الذهب الخالص، أو قيمتها من النقد. فمن ملك النصاب وحال عليه الحول ففيه ربع العشر = ٢٫٥٪. «فإذا كانت مائتي درهم ففيها خمسة دراهم» (رواه أبو داود 1572 وصححه الألباني).</div></details>
-  <details class="acc"><summary>شروط وجوب الزكاة في المال</summary><div class="body">
-    ١ · بلوغ النصاب. ٢ · حَوَلان الحول (مرور سنة هجرية والمال بالغ النصاب). ٣ · الملك التام. ٤ · النماء أو القابلية للنماء. ويُخصم الدَّين الحال من المال الزكوي عند جمهور الفقهاء.</div></details>
-  <details class="acc"><summary>زكاة الذهب المُقتنى للزينة</summary><div class="body">
-    الذهب المعد للاستعمال المباح (زينة المرأة المعتادة) لا زكاة فيه عند الحنابلة وأبي حنيفة، وأوجبه الشافعية ومالك. الأحوط إخراج زكاته، ومن أخذ بقول من لا يوجب فقد تبع قول مجتهد. هذا الحقل في الحاسبة مخصص للذهب المعد للادخار.</div></details>
+
+  <div class="card">
+    <h3><span class="n">٣</span> أموالك</h3>
+    <div class="zrow"><span class="zl">النقود والمدخرات (كاش وأرصدة بنكية)</span><input type="number" id="cash" inputmode="decimal" placeholder="٠"></div>
+    <div class="zrow"><span class="zl">الذهب (وزن بالجرام)</span><input type="number" id="gold" inputmode="decimal" placeholder="٠"></div>
+    <div class="zline" id="goldLine">القيمة الزكوية: ٠ جنيه</div>
+    <div class="zsep"></div>
+    <div class="zrow"><span class="zl">الفضة (وزن بالجرام)</span><input type="number" id="silver" inputmode="decimal" placeholder="٠"></div>
+    <div class="zline" id="silverLine">القيمة الزكوية: ٠ جنيه</div>
+    <div class="zsep"></div>
+    <div class="zrow"><span class="zl">الأسهم والصناديق (قيمة سوقية)</span><input type="number" id="shares" inputmode="decimal" placeholder="٠"></div>
+    <div class="zsep"></div>
+    <div class="zrow"><span class="zl">العملات الأجنبية (بالجنيه)</span><input type="number" id="fx" inputmode="decimal" placeholder="٠"></div>
+    <div class="zsep"></div>
+    <div class="zrow"><span class="zl">عروض التجارة (بضاعة + كاش المحل)</span><input type="number" id="trade" inputmode="decimal" placeholder="٠"></div>
+    <div class="zsep"></div>
+    <div class="zrow"><span class="zl">عقار معَدّ للتجارة (قيمة بيعية)</span><input type="number" id="estate" inputmode="decimal" placeholder="٠"></div>
+    <div class="faint">السكن اللي بتسكنه أو المؤجَّر للدخل مش عرض تجارة — الزكاة في دخله لو اتدخر.</div>
+    <div class="zsep"></div>
+    <div class="zrow"><span class="zl">فلوس لك عند الناس (متوقع سدادها)</span><input type="number" id="recv" inputmode="decimal" placeholder="٠"></div>
+    <div class="zsep"></div>
+    <div class="zrow"><span class="zl">ديون عليك تُخصم (حالّة)</span><input type="number" id="debt" inputmode="decimal" placeholder="٠"></div>
+    <div class="faint">بتتخصم من الإجمالي قبل مقارنته بالنصاب، مش من الزكاة بعد حسابها.</div>
+  </div>
+
+  <div class="card gold">
+    <h3><span class="n">٤</span> النتيجة</h3>
+    <div class="ni"><span>الإجمالي الزكوي (بعد خصم الديون)</span><b id="rTotal">—</b></div>
+    <div class="ni"><span>النصاب المطبَّق</span><b id="rNisab">—</b></div>
+    <div class="zsep"></div>
+    <div class="muted" id="rLabel">الزكاة الواجبة (٢٫٥٪)</div>
+    <div class="big" id="rBig">—</div>
+    <div class="faint" id="rNote" style="margin-top:6px"></div>
+    <div class="chips" style="margin-top:10px">
+      <button class="chip" id="copyBtn">نسخ الحساب</button>
+    </div>
+  </div>
+
+  <details class="acc"><summary>الأساس الفقهي (بالمصادر)</summary><div class="body">
+    <b>النصاب:</b> ٨٥ جرامًا من الذهب الخالص أو ٥٩٥ جرامًا من الفضة، أو قيمتها من النقود. وإذا اختلف النصابان جاز الأخذ بالأقل؛ لأنه أنفع للفقراء، وهو قول كثير من المعاصرين (إسلام ويب، فتوى ٤٧٠٩٣٢). ومن أهل العلم من يرى اعتبار نصاب الذهب فقط كالقرضاوي في «فقه الزكاة»، ومن قلّد قولًا منها فلا حرج عليه. الحاسبة تبدأ بالأقل، وتقدر تغيّره.
+    <div style="height:8px"></div>
+    <b>الحول:</b> لا تجب الزكاة إلا إذا حال الحول (سنة هجرية) والمال بالغ النصاب.
+    <div style="height:8px"></div>
+    <b>الذهب:</b> الراجح عند أهل العلم المعاصرين وجوب الزكاة في الحلي إذا بلغ النصاب (إسلام سؤال وجواب ١٩٩٠١)، وذهب الحنابلة والحنفية إلى عدم وجوبها في المستعمل المباح. الحاسبة بتاخد وزن الذهب كله — لو بتأخذ بقول من لا يوجب زكاة المستعمل، اكتب اللي للادخار بس.
+    <div style="height:8px"></div>
+    <b>الديون:</b> تُخصم الديون الحالّة من المال الزكوي عند جمهور الفقهاء، أما الدَّين المؤجَّل ففيه خلاف.
+  </div></details>
 </div>
 <script src="js/back.js"></script>
 <script src="js/core.js"></script>
 <script src="js/reminders.js"></script>
 <script>
 RQ.chrome('sections.html','حساب الزكاة','زكاة المال — ٢٫٥٪');
-try{const g=localStorage.getItem('rq_goldprice');if(g)document.getElementById('goldPrice').value=g}catch(e){}
-document.getElementById('calcBtn').onclick=()=>{
-  const gp=+document.getElementById('goldPrice').value||0;
-  if(gp<=0){document.getElementById('result').innerHTML='<div class="card"><div class="muted center">اكتب سعر جرام الذهب اليوم أولًا، فالنصاب يُحسب منه</div></div>';document.getElementById('goldPrice').focus();return}
-  try{localStorage.setItem('rq_goldprice',String(gp))}catch(e){}
-  const cash=+document.getElementById('cash').value||0;
-  const gold=+document.getElementById('gold').value||0;
-  const debt=+document.getElementById('debt').value||0;
-  const silverValue=+document.getElementById('silver').value||0;
-  const total=cash+gold*gp+silverValue-debt;
-  const nisab=85*gp;
-  const r=document.getElementById('result');
-  if(total<=0){r.innerHTML='<div class="card"><div class="muted center">أدخل أموالك أولًا</div></div>';return}
-  if(total<nisab){
-    r.innerHTML=`<div class="card"><h3><span class="n">✓</span> لم يبلغ النصاب</h3>
-     <div class="muted">إجمالي المال: ${RQ.AR(Math.round(total).toLocaleString('ar-EG'))} جنيه<br>النصاب (٨٥ جم ذهب): ${RQ.AR(Math.round(nisab).toLocaleString('ar-EG'))} جنيه</div>
-     <div class="faint" style="margin-top:6px">لا زكاة عليك في هذا المال، ويبقى التطوع بابًا مفتوحًا.</div></div>`;
+
+const KEY='rq_zakat2';
+const FIELDS=['goldPrice','silverPrice','cash','gold','silver','shares','fx','trade','estate','recv','debt'];
+const $=id=>document.getElementById(id);
+const num=id=>{const v=parseFloat(($(id).value||'').replace(/[^\d.]/g,''));return isFinite(v)&&v>0?v:0};
+const money=n=>RQ.AR(Math.round(n).toLocaleString('ar-EG'))+' جنيه';
+let nisabMode='min';
+
+function load(){
+  try{
+    const s=JSON.parse(localStorage.getItem(KEY)||'{}')||{};
+    FIELDS.forEach(k=>{ if(s[k]!==undefined&&s[k]!=='') $(k).value=s[k] });
+    if(s.nisab==='gold'||s.nisab==='silver'||s.nisab==='min') nisabMode=s.nisab;
+  }catch(e){}
+  document.querySelectorAll('#nisabChips .chip').forEach(c=>c.classList.toggle('on',c.dataset.n===nisabMode));
+}
+function save(){
+  const s={nisab:nisabMode};
+  FIELDS.forEach(k=>s[k]=$(k).value);
+  try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}
+}
+function calc(){
+  const gp=num('goldPrice'), sp=num('silverPrice');
+  const goldVal=num('gold')*gp, silverVal=num('silver')*sp;
+  $('goldLine').textContent='القيمة الزكوية: '+money(goldVal);
+  $('silverLine').textContent='القيمة الزكوية: '+money(silverVal);
+
+  const nG=gp>0?85*gp:null, nS=sp>0?595*sp:null;
+  $('nGold').textContent=nG?money(nG):'اكتب سعر الذهب';
+  $('nSilver').textContent=nS?money(nS):'اكتب سعر الفضة';
+
+  let applied=null,label='';
+  if(nisabMode==='gold'){applied=nG;label='نصاب الذهب'}
+  else if(nisabMode==='silver'){applied=nS;label='نصاب الفضة'}
+  else { if(nG&&nS) applied=Math.min(nG,nS); else applied=nG||nS; label=applied?(nG&&nS&&nS<=nG?'الأقل — نصاب الفضة':'الأقل — نصاب الذهب'):''; }
+  if(applied===null){
+    $('nisabNote').textContent='اكتب سعر الذهب أو الفضة الأول، فالنصاب يُحسب منهم.';
   } else {
-    const z=Math.round(total*0.025);
-    r.innerHTML=`<div class="card gold center">
-     <div class="muted">الزكاة الواجبة (٢٫٥٪)</div>
-     <div style="font-size:1.8rem;color:var(--gold);font-weight:700;margin:6px 0">${RQ.AR(z.toLocaleString('ar-EG'))} جنيه</div>
-     <div class="faint">عن ${RQ.AR(Math.round(total).toLocaleString('ar-EG'))} جنيه (بعد خصم الدَّين) — النصاب ${RQ.AR(Math.round(nisab).toLocaleString('ar-EG'))}</div>
-     <a class="btn" href="sadaqah.html" style="margin-top:12px">سجّلها في صدقاتك</a></div>`;
+    $('nisabNote').textContent='المُطبَّق الآن: '+label+' — '+money(applied)+' · اختيارك بيتحفظ ويتطبق على الحساب كله.';
   }
+
+  const gross=num('cash')+goldVal+silverVal+num('shares')+num('fx')+num('trade')+num('estate')+num('recv');
+  const total=Math.max(0,gross-num('debt'));
+  $('rTotal').textContent=money(total);
+  $('rNisab').textContent=applied!==null?money(applied)+' ('+label+')':'—';
+
+  if(applied===null){
+    $('rLabel').textContent='الزكاة الواجبة (٢٫٥٪)';
+    $('rBig').textContent='اكتب أسعار اليوم';
+    $('rNote').textContent='محتاجين سعر جرام الذهب أو الفضة عشان نعرف النصاب.';
+  } else if(total>=applied){
+    $('rLabel').textContent='الزكاة الواجبة (٢٫٥٪) — بلغ النصاب';
+    $('rBig').textContent=money(total*0.025);
+    $('rNote').textContent='٢٫٥٪ من '+money(total)+' · النصاب المطبَّق '+money(applied)+' ('+label+')';
+  } else {
+    $('rLabel').textContent='الزكاة الواجبة (٢٫٥٪)';
+    $('rBig').textContent='لم يبلغ النصاب';
+    const short=applied-total;
+    $('rNote').innerHTML='ينقصك <b style="color:var(--gold)">'+money(short)+'</b> للوصول إلى '+label+
+      '. ولو بلغ النصاب وحال عليه الحول: <b style="color:var(--gold)">'+money(total*0.025)+'</b> (٢٫٥٪ من '+money(total)+').';
+  }
+  save();
+}
+
+document.querySelectorAll('#nisabChips .chip').forEach(c=>c.onclick=()=>{
+  nisabMode=c.dataset.n;
+  document.querySelectorAll('#nisabChips .chip').forEach(x=>x.classList.toggle('on',x===c));
+  calc();
+});
+FIELDS.forEach(k=>{ $(k).addEventListener('input',calc) });
+$('copyBtn').onclick=async()=>{
+  const txt='زكاة المال — '+$('rTotal').textContent+' · '+$('rBig').textContent+'\n'+$('rNote').textContent;
+  const r=await RQ.shareText(txt);
+  $('copyBtn').textContent=r==='copied'?'نُسخ ✓':'تم';
+  setTimeout(()=>{$('copyBtn').textContent='نسخ الحساب'},1800);
 };
+load(); calc();
 </script>
 </body>
 </html>
