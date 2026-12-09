@@ -1109,18 +1109,28 @@ public class RqAdhan {{
         if (am == null) return 0;
         notifyTimes(c);
         scheduleRollover(c);
+        boolean enabled = prefs(c).getBoolean("enabled", false);
+        JSONArray a = times(c);
+        /* مصفوفة مواقيت فارغة (حساب لم يكتمل) لا تُلغي ما هو مسلَّح: لا شيء
+           نُعيد تسليحه بدلًا منه، فيبقى أذان الغد مسلَّحًا كما هو. الإلغاء
+           يحدث فقط حين نملك مواقيت نسلّحها من جديد، أو حين أُوقف الأذان. */
+        if (a.length() == 0 && enabled) {{
+            int kept = prefs(c).getInt("scheduled", 0);
+            note(c, "arm", "keep:" + kept);
+            scheduleBarRefresh(c);
+            return kept;
+        }}
         cancelAll(c);
         cancelStored(c);
         int count = 0;
         JSONArray codes = new JSONArray();
-        if (!prefs(c).getBoolean("enabled", false)) {{
+        if (!enabled) {{
             prefs(c).edit().putInt("scheduled", 0).apply();
             note(c, "arm", "off");
             scheduleBarRefresh(c);
             return 0;
         }}
         long now = System.currentTimeMillis();
-        JSONArray a = times(c);
         for (int i = 0; i < a.length() && count < MAX_ALARMS; i++) {{
             JSONObject o = a.optJSONObject(i);
             if (o == null) continue;
