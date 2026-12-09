@@ -120,6 +120,14 @@ function cfg(){
 })();
 function save(c){RQ.LS('reminders2',c);try{pushNative()}catch(e){}}
 let DLIST=null, Q=null, rot={dhikr:-1,voice:-1};
+/* صفحة الإعدادات لا تحمّل core.js، فلا يوجد RQ. بدائل آمنة حتى تُبنى الخطة وتُدفع. */
+function AR(n){ try{ if(window.RQ&&RQ.AR) return AR(n); }catch(e){}
+ var d='٠١٢٣٤٥٦٧٨٩'; return String(n).replace(/[0-9]/g,function(c){return d[+c]}); }
+function PN(s){ try{ if(window.RQ&&RQ.plainName) return PN(s); }catch(e){}
+ return String(s||'').replace(/^سُورَةُ\s*/,''); }
+function LS(k,v){ try{ if(window.RQ&&RQ.LS) return RQ.LS(k,v); }catch(e){}
+ try{ if(v===undefined){ var r=localStorage.getItem(k); return r?JSON.parse(r):null; }
+  localStorage.setItem(k,JSON.stringify(v)); return v; }catch(_){ return null; } }
 let NATIVE=false;   /* true بعد أن يجدول التطبيق التذكيرات بمنبّهات نظام */
 
 function inQuiet(){
@@ -154,7 +162,7 @@ function subEvery(m){
  if(m>=1440) return 'كل يوم';
  if(m===60) return 'كل ساعة';
  if(m===120) return 'كل ساعتين';
- return 'كل '+RQ.AR(m)+' دقيقة';
+ return 'كل '+AR(m)+' دقيقة';
 }
 /* فاصل ثلاث دقائق بين أي تذكيرين: المتأخر يُترك لدورته القادمة
    بدل أن يصل فوق الإشعار السابق. */
@@ -185,7 +193,7 @@ function fireDhikr(){
  const d=pool[rot.dhikr], txt=d.t.replace(/<[^>]+>/g,'');
  RQ.taaatBump('dhikr_reminders');
  if((d.c||'').indexOf('صلاة على النبي')!==-1){RQ.taaatBump('salawat'); if(RQ.taaatCounter('salawat')>=100)RQ.taaatSet('salawat',1)}
- const sub=(d.c||'ذكر')+' · اليوم '+RQ.AR(RQ.taaatCounter('dhikr_reminders'));
+ const sub=(d.c||'ذكر')+' · اليوم '+AR(RQ.taaatCounter('dhikr_reminders'));
  toast('<b style="color:var(--gold)">رَفِيقُ الْقَلْبِ · ذِكر</b><br><span class="quran-text" style="font-size:1.05em">'+txt+'</span><br><span class="faint">'+sub+'</span>','adhkar.html#tasbeeh');
  notify('ذِكرٌ وَتَسْبِيح',txt+' — '+sub,subEvery(c.dhikr.every));
  feedback();
@@ -206,10 +214,10 @@ function fireAyah(){
  const pool=shortAyahs(); if(!pool.length) return;
  let pick;
  if(c.ayah.method==='wird'){
-  const k=RQ.LS('khatma'); const page=k?(k.read||[]).length+1:1;
+  const k=LS('khatma'); const page=k?(k.read||[]).length+1:1;
   pick=pool.find(x=>x.p===page)||pool[0];
  } else { pick=pool[Math.floor(Math.random()*pool.length)]; }
- const ref=RQ.plainName(pick.name)+' · آية '+RQ.AR(pick.a);
+ const ref=PN(pick.name)+' · آية '+AR(pick.a);
  toast('<b style="color:var(--gold)">رَفِيقُ الْقَلْبِ · اقرأ ولو آية</b><br><span class="quran-text" style="font-size:1.1em">﴿'+pick.t+'﴾</span><br><span class="faint">'+ref+'</span>','mushaf.html#p'+pick.p);
  notify('اقرأ ولو آية','﴿'+pick.t+'﴾ — '+ref,subEvery(cfg().ayah.every));
  feedback();
@@ -306,7 +314,7 @@ function dhikrPool(c){
  }));
 }
 function ayahItem(p,sub){
- const ref=RQ.plainName(p.name)+' · آية '+RQ.AR(p.a);
+ const ref=PN(p.name)+' · آية '+AR(p.a);
  return {t:'اقرأ ولو آية', s:sub||'', e:'📖', d:'آية اليوم', pg:'mushaf.html', b:'﴿'+p.t+'﴾ — '+ref};
 }
 function ayahPool(c,n){
@@ -315,7 +323,7 @@ function ayahPool(c,n){
  const out=[], N=Math.min(n,pool.length);
  const per=subEvery(c.ayah.every);
  if(c.ayah.method==='wird'){
-  const k=RQ.LS('khatma'); const page=k?(k.read||[]).length+1:1;
+  const k=LS('khatma'); const page=k?(k.read||[]).length+1:1;
   const one=pool.find(x=>x.p===page)||pool[0];
   for(let i=0;i<N;i++) out.push(ayahItem(one,per));
  } else {
@@ -323,18 +331,72 @@ function ayahPool(c,n){
  }
  return out;
 }
+/* صفحة «إعدادات التذكير والإشعارات» تكتب في مخزن آخر (sakinaReminders)،
+   وكانت الخطة تُبنى من مخزن هذا المحرك وحده، فتصل للمنبّه بقيم المصنع لا بقيم
+   المستخدم: الفاصل ٦٠ دقيقة مهما اختار، وساعات الهدوء مغلقة، والنمط «صوت واهتزاز»
+   مهما اختار. هنا نقرأ إعداداته أولًا ونبني الخطة منها. */
+function settingsStore(){
+ try{ return JSON.parse(localStorage.getItem("sakinaReminders")||"null")||{}; }catch(e){ return {}; }
+}
+function alertFromSettings(s){
+ if(!s || s.style===undefined) return null;
+ if(s.style==="silent"||s.style==="vibrate"||s.style==="sound"||s.style==="both") return s.style;
+ return null;
+}
+function safeCfg(){
+ /* صفحة الإعدادات لا تحمّل core.js، فلا يوجد RQ. نبني افتراضًا آمنًا بدل أن يفشل الدفع. */
+ try{ return cfg(); }catch(e){
+  return {master:true,pattern:'sound_vibrate',
+   dhikr:{on:true,every:60},ayah:{on:true,every:60},
+   memo:{on:false,every:1440},
+   quiet:{on:false,from:"22:00",to:"06:00"},smart:{},
+   adhanx:{post:true,after:true}};
+ }
+}
 function pushNative(){
  const P=nativePlugin(); if(!P||!P.reminders) return;
- const c=cfg();
+ const c=safeCfg();
+ const s=settingsStore();
+ const master = (s.on!==undefined) ? !!s.on : !!c.master;
+ const every = (typeof s.every==="number" && s.every>0) ? s.every : c.dhikr.every;
+ const dOn = (s.dhikrOn!==undefined) ? !!s.dhikrOn : !!c.dhikr.on;
+ const aOn = (s.ayahOn!==undefined) ? !!s.ayahOn : !!c.ayah.on;
+ const quiet = (s.quietOn!==undefined)
+   ? {on:!!s.quietOn, from:s.quietFrom||"22:00", to:s.quietTo||"06:00"}
+   : c.quiet;
+ const smart = (s.smart && typeof s.smart==="object") ? Object.assign({}, c.smart, s.smart) : c.smart;
+ const cc = Object.assign({}, c, {smart:smart});
  const m=c.memo||{};
  const x=c.adhanx||{post:true,after:true};
- const plan={extra:{post:x.post!==false,after:x.after!==false},
-             dhikr:{on:!!(c.master&&c.dhikr.on),every:c.dhikr.every,pool:dhikrPool(c)},
-             ayah:{on:!!(c.master&&c.ayah.on),every:c.ayah.every,pool:ayahPool(c,40)},
-             memo:{on:!!m.on,every:m.every||1440,pool:[{t:'المذكرة',s:subEvery(m.every||1440),e:'📝',d:'مذكرة اليوم',pg:'mizkira.html',b:'افتح المذكرة'}]},
-             smart:smartPlan(c),
-             quiet:c.quiet};
- try{P.reminders({plan:JSON.stringify(plan),alert:alertMode()}).then(()=>{NATIVE=true}).catch(()=>{NATIVE=false})}catch(e){}
+ const post = (s.afterAdhanOn!==undefined) ? !!s.afterAdhanOn : x.post!==false;
+ const after = (s.afterPrayerOn!==undefined) ? !!s.afterPrayerOn : x.after!==false;
+ let ayahPart={on:!!(master&&aOn),every:every,pool:ayahPool(c,40)};
+ if(!ayahPart.pool.length){
+  /* quran.json لم يصل بعد: لا نرسل خطة بمخزون آيات فارغ فتلغي منبّهات الآية */
+  try{ const prev=JSON.parse(localStorage.getItem("rq_planPrev")||"null");
+       if(prev&&prev.ayah&&prev.ayah.pool&&prev.ayah.pool.length) ayahPart=prev.ayah; }catch(e){}
+ }
+ const prevPlan=(function(){ try{ return JSON.parse(localStorage.getItem("rq_planPrev")||"null"); }catch(e){ return null; } })();
+ let memoPart={on:!!m.on,every:m.every||1440,pool:[{t:'المذكرة',s:subEvery(m.every||1440),e:'📝',d:'مذكرة اليوم',pg:'mizkira.html',b:'افتح المذكرة'}]};
+ if(window.__rqPlanOnly && prevPlan && prevPlan.memo) memoPart=prevPlan.memo;
+ const plan={extra:{post:post,after:after},
+             dhikr:{on:!!(master&&dOn),every:every,pool:dhikrPool(c)},
+             ayah:ayahPart,
+             memo:(master?memoPart:{on:false,every:1440,pool:[]}),
+             smart:(master?smartPlan(cc):[]),
+             quiet:quiet};
+ try{
+  P.reminders({plan:JSON.stringify(plan),alert:(alertFromSettings(s)||(function(){try{return alertMode()}catch(e){return 'both'}})())})
+   .then(function(r){ NATIVE=true;
+     try{ localStorage.setItem("rq_planPrev", JSON.stringify(plan)); }catch(e){}
+     try{ localStorage.setItem("rq_planLast", JSON.stringify({at:Date.now(),armed:(r&&r.armed)||0,err:""})); }catch(e){}
+   })
+   .catch(function(e){ NATIVE=false;
+     try{ localStorage.setItem("rq_planLast", JSON.stringify({at:Date.now(),armed:0,err:String((e&&(e.message||e.error))||e).slice(0,120)})); }catch(_){}
+   });
+ }catch(e){
+  try{ localStorage.setItem("rq_planLast", JSON.stringify({at:Date.now(),armed:0,err:String(e&&e.message||e).slice(0,120)})); }catch(_){}
+ }
 }
 /* عدّاد اليوم يُكتب في التطبيق من الجهاز لحظة الإشعار، فنقرأه هنا عند الفتح
    حتى لا يبقى الرقم واقفًا عند آخر مرة كانت الصفحة مفتوحة. */
@@ -364,7 +426,7 @@ async function boot(){
  window.dispatchEvent(new CustomEvent('rem:ready'));
  try{syncTally()}catch(e){}
  try{pushNative()}catch(e){}
- setInterval(tick,20000);
+ if(!window.__rqPlanOnly) setInterval(tick,20000);
 }
 window.REM={cfg,save,beep,speak,inQuiet,fireDhikr,fireAyah,fireVoice,firePostAdhan,fireAfterPrayer,push:pushNative,
  get dlist(){return DLIST}, get q(){return Q}};

@@ -209,6 +209,11 @@
       <div class="t2">المفتاح الرئيسي لكل التذكيرات في هذه الصفحة</div></div>
       <label class="switch"><input type="checkbox" id="onSw" onchange="toggleMain(this.checked)"><span class="tr"></span></label>
     </div>
+    <div class="row">
+      <div class="tx"><div class="t1">هل تعمل منبّهات النظام؟</div>
+      <div class="t2" id="planState">—</div></div>
+      <button class="chip" onclick="testSystemReminder()" style="padding:8px 12px">جرّب الآن</button>
+    </div>
     <div class="sub">
       <div class="lb">نمط التنبيه المفضل:</div>
       <select id="styleSel" onchange="saveAll()" style="width:100%">
@@ -425,6 +430,8 @@
 </div>
 
 <div class="toast" id="pageToast"></div>
+<script>window.__rqPlanOnly=1;</script>
+<script src="js/reminders.js"></script>
 <script src="reminders.js"></script>
 <script>
 var CHIPS = [[1,"كل دقيقة"],[3,"كل ٣ دقائق"],[5,"كل ٥ دقائق"],[10,"كل ١٠ دقائق"],[15,"كل ١٥ دقيقة"],[30,"كل نصف ساعة"],[60,"كل ساعة"],[120,"كل ساعتين"],[180,"كل ٣ ساعات"],[360,"كل ٦ ساعات"]];
@@ -447,11 +454,12 @@ function buildChips(){
   var _rg=document.getElementById('everyRange');
   if(_rg&&document.activeElement!==_rg)_rg.value=c.every;
 }
-function setEvery(m){var c=SakinaReminders.load();c.every=m;SakinaReminders.save(c);buildChips();toast("التكرار: "+everyLabel(m))}
+function setEvery(m){var c=SakinaReminders.load();c.every=m;SakinaReminders.save(c);pushSystemPlan();buildChips();toast("التكرار: "+everyLabel(m))}
 /* المنزلق: من دقيقة إلى ١٢ ساعة، ويحفظ فورًا بلا رسالة في كل حركة */
 function sliderEvery(v){
   v=parseInt(v,10); if(!(v>=1))v=1; if(v>720)v=720;
   var c=SakinaReminders.load(); c.every=v; SakinaReminders.save(c);
+  pushSystemPlan();
   document.getElementById('everyVal').innerText=everyLabel(v);
   var chips=document.querySelectorAll('#everyChips .chip');
   for(var i=0;i<chips.length;i++)chips[i].classList.toggle('active',chips[i].getAttribute('data-m')===String(v));
@@ -517,7 +525,7 @@ function toggleDhikr(i,on){
   SakinaReminders.save(c);buildDhikrList();
 }
 function toggleMain(on){
-  var c=SakinaReminders.load();c.on=on;SakinaReminders.save(c);
+  var c=SakinaReminders.load();c.on=on;c.onExplicit=1;SakinaReminders.save(c);pushSystemPlan();
   if(!on){toast("توقفت كل التذكيرات");return}
   SakinaReminders.requestPermission(function(r){
     if(r==='granted')toast("التذكيرات مفعّلة ");
@@ -547,11 +555,41 @@ function rqStore(){try{return JSON.parse(localStorage.getItem('rq_reminders2')||
 function saveSmart(k,v){
   var o=rqStore(); o.smart=o.smart||{}; o.smart[k]=!!v; o.v=2;
   try{localStorage.setItem('rq_reminders2',JSON.stringify(o))}catch(e){}
+  pushSystemPlan();
 }
-function saveAll(){SakinaReminders.save(collect())}
+function testSystemReminder(){
+  var P=(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.RqAdhan)||null;
+  if(!P||!P.notify){ toast('الإشعارات من النظام تعمل داخل التطبيق فقط'); return; }
+  try{
+    P.notify({title:'رَفِيقُ الْقَلْبِ',body:'إشعار تجريبي: إن وصل هذا فمنبّهات النظام تعمل.',type:'dhikr',emoji:'📿'})
+     .then(function(){ toast('أُرسل الإشعار التجريبي'); })
+     .catch(function(){ toast('تعذّر إرسال الإشعار التجريبي'); });
+  }catch(e){ toast('تعذّر إرسال الإشعار التجريبي'); }
+}
+function paintPlanState(){
+  var el=document.getElementById('planState'); if(!el) return;
+  var r=null; try{ r=JSON.parse(localStorage.getItem('rq_planLast')||'null') }catch(e){}
+  if(!r){ el.innerText='لم تُجدول بعد على هذا الجهاز'; return; }
+  var d=new Date(r.at), hh=('0'+d.getHours()).slice(-2), mm=('0'+d.getMinutes()).slice(-2);
+  el.innerText = r.err ? ('آخر محاولة '+hh+':'+mm+' فشلت: '+r.err)
+                       : ('آخر جدولة '+hh+':'+mm+' · منبّهات مفعّلة: '+r.armed);
+}
+var _pushT=null;
+function pushSystemPlan(){
+  /* كانت هذه الصفحة تحفظ في مخزنها فقط، فلا يصل شيء إلى منبّهات النظام.
+     الآن تُرسل الخطة مباشرة بعد كل تغيير (بمهلة قصيرة حتى لا تُرسل مع كل حركة شريط). */
+  clearTimeout(_pushT);
+  _pushT=setTimeout(function(){
+    try{ if(window.REM && window.REM.push) window.REM.push(); }catch(e){}
+    setTimeout(paintPlanState,1200);
+  },900);
+}
+window.addEventListener('rem:ready', pushSystemPlan);
+function saveAll(){SakinaReminders.save(collect());pushSystemPlan()}
 function paint(){
   var c=SakinaReminders.load();
   document.getElementById('onSw').checked=c.on;
+  paintPlanState();
   document.getElementById('styleSel').value=c.style;
   document.getElementById('quietSw').checked=c.quietOn;
   document.getElementById('quietFrom').value=c.quietFrom;

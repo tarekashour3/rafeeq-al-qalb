@@ -58,7 +58,7 @@
 
   function defaults() {
     return {
-      v: 2, on: false, every: 60, style: "sound",
+      v: 2, on: true, every: 60, style: "sound",
       quietOn: false, quietFrom: "22:00", quietTo: "06:00",
       dhikrOn: true, adhkar: DHIKR_LIST.map(function (_, i) { return i; }), salawatOn: true,
       ayahOn: true, ayahMode: "random",
@@ -66,6 +66,17 @@
       afterAdhanOn: true, afterPrayerOn: true
     };
   }
+  /* المفتاح الرئيسي كان يبدأ مغلقًا (on:false)، وهذه الصفحة تكتب الحالة كاملة
+     عند أي تعديل، فكان تغيير ساعات الهدوء أو النمط يُطفئ كل التذكيرات بلا قصد.
+     نفتحه مرة واحدة؛ ومن يغلقه بنفسه (onExplicit) يبقى مغلقًا كما اختار. */
+  (function migrateMasterOn() {
+    try {
+      var c = JSON.parse(localStorage.getItem(CFG_KEY) || "null");
+      if (c && c.on === false && !c.onExplicit) {
+        c.on = true; localStorage.setItem(CFG_KEY, JSON.stringify(c));
+      }
+    } catch (e) {}
+  })();
   /* طلب طارق: كل مفاتيح التذكيرات معلّمة من البدء. نفتحها مرة واحدة فقط
      (علامة sv) حتى لا نُلغي أي اختيار يعمله بعد ذلك. */
   (function migrateSmartOn() {
