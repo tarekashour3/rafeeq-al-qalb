@@ -193,24 +193,10 @@ public class MainActivity extends BridgeActivity {{
             }});
     }}
 
-    /* أي زر صوت أثناء الأذان يوقفه (مثل قلب الهاتف). زر الطاقة لا نلمسه:
-       اعتراضه يكسر قفل الشاشة. */
-    @Override
-    public boolean dispatchKeyEvent(android.view.KeyEvent e) {{
-        try {{
-            if (e != null && e.getAction() == android.view.KeyEvent.ACTION_DOWN && RqFlip.active()) {{
-                int code = e.getKeyCode();
-                if (code == android.view.KeyEvent.KEYCODE_VOLUME_UP
-                        || code == android.view.KeyEvent.KEYCODE_VOLUME_DOWN
-                        || code == android.view.KeyEvent.KEYCODE_HEADSETHOOK) {{
-                    RqFlip.byUser();
-                    return true;
-                }}
-            }}
-        }} catch (Exception ex) {{
-        }}
-        return super.dispatchKeyEvent(e);
-    }}
+    /* أزرار الصوت تُترك للنظام. كانت هنا دالة تحوّل أي ضغطة على زر الصوت
+       (فوق أو تحت أو زرار السماعة) إلى «إيقاف» وقت التشغيل، فكان الصوت يقف
+       لحظة محاولة رفعه ولا يمكن رفعه أصلًا. «اقلب الهاتف يوقف» يعمل من
+       حسّاس الحركة وحده (RqFlip) بلا حاجة لاعتراض أزرار الصوت. */
 
     /* الضغط على صف في مجموعة التذكيرات يفتح صفحته هو، لا الصفحة الأولى. */
     private void openPage(Intent it) {{
@@ -578,8 +564,9 @@ public class RqAdhan {{
         }}
     }}
 
-    /* التذكير الصوتي بذكر الله: يشغّل المقطع المدمج من منبّه النظام والتطبيق مقفول،
-       على نفس مسار «اقترب موعد الصلاة» المُجرَّب. */
+    /* التذكير الصوتي بذكر الله: يشغّل المقطع المدمج من منبّه النظام والتطبيق مقفول.
+       على مسار المنبّه (USAGE_ALARM) لا مسار الإشعارات: كان على أهدأ مسار في
+       الهاتف، وكان يورث سلايدر صوت الأذان، فيجيء واطيًا ولا يمكن رفعه. */
     static void playAsset(Context c, String rel, String tag) {{
         if (rel == null || rel.length() == 0) return;
         if ("silent".equals(mode(c))) {{ note(c, tag, "silent"); return; }}
@@ -589,7 +576,7 @@ public class RqAdhan {{
             android.content.res.AssetFileDescriptor fd = c.getAssets().openFd(asset);
             mp = new android.media.MediaPlayer();
             mp.setAudioAttributes(new AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                .setUsage(AudioAttributes.USAGE_ALARM)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
             mp.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength());
             fd.close();
@@ -597,16 +584,20 @@ public class RqAdhan {{
             mp.setOnCompletionListener(new android.media.MediaPlayer.OnCompletionListener() {{
                 public void onCompletion(android.media.MediaPlayer p) {{
                     try {{ p.release(); }} catch (Exception e) {{ }}
+                    RqFocus.abandon();
                 }}
             }});
-            float v = Math.max(0f, Math.min(1f, prefs(c).getInt("volume", 100) / 100f));
+            /* مستوى خاص بالتذكير الصوتي، لا صوت الأذان */
+            float v = Math.max(0f, Math.min(1f, prefs(c).getInt("voiceVol", 100) / 100f));
             mp.setVolume(v, v);
+            RqFocus.request(c, null);
             mp.prepare();
             mp.start();
             note(c, tag, "ok:" + asset);
         }} catch (Exception e) {{
             note(c, tag, "fail:" + e);
             try {{ if (mp != null) mp.release(); }} catch (Exception e2) {{ }}
+            RqFocus.abandon();
         }}
     }}
 
@@ -1389,6 +1380,9 @@ import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
+import android.media.AudioAttributes;
+import android.media.AudioManager;
+import android.os.Build;
 
 /** إسكات الأذان بقلب الهاتف على وجهه: نقرأ مستشعر التسارع أثناء التشغيل فقط،
  *  وعندما يصبح الوجه لأسفل (z أقل من ‎-8.5) نوقف الصوت. لا صلاحية ولا خدمة دائمة. */
@@ -1441,6 +1435,74 @@ public class RqFlip implements SensorEventListener {{
 
     @Override
     public void onAccuracyChanged(Sensor s, int a) {{
+    }}
+}}
+
+/* تركيز الصوت: نطلبه للأذان والذكر حتى لا يبقى الصوت مكتومًا لأن تطبيقًا آخر
+   يملك التركيز، ونرجّعه بعد الانتهاء. الأذان والذكر مؤقتان: تركيز مؤقت. */
+class RqFocus {{
+    private static AudioManager am = null;
+    private static Object req = null;
+    private static boolean held = false;
+    private static Runnable onLoss = null;
+
+    private static final AudioManager.OnAudioFocusChangeListener LISTENER =
+        new AudioManager.OnAudioFocusChangeListener() {{
+            public void onAudioFocusChange(int f) {{
+                if (f == AudioManager.AUDIOFOCUS_LOSS) {{
+                    Runnable r = onLoss;
+                    abandon();
+                    if (r != null) {{
+                        try {{ r.run(); }} catch (Exception e) {{ }}
+                    }}
+                }}
+            }}
+        }};
+
+    static boolean request(Context c, Runnable loss) {{
+        try {{
+            am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+            if (am == null) return false;
+            onLoss = loss;
+            int res;
+            if (Build.VERSION.SDK_INT >= 26) {{
+                android.media.AudioFocusRequest r = new android.media.AudioFocusRequest.Builder(
+                        AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+                    .setAudioAttributes(new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ALARM)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                    .setWillPauseWhenDucked(false)
+                    .setOnAudioFocusChangeListener(LISTENER)
+                    .build();
+                req = r;
+                res = am.requestAudioFocus(r);
+            }} else {{
+                res = am.requestAudioFocus(LISTENER, AudioManager.STREAM_ALARM,
+                        AudioManager.AUDIOFOCUS_GAIN_TRANSIENT);
+            }}
+            held = (res == AudioManager.AUDIOFOCUS_REQUEST_GRANTED);
+            return held;
+        }} catch (Exception e) {{
+            held = false;
+            return false;
+        }}
+    }}
+
+    static void abandon() {{
+        try {{
+            if (am != null && held) {{
+                if (Build.VERSION.SDK_INT >= 26 && req instanceof android.media.AudioFocusRequest) {{
+                    am.abandonAudioFocusRequest((android.media.AudioFocusRequest) req);
+                }} else {{
+                    am.abandonAudioFocus(LISTENER);
+                }}
+            }}
+        }} catch (Exception e) {{
+        }}
+        held = false;
+        req = null;
+        onLoss = null;
+        am = null;
     }}
 }}
 """
@@ -1677,23 +1739,45 @@ public class AdhanService extends Service {{
     private static MediaPlayer direct;
     private static PowerManager.WakeLock directLock;
     private static int savedAlarm = -1;
+    /* حالة التشغيل تُقرأ من الصفحة عبر audioDiag: «تجربة» الأذان صارت تمرّ من
+       هنا، فلا بد أن تعرف الصفحة متى بدأ ومتى انتهى. */
+    static volatile String state = "idle";
+    static volatile MediaPlayer live = null;
+    static volatile int dur = 0;
+    private String mzName = "";
+
+    static boolean isPlaying() {{
+        try {{ return live != null && live.isPlaying(); }} catch (Exception e) {{ return false; }}
+    }}
+
+    static int pos() {{
+        try {{ return live != null ? live.getCurrentPosition() : -1; }} catch (Exception e) {{ return -1; }}
+    }}
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {{
         String name = intent == null ? "" : intent.getStringExtra("n");
         int volume = intent == null ? 100 : intent.getIntExtra("volume", 100);
         int lead = intent == null ? 0 : intent.getIntExtra("lead", 0);
+        int cutSec = intent == null ? -1 : intent.getIntExtra("cut", -1);
+        String mzKey = intent == null ? null : intent.getStringExtra("mz");
+        if (mzKey == null) mzKey = "";
+        if (mzKey.length() == 0) {{
+            String u = RqAdhan.prefs(this).getString("audioUrl", "");
+            if (u != null && u.startsWith("local:")) mzKey = u.substring(6);
+        }}
+        mzName = name == null ? "" : name;
         acquireLock();
         try {{
             /* إشعار التشغيل نفسه (٧٤٠٢) لا إشعار مواعيد الصلاة (٧٤٠١):
                كانا يتشاركان المعرّف فيمحو أحدهما الآخر ولا يظهر للأذان إشعار ولا زر إيقاف. */
             startForeground(RqNowPlaying.ID, RqNowPlaying.build(this,
-                RqAdhan.prefs(this).getString("mzName", "")));
+                mzName.length() > 0 ? mzName : RqAdhan.prefs(this).getString("mzName", "")));
         }} catch (Exception e) {{
             /* فشل الإشعار الأمامي لا يمنع الصوت: نكمل التشغيل */
             RqAdhan.note(this, "fgs", String.valueOf(e));
         }}
-        play(volume, lead);
+        play(volume, lead, mzKey, cutSec);
         /* تثويب الفجر: مقطع مشترك «الصلاة خير من النوم» بعد التكبيرات، لكل المؤذنين */
         try {{
             String key = intent == null ? "" : intent.getStringExtra("k");
@@ -1752,16 +1836,20 @@ public class AdhanService extends Service {{
         }}
     }}
 
-    /* درجة صوت المنبّه: لو كانت صفرًا نرفعها أثناء الأذان ثم نرجعها كما كانت */
+    /* درجة صوت المنبّه: نرفعها لأقل حاجة ٨٠٪ أثناء الأذان ثم نرجّعها كما كانت.
+       كان الرفع يحدث فقط لو كانت صفرًا، فمن صوت منبّهه ٢٠-٣٠٪ كان أذانه واطيًا
+       ولا شيء يرفعه. */
     static void bumpAlarm(Context c) {{
         try {{
             AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
             if (am == null) return;
             int cur = am.getStreamVolume(AudioManager.STREAM_ALARM);
             int max = am.getStreamMaxVolume(AudioManager.STREAM_ALARM);
-            if (cur <= 0 && max > 0) {{
-                savedAlarm = cur;
-                am.setStreamVolume(AudioManager.STREAM_ALARM, Math.max(1, (max * 7) / 10), 0);
+            if (max <= 0) return;
+            int want = Math.max(1, (max * 80) / 100);
+            if (cur < want) {{
+                if (savedAlarm < 0) savedAlarm = cur;
+                am.setStreamVolume(AudioManager.STREAM_ALARM, want, 0);
             }}
         }} catch (Exception e) {{
         }}
@@ -1810,90 +1898,127 @@ public class AdhanService extends Service {{
         return null;
     }}
 
-    static MediaPlayer open(Context c, int volumePct, int leadMs) throws Exception {{
-        File f = RqAdhan.audioFile(c);
-        boolean have = f.exists() && f.length() > 100000L;
-        /* المؤذن المختار: نستعمل ملفه المحفوظ على الجهاز إن وُجد، فلا شبكة وقت الأذان */
-        if (!have) {{
-            String u = RqAdhan.prefs(c).getString("audioUrl", "");
-            if (u != null && u.startsWith("local:")) {{
-                File lf = RqAdhanFiles.resolve(c, u.substring(6));
-                if (lf != null && lf.isFile() && lf.length() > 100000L) {{ f = lf; have = true; }}
-            }}
-        }}
-        if (!have) {{
-            File b = AdhanService.bundledAdhan(c);
-            if (b != null && b.exists() && b.length() > 100000L) {{
-                f = b;
-                have = true;
-            }}
-        }}
+    /* المشغّل: نفتح الملف من داخل الـAPK مباشرة (AssetFileDescriptor) بلا نسخ
+       ولا شبكة، فيبدأ الصوت فورًا. النسخ إلى مساحة التطبيق كان يؤخّر البداية
+       كل أول تشغيل لكل مؤذن. */
+    static MediaPlayer openSource(Context c, int volumePct, String key) throws Exception {{
         MediaPlayer p = new MediaPlayer();
         p.setAudioAttributes(new AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_ALARM)
             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
-        if (have) {{
-            p.setDataSource(f.getAbsolutePath());
-        }} else {{
-            p.setDataSource(c, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM));
+        boolean set = false;
+        String k = key == null ? "" : key;
+        if (k.length() > 0 && !"local".equals(k)) {{
+            File dl = RqAdhanFiles.fileFor(c, k);
+            if (dl.isFile() && dl.length() > 100000L) {{
+                p.setDataSource(dl.getAbsolutePath());
+                set = true;
+            }} else {{
+                String asset = RqAdhanFiles.bundledAsset(k);
+                if (asset.length() > 0) {{
+                    android.content.res.AssetFileDescriptor fd = c.getAssets().openFd(asset);
+                    p.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength());
+                    fd.close();
+                    set = true;
+                }}
+            }}
         }}
+        if (!set) {{
+            File f = RqAdhan.audioFile(c);
+            if (f.isFile() && f.length() > 100000L) {{
+                p.setDataSource(f.getAbsolutePath());
+                set = true;
+            }}
+        }}
+        if (!set) {{
+            try {{
+                android.content.res.AssetFileDescriptor fd =
+                    c.getAssets().openFd("public/audio/adhan-default.mp3");
+                p.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength());
+                fd.close();
+                set = true;
+            }} catch (Exception e) {{
+                set = false;
+            }}
+        }}
+        if (!set) p.setDataSource(c, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM));
         float v = volumePct / 100f;
         if (v < 0f) v = 0f;
         if (v > 1f) v = 1f;
         p.setVolume(v, v);
-        p.prepare();
-        if (have && leadMs > 0) {{
-            try {{
-                p.seekTo(leadMs);
-            }} catch (Exception e) {{
-                RqAdhan.note(c, "seek", String.valueOf(e));
-            }}
-        }}
         return p;
     }}
 
-    private void play(int volumePct, int leadMs) {{
+    private void play(final int volumePct, final int leadMs, final String key, final int cutSec) {{
         try {{
             if (player != null) {{
                 try {{ player.release(); }} catch (Exception e) {{ }}
                 player = null;
             }}
-            player = open(this, volumePct, leadMs);
-            player.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK);
-            player.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {{
-                public void onCompletion(MediaPlayer mp) {{
+            final MediaPlayer mp = openSource(this, volumePct, key);
+            player = mp;
+            live = mp;
+            state = "preparing";
+            mp.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK);
+            /* prepareAsync بدل المتزامن: لا تجميد للواجهة ولا انتظار قبل بدء الصوت */
+            mp.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {{
+                public void onPrepared(MediaPlayer p) {{
+                    try {{
+                        if (leadMs > 0) {{
+                            try {{ p.seekTo(leadMs); }} catch (Exception e) {{ }}
+                        }}
+                        bumpAlarm(AdhanService.this);
+                        RqFocus.request(AdhanService.this, new Runnable() {{
+                            public void run() {{
+                                state = "stopped";
+                                stopSelf();
+                            }}
+                        }});
+                        p.start();
+                        state = "started";
+                        try {{ dur = p.getDuration(); }} catch (Exception e) {{ }}
+                        /* تكبيرات فقط: نوقف الأذان بعد نهاية التكبيرات */
+                        final int cut = cutSec >= 0 ? cutSec
+                            : RqAdhan.prefs(AdhanService.this).getInt("cut", 0);
+                        if (cut > 0) {{
+                            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {{
+                                public void run() {{
+                                    try {{ if (player != null) player.stop(); }} catch (Exception e) {{ }}
+                                    stopSelf();
+                                }}
+                            }}, cut * 1000L);
+                        }}
+                        RqFlip.start(AdhanService.this, new Runnable() {{ public void run() {{
+                            try {{ if (player != null) player.stop(); }} catch (Exception e) {{ }}
+                            stopSelf();
+                        }} }});
+                        RqNowPlaying.show(AdhanService.this, mzName.length() > 0 ? mzName
+                            : RqAdhan.prefs(AdhanService.this).getString("mzName", ""));
+                        RqAdhan.note(AdhanService.this, "play", "ok");
+                    }} catch (Exception e) {{
+                        state = "error";
+                        RqAdhan.note(AdhanService.this, "play", String.valueOf(e));
+                        stopSelf();
+                    }}
+                }}
+            }});
+            mp.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {{
+                public void onCompletion(MediaPlayer p) {{
+                    state = "completed";
                     stopSelf();
                 }}
             }});
-            player.setOnErrorListener(new MediaPlayer.OnErrorListener() {{
-                public boolean onError(MediaPlayer mp, int what, int extra) {{
+            mp.setOnErrorListener(new MediaPlayer.OnErrorListener() {{
+                public boolean onError(MediaPlayer p, int what, int extra) {{
+                    state = "error";
                     RqAdhan.note(AdhanService.this, "play", "err:" + what + "/" + extra);
                     stopSelf();
                     return true;
                 }}
             }});
-            bumpAlarm(this);
-            player.start();
-            /* تكبيرات فقط: نوقف الأذان بعد نهاية التكبيرات */
-            try {{
-                final int cutSec = RqAdhan.prefs(this).getInt("cut", 0);
-                if (cutSec > 0) {{
-                    new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {{
-                        public void run() {{
-                            try {{ if (player != null) player.stop(); }} catch (Exception e) {{ }}
-                            stopSelf();
-                        }}
-                    }}, cutSec * 1000L);
-                }}
-            }} catch (Exception e) {{
-            }}
-            RqFlip.start(this, new Runnable() {{ public void run() {{
-                try {{ if (player != null) player.stop(); }} catch (Exception e) {{ }}
-                stopSelf();
-            }} }});
-            RqNowPlaying.show(this, RqAdhan.prefs(this).getString("mzName", ""));
-            RqAdhan.note(this, "play", "ok");
+            mp.prepareAsync();
         }} catch (Exception e) {{
+            state = "error";
             RqAdhan.note(this, "play", String.valueOf(e));
             stopSelf();
         }}
@@ -1901,7 +2026,7 @@ public class AdhanService extends Service {{
 
     /* شبكة أمان: أندرويد ١٢+ يرفض أحيانًا تشغيل خدمة أمامية من الخلفية،
        فلو رُفض تشغيل الخدمة نشغّل الصوت داخل مستقبل المنبّه نفسه. */
-    static void playDirect(Context c, String name, int volumePct, int leadMs) {{
+    static void playDirect(Context c, final String name, int volumePct, final int leadMs) {{
         final Context fc = c;
         try {{
             releaseDirect(null);
@@ -1910,29 +2035,52 @@ public class AdhanService extends Service {{
                 directLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "rafeeq:adhan-direct");
                 directLock.acquire(15 * 60 * 1000L);
             }}
-            direct = open(c, volumePct, leadMs);
-            direct.setWakeMode(c, PowerManager.PARTIAL_WAKE_LOCK);
-            direct.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {{
-                public void onCompletion(MediaPlayer mp) {{
+            final MediaPlayer mp = openSource(c, volumePct, "");
+            direct = mp;
+            mp.setWakeMode(c, PowerManager.PARTIAL_WAKE_LOCK);
+            mp.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {{
+                public void onPrepared(MediaPlayer p) {{
+                    try {{
+                        if (leadMs > 0) {{
+                            try {{ p.seekTo(leadMs); }} catch (Exception e) {{ }}
+                        }}
+                        bumpAlarm(fc);
+                        RqFocus.request(fc, new Runnable() {{ public void run() {{ releaseDirect(fc); }} }});
+                        p.start();
+                        try {{
+                            final int cutSec2 = RqAdhan.prefs(fc).getInt("cut", 0);
+                            if (cutSec2 > 0) {{
+                                new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {{
+                                    public void run() {{
+                                        try {{ if (direct != null) direct.stop(); }} catch (Exception e) {{ }}
+                                        releaseDirect(fc);
+                                    }}
+                                }}, cutSec2 * 1000L);
+                            }}
+                        }} catch (Exception e) {{
+                        }}
+                        RqNowPlaying.show(fc, name != null && name.length() > 0 ? name
+                            : RqAdhan.prefs(fc).getString("mzName", ""));
+                        RqAdhan.note(fc, "play", "direct");
+                    }} catch (Exception e) {{
+                        RqAdhan.note(fc, "play", "direct-fail:" + e);
+                        releaseDirect(fc);
+                    }}
+                }}
+            }});
+            mp.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {{
+                public void onCompletion(MediaPlayer p) {{
                     releaseDirect(fc);
                 }}
             }});
-            bumpAlarm(c);
-            direct.start();
-            try {{
-                final int cutSec2 = RqAdhan.prefs(c).getInt("cut", 0);
-                if (cutSec2 > 0) {{
-                    new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {{
-                        public void run() {{
-                            try {{ if (direct != null) direct.stop(); }} catch (Exception e) {{ }}
-                            releaseDirect(fc);
-                        }}
-                    }}, cutSec2 * 1000L);
+            mp.setOnErrorListener(new MediaPlayer.OnErrorListener() {{
+                public boolean onError(MediaPlayer p, int what, int extra) {{
+                    RqAdhan.note(fc, "play", "direct-err:" + what + "/" + extra);
+                    releaseDirect(fc);
+                    return true;
                 }}
-            }} catch (Exception e) {{
-            }}
-            RqNowPlaying.show(c, RqAdhan.prefs(c).getString("mzName", ""));
-            RqAdhan.note(c, "play", "direct");
+            }});
+            mp.prepareAsync();
         }} catch (Exception e) {{
             RqAdhan.note(c, "play", "direct-fail:" + e);
             releaseDirect(c);
@@ -1954,6 +2102,7 @@ public class AdhanService extends Service {{
         }} catch (Exception e) {{
         }}
         directLock = null;
+        RqFocus.abandon();
         if (c != null) restoreAlarm(c);
     }}
 
@@ -1967,11 +2116,13 @@ public class AdhanService extends Service {{
             }}
         }} catch (Exception e) {{
         }}
+        live = null;
         try {{
             if (lock != null && lock.isHeld()) lock.release();
         }} catch (Exception e) {{
         }}
         lock = null;
+        RqFocus.abandon();
         RqNowPlaying.hide(this);
         restoreAlarm(this);
         try {{
@@ -2066,6 +2217,10 @@ public class RqAdhanPlugin extends Plugin {{
     public static void stopAll(Context c) {{
         try {{ stopRqPlayer(); }} catch (Exception e) {{ }}
         try {{
+            if (c != null) c.stopService(new Intent(c, AdhanService.class));
+        }} catch (Exception e) {{ }}
+        if (!"completed".equals(AdhanService.state)) AdhanService.state = "stopped";
+        try {{
             if (inst != null) inst.notifyListeners("adhanStopped", new JSObject());
         }} catch (Exception e) {{ }}
     }}
@@ -2158,15 +2313,20 @@ public class RqAdhanPlugin extends Plugin {{
                 if (fd != null) {{
                     MediaPlayer mp = new MediaPlayer();
                     mp.setAudioAttributes(new AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                        .setUsage(AudioAttributes.USAGE_ALARM)
                         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
                     mp.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength());
                     fd.close();
+                    float v = Math.max(0f, Math.min(1f,
+                        RqAdhan.prefs(c).getInt("voiceVol", 100) / 100f));
+                    mp.setVolume(v, v);
                     mp.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {{
                         public void onCompletion(MediaPlayer p) {{
                             try {{ p.release(); }} catch (Exception e) {{ }}
+                            RqFocus.abandon();
                         }}
                     }});
+                    RqFocus.request(c, null);
                     mp.prepare();
                     mp.start();
                     played = true;
@@ -2174,6 +2334,7 @@ public class RqAdhanPlugin extends Plugin {{
             }}
         }} catch (Exception e) {{
             played = false;
+            RqFocus.abandon();
         }}
         if (!played) {{
             try {{ RqTts.speak(c, text); }} catch (Exception e) {{ }}
@@ -2181,6 +2342,21 @@ public class RqAdhanPlugin extends Plugin {{
         JSObject r = new JSObject();
         r.put("ok", true);
         r.put("played", played ? "file" : "tts");
+        call.resolve(r);
+    }}
+
+    /* مستوى صوت التذكير الصوتي: مستقل عن صوت الأذان. كان يورث سلايدر الأذان،
+       فمن خفّض صوت الأذان خفّ معه صوت الذكر بلا سبب ظاهر. */
+    @PluginMethod
+    public void voiceVolume(PluginCall call) {{
+        Context c = getContext();
+        Integer v = call.getInt("volume", null);
+        if (v != null) {{
+            int n = v < 10 ? 10 : (v > 100 ? 100 : v);
+            RqAdhan.prefs(c).edit().putInt("voiceVol", n).apply();
+        }}
+        JSObject r = new JSObject();
+        r.put("volume", RqAdhan.prefs(c).getInt("voiceVol", 100));
         call.resolve(r);
     }}
 
@@ -2334,60 +2510,38 @@ public class RqAdhanPlugin extends Plugin {{
             rqVol = (vol == null ? 100 : vol);
             rqName = call.getString("name", "");
             rqCtx = ctx;
-            rqUrl = "asset:public/audio/adhan-default.mp3";
-            rqState = "preparing";
-            /* key = مؤذن محفوظ على الجهاز (مدمج أو مُنزَّل)؛ بدونه نشغّل الأذان المدمج */
             String key = call.getString("key", "");
-            File f = null;
-            if (key != null && key.length() > 0 && !"local".equals(key)) {{
-                f = RqAdhanFiles.resolve(ctx, key);
-                if (f != null && f.isFile()) rqUrl = "local:" + key;
-            }}
-            if (f == null || !f.isFile() || f.length() < 100000L) f = AdhanService.bundledAdhan(ctx);
-            if (f == null || !f.exists() || f.length() < 100000L) {{
-                rqState = "error";
-                rqErr = "asset-missing";
-                r.put("ok", false);
-                r.put("error", "asset-missing");
-                call.resolve(r);
-                return;
-            }}
-            MediaPlayer mp = new MediaPlayer();
-            try {{ mp.setAudioStreamType(AudioManager.STREAM_MUSIC); }} catch (Exception e) {{ }}
-            mp.setAudioAttributes(new AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_MEDIA)
-                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
-            float v = Math.max(0f, Math.min(1f, rqVol / 100f));
-            mp.setVolume(v, v);
-            mp.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {{
-                public void onCompletion(MediaPlayer p) {{
-                    rqState = "completed";
-                    stopRqPlayer();
+            if (key == null) key = "";
+            rqUrl = "service:" + (key.length() == 0 ? "adhan-default" : key);
+            rqState = "preparing";
+            /* «تجربة» الأذان تمرّ من نفس مسار الأذان الحقيقي (خدمة أمامية +
+               مسار المنبّه + الملف من داخل الـAPK)، فاللي يُجرَّب هو اللي يُسمع
+               في الميعاد. كانت مسارًا آخر على مسار الوسائط، فكان الصوت مختلفًا. */
+            Intent svc = new Intent(ctx, AdhanService.class);
+            svc.putExtra("n", rqName);
+            svc.putExtra("mz", key);
+            svc.putExtra("volume", rqVol);
+            svc.putExtra("lead", 0);
+            svc.putExtra("cut", 0);
+            svc.putExtra("stop", 0);
+            /* الحالة تُضبط قبل تشغيل الخدمة حتى لا يقرأها المراقب «idle» فيظنها انتهت */
+            AdhanService.state = "preparing";
+            try {{
+                if (Build.VERSION.SDK_INT >= 26) ctx.startForegroundService(svc);
+                else ctx.startService(svc);
+            }} catch (Exception e1) {{
+                try {{
+                    ctx.startService(svc);
+                }} catch (Exception e2) {{
+                    AdhanService.playDirect(ctx, rqName, rqVol, 0);
                 }}
-            }});
-            mp.setOnErrorListener(new MediaPlayer.OnErrorListener() {{
-                public boolean onError(MediaPlayer p, int what, int extra) {{
-                    rqState = "error";
-                    rqErr = "asset:" + what + "/" + extra;
-                    stopRqPlayer();
-                    return true;
-                }}
-            }});
-            rqPlayer = mp;
-            mp.setDataSource(f.getAbsolutePath());
-            mp.prepare();
-            rqDur = mp.getDuration();
-            mp.start();
-            rqState = "started";
-            RqFlip.start(ctx, new Runnable() {{ public void run() {{ rqState = "stopped"; stopRqPlayer(); }} }});
-            RqNowPlaying.show(ctx, rqName);
+            }}
             r.put("ok", true);
             r.put("state", "started");
-            r.put("dur", rqDur);
+            r.put("path", "service");
         }} catch (Exception e) {{
             rqState = "error";
-            rqErr = "asset:" + e;
-            stopRqPlayer();
+            rqErr = "service:" + e;
             r.put("ok", false);
             r.put("error", String.valueOf(e));
         }}
@@ -2594,6 +2748,27 @@ public class RqAdhanPlugin extends Plugin {{
         JSObject r = new JSObject();
         Context ctx = getContext();
         try {{
+            /* إن كان الأذان يعمل من الخدمة (الأذان الحقيقي أو «تجربة») فحالته هي
+               المرجع، لا حالة مشغّل المعاينة القديم. */
+            if (!"idle".equals(AdhanService.state) || AdhanService.live != null) {{
+                r.put("state", AdhanService.state);
+                r.put("playing", AdhanService.isPlaying());
+                r.put("pos", AdhanService.pos());
+                r.put("dur", AdhanService.dur);
+                r.put("url", "service");
+                r.put("volSet", RqAdhan.prefs(ctx).getInt("volume", 100));
+                r.put("hasPlayer", AdhanService.live != null);
+                r.put("sdk", Build.VERSION.SDK_INT);
+                AudioManager am2 = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
+                if (am2 != null) {{
+                    r.put("stream", "ALARM");
+                    r.put("streamVol", am2.getStreamVolume(AudioManager.STREAM_ALARM));
+                    r.put("streamMax", am2.getStreamMaxVolume(AudioManager.STREAM_ALARM));
+                    r.put("ringer", am2.getRingerMode());
+                }}
+                call.resolve(r);
+                return;
+            }}
             r.put("state", rqState);
             r.put("err", rqErr);
             r.put("info", rqInfo);
@@ -2632,6 +2807,12 @@ public class RqAdhanPlugin extends Plugin {{
     @PluginMethod
     public void stopAudio(PluginCall call) {{
         stopRqPlayer();
+        try {{
+            Context c = getContext();
+            c.stopService(new Intent(c, AdhanService.class));
+            RqNowPlaying.hide(c);
+        }} catch (Exception e) {{ }}
+        if (!"completed".equals(AdhanService.state)) AdhanService.state = "stopped";
         call.resolve();
     }}
 

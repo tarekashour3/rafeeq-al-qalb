@@ -129,6 +129,9 @@ select.mini{width:auto;max-width:46%;min-height:40px;padding:6px 8px;font-size:.
     <div class="faint" style="margin:4px 0 8px">بيتسمّع بصوت مسجّل — والتطبيق مقفول كمان. نفس آلية «اقترب موعد الصلاة» اللي بتشتغل من غير ما تفتح التطبيق.</div>
     <label class="f">التكرار</label>
     <div class="chips" id="voiceEvery"></div>
+    <label class="f" style="margin-top:10px">مستوى صوت التذكير</label>
+    <div class="row"><span class="main"><b>الصوت</b><span class="faint" id="voiceVolTxt">100%</span></span></div>
+    <input type="range" id="voiceVol" min="20" max="100" step="10" value="100" style="width:100%;margin:4px 0 6px">
     <div class="chips" style="margin-top:8px">
       <button class="chip" id="voiceRandom">▶ استماع عشوائي</button>
       <button class="chip" id="voiceCustom">تخصيص الأذكار (١١)</button>
@@ -322,6 +325,22 @@ document.getElementById('voiceRandom').onclick=()=>{
  if(pool.length){var _v=pool[Math.floor(Math.random()*pool.length)];REM.speak(_v.t,_v.f||'')}
 };
 document.getElementById('voiceCustom').onclick=()=>document.getElementById('voiceList').classList.toggle('hidden');
+/* مستوى صوت التذكير الصوتي: مستقل تمامًا عن سلايدر صوت الأذان. */
+(function(){
+ const el=document.getElementById('voiceVol'), tx=document.getElementById('voiceVolTxt');
+ if(!el) return;
+ function show(v){ if(tx) tx.textContent=v+'%'; }
+ function push(v){
+  try{const P=(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.RqAdhan)||null;
+    if(P&&P.voiceVolume){P.voiceVolume({volume:v}).then(function(r){ if(r&&r.volume) show(r.volume); }).catch(function(){});}
+  }catch(e){}
+ }
+ let saved=100;
+ try{ saved=parseInt(localStorage.getItem('rq_voiceVol')||'100',10)||100; }catch(e){}
+ el.value=saved; show(saved); push(saved);
+ el.oninput=function(){ const v=parseInt(el.value,10)||100; show(v); try{localStorage.setItem('rq_voiceVol',String(v))}catch(e){} };
+ el.onchange=function(){ push(parseInt(el.value,10)||100); };
+})();
 document.getElementById('dhikrSw').onchange=e=>{const c=REM.cfg();c.dhikr.on=e.target.checked;REM.save(c);draw()};
 document.getElementById('dhikrTest').onclick=()=>REM.testNow('dhikr');
 document.getElementById('allBtn').onclick=()=>{const c=REM.cfg();c.dhikr.adhkar=(REM.dlist||[]).map(x=>x.id);REM.save(c);draw()};
