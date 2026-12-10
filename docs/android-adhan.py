@@ -4594,7 +4594,10 @@ public class RqReminders {{
             if (item != null) {{
                 RqAdhan.ensureChannel(c);
                 String body = item.optString("b", "");
-                if (body.indexOf("{{c}}") >= 0) body = body.replace("{{c}}", arNum(bumpTally(c, kind)));
+                /* عدّاد الورد اليومي يُحسب دائمًا (الصفحة تقرأه لتحدّث وردك)،
+                   لكنه لا يُعرض في نص الإشعار إلا إذا كان النص يطلبه صراحةً. */
+                int tallyN = bumpTally(c, kind);
+                if (body.indexOf("{{c}}") >= 0) body = body.replace("{{c}}", arNum(tallyN));
                 int slot = RqAdhan.REMIND_ID;
                 if ("ayah".equals(kind)) slot = RqAdhan.SLOT_AYAH;
                 else if ("memo".equals(kind)) slot = RqAdhan.SLOT_MEMO;
