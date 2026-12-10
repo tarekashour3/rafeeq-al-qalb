@@ -56,7 +56,7 @@ function smartPlan(c){
  if(!c.smart) return out;
  const now=Date.now();
  const base=new Date(); base.setHours(0,0,0,0);
- for(let d=0;d<7;d++){
+ for(let d=0;d<14;d++){
   const day=new Date(base.getTime()+d*86400000);
   let pt=null, ptOk=false;
   /* الأيام البيض: تنبيه مساء اليوم السابق لها (١٢ و١٣ و١٤ هجريًا) */
@@ -543,11 +543,13 @@ function tick(){
  const c=cfg();
  checkAdhan(); checkPostAdhan();
  if(!c.master||inQuiet()) return;
- if(!NATIVE){   /* في التطبيق يتولّاها منبّه النظام، فلا نكرّرها من الصفحة */
+ if(!NATIVE){   /* في التطبيق يتولّاها منبّه النظام، فلا نكرّرها من الصفحة.
+    «التذكير الصوتي» كان خارج الشرط، فكان ممكن يشتغل من الصفحة ومن المنبّه
+    مع بعض فيسمع الذكر مرتين. */
   if(c.dhikr.on&&due('dhikr',c.dhikr.every)) fireDhikr();
   if(c.ayah.on&&due('ayah',c.ayah.every)) fireAyah();
+  if(c.voice.on&&due('voice',c.voice.every)) fireVoice();
  }
- if(c.voice.on&&due('voice',c.voice.every)) fireVoice();
 }
 async function boot(){
  /* الأذكار صارت قائمة ثابتة داخل الكود (١١ ذكرًا) فلا تحتاج ملفًا ولا شبكة */

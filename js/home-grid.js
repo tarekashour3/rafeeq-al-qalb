@@ -8,7 +8,7 @@
     ['hadith.html', 'الأحاديث', 'scroll'],
     ['adhkar.html', 'الأذكار', 'beads'],
     ['mawsim.html', 'موسم الطاعة', 'lantern'],
-    ['listen.html', 'استماع القرآن', 'headphones'],
+    ['listen.html', 'استماع القرآن الكريم', 'headphones'],
     ['maktaba.html', 'المكتبة الإسلامية', 'library'],
     ['hifz.html', 'محفظ القرآن', 'mic'],
     ['radios.html', 'إذاعات القرآن', 'radio'],

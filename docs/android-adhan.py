@@ -4421,8 +4421,17 @@ public class RqReminders {{
         return PendingIntent.getBroadcast(c, 8100 + kindId(kind), i, flags);
     }}
 
+    /* لا نعيد ضبط العدّاد مع كل فتح للتطبيق: كانت كل فتحة (أو رجوع للشاشة)
+       تدفع الخطة من جديد فيبدأ الفاصل من الصفر، فمن يفتح التطبيق كثيرًا قد
+       لا يصله تذكير الذكر أبدًا. لو فيه منبّه قائم في المستقبل والفاصل لم
+       يتغيّر نتركه كما هو. */
     static void arm(Context c, String kind) {{
-        armIn(c, kind, every(c, kind));
+        int ev = every(c, kind);
+        long next = prefs(c).getLong("next_" + kind, 0L);
+        int armedEvery = prefs(c).getInt("every_" + kind, 0);
+        if (next > System.currentTimeMillis() + 60000L && armedEvery == ev) return;
+        prefs(c).edit().putInt("every_" + kind, ev).apply();
+        armIn(c, kind, ev);
     }}
 
     /* تأجيل قصير بدل دورة كاملة: إن جاء التذكير في نافذة الثلاث دقائق بعد
@@ -4451,7 +4460,7 @@ public class RqReminders {{
         prefs(c).edit().putLong("next_" + kind, at).apply();
     }}
 
-    static final int MAX_SMART = 80;
+    static final int MAX_SMART = 160;
 
     static int piFlags() {{
         int f = PendingIntent.FLAG_UPDATE_CURRENT;
@@ -4546,6 +4555,22 @@ public class RqReminders {{
     /* سلسلة ما بعد الأذان (بعد دقيقتين) وذكر ما بعد الصلاة (بعد عشرين):
        تُحسب من مواقيت الهاتف نفسها وتُسلَّح ثماني مرات لكل نوع، وتُعاد
        بعد كل إشعار، فتعمل والتطبيق مغلق ولو لم يُفتح أيامًا. */
+    /* مدة الإقامة لهذه الصلاة بالثواني: منبّه الإقامة نفسه مجدول على
+       الأذان + المدة، فنقيسها من المواقيت. لو الإقامة مطفّاة نرجع عشر دقائق. */
+    static int iqamaSeconds(JSONArray times, String k, long base) {{
+        try {{
+            for (int i = 0; i < times.length(); i++) {{
+                JSONObject o = times.optJSONObject(i);
+                if (o == null || !"iqama".equals(o.optString("ty", ""))) continue;
+                if (k == null || k.length() == 0 || !k.equals(o.optString("k", ""))) continue;
+                long d = (o.optLong("t") - base) / 1000L;
+                if (d > 0 && d < 3600) return (int) d;
+            }}
+        }} catch (Exception e) {{
+        }}
+        return 600;
+    }}
+
     static void armPrayerExtra(Context c) {{
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
@@ -4553,10 +4578,11 @@ public class RqReminders {{
         JSONArray times = RqAdhan.times(c);
         /* «دعاء بعد الأذان» بعد انتهاء الصوت نفسه، لا بعد رقم ثابت:
            نأخذ طول صوت المؤذن المختار ونضيف خمس ثوانٍ بعده. ولو الأذان
-           متوقف أو صامت نرجع لدقيقتين حتى لا يضيع التذكير. */
+           متوقف أو صامت نرجع لدقيقتين حتى لا يضيع التذكير.
+           و«أذكار بعد الصلاة» بعد الإقامة والصلاة، لا بعد عشرين دقيقة ثابتة:
+           كانت تصل في أثناء الصلاة لو الإقامة طويلة. */
         int played = RqAdhan.adhanPlaySeconds(c);
         int postSec = played > 0 ? played + 5 : 120;
-        int[] offs = new int[] {{ postSec, 20 * 60 }};
         String[] kinds = new String[] {{ "post", "after" }};
         for (int k = 0; k < kinds.length; k++) {{
             for (int i = 0; i < EXTRA_SPAN; i++) {{
@@ -4575,7 +4601,9 @@ public class RqReminders {{
                 if (o.optString("ty", "").length() > 0) continue;
                 long base = o.optLong("t");
                 if (base <= 0) continue;
-                long t = base + offs[k] * 1000L;
+                long t = "post".equals(kinds[k])
+                    ? base + postSec * 1000L
+                    : base + (iqamaSeconds(times, o.optString("k", ""), base) + 12 * 60) * 1000L;
                 if (t <= now + 5000L) continue;
                 Intent in = new Intent(c, ReminderAlarmReceiver.class);
                 in.setAction(ACT_EXTRA);
@@ -4608,7 +4636,7 @@ public class RqReminders {{
             RqAdhan.notifyReminder(c, "دعاء بعد الأذان", POST_DUA, RqAdhan.SLOT_POST, "بعد انتهاء الأذان",
                 "post", "🤲", "سنّة بعد الأذان", "dua.html");
         }} else {{
-            RqAdhan.notifyReminder(c, "أذكار بعد الصلاة", AFTER_BODY, RqAdhan.SLOT_AFTER, "بعد ٢٠ دقيقة من الأذان",
+            RqAdhan.notifyReminder(c, "أذكار بعد الصلاة", AFTER_BODY, RqAdhan.SLOT_AFTER, "بعد الإقامة والصلاة",
                 "after", "📿", "أذكار بعد الصلاة", "adhkar.html#after_prayer");
         }}
         armPrayerExtra(c);
@@ -4618,16 +4646,20 @@ public class RqReminders {{
         int n = 0;
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         for (String k : kinds()) {{
-            if (am != null) {{
-                try {{
-                    am.cancel(pi(c, k));
-                }} catch (Exception e) {{
+            if (!on(c, k)) {{
+                /* مطفّى: نلغي أي منبّه قائم. أما المفتوح فلا نلغيه قبل التسليح،
+                   وإلا صار «لا نعيد ضبط العدّاد» بلا منبّه أصلًا. */
+                if (am != null) {{
+                    try {{
+                        am.cancel(pi(c, k));
+                    }} catch (Exception e) {{
+                    }}
                 }}
+                prefs(c).edit().putLong("next_" + k, 0L).apply();
+                continue;
             }}
-            if (on(c, k)) {{
-                arm(c, k);
-                n++;
-            }}
+            arm(c, k);
+            n++;
         }}
         armSmart(c);
         armPrayerExtra(c);
