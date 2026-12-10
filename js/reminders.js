@@ -8,7 +8,7 @@ const DEFAULTS={
  quiet:{on:false,from:'23:00',to:'04:00'},
  dhikr:{on:true,every:60,adhkar:null},
  ayah:{on:true,every:60,method:'random'},
- voice:{on:false,every:30,adhkar:[1,2,3,4,5,6,7,8,9,10,11]},
+ voice:{on:false,every:15,adhkar:[1,2,3,4,5,6,7,8,9,10,11]},
  adhanx:{post:true,after:true},
  smart:{sabah:true,duha:true,masa:true,noom:true,qiyam:true,jumua:true,istijaba:true,siyam:true}
 };
@@ -133,6 +133,14 @@ function cfg(){
   if(raw.ayah) chk(raw.ayah,c.ayah,'every');
   if(raw.voice) chk(raw.voice,c.voice,'every');
   if(dirty) RQ.LS('reminders2',raw);
+ }catch(e){}
+})();
+/* التذكير الصوتي: الافتراضي ١٥ دقيقة بطلب طارق. ترقية مرة واحدة: من كان على ١٠ ينتقل إلى ١٥. */
+(function migrateVoice15(){
+ try{
+  const raw=RQ.LS('reminders2'); if(!raw||raw.voice15===1) return;
+  if(raw.voice&&raw.voice.every===10) raw.voice.every=15;
+  raw.voice15=1; RQ.LS('reminders2',raw);
  }catch(e){}
 })();
 /* ساعات الهدوء كانت مفتوحة افتراضيًا في النسخ الأولى. نغلقها مرة واحدة فقط،
@@ -512,7 +520,7 @@ function pushNative(){
              dhikr:{on:!!(master&&dOn),every:every,pool:dhikrPool(c)},
              ayah:ayahPart,
              memo:(master?memoPart:{on:false,every:1440,pool:[]}),
-             voice:{on:!!(master&&c.voice&&c.voice.on),every:(c.voice&&c.voice.every>0?c.voice.every:30),pool:voicePool(c)},
+             voice:{on:!!(master&&c.voice&&c.voice.on),every:(c.voice&&c.voice.every>0?c.voice.every:15),pool:voicePool(c)},
              smart:(master?smartPlan(cc):[]),
              quiet:quiet};
  try{

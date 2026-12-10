@@ -29,6 +29,7 @@ PERMS = [
     "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
     "android.permission.USE_FULL_SCREEN_INTENT",
     "android.permission.ACCESS_NOTIFICATION_POLICY",
+    "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
 ]
 
 APP_CHILDREN = """
@@ -3390,6 +3391,19 @@ public class RqAdhanPlugin extends Plugin {{
                 exact = am != null && am.canScheduleExactAlarms();
             }}
         }} catch (Exception e) {{ }}
+        /* USE_EXACT_ALARM يجعل canScheduleExactAlarms() صحيحة على ١٣+ حتى والمفتاح
+           مقفول في الإعدادات. نقرأ حالة المفتاح نفسه (SCHEDULE_EXACT_ALARM). */
+        boolean toggle = exact;
+        try {{
+            if (Build.VERSION.SDK_INT >= 31) {{
+                android.app.AppOpsManager ao = (android.app.AppOpsManager) c.getSystemService(Context.APP_OPS_SERVICE);
+                int mode = ao.checkOpNoThrow("android:schedule_exact_alarm", android.os.Process.myUid(), c.getPackageName());
+                if (mode == android.app.AppOpsManager.MODE_ALLOWED) toggle = true;
+                else if (mode == android.app.AppOpsManager.MODE_DEFAULT)
+                    toggle = c.checkSelfPermission("android.permission.SCHEDULE_EXACT_ALARM") == android.content.pm.PackageManager.PERMISSION_GRANTED;
+                else toggle = false;
+            }}
+        }} catch (Exception e) {{ }}
         boolean battery = true;
         try {{
             android.os.PowerManager pm = (android.os.PowerManager) c.getSystemService(Context.POWER_SERVICE);
@@ -3403,6 +3417,7 @@ public class RqAdhanPlugin extends Plugin {{
             }}
         }} catch (Exception e) {{ }}
         r.put("exact", exact);
+        r.put("exactToggle", toggle);
         r.put("battery", battery);
         r.put("notif", notif);
         r.put("sdk", Build.VERSION.SDK_INT);
@@ -3441,28 +3456,34 @@ public class RqAdhanPlugin extends Plugin {{
     public void openPerms(PluginCall call) {{
         String what = call.getString("what", "exact");
         Context c = getContext();
-        try {{
-            android.content.Intent i;
-            if ("battery".equals(what)) {{
-                i = new android.content.Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
-            }} else {{
-                i = new android.content.Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM);
-            }}
-            i.setData(android.net.Uri.parse("package:" + c.getPackageName()));
-            i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
-            c.startActivity(i);
-            call.resolve();
-        }} catch (Exception e) {{
+        String pkg = "package:" + c.getPackageName();
+        String[][] chain;
+        if ("battery".equals(what)) {{
+            chain = new String[][] {{
+                {{ android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pkg }},
+                {{ android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS, "" }},
+                {{ android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg }}
+            }};
+        }} else {{
+            chain = new String[][] {{
+                {{ android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, pkg }},
+                {{ android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg }}
+            }};
+        }}
+        for (int k = 0; k < chain.length; k++) {{
             try {{
-                android.content.Intent j = new android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-                j.setData(android.net.Uri.parse("package:" + c.getPackageName()));
-                j.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
-                c.startActivity(j);
-                call.resolve();
-            }} catch (Exception e2) {{
-                call.reject("no-settings");
+                android.content.Intent i = new android.content.Intent(chain[k][0]);
+                if (chain[k][1].length() > 0) i.setData(android.net.Uri.parse(chain[k][1]));
+                i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                c.startActivity(i);
+                JSObject r = new JSObject();
+                r.put("opened", chain[k][0]);
+                call.resolve(r);
+                return;
+            }} catch (Exception e) {{
             }}
         }}
+        call.reject("no-settings");
     }}
 
     @PluginMethod
@@ -4429,7 +4450,17 @@ public class RqReminders {{
         int ev = every(c, kind);
         long next = prefs(c).getLong("next_" + kind, 0L);
         int armedEvery = prefs(c).getInt("every_" + kind, 0);
-        if (next > System.currentTimeMillis() + 60000L && armedEvery == ev) return;
+        /* next_ وحده لا يكفي: النظام قد يمسح المنبّه (إيقاف إجباري، تقييد البطارية)
+           فيبقى next_ في المستقبل بلا منبّه. نتحقق أن المنبّه موجود فعلًا. */
+        boolean alive = false;
+        try {{
+            Intent ci = new Intent(c, ReminderAlarmReceiver.class);
+            ci.setAction("com.rafeeqalqalb.REMINDER");
+            ci.putExtra("kind", kind);
+            alive = PendingIntent.getBroadcast(c, 8100 + kindId(kind), ci,
+                PendingIntent.FLAG_NO_CREATE | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0)) != null;
+        }} catch (Exception e) {{ alive = false; }}
+        if (alive && next > System.currentTimeMillis() + 60000L && armedEvery == ev) return;
         prefs(c).edit().putInt("every_" + kind, ev).apply();
         armIn(c, kind, ev);
     }}

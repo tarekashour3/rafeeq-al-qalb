@@ -141,6 +141,7 @@ select.mini{width:auto;max-width:46%;min-height:40px;padding:6px 8px;font-size:.
       <div class="faint" style="margin:2px 0 6px">عشان التذكير الصوتي يوصل والتطبيق مقفول، محتاجين حاجتين من إعدادات الموبايل:</div>
       <div class="srow col"><span class="main"><b>المنبهات والتذكيرات الدقيقة</b><span class="faint" id="permExactTxt">—</span></span><button class="chip" id="permExactBtn">فتح الإعداد</button></div>
       <div class="srow col"><span class="main"><b>التشغيل في الخلفية (البطارية)</b><span class="faint" id="permBattTxt">—</span></span><button class="chip" id="permBattBtn">فتح الإعداد</button></div>
+      <div class="faint" id="permFail" style="color:#e5484d"></div>
     </div>
   </div>
 
@@ -442,13 +443,16 @@ window.addEventListener('rem:ready',()=>draw());
  function paint(){
   P.perms().then(function(r){
    if(!r) return;
-   if(exT) exT.textContent = r.exact ? 'مفعّلة ✓ — التذكير بيجي في وقته' : 'مقفولة — من غيرها التذكير بيتأخر أو مبيجيش';
-   if(btT) btT.textContent = r.battery ? 'التطبيق غير مقيّد ✓' : 'مقيّد — بعض الأجهزة بتوقفه في الخلفية';
+   const exOk = r.exact && r.exactToggle!==false;
+   if(exT){ exT.textContent = exOk ? 'مفعّلة ✓ — التذكير بيجي في وقته' : 'مقفولة ✗ — من غيرها التذكير مش بيجي والتطبيق مقفول. دوس «فتح الإعداد» وفعّل المفتاح';
+     exT.style.color = exOk ? '' : '#e5484d'; }
+   if(btT) btT.textContent = r.battery ? 'التطبيق غير مقيّد ✓' : 'مقيّد ✗ — الموبايل ممكن يوقف التذكيرات. دوس «فتح الإعداد» واختار «غير مقيّد» أو «السماح»'; btT.style.color = r.battery ? '' : '#e5484d';
   }).catch(function(){});
  }
  const eb=document.getElementById('permExactBtn'), bb=document.getElementById('permBattBtn');
- if(eb) eb.onclick=function(){ try{P.openPerms({what:'exact'})}catch(e){} };
- if(bb) bb.onclick=function(){ try{P.openPerms({what:'battery'})}catch(e){} };
+ const fail=function(){ const t=document.getElementById('permFail'); if(t) t.textContent='مقدرتش أفتح الشاشة دي. افتح: الإعدادات ← التطبيقات ← رفيق القلب ← البطارية / المنبهات'; };
+ if(eb) eb.onclick=function(){ try{P.openPerms({what:'exact'}).catch(fail)}catch(e){fail()} };
+ if(bb) bb.onclick=function(){ try{P.openPerms({what:'battery'}).catch(fail)}catch(e){fail()} };
  paint();
  window.addEventListener('focus',paint);
  document.addEventListener('visibilitychange',function(){ if(!document.hidden) paint(); });
