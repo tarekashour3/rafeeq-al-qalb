@@ -421,7 +421,13 @@ function deepHadith(){
   openRes(b,n,s);
   setTimeout(function(){var e=document.getElementById('h-'+n);if(!e)return;e.classList.add('rq-flash');setTimeout(function(){e.classList.remove('rq-flash')},2800)},900);
 }
-Promise.all([fetch('hadith-data.json.txt').then(r=>r.json()),fetch('data/muslim-map.json').then(r=>r.json()).catch(()=>null)]).then(([d,m])=>{DATA=d;MM=m;render();deepHadith()}).catch(e=>{
+/* فتح كتاب بعينه من «المكتبة الإسلامية»: hadith.html#bukhari أو #muslim أو #nawawi */
+function openHashBook(){
+  const h=(location.hash||'').replace('#','');
+  if(h!=='bukhari'&&h!=='muslim'&&h!=='nawawi')return;
+  view={tab:'lib',book:h,sec:null,hl:null};render();
+}
+Promise.all([fetch('hadith-data.json.txt').then(r=>r.json()),fetch('data/muslim-map.json').then(r=>r.json()).catch(()=>null)]).then(([d,m])=>{DATA=d;MM=m;render();deepHadith();openHashBook()}).catch(e=>{
   $('#app').innerHTML='<div class="empty">تعذر تحميل بيانات الحديث<br>تأكد من وجود hadith-data.json.txt بجوار الصفحة</div>';
 });
 </script>

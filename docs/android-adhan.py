@@ -1130,6 +1130,47 @@ public class RqAdhan {{
         return PendingIntent.getBroadcast(c, code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }}
 
+    /* كم ثانية يظل صوت الأذان المختار يعمل — نقرأه من الملف المدمج نفسه.
+       أطوال المؤذنين مختلفة (العفاسي ٢٤٢ ثانية، زهراني ١٣٢)، و«دعاء بعد الأذان»
+       كان يُسلَّح على دقيقتين ثابتتين من بداية الأذان فيصل وال صوت شغّال.
+       صفر يعني: الأذان متوقف أو صامت، فلا نعتمد على طوله. */
+    static int adhanPlaySeconds(Context c) {{
+        try {{
+            if (!prefs(c).getBoolean("enabled", false)) return 0;
+            if ("silent".equals(mode(c))) return 0;
+        }} catch (Exception e) {{
+            return 0;
+        }}
+        int dur = 0;
+        try {{
+            String url = prefs(c).getString("audioUrl", "");
+            String key = (url != null && url.startsWith("local:")) ? url.substring(6) : "alafasy1";
+            String asset = RqAdhanFiles.bundledAsset(key);
+            if (asset != null && asset.length() > 0) {{
+                android.content.res.AssetFileDescriptor fd = c.getAssets().openFd(asset);
+                android.media.MediaPlayer mp = new android.media.MediaPlayer();
+                try {{
+                    mp.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength());
+                    mp.prepare();
+                    dur = mp.getDuration() / 1000;
+                }} finally {{
+                    try {{ fd.close(); }} catch (Exception e2) {{ }}
+                    try {{ mp.release(); }} catch (Exception e3) {{ }}
+                }}
+            }}
+        }} catch (Exception e) {{
+            dur = 0;
+        }}
+        int lead = prefs(c).getInt("lead", 0) / 1000;
+        int played = dur > 0 ? dur - lead : 0;
+        int cut = prefs(c).getInt("cut", 0);
+        if (cut > 0) {{
+            int c2 = Math.max(1, cut - lead);
+            if (played == 0 || c2 < played) played = c2;
+        }}
+        return played < 30 ? 0 : played;
+    }}
+
     static void cancelAll(Context c) {{
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
@@ -4510,7 +4551,12 @@ public class RqReminders {{
         if (am == null) return;
         long now = System.currentTimeMillis();
         JSONArray times = RqAdhan.times(c);
-        int[] offs = new int[] {{ 2, 20 }};
+        /* «دعاء بعد الأذان» بعد انتهاء الصوت نفسه، لا بعد رقم ثابت:
+           نأخذ طول صوت المؤذن المختار ونضيف خمس ثوانٍ بعده. ولو الأذان
+           متوقف أو صامت نرجع لدقيقتين حتى لا يضيع التذكير. */
+        int played = RqAdhan.adhanPlaySeconds(c);
+        int postSec = played > 0 ? played + 5 : 120;
+        int[] offs = new int[] {{ postSec, 20 * 60 }};
         String[] kinds = new String[] {{ "post", "after" }};
         for (int k = 0; k < kinds.length; k++) {{
             for (int i = 0; i < EXTRA_SPAN; i++) {{
@@ -4524,9 +4570,12 @@ public class RqReminders {{
             for (int i = 0; i < times.length() && n < EXTRA_SPAN; i++) {{
                 JSONObject o = times.optJSONObject(i);
                 if (o == null) continue;
+                /* تنبيه «قبل الصلاة» و«الإقامة» ليس أذانًا: لو حسابنا منه
+                   لظهر «دعاء بعد الأذان» قبل الأذان وبعده بعشر دقائق */
+                if (o.optString("ty", "").length() > 0) continue;
                 long base = o.optLong("t");
                 if (base <= 0) continue;
-                long t = base + offs[k] * 60000L;
+                long t = base + offs[k] * 1000L;
                 if (t <= now + 5000L) continue;
                 Intent in = new Intent(c, ReminderAlarmReceiver.class);
                 in.setAction(ACT_EXTRA);
@@ -4556,7 +4605,7 @@ public class RqReminders {{
     static void fireExtra(Context c, String kind) {{
         RqAdhan.ensureChannel(c);
         if ("post".equals(kind)) {{
-            RqAdhan.notifyReminder(c, "دعاء بعد الأذان", POST_DUA, RqAdhan.SLOT_POST, "بعد دقيقتين من الأذان",
+            RqAdhan.notifyReminder(c, "دعاء بعد الأذان", POST_DUA, RqAdhan.SLOT_POST, "بعد انتهاء الأذان",
                 "post", "🤲", "سنّة بعد الأذان", "dua.html");
         }} else {{
             RqAdhan.notifyReminder(c, "أذكار بعد الصلاة", AFTER_BODY, RqAdhan.SLOT_AFTER, "بعد ٢٠ دقيقة من الأذان",

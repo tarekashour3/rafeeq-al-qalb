@@ -368,13 +368,22 @@ function fireAfterPrayer(){
  notify('أذكار بعد الصلاة','أذكار ما بعد الصلاة بانتظارك','بعد ٢٠ دقيقة من الأذان');
  feedback();
 }
+/* أطوال أصوات الأذان بالثواني (من ملفات المؤذنين نفسها). كان «دعاء بعد الأذان»
+   يُطلق على دقيقتين ثابتتين من بداية الأذان، فيوصل والإمام ما زال يؤذّن:
+   العفاسي ٢٤٢ ثانية. نأخذ طول المؤذن المختار + ٥ ثوانٍ بعده، وبحد أدنى دقيقتان
+   لو الأذان متوقف أو صامت. */
+const ADHAN_SEC={1024:236,1026:200,1027:203,1030:127,4003:246,4005:281,4035:184,
+  alafasy1:242,alafasy2:257,alafasy3:215,nafees:213,ozcan:237,tobar:264,zahrani:131};
+function postAdhanMs(){
+ try{const c=cfg()||{};const s=ADHAN_SEC[c.muezzin||'alafasy1']||0;return (s>0?s+5:120)*1000}catch(e){return 120000}
+}
 function checkPostAdhan(){
  /* في التطبيق سلسلة ما بعد الأذان وما بعد الصلاة تعمل من منبّهات النظام،
     فلا نكرّرها من الصفحة */
  try{ const P=nativePlugin(); if(P&&P.reminders) return; }catch(e){}
  const m=RQ.LS('postadhan'); if(!m||!m.at) return;
  const age=Date.now()-m.at; const x=cfg().adhanx||{post:true,after:true};
- if(!(m.sent&1)&&age>=2*60000&&x.post){m.sent|=1;RQ.LS('postadhan',m);firePostAdhan()}
+ if(!(m.sent&1)&&age>=postAdhanMs()&&x.post){m.sent|=1;RQ.LS('postadhan',m);firePostAdhan()}
  if(!(m.sent&2)&&age>=20*60000&&x.after){m.sent|=2;RQ.LS('postadhan',m);fireAfterPrayer()}
  if((m.sent&3)===3||age>45*60000)RQ.LS('postadhan',null);
 }

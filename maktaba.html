@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>رَفِيقُ الْقَلْبِ — المكتبة الإسلامية</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/mockup.css">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png">
+<link rel="stylesheet" href="css/audit-fixes.css">
+</head>
+<body>
+<div class="page">
+  <header class="topbar"></header>
+  <div class="faint" style="margin:10px 4px 0">فهرس يوصّلك للكتب اللي جوّه التطبيق. كل نص هنا مأخوذ من مصدره المذكور في صفحته.</div>
+  <div id="groups"></div>
+</div>
+<script src="js/back.js"></script>
+<script src="js/core.js"></script>
+<script src="js/reminders.js"></script>
+<script>
+RQ.chrome('maktaba.html','المكتبة الإسلامية','فهرس الكتب والمراجع داخل التطبيق');
+/* فهرس فقط: كل سطر يفتح صفحة موجودة بالفعل، ولا نص ديني جديد يُكتب هنا */
+const GROUPS=[
+ {t:'القرآن والتفسير', items:[
+   ['mushaf.html','المصحف كاملًا','٦٠٤ صفحات بترتيب المصحف، مع البحث والانتقال لأي سورة','book'],
+   ['mushaf.html','التفسير الميسر وتفسير الجلالين','اضغط على أي آية داخل المصحف لتقرأ تفسيرها','scroll']
+ ]},
+ {t:'الحديث الشريف', items:[
+   ['hadith.html#bukhari','صحيح البخاري','الجامع الصحيح — بترقيم محمد فؤاد عبد الباقي','scroll'],
+   ['hadith.html#muslim','صحيح مسلم','بترقيم محمد فؤاد عبد الباقي','scroll'],
+   ['hadith.html#nawawi','الأربعون النووية','بشرح ابن رجب الحنبلي','book']
+ ]},
+ {t:'القصص والسيرة', items:[
+   ['qisas.html','قصص الأنبياء','قصص الأنبياء عليهم السلام من مصادرها','story'],
+   ['seerah.html','السيرة النبوية','سيرة النبي ﷺ','flag']
+ ]},
+ {t:'الأذكار والدعاء', items:[
+   ['adhkar.html','الأذكار','أذكار الصباح والمساء وما بعد الصلاة','beads'],
+   ['dua.html','الدعاء','أدعية مأثورة بمواضعها','hands']
+ ]}
+];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+document.getElementById('groups').innerHTML=GROUPS.map(g=>
+  '<div class="sechead"><svg viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19a2 2 0 002 2h13"/></svg>'+esc(g.t)+'</div>'+
+  '<div class="card">'+g.items.map(([h,t,s,ic])=>
+    '<a class="row" href="'+h+'">'+
+      '<span class="ic" style="width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:var(--gold-faint);color:var(--gold);flex:0 0 auto"><svg viewBox="0 0 24 24" style="width:18px;height:18px">'+(RQ.I[ic]||'')+'</svg></span>'+
+      '<span class="main"><b>'+esc(t)+'</b><span class="faint">'+esc(s)+'</span></span>'+
+      '<span class="go">افتح</span>'+
+    '</a>').join('')+'</div>'
+).join('');
+</script>
+</body>
+</html>
