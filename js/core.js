@@ -334,6 +334,7 @@ const SECTIONS=[
   ['taqweem.html','التقويم','cal','#3b82f6'],
   ['send-wird.html','مشاركة الأجر','share','#f97316'],
   ['taaat.html','الإنجاز اليومي','ring','#22d3ee'],
+  ['mawsim.html','موسم الطاعة','lantern','#d97706'],
   ['kids.html','الطفل المسلم','smile','#a855f7'],
   ['mawarith.html','حاسبة المواريث','scale','#14b8a6'],
   ['zakat.html','الزكاة والصدقات','heart','#f59e0b'],

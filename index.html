@@ -32,6 +32,8 @@
 
   <div class="card faint center" id="hijri" style="padding:10px"></div>
 
+  <a class="acard" id="cardMawsim" href="mawsim.html" style="display:none"></a>
+
   <a class="acard" id="cardSmart" href="#"></a>
   <a class="acard" id="cardWird" href="mushaf.html"></a>
   <a class="acard" id="cardRing" href="taaat.html">
@@ -64,6 +66,7 @@
 <script src="js/back.js"></script>
 <script src="js/core.js"></script>
 <script src="js/home-grid.js"></script>
+<script src="js/mawsim.js"></script>
 <script src="js/reminders.js"></script>
 <script src="js/feed.js"></script>
 <script>
@@ -120,6 +123,8 @@ if(last&&last.surah){cw.href='mushaf.html#p'+last.page;
  document.getElementById('ringTxt').textContent='تقدمك في الورد والصلوات اليومية — '+AR(c)+' من '+AR(n)+' مكتمل';})();
 
 document.getElementById('grid').innerHTML=RQ.gridHtml();
+/* كارت موسم الطاعة: يظهر في الرئيسية وقت الموسم فقط (رجب ← شوال) */
+try{window.RQM&&RQM.mountHome(document.getElementById('cardMawsim'))}catch(e){}
 
 /* feed + daily hadith */
 async function rqFeedRender(){
