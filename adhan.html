@@ -416,8 +416,11 @@
   function defaults() {
     var per = {};
     PR.forEach(function (k) { per[k] = { on: true, style: "", muezzin: "", pre: "", iqama: "", adj: 0 }; });
-    return { enabled: true, muezzin: "alafasy1", style: "full", volume: 100, pre: false, preMin: 10,
-             iqama: false, iqamaMin: 10, method: "egypt", asr: "standard", dst: "auto", hijriAdj: 0,
+    /* «تنبيه قبل الصلاة» و«تنبيه الإقامة» مفتوحان افتراضيًا بطلب طارق:
+       من لا يريدهما يقفلهما من الشاشة نفسها. alertDef يعلّم أن هذا الافتراضي
+       طُبِّق مرة واحدة، حتى لا يُعاد فتح ما قفله المستخدم بنفسه. */
+    return { enabled: true, muezzin: "alafasy1", style: "full", volume: 100, pre: true, preMin: 10,
+             iqama: true, iqamaMin: 10, alertDef: 1, method: "egypt", asr: "standard", dst: "auto", hijriAdj: 0,
              muezzinName: "مشاري راشد العفاسي (١)", per: per };
   }
   var S = defaults();
@@ -432,6 +435,12 @@
         /* المؤذن «local» اتشال من القائمة (كان نفس ملف العفاسي (١) بالحرف)،
            فمن كان مختارًا عنده ننقله إلى العفاسي (١) بدل أن يبقى على مؤذن غير موجود. */
         if (S.muezzin === "local") { S.muezzin = "alafasy1"; S.muezzinName = "مشاري راشد العفاسي (١)"; }
+        /* ترقية مرة واحدة: من كان عنده الإعداد المحفوظ من قبل (وكان الافتراضي
+           القديم مقفولًا) يُفتح له التنبيهان الآن، وبعدها يبقى اختياره هو الحاكم. */
+        if (o.alertDef === undefined) {
+          S.pre = true; S.iqama = true; S.alertDef = 1;
+          try { localStorage.setItem("sakinaAdhanV2", JSON.stringify(S)); } catch (e2) {}
+        }
       }
     } catch (e) {}
   }
@@ -1075,10 +1084,25 @@
       document.querySelectorAll("details.prayer").forEach(function (d) { d.open = !!open[d.getAttribute("data-k")]; });
     }
   });
+  /* التجربة تشغّل السطرين اللذين يُنطقان فعلًا: «اقترب موعد الصلاة» ثم
+     «حان وقت الإقامة». بالتتابع لا معًا: كل نداء يفتح مشغّلًا جديدًا ولا يقفل
+     الذي قبله، فلو شُغّلا معًا تكلّم السطران فوق بعضهما. */
+  var testBusy = false;
   $("btnTestSpeak").addEventListener("click", function () {
-    var ok = speak("اقترب موعد صلاة العصر بعد " + S.preMin + " دقيقة", "audio/voice/pre-prayer.mp3");
-    setStatus(ok ? "تم تشغيل التجربة — إن لم تسمع صوتًا فارفع صوت الوسائط في الهاتف."
-                 : "هذا المتصفح لا يدعم النطق الصوتي.");
+    if (testBusy) return;
+    var ok1 = speak("اقترب موعد صلاة العصر بعد " + S.preMin + " دقيقة", "audio/voice/pre-prayer.mp3");
+    if (!ok1) { setStatus("هذا المتصفح لا يدعم النطق الصوتي."); return; }
+    testBusy = true;
+    $("btnTestSpeak").textContent = "▶ يعمل…";
+    setStatus("التجربة: سطر «اقترب موعد الصلاة» ثم سطر «حان وقت الإقامة»…");
+    setTimeout(function () {
+      speak("حان وقت إقامة صلاة العصر", "audio/voice/iqama-mid.mp3");
+    }, 6900);
+    setTimeout(function () {
+      testBusy = false;
+      $("btnTestSpeak").textContent = "▶ تجربة";
+      setStatus("خلصت التجربة — اتنطق السطرين: «اقترب موعد الصلاة» و«حان وقت الإقامة». إن لم تسمع صوتًا فارفع صوت الوسائط في الهاتف.");
+    }, 16000);
   });
   $("btnReset").addEventListener("click", function () {
     if (!confirm("إعادة كل إعدادات الأذان للوضع الافتراضي؟")) return;

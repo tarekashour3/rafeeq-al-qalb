@@ -260,7 +260,7 @@ public class RqAdhan {{
     static final int TIMES_ID = 7490;
     static final int NOTIF_ID = 7401;
     static final int REMIND_ID = 7402;
-    static final int MAX_ALARMS = 24;
+    static final int MAX_ALARMS = 40;
     static final int C_GOLD = 0xFFC8A24A;
     static final int C_GREEN = 0xFF5CC46F;
     static final int C_SUN = 0xFFE8B04B;
@@ -553,7 +553,9 @@ public class RqAdhan {{
                     try {{ p.release(); }} catch (Exception e) {{ }}
                 }}
             }});
-            float v = Math.max(0f, Math.min(1f, prefs(c).getInt("volume", 100) / 100f));
+            /* مستوى صوت التذكير الصوتي، لا صوت الأذان: كان التنبيهان يورثان
+               سلايدر الأذان، فمن خفّض الأذان خفّ معه التنبيه بلا سبب ظاهر. */
+            float v = Math.max(0f, Math.min(1f, prefs(c).getInt("voiceVol", 100) / 100f));
             mp.setVolume(v, v);
             mp.prepare();
             mp.start();
