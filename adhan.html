@@ -384,20 +384,20 @@
   var BASE = "https://cdn.aladhan.com/audio/adhans/";
 
   // Verified sources only: AlAdhan.com (Islamic Network) and islamweb.net audio. stop = approx. end of the opening takbeers (seconds).
+  // lead = seconds of near-silence at the very start of the file, skipped so the takbir is heard at once.
   var MUEZZINS = [
-    { id: "local", name: "أذان محفوظ في التطبيق", file: "audio/adhan-default.mp3", local: true, sub: "يعمل دون إنترنت — العفاسي", stop: 21, lead: 0, bundled: true },
     { id: "alafasy1", name: "مشاري راشد العفاسي (١)", file: "audio/adhans/alafasy1.mp3", local: true, bundled: true, stop: 21, lead: 5.0 },
-    { id: "alafasy2", name: "مشاري راشد العفاسي (٢)", file: "audio/adhans/alafasy2.mp3", local: true, bundled: true, stop: 19.6 },
-    { id: "alafasy3", name: "مشاري راشد العفاسي (دبي)", file: "audio/adhans/alafasy3.mp3", local: true, bundled: true, stop: 22.5 },
+    { id: "alafasy2", name: "مشاري راشد العفاسي (٢)", file: "audio/adhans/alafasy2.mp3", local: true, bundled: true, stop: 19.6, lead: 1.0 },
+    { id: "alafasy3", name: "مشاري راشد العفاسي (دبي)", file: "audio/adhans/alafasy3.mp3", local: true, bundled: true, stop: 22.5, lead: 0.5 },
     { id: "zahrani", name: "منصور الزهراني", file: "audio/adhans/zahrani.mp3", local: true, bundled: true, stop: 20 },
-    { id: "nafees", name: "أحمد النفيس", file: "audio/adhans/nafees.mp3", local: true, bundled: true, stop: 26 },
-    { id: "ozcan", name: "الحافظ مصطفى أوزجان (تركيا)", file: "audio/adhans/ozcan.mp3", local: true, bundled: true, stop: 20.4 },
-    { id: "abdulbasit", name: "أذان القاهرة — عبد الباسط عبد الصمد", file: "https://dl2.islamweb.net/Audio3/Adan/1026.mp3?download=1", stop: 10.3, bundled: true },
+    { id: "nafees", name: "أحمد النفيس", file: "audio/adhans/nafees.mp3", local: true, bundled: true, stop: 26, lead: 8.9 },
+    { id: "ozcan", name: "الحافظ مصطفى أوزجان (تركيا)", file: "audio/adhans/ozcan.mp3", local: true, bundled: true, stop: 20.4, lead: 0.4 },
+    { id: "abdulbasit", name: "أذان القاهرة — عبد الباسط عبد الصمد", file: "https://dl2.islamweb.net/Audio3/Adan/1026.mp3?download=1", stop: 10.3, bundled: true, lead: 0.7 },
     { id: "makkah", name: "أذان الحرم المكي — علي بن أحمد ملا", file: "https://dl2.islamweb.net/Audio3/Adan/4003.mp3?download=1", stop: 11.6, bundled: true },
-    { id: "madinah", name: "أذان المسجد النبوي — عصام البخاري", file: "https://dl2.islamweb.net/Audio3/Adan/4005.mp3?download=1", stop: 15, bundled: true },
-    { id: "shuaisha", name: "أذان القاهرة — أبو العينين شعيشع", file: "https://dl2.islamweb.net/Audio3/Adan/1024.mp3?download=1", stop: 20.4, bundled: true },
+    { id: "madinah", name: "أذان المسجد النبوي — عصام البخاري", file: "https://dl2.islamweb.net/Audio3/Adan/4005.mp3?download=1", stop: 15, bundled: true, lead: 0.4 },
+    { id: "shuaisha", name: "أذان القاهرة — أبو العينين شعيشع", file: "https://dl2.islamweb.net/Audio3/Adan/1024.mp3?download=1", stop: 20.4, bundled: true, lead: 0.75 },
     { id: "refaat", name: "أذان القاهرة — محمد رفعت", file: "https://dl2.islamweb.net/Audio3/Adan/1027.mp3?download=1", stop: 9.6, bundled: true },
-    { id: "husary", name: "أذان القاهرة — محمود خليل الحصري", file: "https://dl2.islamweb.net/Audio3/Adan/1030.mp3?download=1", stop: 12.1, bundled: true },
+    { id: "husary", name: "أذان القاهرة — محمود خليل الحصري", file: "https://dl2.islamweb.net/Audio3/Adan/1030.mp3?download=1", stop: 12.1, bundled: true, lead: 0.7 },
     { id: "ismail", name: "أذان مصر — مصطفى إسماعيل", file: "https://dl2.islamweb.net/Audio3/Adan/4035.mp3?download=1", stop: 20, bundled: true },
     { id: "tobar", name: "أذان القاهرة — نصر الدين طوبار", file: "audio/adhans/tobar.mp3", local: true, bundled: true, stop: 20 }
   ];
@@ -416,9 +416,9 @@
   function defaults() {
     var per = {};
     PR.forEach(function (k) { per[k] = { on: true, style: "", muezzin: "", pre: "", iqama: "", adj: 0 }; });
-    return { enabled: true, muezzin: "local", style: "full", volume: 100, pre: false, preMin: 10,
+    return { enabled: true, muezzin: "alafasy1", style: "full", volume: 100, pre: false, preMin: 10,
              iqama: false, iqamaMin: 10, method: "egypt", asr: "standard", dst: "auto", hijriAdj: 0,
-             muezzinName: "أذان محفوظ في التطبيق", per: per };
+             muezzinName: "مشاري راشد العفاسي (١)", per: per };
   }
   var S = defaults();
   function load() {
@@ -429,6 +429,9 @@
         Object.keys(d).forEach(function (k) { if (k !== "per" && o[k] !== undefined) d[k] = o[k]; });
         PR.forEach(function (k) { if (o.per && o.per[k]) Object.keys(d.per[k]).forEach(function (f) { if (o.per[k][f] !== undefined) d.per[k][f] = o.per[k][f]; }); });
         S = d;
+        /* المؤذن «local» اتشال من القائمة (كان نفس ملف العفاسي (١) بالحرف)،
+           فمن كان مختارًا عنده ننقله إلى العفاسي (١) بدل أن يبقى على مؤذن غير موجود. */
+        if (S.muezzin === "local") { S.muezzin = "alafasy1"; S.muezzinName = "مشاري راشد العفاسي (١)"; }
       }
     } catch (e) {}
   }
@@ -612,7 +615,7 @@
     if (localKey && window.rqPlayAsset) {
       try { audio.pause(); } catch (e) {}
       stopAt = 0;
-      if (window.rqPlayAsset(S.volume, localKey, mz.name)) {
+      if (window.rqPlayAsset(S.volume, localKey, mz.name, mz.lead || 0)) {
         playing = true; playingId = id; nativeAudio = true;
         renderMuezzins();
         setStatus("يُشغّل الأذان المحفوظ على الجهاز — «" + mz.name + "» يعمل دون إنترنت.");
@@ -678,9 +681,9 @@
       if (!loading || loadingId !== id) return;
       loadTimer = null; loading = false; loadingId = null;
       try { audio.pause(); } catch (e3) {}
-      if (id !== "local") {
+      if (id !== "alafasy1") {
         setStatus("صوت «" + mz.name + "» لم يبدأ خلال " + (LOAD_MS / 1000) + " ثوانٍ — نشغّل الأذان المحفوظ داخل التطبيق.");
-        playMuezzin("local", style, label);
+        playMuezzin("alafasy1", style, label);
       } else {
         renderMuezzins();
         setStatus("تعذّر تشغيل الصوت. تأكد من الاتصال ثم أعد المحاولة.");

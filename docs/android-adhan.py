@@ -1977,16 +1977,19 @@ public class AdhanService extends Service {{
                         p.start();
                         state = "started";
                         try {{ dur = p.getDuration(); }} catch (Exception e) {{ }}
-                        /* تكبيرات فقط: نوقف الأذان بعد نهاية التكبيرات */
-                        final int cut = cutSec >= 0 ? cutSec
+                        /* تكبيرات فقط: نوقف الأذان بعد نهاية التكبيرات.
+                           الأرقام محسوبة من أول الملف، فنطرح الصمت الذي تخطّيناه. */
+                        int cut = cutSec >= 0 ? cutSec
                             : RqAdhan.prefs(AdhanService.this).getInt("cut", 0);
-                        if (cut > 0) {{
+                        if (cut > 0 && leadMs > 0) cut = Math.max(1, cut - (leadMs / 1000));
+                        final int cutFinal = cut;
+                        if (cutFinal > 0) {{
                             new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {{
                                 public void run() {{
                                     try {{ if (player != null) player.stop(); }} catch (Exception e) {{ }}
                                     stopSelf();
                                 }}
-                            }}, cut * 1000L);
+                            }}, cutFinal * 1000L);
                         }}
                         RqFlip.start(AdhanService.this, new Runnable() {{ public void run() {{
                             try {{ if (player != null) player.stop(); }} catch (Exception e) {{ }}
@@ -2518,10 +2521,14 @@ public class RqAdhanPlugin extends Plugin {{
                مسار المنبّه + الملف من داخل الـAPK)، فاللي يُجرَّب هو اللي يُسمع
                في الميعاد. كانت مسارًا آخر على مسار الوسائط، فكان الصوت مختلفًا. */
             Intent svc = new Intent(ctx, AdhanService.class);
+            Double leadSec = call.getDouble("lead", 0.0);
+            int leadMs = (int) Math.round((leadSec == null ? 0.0 : leadSec) * 1000.0);
             svc.putExtra("n", rqName);
             svc.putExtra("mz", key);
             svc.putExtra("volume", rqVol);
-            svc.putExtra("lead", 0);
+            /* تخطّي الصمت في أول الملف: ملف العفاسي (١) بيبدأ بـ٥ ثواني صامتة،
+               ودي كانت سبب «الأذان بيتأخر» قبل ما ينطق. */
+            svc.putExtra("lead", leadMs);
             svc.putExtra("cut", 0);
             svc.putExtra("stop", 0);
             /* الحالة تُضبط قبل تشغيل الخدمة حتى لا يقرأها المراقب «idle» فيظنها انتهت */

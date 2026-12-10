@@ -37,8 +37,9 @@
     husary: ISLAMWEB + "1030.mp3?download=1",
     ismail: ISLAMWEB + "4035.mp3?download=1"
   };
-  /* ثواني صامتة في أول الملف تُتخطّى قبل التشغيل */
-  var LEAD = { alafasy1: 5.0 };
+  /* ثواني صامتة في أول الملف تُتخطّى قبل التشغيل (مقيسة على كل ملف) */
+  var LEAD = { alafasy1: 5.0, alafasy2: 1.0, alafasy3: 0.5, nafees: 8.9, ozcan: 0.4,
+    abdulbasit: 0.7, madinah: 0.4, shuaisha: 0.75, husary: 0.7 };
   /* نهاية التكبيرات الافتتاحية لكل مؤذن (ثوانٍ) — يستخدمها تثويب الفجر */
   var STOP = { local: 21, alafasy1: 21, alafasy2: 20, alafasy3: 23, zahrani: 20, nafees: 26,
     ozcan: 20, abdulbasit: 10, makkah: 12, madinah: 15, shuaisha: 20, refaat: 10, husary: 12, ismail: 20, tobar: 20 };
@@ -101,7 +102,7 @@
     var enabled = alertsOn() && c.enabled !== false;
     /* حتى نجد مضيفًا يجيب من شبكة المستخدم، المنبّه يعمل دائمًا من الملف
        المدمج: لا رابط، فلا انتظار ولا صمت. */
-    var url = "local:" + (c.muezzin || "local");
+    var url = "local:" + (c.muezzin || "alafasy1");
     try {
       var list = times();
       /* لا نكتب فوق المواقيت المحفوظة بمصفوفة فارغة: أي خلل لحظي في الحساب
@@ -241,12 +242,14 @@
   };
   /* تشغيل الأذان المحفوظ على الجهاز (مدمج أو مُنزَّل): لا شبكة ولا انتظار.
      key = معرّف المؤذن؛ بدونه يُشغَّل الأذان المدمج الافتراضي. */
-  window.rqPlayAsset = function (volume, key, name) {
+  window.rqPlayAsset = function (volume, key, name, lead) {
     try {
       if (!P || !P.playAsset) return false;
       var args = { volume: Math.round(volume || 100) };
       if (key) args.key = String(key);
       if (name) args.name = String(name);
+      /* تخطّي الصمت في أول الملف: بدونه يُسمع ٥ ثواني صامتة قبل التكبيرة */
+      args.lead = Number(lead || 0);
       window.__rqLastPlay = { url: "local:" + (key || "adhan-default"), volume: args.volume, at: Date.now(), result: null };
       P.playAsset(args).then(function (r) {
         window.__rqLastPlay.result = r || null;
