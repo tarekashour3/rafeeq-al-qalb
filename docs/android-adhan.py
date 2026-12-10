@@ -3458,7 +3458,11 @@ public class RqAdhanPlugin extends Plugin {{
         Context c = getContext();
         String pkg = "package:" + c.getPackageName();
         String[][] chain;
-        if ("battery".equals(what)) {{
+        if ("appinfo".equals(what)) {{
+            chain = new String[][] {{
+                {{ android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg }}
+            }};
+        }} else if ("battery".equals(what)) {{
             chain = new String[][] {{
                 {{ android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pkg }},
                 {{ android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS, "" }},
