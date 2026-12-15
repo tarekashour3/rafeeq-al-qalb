@@ -172,10 +172,21 @@ function masterSet(v){
  return on;
 }
 let DLIST=null, Q=null, rot={dhikr:-1,voice:-1};
+/* اختيار المستخدم من القائمة: مصفوفة فارغة = ألغى الكل بقصد، فلا نذكّره بشيء.
+   ومصفوفة قديمة لا تطابق أرقام الأذكار الحالية = نرجع للكل بدل الصمت التام. */
+function chosen(sel){
+ const all=DLIST?DLIST.map(x=>x.id):[];
+ const explicit=Array.isArray(sel);
+ const ids=explicit?sel:all;
+ const pool=(DLIST||[]).filter(x=>ids.includes(x.id));
+ if(pool.length) return pool;
+ if(explicit&&ids.length===0) return [];      /* إلغاء الكل: لا شيء */
+ return (DLIST||[]).slice();                  /* أرقام قديمة: الكل */
+}
 /* صفحة الإعدادات لا تحمّل core.js، فلا يوجد RQ. بدائل آمنة حتى تُبنى الخطة وتُدفع. */
-function AR(n){ try{ if(window.RQ&&RQ.AR) return AR(n); }catch(e){}
+function AR(n){ try{ if(window.RQ&&RQ.AR) return window.RQ.AR(n); }catch(e){}
  var d='٠١٢٣٤٥٦٧٨٩'; return String(n).replace(/[0-9]/g,function(c){return d[+c]}); }
-function PN(s){ try{ if(window.RQ&&RQ.plainName) return PN(s); }catch(e){}
+function PN(s){ try{ if(window.RQ&&RQ.plainName) return window.RQ.plainName(s); }catch(e){}
  return String(s||'').replace(/^سُورَةُ\s*/,''); }
 function LS(k,v){ try{ if(window.RQ&&RQ.LS) return RQ.LS(k,v); }catch(e){}
  try{ if(v===undefined){ var r=localStorage.getItem(k); return r?JSON.parse(r):null; }
@@ -283,9 +294,9 @@ function fireDhikr(manual){
  const c=cfg();
  if(!c.master||!c.dhikr.on||!DLIST){ if(manual){const w=whyOff('dhikr'); if(w) toast('<b style="color:var(--gold)">لم يصل التذكير</b><br>'+w,'')} return; }
  if(!manual&&gapBusy()) return;
- const ids=c.dhikr.adhkar||DLIST.map(x=>x.id);
- /* اختيار قديم من القائمة السابقة قد لا يطابق الجديدة: نرجع للقائمة كلها بدل الصمت */
- let pool=DLIST.filter(x=>ids.includes(x.id)); if(!pool.length) pool=DLIST.slice();
+ const pool=chosen(c.dhikr.adhkar);
+ /* «إلغاء الكل» يعني لا تذكير، لا «ذكّره بكل الأذكار» */
+ if(!pool.length){ if(manual) toast('<b style="color:var(--gold)">لم يصل التذكير</b><br>كل الأذكار ملغاة في القائمة — فعّل ذكرًا واحدًا على الأقل',''); return; }
  rot.dhikr=(rot.dhikr+1)%pool.length;
  const d=pool[rot.dhikr], txt=d.t.replace(/<[^>]+>/g,'');
  RQ.taaatBump('dhikr_reminders');
@@ -324,7 +335,7 @@ function fireAyah(manual){
 function fireVoice(){
  const c=cfg(); if(!c.master||!c.voice.on||!DLIST) return;
  if(gapBusy()) return;
- let pool=DLIST.filter(x=>c.voice.adhkar.includes(x.id)); if(!pool.length) pool=DLIST.slice();
+ const pool=chosen(c.voice.adhkar); if(!pool.length) return;
  rot.voice=(rot.voice+1)%pool.length;
  speak(pool[rot.voice].t, pool[rot.voice].f || "");
 }
@@ -380,10 +391,20 @@ function fireAfterPrayer(){
    يُطلق على دقيقتين ثابتتين من بداية الأذان، فيوصل والإمام ما زال يؤذّن:
    العفاسي ٢٤٢ ثانية. نأخذ طول المؤذن المختار + ٥ ثوانٍ بعده، وبحد أدنى دقيقتان
    لو الأذان متوقف أو صامت. */
+/* المدد مقيسة من ملفات المؤذنين نفسها (ffprobe). المفاتيح الرقمية أسماء الملفات القديمة،
+   وأسماء المؤذنين في القائمة الحالية مربوطة بملفها: عبد الباسط 1026، مكة 4003، المدينة 4005،
+   شعيشع 1024، رفعت 1027، الحصري 1030، إسماعيل 4035. */
 const ADHAN_SEC={1024:236,1026:200,1027:203,1030:127,4003:246,4005:281,4035:184,
-  alafasy1:242,alafasy2:257,alafasy3:215,nafees:213,ozcan:237,tobar:264,zahrani:131};
+  alafasy1:242,alafasy2:257,alafasy3:215,nafees:213,ozcan:237,tobar:264,zahrani:131,
+  abdulbasit:200,makkah:246,madinah:281,shuaisha:236,refaat:203,husary:127,ismail:184};
 function postAdhanMs(){
- try{const c=cfg()||{};const s=ADHAN_SEC[c.muezzin||'alafasy1']||0;return (s>0?s+5:120)*1000}catch(e){return 120000}
+ /* المؤذن المختار محفوظ في إعدادات الأذان (sakinaAdhanV2) لا في إعدادات التذكير،
+    فكان الدعاء ينتظر طول أذان العفاسي دائمًا مهما اخترت مؤذنًا أقصر أو أطول. */
+ try{
+  const c=cfg()||{}; let key=c.muezzin||'';
+  if(!key){ try{ key=(JSON.parse(localStorage.getItem('sakinaAdhanV2')||'{}')||{}).muezzin||''; }catch(e){} }
+  const s=ADHAN_SEC[key||'alafasy1']||0; return (s>0?s+5:120)*1000;
+ }catch(e){ return 120000 }
 }
 function checkPostAdhan(){
  /* في التطبيق سلسلة ما بعد الأذان وما بعد الصلاة تعمل من منبّهات النظام،
@@ -408,8 +429,7 @@ function nativePlugin(){
 }
 function dhikrPool(c){
  if(!DLIST) return [];
- const ids=c.dhikr.adhkar||DLIST.map(x=>x.id);
- let pool=DLIST.filter(x=>ids.includes(x.id)); if(!pool.length) pool=DLIST.slice();
+ const pool=chosen(c.dhikr.adhkar);
  return pool.map(d=>({
   t:'ذِكرٌ وَتَسْبِيح',
   /* الإشعار يعرض الذكر نفسه فقط، بلا سطر «كل كذا دقيقة» */
@@ -424,8 +444,7 @@ function dhikrPool(c){
 function voicePool(c){
  if(!DLIST) return [];
  const vc=c.voice||{};
- const ids=vc.adhkar||DLIST.map(x=>x.id);
- let pool=DLIST.filter(x=>ids.includes(x.id)); if(!pool.length) pool=DLIST.slice();
+ const pool=chosen(vc.adhkar);
  return pool.map(d=>({
   t:'ذِكرٌ مَسموع',
   s:'',
@@ -497,7 +516,10 @@ function pushNative(){
  const c=safeCfg();
  /* مخزن واحد ومفتاح رئيسي واحد: لا شيء يُقرأ من مكان آخر */
  const master = !!c.master;
+ /* فاصل كل عائلة من إعدادها هي: «اقرأ ولو آية» كان يأخذ فاصل «ذكر على الشاشة»،
+    فيبقى ضبطه (٥ دقائق مثلًا) بلا أثر داخل التطبيق. */
  const every = (c.dhikr && c.dhikr.every>0) ? c.dhikr.every : 60;
+ const ayahEvery = (c.ayah && c.ayah.every>0) ? c.ayah.every : 60;
  const dOn = !!(c.dhikr && c.dhikr.on);
  const aOn = !!(c.ayah && c.ayah.on);
  const quiet = c.quiet;
@@ -507,7 +529,7 @@ function pushNative(){
  const x=c.adhanx||{post:true,after:true};
  const post = x.post!==false;
  const after = x.after!==false;
- let ayahPart={on:!!(master&&aOn),every:every,pool:ayahPool(c,40)};
+ let ayahPart={on:!!(master&&aOn),every:ayahEvery,pool:ayahPool(c,40)};
  if(!ayahPart.pool.length){
   /* quran.json لم يصل بعد: لا نرسل خطة بمخزون آيات فارغ فتلغي منبّهات الآية */
   try{ const prev=JSON.parse(localStorage.getItem("rq_planPrev")||"null");
@@ -516,11 +538,14 @@ function pushNative(){
  const prevPlan=(function(){ try{ return JSON.parse(localStorage.getItem("rq_planPrev")||"null"); }catch(e){ return null; } })();
  let memoPart={on:!!m.on,every:m.every||1440,pool:[{t:'المذكرة',s:'',e:'📝',d:'مذكرة اليوم',pg:'mizkira.html',b:'افتح المذكرة'}]};
  if(window.__rqPlanOnly && prevPlan && prevPlan.memo) memoPart=prevPlan.memo;
+ const dPool=dhikrPool(c), vPool=voicePool(c);
  const plan={extra:{post:post,after:after},
-             dhikr:{on:!!(master&&dOn),every:every,pool:dhikrPool(c)},
+             /* مخزون فاضٍ = المستخدم ألغى الكل، فنُطفئ العائلة بدل ما المنبّه
+                يعرض ذكرًا عامًا من عنده */
+             dhikr:{on:!!(master&&dOn&&dPool.length),every:every,pool:dPool},
              ayah:ayahPart,
              memo:(master?memoPart:{on:false,every:1440,pool:[]}),
-             voice:{on:!!(master&&c.voice&&c.voice.on),every:(c.voice&&c.voice.every>0?c.voice.every:15),pool:voicePool(c)},
+             voice:{on:!!(master&&c.voice&&c.voice.on&&vPool.length),every:(c.voice&&c.voice.every>0?c.voice.every:15),pool:vPool},
              smart:(master?smartPlan(cc):[]),
              quiet:quiet};
  try{

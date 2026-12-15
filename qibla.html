@@ -51,6 +51,9 @@
 <script src="js/back.js"></script>
 <script src="js/core.js"></script>
 <script src="js/reminders.js"></script>
+<!-- جسر أندرويد: يوفّر rqLoc (موقع بإذن أندرويد) وrqPushAdhan (إعادة جدولة المواقيت).
+     reminders.js يبقى محمّلًا حتى لا تتوقف تذكيرات الصفحة. -->
+<script src="js/native-adhan.js"></script>
 <script>
 RQ.chrome('sections.html','القبلة','');
 document.getElementById('kaabaG').innerHTML='<svg viewBox="0 0 24 24" width="24" height="24">'+RQ.I.kaaba+'</svg>';
@@ -140,10 +143,29 @@ compBtn.onclick=async function(){
  webStart();
 };
 document.getElementById('gpsBtn').onclick=function(){
- if(!navigator.geolocation){document.getElementById('locNote').textContent='المتصفح لا يدعم تحديد الموقع';return}
  document.getElementById('locNote').textContent='جارٍ تحديد موقعك…';
- navigator.geolocation.getCurrentPosition(function(p){RQ.LS('loc',{lat:p.coords.latitude,lon:p.coords.longitude,city:'موقعي الحالي'});bearing=RQ.qiblaBearing();draw()},
-  function(){document.getElementById('locNote').textContent='لم يُسمح بتحديد الموقع. نستخدم القاهرة، ويمكنك تغيير الموقع من الإعدادات.'},{timeout:10000});
+ /* الجسر الأصلي يطلب الإذن بطريقة أندرويد ويُرجع سببًا واضحًا، ثم المتصفح */
+ function done(lat,lon){
+  RQ.LS('loc',{lat:lat,lon:lon,city:'موقعي الحالي'});
+  try{localStorage.setItem('sakinaLoc',JSON.stringify({lat:lat,lon:lon}))}catch(e){}
+  bearing=RQ.qiblaBearing();draw();
+  /* تغيير الموقع هنا كان يترك مواقيت الأذان المجدولة على المدينة القديمة
+     حتى تُفتح صفحة أخرى، فنعيد ضبطها الآن */
+  try{ if(window.rqPushAdhan) window.rqPushAdhan(); }catch(e){}
+ }
+ function fail(){document.getElementById('locNote').textContent='لم يُسمح بتحديد الموقع. نستخدم القاهرة، ويمكنك تغيير الموقع من الإعدادات.'}
+ function ask(){
+  if(!navigator.geolocation){document.getElementById('locNote').textContent='المتصفح لا يدعم تحديد الموقع';return}
+  navigator.geolocation.getCurrentPosition(function(p){done(p.coords.latitude,p.coords.longitude)},fail,{timeout:10000});
+ }
+ if(window.rqLoc){
+  window.rqLoc().then(function(r){
+   if(r&&r.ok&&typeof r.lat==='number')return done(r.lat,r.lon);
+   ask();
+  }).catch(ask);
+  return;
+ }
+ ask();
 };
 document.addEventListener('visibilitychange',function(){
  const P=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.RqAdhan;

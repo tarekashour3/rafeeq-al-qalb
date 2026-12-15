@@ -156,7 +156,7 @@ select.mini{width:auto;max-width:46%;min-height:40px;padding:6px 8px;font-size:.
 
   <div class="section-kicker">التذكيرات النصية بالأذكار</div>
   <div class="card" id="remindersCard">
-    <div class="row"><span class="main"><b>ذِكر على الشاشة</b><span class="faint">إشعار مصغّر بذكر من قائمة الـ ٢٥ (والصفحة مفتوحة) — يُحسب في وردك</span></span>
+    <div class="row"><span class="main"><b>ذِكر على الشاشة</b><span class="faint">إشعار مصغّر بذكر من قائمة الـ ١١ (والصفحة مفتوحة) — يُحسب في وردك</span></span>
       <label class="sw"><input type="checkbox" id="dhikrSw"><i></i></label></div>
     <label class="f">التكرار</label>
     <div class="chips" id="dhikrEvery"></div>
@@ -406,7 +406,12 @@ document.getElementById('gpsBtn').onclick=async()=>{
  }
 };
 (()=>{const _a=RQ.LS('adhan_alerts');RQ.setSw(document.getElementById('adhanSw'),_a===null?true:!!_a);})();
-document.getElementById('adhanSw').onchange=e=>RQ.LS('adhan_alerts',e.target.checked);
+/* كان يُحفظ في المخزن فقط، فالمنبّهات المجدولة على الهاتف تبقى كما هي
+   حتى تُفتح الصفحة من جديد. الآن يُعاد ضبطها فورًا. */
+document.getElementById('adhanSw').onchange=e=>{
+ RQ.LS('adhan_alerts',e.target.checked);
+ try{ if(window.rqPushAdhan) window.rqPushAdhan(); }catch(x){}
+};
 /* سبب تعذّر ضبط المنبّهات يظهر هنا، لا يُبتلع */
 (function(){
   function paint(){
